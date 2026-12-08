@@ -13,18 +13,19 @@ See [CHANGELOG.md](CHANGELOG.md) for the full history of changes.
 7. [Class guide](#class-guide)
 8. [Faiths](#faiths)
 9. [Hero AI](#hero-ai)
-10. [Hero stat ranges](#hero-stat-ranges)
-11. [Hero skills](#hero-skills)
-12. [Subclass skills](#subclass-skills)
-13. [Shops, research and items](#shops-research-and-items)
-14. [Combat](#combat)
-15. [Monsters](#monsters)
-16. [Monster stat ranges](#monster-stat-ranges)
-17. [Monster skills](#monster-skills)
-18. [Spawners and lairs](#spawners-and-lairs)
-19. [The town grows](#the-town-grows)
-20. [Death and the Heroes' Graveyard](#death-and-the-heroes-graveyard)
-21. [Interface](#interface)
+10. [Hidden personalities](#hidden-personalities)
+11. [Hero stat ranges](#hero-stat-ranges)
+12. [Hero skills](#hero-skills)
+13. [Subclass skills](#subclass-skills)
+14. [Shops, research and items](#shops-research-and-items)
+15. [Combat](#combat)
+16. [Monsters](#monsters)
+17. [Monster stat ranges](#monster-stat-ranges)
+18. [Monster skills](#monster-skills)
+19. [Spawners and lairs](#spawners-and-lairs)
+20. [The town grows](#the-town-grows)
+21. [Death and the Heroes' Graveyard](#death-and-the-heroes-graveyard)
+22. [Interface](#interface)
 
 Pictures of every hero, monster, building and lair are in [MODELS.md](MODELS.md).
 ## Controls
@@ -87,6 +88,7 @@ All buildings are placed near your town and then **built by peasants**: a new bu
 | Crown Keep | — | 2400 | 1 | Heart of the realm. Its tax fills its own coffer, which collectors empty whenever they drop off gold. It has no archers, so guard it well. If it falls, the realm falls. |
 | Sellsword Hall | 220 | 700 | 1 | Hires Sellswords: tough melee fighters who stand their ground. |
 | Hexwright Spire | 320 | 550 | 2 | Hires Hexwrights: fragile casters whose hex bolts burst on impact. |
+| Thieves' Guild | 240 | 520 | 1 | A crooked, shuttered townhouse behind a coin-purse sign. Hires Thieves: greedy rogues who stab with daggers up close and snipe with crossbows from afar. |
 | Pathfinder Lodge | 220 | 600 | 1 | Hires Pathfinders: fast archers who love scouting unknown land. |
 | Temple of the Tides | 280 | 600 | 2 | Moon temple. Hires Tidecallers: water mages whose waves splash and who heal a little. |
 | Star Observatory | 340 | 550 | 3 | Star temple. Hires Starseers: long-range star mages who call down comets. |
@@ -130,9 +132,9 @@ Peasants and town guards are free, never touch gold, and respawn on a timer (gua
 
 | Keep tier | Keep guards | Peasants | Unlocks |
 |---|---|---|---|
-| 1 | 2 | 2 | Sellsword Hall, Pathfinder Lodge, Blacksmith, Marketplace, Watchtower; tier 1 shop items |
-| 2 | 4 | 3 | Hexwright Spire, your faith's first two temples, Magic Store; tier 2 shop upgrades |
-| 3 | 6 | 4 | Shrine of Renewal, your faith's third temple; tier 3 shop upgrades |
+| 1 | 2 | 2 | Sellsword Hall, Pathfinder Lodge, Thieves' Guild, Blacksmith, Marketplace, Watchtower; tier 1 shop items |
+| 2 | 3 | 3 | Hexwright Spire, your faith's first two temples, Magic Store; tier 2 shop upgrades |
+| 3 | 4 | 4 | Shrine of Renewal, your faith's third temple; tier 3 shop upgrades |
 
 - **Peasants** pick the nearest job with the fewest workers: construction and upgrades first, then repairs (badly damaged buildings first). Repair rate is 14 + 8 × Keep tier health per second per peasant. They ignore monsters and keep working.
 - **Keep guards** have 80 + 30 × (tier − 1) health, patrol 70–220 px around the Keep, and fight monsters within 480 px of it. They hit for 6 × (1 + 0.2 × (tier − 1)) and have 20% + 5% per tier armor. They are meant to buy time, not to win fights.
@@ -153,13 +155,14 @@ You cannot command heroes. Recruit them from a finished guild hall (select the h
 | Gravebinder | Ossuary of the Last Rite | 180 | Necromancer, splash and life drain (Earth Gods) | Magic | 80 | 16 | 1.4 s | 140 | 56 | 5% | 30% | INT | 0.35 |
 | Deepcaller | Drowned Chapel | 170 | Tentacled brute (Forgotten Ones) | Physical | 170 | 13 | 1.1 s | Melee | 55 | 30% | 15% | STR | 1.1 |
 | Voidseer | Spire of the Outer Dark | 200 | Madness caster, big splash (Forgotten Ones) | Magic | 75 | 19 | 1.5 s | 160 | 54 | 5% | 35% | INT | 0.2 |
+| Thief | Thieves' Guild | 150 | Dagger and crossbow rogue, backstabs | Physical | 105 | 13 | 0.8 s | Melee | 74 | 12% | 12% | DEX | 0.45 |
 | Pallid Mask | Court of the Pallid King | 180 | Fast masked duelist (Forgotten Ones) | Physical | 105 | 14 | 0.75 s | Melee | 72 | 15% | 20% | DEX | 0.6 |
 | Sun Friar | Temple of the Sun | 150 | Healer and melee (Star Gods) | Magic | 115 | 7 | 1 s | Melee | 58 | 15% | 30% | WIS | 0.55 |
 
 ### Ability scores (D&D style rolls, custom scaling)
 
 - On hire, six scores are rolled as **4d6, drop the lowest** (3–18 each), sorted from best to worst, and dealt down the class's priority order. Neighbouring stats have a 20% chance to swap, so no two heroes are alike but each still fits its class.
-- Priority orders: Sellsword: STR > CON > DEX > WIS > CHA > INT; Hexwright: INT > DEX > CON > WIS > CHA > STR; Pathfinder: DEX > WIS > CON > STR > INT > CHA; Tidecaller: WIS > INT > CON > DEX > CHA > STR; Starseer: INT > WIS > DEX > CHA > CON > STR; Stonewarden: STR > CON > WIS > DEX > CHA > INT; Grovekeeper: WIS > CON > DEX > INT > CHA > STR; Gravebinder: INT > CON > WIS > DEX > CHA > STR; Deepcaller: STR > CON > WIS > INT > DEX > CHA; Voidseer: INT > WIS > CHA > DEX > CON > STR; Pallid Mask: DEX > CHA > STR > CON > INT > WIS; Sun Friar: WIS > CON > STR > CHA > INT > DEX.
+- Priority orders: Sellsword: STR > CON > DEX > WIS > CHA > INT; Hexwright: INT > DEX > CON > WIS > CHA > STR; Pathfinder: DEX > WIS > CON > STR > INT > CHA; Tidecaller: WIS > INT > CON > DEX > CHA > STR; Starseer: INT > WIS > DEX > CHA > CON > STR; Stonewarden: STR > CON > WIS > DEX > CHA > INT; Grovekeeper: WIS > CON > DEX > INT > CHA > STR; Gravebinder: INT > CON > WIS > DEX > CHA > STR; Deepcaller: STR > CON > WIS > INT > DEX > CHA; Voidseer: INT > WIS > CHA > DEX > CON > STR; Thief: DEX > CHA > INT > CON > STR > WIS; Pallid Mask: DEX > CHA > STR > CON > INT > WIS; Sun Friar: WIS > CON > STR > CHA > INT > DEX.
 - **Levelling:** each level gives **3 points**: 1 in the class's main stat and 2 in random stats. Experience needed for the next level is 20 + 20 × level + 4 × level².
 - **Scaling** is custom and linear. Each stat's modifier is (score − 10), including item bonuses:
 
@@ -231,6 +234,8 @@ At **level 10** every hero evolves into one of two subclasses, and gets a new lo
 | Deepcaller | Abyssal Maw | STR | Tears foes apart. |
 | Voidseer | Outer Herald | INT | Rifts that swallow whole crowds. |
 | Voidseer | Mindwarden | WIS | A mind that madness cannot break. |
+| Thief | Assassin | STR | Lives for the knife: closes in fast and only reaches for the crossbow when badly hurt or the prey is far away. |
+| Thief | Shadowshot | DEX | Crossbow specialist: longer range and heavier bolts, steps back from anything that closes in. |
 | Pallid Mask | Masked Duelist | DEX | Faster, deadlier blade work. |
 | Pallid Mask | Tattered Saint | CHA | Draped in ragged holy cloth. |
 | Sun Friar | Dawnkeeper | WIS | Heals every hero nearby at once. |
@@ -363,6 +368,17 @@ A shadow-robed seer whose hood hides many violet eyes, holding a floating orb of
 - **Outer Herald:** A great eye opens above it. Its rifts hit harder and swallow bigger crowds, and its skill pool is star rifts, void tendrils and The Stars Are Right.
 - **Mindwarden:** Crowned with a violet halo. Becomes much tougher and braver, and its skill pool shields allies' minds (Mind Shield, Thoughtwall) and calms the wounded.
 
+### Thief
+
+*Thieves' Guild · None (available from the start)*
+
+A hooded rogue in a dark cowl and scarf, with twin daggers on its belt and a hand crossbow. It switches weapons as the fight changes: it shoots monsters from range with the crossbow and pulls its daggers when something closes within about 60 px. Dagger hits on a monster that is busy fighting someone else are backstabs. It is quick, fairly fragile and the greediest class after the Pallid Mask: it loves gold and pockets extra loot from every kill. Its main stat is DEX.
+
+**Signature: Backstab.** Dagger hits on a monster that is fighting someone else deal +60% damage (skills raise this). Every kill pockets 2 to 6 gold of extra loot. Its Vanish skill makes every monster fighting it lose track of it for 3 seconds, hidden in smoke, and turns its next dagger strike into a double backstab.
+
+- **Assassin:** Wears a blood-red scarf and has red-glinting eyes. A melee specialist: much harder dagger hits and faster attacks. It only reaches for the crossbow when badly hurt or when its prey is far away. Its skill pool is bleeding and executing strikes (Garrote, Throat Slit, Assassinate).
+- **Shadowshot:** Wears a wide feathered hat and a quiver of bolts. A crossbow specialist: 40 px more range, heavier and faster bolts, and it steps back from monsters that close in on it. It only draws a dagger point-blank. Its skill pool is volleys and crippling shots (Repeating Crossbow, Hail of Bolts, Ballista Bolt).
+
 ### Pallid Mask
 
 *Court of the Pallid King · The Forgotten Ones (Keep tier 3)*
@@ -408,22 +424,11 @@ When the Keep reaches **tier 2** the game pauses and you choose one of three fai
 
 You never give heroes orders. Each hero re-thinks every 1.2–2 seconds (so it commits to a plan instead of flip-flopping) and works through the list below **in priority order**, taking the first thing that applies. Every rule is driven by the hero's stats, class, level, gear and health, so two heroes of the same class can behave very differently.
 
-### Hidden personalities
+### Strength in numbers
 
-Every hero is hired with one of ten personalities on top of their class. The game never shows it, so you have to work it out from how the hero acts. Class still drives most decisions; personality only nudges them a little.
+Heroes count the allies around them: every other hero within 160 px counts as 1 and every Keep or tower guard as 0.5, up to 4. Each ally makes the hero feel 25% stronger (up to double) when it decides whether to flee from a monster, whether a lair or a monster is worth attacking, and whether a monster bounty is worth taking. With allies within 120 px it also holds its ground longer before retreating (4% less health needed per ally, up to 3), and when it weighs a potion it counts allies within 140 px as helping it kill (+60% damage per ally). A lone hero is cautious; a group of four will charge things none of them would face alone.
 
-| Personality | How it nudges decisions |
-|---|---|
-| Reckless | Less likely to flee, retreats later, hunts more often and picks fights from further away, saves potions longer. |
-| Craven | More likely to flee, retreats earlier, hunts less, shies away from monster bounties. |
-| Greedy | Values bounties 30% more and keeps a cash reserve instead of spending it all at shops. |
-| Dutiful | Rushes to defend the town from 50% further away, cares less about bounties, holds the line a bit longer. |
-| Glory-seeker | Prefers monster bounties over scouting, hunts more and flees a little less. |
-| Wanderer | Often explores unseen land whatever the class, and likes scouting bounties. |
-| Spendthrift | Carries up to 3 of each potion and values bounties a little more. |
-| Prudent | Drinks potions earlier, retreats and flees a little sooner, avoids the biggest targets. |
-| Companion | Joins fights that nearby heroes are in and wanders near other heroes. |
-| Idler | Thinks more slowly, needs bigger bounties to bother, hunts less and stays near town. |
+Each hero also has a hidden personality; see [Hidden personalities](#hidden-personalities).
 
 ### Key numbers behind every decision
 
@@ -509,39 +514,69 @@ At the start of each fight the hero forms one gut read, which is off by a random
 Experience comes from kills (scaled by the monster's level), destroying spawners, and Friar heals. Each level gives 3 stat points (1 main stat, 2 random), a full heal, and every few levels a new skill, so heroes get braver, stronger and better at judging fights as they grow.
 
 
+## Hidden personalities
+
+Every hero is hired with one of ten personalities, picked at random, on top of its class. The game never shows it: you have to work it out from how the hero behaves. Class still decides most things (base courage, greed, range and so on); a personality only nudges a few of the decisions below by a set amount.
+
+The numbers it can change:
+
+- **Flee score**: a hero flees from a monster when (danger x smartness x 0.9 + how hurt it is x 0.7 - courage) is above 0.15. Personality adds to or takes from that score.
+- **Retreat point**: a hero runs home to heal below 45% - 25% x courage of its health. Personality moves that point up or down.
+- **Hunting chance**: each time it thinks, a hero has a 50% chance to size up lairs and a 35% chance to look for a monster to hunt. Personality multiplies both.
+- **Fight range**: how close a monster has to be before the hero engages, normally 90 + 110 x courage px.
+- **Bounty value**: how much a bounty is worth to it. Personality can change all bounties, only monster bounties, or only scouting bounties, and can raise the minimum a bounty must be worth.
+- **Shopping**: how much of its gold it is willing to spend, and how many of each potion it carries (normally 2).
+- **Potion timing**: a hero drinks when it thinks it would lose without the potion (odds below 1). Personality moves that line.
+
+| Personality | What it changes |
+|---|---|
+| **Reckless** | Flee score -0.10, retreats 5% of health later, hunts 40% more often, engages from 15% further away, drinks potions later (only when its odds drop below 0.85). |
+| **Craven** | Flee score +0.10, retreats 6% of health earlier, hunts 40% less often, engages only when monsters are 10% closer, values monster bounties 20% less. |
+| **Greedy** | Values every bounty 30% more and scouting bounties a further 15% more. Keeps a cash reserve: only buys an item costing 70% of its gold or less. |
+| **Dutiful** | Rushes to defend the town from 50% further away (420 + 300 x courage px becomes 1.5 times that), values bounties 15% less, retreats 3% of health later. |
+| **Glory-seeker** | Values monster bounties 30% more and scouting bounties 30% less, hunts 30% more often, flee score -0.05. |
+| **Wanderer** | 20% extra chance to explore unseen land each time it is idle (any class), 20% more likely to patrol out of town, values scouting bounties 30% more, hunts 10% more often. |
+| **Spendthrift** | Carries up to 3 of each potion instead of 2, values bounties 10% more. |
+| **Prudent** | Drinks potions early (as soon as its odds drop below 1.3), retreats 4% of health earlier, flee score +0.04, values monster bounties 10% less. |
+| **Companion** | Joins any fight a hero within 280 px is in (unless it would flee from that monster), wanders near other heroes 60% of the time, flee score -0.04. |
+| **Idler** | Thinks 25% more slowly, only takes bounties worth 40% more than usual, values bounties 10% less, hunts 30% less often, patrols out of town 20% less, and keeps its walks closer (60% of the usual distance). |
+
+
 ## Hero stat ranges
 
 Sampled from 3000 freshly hired level 1 heroes of each class using the game's own code. Ranges show the absolute min – max seen, with the typical 10th–90th percentile in brackets. Damage, health and speed include the random level 1 passive skill.
 
 | Class | STR | DEX | CON | INT | WIS | CHA |
 |---|---|---|---|---|---|---|
-| Sellsword | 6–18 (13–17) | 4–18 (11–15) | 8–18 (12–16) | 3–16 (6–11) | 3–17 (9–14) | 3–16 (8–13) |
-| Hexwright | 3–15 (6–11) | 8–18 (12–16) | 3–18 (11–15) | 8–18 (13–17) | 4–18 (9–14) | 3–15 (8–13) |
-| Pathfinder | 3–17 (9–14) | 9–18 (13–17) | 5–18 (11–15) | 3–16 (8–13) | 7–18 (12–16) | 3–15 (6–11) |
-| Tidecaller | 3–15 (6–12) | 3–17 (9–14) | 4–18 (11–15) | 6–18 (12–16) | 8–18 (13–17) | 3–17 (8–13) |
-| Starseer | 3–15 (6–11) | 4–18 (11–15) | 3–16 (8–13) | 7–18 (13–17) | 8–18 (12–16) | 4–17 (9–14) |
-| Stonewarden | 4–18 (13–17) | 4–17 (9–14) | 8–18 (12–16) | 3–15 (6–11) | 5–18 (11–15) | 3–17 (8–13) |
-| Grovekeeper | 3–15 (6–12) | 5–18 (11–15) | 8–18 (12–16) | 3–17 (9–14) | 9–18 (13–17) | 3–16 (8–13) |
-| Gravebinder | 3–15 (6–11) | 3–17 (9–14) | 7–18 (12–16) | 9–18 (13–17) | 5–18 (11–15) | 4–16 (8–13) |
-| Deepcaller | 8–18 (13–17) | 3–17 (8–13) | 8–18 (12–16) | 3–17 (10–14) | 7–18 (11–15) | 3–15 (6–11) |
-| Voidseer | 3–15 (6–11) | 4–16 (9–14) | 3–16 (8–13) | 8–18 (13–17) | 7–18 (12–16) | 5–18 (11–15) |
-| Pallid Mask | 5–18 (11–15) | 8–18 (13–17) | 3–17 (9–14) | 3–16 (8–13) | 3–15 (6–11) | 4–18 (12–16) |
-| Sun Friar | 4–18 (11–15) | 3–15 (6–11) | 5–18 (12–16) | 3–16 (8–13) | 7–18 (13–17) | 3–17 (9–14) |
+| Sellsword | 7–18 (13–17) | 4–18 (11–15) | 3–18 (12–16) | 3–16 (6–11) | 4–17 (9–14) | 3–16 (8–13) |
+| Hexwright | 3–15 (6–12) | 7–18 (12–16) | 3–18 (11–15) | 8–18 (13–17) | 4–17 (9–14) | 3–17 (8–13) |
+| Pathfinder | 3–17 (10–14) | 6–18 (13–17) | 6–18 (11–15) | 3–16 (8–13) | 6–18 (12–16) | 3–15 (6–11) |
+| Tidecaller | 3–15 (6–11) | 4–17 (9–14) | 6–18 (11–15) | 5–18 (12–16) | 4–18 (13–17) | 3–16 (8–13) |
+| Starseer | 3–16 (6–12) | 6–18 (11–15) | 4–16 (8–13) | 7–18 (14–17) | 7–18 (12–16) | 3–16 (9–14) |
+| Stonewarden | 8–18 (13–17) | 4–17 (9–14) | 5–18 (12–16) | 3–15 (6–11) | 4–18 (11–15) | 3–16 (8–13) |
+| Grovekeeper | 3–15 (6–11) | 4–18 (11–15) | 7–18 (12–16) | 3–17 (9–14) | 8–18 (13–17) | 3–16 (8–13) |
+| Gravebinder | 3–15 (6–11) | 3–17 (9–14) | 7–18 (12–16) | 9–18 (13–17) | 3–18 (11–15) | 3–16 (8–13) |
+| Deepcaller | 8–18 (13–17) | 3–16 (8–13) | 7–18 (12–16) | 3–17 (9–14) | 5–18 (11–15) | 3–15 (6–11) |
+| Voidseer | 3–15 (6–11) | 4–17 (9–14) | 3–16 (8–13) | 6–18 (13–17) | 7–18 (12–16) | 5–18 (11–15) |
+| Thief | 3–16 (8–13) | 8–18 (13–17) | 4–17 (9–14) | 4–18 (11–15) | 3–15 (6–11) | 6–18 (12–16) |
+| Pallid Mask | 3–18 (11–15) | 8–18 (13–17) | 4–17 (10–14) | 3–16 (8–13) | 3–14 (6–11) | 5–18 (12–16) |
+| Sun Friar | 5–18 (11–15) | 3–15 (6–12) | 7–18 (12–16) | 3–16 (8–13) | 8–18 (13–17) | 3–18 (9–14) |
 
 | Class | Health | Damage per hit | Attacks per second | Range | Move speed | Nerve |
 |---|---|---|---|---|---|---|
-| Sellsword | 138 – 198 (typical 162–186) | 9.6 – 19.3 (typical 14.4–17.9) | 1.02 – 1.26 (typical 1.13–1.2) | 6 | 58 – 67 (typical 63–65) | 0.83 – 1.09 (typical 0.92–1.01) |
-| Hexwright | 52 – 95 (typical 75–86) | 18 – 30.8 (typical 24–28.6) | 0.65 – 0.76 (typical 0.69–0.73) | 150 | 53 – 58 (typical 55–57) | 0.16 – 0.42 (typical 0.25–0.35) |
-| Pathfinder | 76 – 125 (typical 99–114) | 9.5 – 15.1 (typical 12–14) | 1.16 – 1.34 (typical 1.23–1.31) | 170 – 190 (typical 170–190) | 79 – 99 (typical 83–98) | 0.36 – 0.63 (typical 0.46–0.56) |
-| Tidecaller | 72 – 125 (typical 99–114) | 11.7 – 18.2 (typical 14.9–17.6) | 0.7 – 0.94 (typical 0.77–0.89) | 140 | 56 – 64 (typical 59–62) | 0.31 – 0.6 (typical 0.44–0.53) |
-| Starseer | 50 – 87 (typical 64–78) | 15.3 – 25.2 (typical 20.7–24.3) | 0.57 – 0.71 (typical 0.63–0.68) | 190 – 220 (typical 190–220) | 53 – 60 (typical 57–59) | 0.22 – 0.46 (typical 0.3–0.4) |
-| Stonewarden | 182 – 288 (typical 205–262) | 7.7 – 15.4 (typical 12.6–14.9) | 0.76 – 0.93 (typical 0.82–0.89) | 7 | 47 – 54 (typical 50–52) | 0.94 – 1.3 (typical 1.04–1.3) |
-| Grovekeeper | 92 – 132 (typical 108–124) | 10.4 – 15.4 (typical 12.6–14.9) | 0.78 – 0.95 (typical 0.85–0.9) | 130 | 61 – 69 (typical 65–67) | 0.46 – 0.69 (typical 0.55–0.64) |
-| Gravebinder | 70 – 106 (typical 86–99) | 15.2 – 22.4 (typical 18.4–21.6) | 0.65 – 0.8 (typical 0.7–0.76) | 140 | 52 – 60 (typical 55–58) | 0.27 – 0.54 (typical 0.38–0.47) |
-| Deepcaller | 156 – 236 (typical 184–214) | 11.7 – 20.9 (typical 15.6–19.4) | 0.82 – 1.02 (typical 0.88–0.95) | 8 | 51 – 59 (typical 54–57) | 1.02 – 1.27 (typical 1.12–1.21) |
-| Voidseer | 54 – 93 (typical 69–84) | 17.1 – 29.8 (typical 22.8–27.7) | 0.61 – 0.73 (typical 0.66–0.71) | 160 | 51 – 57 (typical 53–56) | 0.13 – 0.38 (typical 0.21–0.31) |
-| Pallid Mask | 76 – 134 (typical 101–122) | 12.6 – 19.6 (typical 16.1–18.9) | 1.29 – 1.52 (typical 1.4–1.49) | 6 | 71 – 87 (typical 75–85) | 0.5 – 0.78 (typical 0.6–0.69) |
-| Sun Friar | 92 – 152 (typical 124–143) | 6 – 11.3 (typical 8.4–10.5) | 0.9 – 1.08 (typical 0.94–1.02) | 6 | 54 – 61 (typical 56–59) | 0.53 – 0.76 (typical 0.61–0.7) |
+| Sellsword | 108 – 198 (typical 162–186) | 10.2 – 19.3 (typical 14.4–17.9) | 1.02 – 1.26 (typical 1.13–1.2) | 6 | 58 – 67 (typical 63–65) | 0.8 – 1.07 (typical 0.92–1.01) |
+| Hexwright | 52 – 95 (typical 75–86) | 18 – 30.8 (typical 24–28.6) | 0.64 – 0.76 (typical 0.69–0.73) | 150 | 52 – 58 (typical 55–57) | 0.18 – 0.42 (typical 0.25–0.35) |
+| Pathfinder | 80 – 125 (typical 99–114) | 8.5 – 15.1 (typical 12–14) | 1.11 – 1.34 (typical 1.23–1.31) | 170 – 190 (typical 170–190) | 77 – 99 (typical 83–98) | 0.38 – 0.62 (typical 0.46–0.56) |
+| Tidecaller | 80 – 125 (typical 99–114) | 9.1 – 18.2 (typical 14.9–17.6) | 0.71 – 0.94 (typical 0.77–0.89) | 140 | 56 – 64 (typical 59–62) | 0.35 – 0.59 (typical 0.44–0.53) |
+| Starseer | 53 – 87 (typical 64–78) | 15.3 – 25.2 (typical 21.6–24.3) | 0.59 – 0.71 (typical 0.63–0.68) | 190 – 220 (typical 190–220) | 54 – 60 (typical 57–59) | 0.22 – 0.47 (typical 0.3–0.4) |
+| Stonewarden | 152 – 288 (typical 205–262) | 9.9 – 15.4 (typical 12.6–14.9) | 0.76 – 0.93 (typical 0.82–0.89) | 7 | 47 – 54 (typical 50–52) | 0.94 – 1.3 (typical 1.04–1.29) |
+| Grovekeeper | 88 – 132 (typical 108–124) | 9.9 – 15.4 (typical 12.6–14.9) | 0.76 – 0.95 (typical 0.85–0.9) | 130 | 60 – 69 (typical 65–67) | 0.46 – 0.7 (typical 0.55–0.64) |
+| Gravebinder | 70 – 106 (typical 86–99) | 15.2 – 22.4 (typical 18.4–21.6) | 0.65 – 0.8 (typical 0.7–0.76) | 140 | 52 – 60 (typical 55–58) | 0.31 – 0.55 (typical 0.38–0.47) |
+| Deepcaller | 150 – 236 (typical 184–214) | 12.3 – 20.9 (typical 15.6–19.4) | 0.82 – 1 (typical 0.88–0.95) | 8 | 51 – 58 (typical 54–57) | 1.03 – 1.28 (typical 1.12–1.21) |
+| Voidseer | 54 – 93 (typical 69–84) | 15.2 – 29.8 (typical 22.8–27.7) | 0.61 – 0.74 (typical 0.66–0.71) | 160 | 51 – 58 (typical 53–56) | 0.12 – 0.38 (typical 0.21–0.31) |
+| Thief | 80 – 134 (typical 101–122) | 11.7 – 18.2 (typical 14.9–17.6) | 1.23 – 1.58 (typical 1.33–1.53) | 7 | 73 – 80 (typical 76–79) | 0.35 – 0.61 (typical 0.44–0.54) |
+| Pallid Mask | 80 – 134 (typical 105–122) | 12.6 – 19.6 (typical 16.1–18.9) | 1.29 – 1.52 (typical 1.4–1.49) | 6 | 71 – 87 (typical 75–85) | 0.5 – 0.76 (typical 0.6–0.69) |
+| Sun Friar | 101 – 152 (typical 124–143) | 6.3 – 11.3 (typical 8.4–10.5) | 0.9 – 1.08 (typical 0.94–1.03) | 6 | 54 – 61 (typical 56–59) | 0.51 – 0.77 (typical 0.61–0.7) |
 
 ## Hero skills
 
@@ -666,6 +701,16 @@ Heroes learn a skill at levels **1, 5, 10, 15 and 20**. Each time, one of three 
 | 10 | **Masque of Blades**: Strikes everything around it for 119% damage; bleeds for 30% damage per second for 5s (every 12s) | **Dreaming City**: Allies nearby get +25% damage for 8s (every 20s) | **Final Curtain**: Passive: +6% execute threshold, +8% critical hit chance |
 | 15 | **Final Act**: Hits for 300% damage; +120% damage to foes below 30% health (every 12s) | **Pallid Veil**: Passive: +20% dodge | **Unmasking**: Executes its target outright if it is below 35% health, otherwise strikes for 250%; exposes (+30% damage taken) for 5s (every 14s) |
 | 20 | **The King Arrives**: Strikes everything around it for 280% damage, stunning for 2s (every 24s) | **Unmasking**: Hits for 510% damage; exposes (+30% damage taken) for 5s (every 16s) | **The King in Tatters**: Passive: +10% execute threshold, +10% speed |
+
+### Thief
+
+| Level | Option A | Option B | Option C |
+|---|---|---|---|
+| 1 | **Nimble**: Passive: +10% dodge | **Quick Reload**: Passive: +10% attack speed | **Dirty Fighting**: Passive: +30% backstab damage |
+| 5 | **Poisoned Dagger**: Hits for 140% damage; bleeds for 35% damage per second for 5s (every 6s) | **Caltrops**: Blasts the target area for 50% damage; slows by 35% for 3s (every 12s) | **Smoke Bomb**: Leaps away when an enemy gets close (every 12s) |
+| 10 | **Pinning Bolt**: Hits for 160% damage; slows by 50% for 2.5s (every 9s) | **Cutpurse**: Passive: +200% loot, +8% speed | **Knife in the Dark**: Passive: +40% backstab damage, +8% critical hit chance |
+| 15 | **Bolt Volley**: Fires 4 shots at different foes for 100% each; exposes (+15% damage taken) for 5s (every 12s) | **Shadowstep**: Passive: +15% dodge, +10% speed | **Vanish**: Vanishes in smoke: every monster fighting it loses track of it, and its next dagger strike is a backstab for double the usual backstab damage (every 16s) |
+| 20 | **Heartseeker**: Hits for 450% damage; +100% damage to foes below 30% health (every 16s) | **Rain of Bolts**: Fires 8 shots at different foes for 130% each (every 18s) | **Master Thief**: Passive: +80% backstab damage, +300% loot |
 
 ## Subclass skills
 
@@ -831,6 +876,22 @@ From level 10 on, a hero's skill picks come from its subclass's own pool: one of
 | 15 | **Mass Calm**: Heals hurt allies nearby for 50 (every 18s) | **Thoughtwall**: Below 50% health, takes 55% less damage for 6s (every 25s) | **Lucid**: Passive: +25% health |
 | 20 | **Mind Fortress**: Allies nearby get 40% less damage taken for 8s (every 30s) | **Unbroken Mind**: Passive: +25% magic resist, +10% armor | **Psychic Storm**: Strikes everything around it for 200% damage, stunning for 2s (every 22s) |
 
+### Assassin (Thief)
+
+| Level | Option A | Option B | Option C |
+|---|---|---|---|
+| 10 | **Garrote**: Hits for 160% damage; delays their next attack by 1.5s (every 8s) | **Killer Instinct**: Passive: +15% critical hit chance | **Twin Fangs**: Hits for 200% damage; bleeds for 30% damage per second for 5s (every 5s) |
+| 15 | **Death Mark**: Hits for 200% damage; exposes (+30% damage taken) for 5s (every 12s) | **Cold Blood**: Passive: +50% backstab damage, +10% damage | **Throat Slit**: Hits for 300% damage; +100% damage to foes below 30% health (every 14s) |
+| 20 | **Thousand Cuts**: Strikes everything around it for 140% damage; bleeds for 50% damage per second for 5s (every 16s) | **Perfect Kill**: Passive: +20% critical hit chance, +15% attack speed | **Assassinate**: Hits for 700% damage; +100% damage to foes below 30% health (every 24s) |
+
+### Shadowshot (Thief)
+
+| Level | Option A | Option B | Option C |
+|---|---|---|---|
+| 10 | **Steady Aim**: Passive: +12% critical hit chance | **Barbed Bolt**: Hits for 180% damage; bleeds for 30% damage per second for 5s (every 7s) | **Tumble**: Leaps away when an enemy gets close (every 10s) |
+| 15 | **Repeating Crossbow**: Fires 5 shots at different foes for 100% each (every 12s) | **Eagle Eye**: Passive: +30 range, +2 sight | **Crippling Shot**: Hits for 160% damage; slows by 50% for 3s (every 10s) |
+| 20 | **Hail of Bolts**: Fires 10 shots at different foes for 130% each; exposes (+15% damage taken) for 5s (every 20s) | **Deadshot**: Passive: +30% damage, +15% critical hit chance | **Ballista Bolt**: Hits for 600% damage; knocks foes back (every 22s) |
+
 ### Masked Duelist (Pallid Mask)
 
 | Level | Option A | Option B | Option C |
@@ -973,37 +1034,37 @@ Sampled from 1500 freshly spawned level 1 monsters of each kind at the start of 
 
 | Monster | Health | Damage per hit | Attacks per second | Range | Move speed | Gold dropped |
 |---|---|---|---|---|---|---|
-| Gnarling Cutter | 53 – 60 (typical 53–60) | 7.5 | 1 – 1.11 (typical 1–1.11) | 6 | 58 | 6 – 14 (typical 7–13) |
-| Gnarling Slinger | 38 – 43 (typical 38–43) | 6.3 | 0.71 – 0.79 (typical 0.71–0.79) | 110 | 60 | 5 – 12 (typical 6–12) |
-| Gnarling Hexer | 45 – 52 (typical 45–52) | 5 | 0.63 – 0.69 (typical 0.63–0.69) | 90 | 52 | 8 – 17 (typical 9–17) |
-| Gnarling Brute | 138 – 158 (typical 138–158) | 16.3 | 0.91 – 1.01 (typical 0.91–1.01) | 7 | 55 | 14 – 31 (typical 15–30) |
-| Gnarling Sharpeye | 75 – 86 (typical 75–86) | 13.8 | 0.91 – 1.01 (typical 0.91–1.01) | 150 | 60 | 12 – 28 (typical 14–27) |
-| Gnarling Elder Hexer | 100 – 115 (typical 100–115) | 10 | 0.71 – 0.79 (typical 0.71–0.79) | 100 | 52 | 15 – 35 (typical 17–33) |
-| Gnarling Warchief | 325 – 374 (typical 325–374) | 18.8 | 0.91 – 1.01 (typical 0.91–1.01) | 8 | 56 | 45 – 105 (typical 52–99) |
-| Bog Hulk | 238 | 21.3 – 24.4 (typical 21.3–24.4) | 0.71 | 8 | 34 | 23 – 52 (typical 26–50) |
-| Mire Titan | 600 | 40 – 46 (typical 40–46) | 0.63 | 10 | 30 | 68 – 157 (typical 77–150) |
-| Ash Wraith | 106 | 10 – 11.2 (typical 10–11.2) | 0.77 | 90 | 66 | 17 – 38 (typical 19–36) |
-| Ash Revenant | 238 | 18.8 – 21 (typical 18.8–21) | 0.91 | 120 | 72 | 38 – 87 (typical 43–82) |
-| Sewer Rat | 25 | 5 – 5.8 (typical 5–5.8) | 1.43 | 4 | 74 – 89 (typical 74–89) | 2 – 5 (typical 3–5) |
-| Plague Rat | 69 | 10 – 11.5 (typical 10–11.5) | 1.25 | 5 | 70 – 84 (typical 70–84) | 5 – 10 (typical 5–10) |
-| Rat King | 250 | 18.8 – 21.6 (typical 18.8–21.6) | 1.11 | 7 | 60 – 72 (typical 60–72) | 30 – 70 (typical 34–66) |
-| Gutter Roach | 18 | 3.8 – 4.3 (typical 3.8–4.3) | 2 | 4 | 90 – 108 (typical 90–108) | 2 – 3 (typical 2–3) |
-| Sewer Ooze | 75 | 7.5 – 8.6 (typical 7.5–8.6) | 0.83 | 5 | 38 – 46 (typical 38–46) | 5 – 10 (typical 5–10) |
-| Bone Archer | 63 | 10 – 11.2 (typical 10–11.2) | 0.71 | 130 | 46 | 9 – 21 (typical 10–20) |
-| Grave Ghoul | 88 | 10 – 11.2 (typical 10–11.2) | 1.25 | 5 | 64 | 9 – 21 (typical 10–20) |
-| Bonewalker | 94 | 11.3 – 12.6 (typical 11.3–12.6) | 0.91 | 6 | 46 | 9 – 21 (typical 10–20) |
-| Frost Troll | 219 – 252 (typical 219–252) | 20 | 0.77 | 8 | 40 | 23 – 52 (typical 25–50) |
-| Frost Giant | 563 – 647 (typical 563–647) | 37.5 | 0.67 | 10 | 34 | 68 – 157 (typical 76–148) |
-| Rime Wisp | 94 – 108 (typical 94–108) | 10 | 0.83 | 100 | 70 | 17 – 38 (typical 19–36) |
-| Rime Specter | 219 – 252 (typical 219–252) | 18.8 | 0.91 | 125 | 74 | 38 – 87 (typical 42–83) |
-| Cinder Imp | 43 | 7.5 – 8.4 (typical 7.5–8.4) | 1.25 | 5 | 80 – 96 (typical 80–96) | 5 – 10 (typical 5–10) |
-| Flamecaller Imp | 38 | 7.5 – 8.4 (typical 7.5–8.4) | 0.71 | 100 | 66 – 79 (typical 66–79) | 5 – 12 (typical 6–12) |
-| Magma Fiend | 275 | 20 – 22.4 (typical 20–22.4) | 0.91 | 8 | 54 – 65 (typical 54–65) | 30 – 70 (typical 33–66) |
-| Broodling | 30 | 5 | 1.67 | 5 | 86 – 103 (typical 86–103) | 2 – 5 (typical 3–5) |
-| Web Spinner | 56 | 8.8 | 0.77 | 110 | 62 – 74 (typical 62–74) | 8 – 17 (typical 8–17) |
-| Widow Hunter | 119 | 15 | 1.11 | 6 | 82 – 98 (typical 82–98) | 12 – 28 (typical 14–27) |
-| Broodmother | 338 | 18.8 | 0.83 | 8 | 48 – 58 (typical 48–58) | 45 – 105 (typical 51–99) |
-| Grave Knight | 275 | 25 – 28 (typical 25–28) | 0.83 | 8 | 44 | 30 – 70 (typical 34–65) |
+| Gnarling Cutter | 42 – 48 (typical 42–48) | 6 | 1 – 1.11 (typical 1–1.11) | 6 | 58 | 5 – 11 (typical 5–11) |
+| Gnarling Slinger | 30 – 35 (typical 30–35) | 5 | 0.71 – 0.79 (typical 0.71–0.79) | 110 | 60 | 4 – 10 (typical 5–9) |
+| Gnarling Hexer | 36 – 41 (typical 36–41) | 4 | 0.63 – 0.69 (typical 0.63–0.69) | 90 | 52 | 6 – 14 (typical 7–13) |
+| Gnarling Brute | 110 – 126 (typical 110–126) | 13 | 0.91 – 1.01 (typical 0.91–1.01) | 7 | 55 | 11 – 25 (typical 12–24) |
+| Gnarling Sharpeye | 60 – 69 (typical 60–69) | 11 | 0.91 – 1.01 (typical 0.91–1.01) | 150 | 60 | 10 – 22 (typical 11–21) |
+| Gnarling Elder Hexer | 80 – 92 (typical 80–92) | 8 | 0.71 – 0.79 (typical 0.71–0.79) | 100 | 52 | 12 – 28 (typical 14–26) |
+| Gnarling Warchief | 260 – 299 (typical 260–299) | 15 | 0.91 – 1.01 (typical 0.91–1.01) | 8 | 56 | 36 – 84 (typical 41–79) |
+| Bog Hulk | 190 | 17 – 19.5 (typical 17–19.5) | 0.71 | 8 | 34 | 18 – 42 (typical 20–40) |
+| Mire Titan | 480 | 32 – 36.8 (typical 32–36.8) | 0.63 | 10 | 30 | 54 – 126 (typical 61–119) |
+| Ash Wraith | 85 | 8 – 9 (typical 8–9) | 0.77 | 90 | 66 | 13 – 31 (typical 15–29) |
+| Ash Revenant | 190 | 15 – 16.8 (typical 15–16.8) | 0.91 | 120 | 72 | 30 – 70 (typical 34–66) |
+| Sewer Rat | 20 | 4 – 4.6 (typical 4–4.6) | 1.43 | 4 | 74 – 89 (typical 74–89) | 2 – 4 (typical 2–4) |
+| Plague Rat | 55 | 8 – 9.2 (typical 8–9.2) | 1.25 | 5 | 70 – 84 (typical 70–84) | 4 – 8 (typical 4–8) |
+| Rat King | 200 | 15 – 17.3 (typical 15–17.3) | 1.11 | 7 | 60 – 72 (typical 60–72) | 24 – 56 (typical 27–53) |
+| Gutter Roach | 14 | 3 – 3.4 (typical 3–3.4) | 2 | 4 | 90 – 108 (typical 90–108) | 1 – 3 (typical 1–3) |
+| Sewer Ooze | 60 | 6 – 6.9 (typical 6–6.9) | 0.83 | 5 | 38 – 46 (typical 38–46) | 4 – 8 (typical 4–8) |
+| Bone Archer | 50 | 8 – 9 (typical 8–9) | 0.71 | 130 | 46 | 7 – 17 (typical 8–16) |
+| Grave Ghoul | 70 | 8 – 9 (typical 8–9) | 1.25 | 5 | 64 | 7 – 17 (typical 8–16) |
+| Bonewalker | 75 | 9 – 10.1 (typical 9–10.1) | 0.91 | 6 | 46 | 7 – 17 (typical 8–16) |
+| Frost Troll | 175 – 201 (typical 175–201) | 16 | 0.77 | 8 | 40 | 18 – 42 (typical 20–40) |
+| Frost Giant | 450 – 518 (typical 450–518) | 30 | 0.67 | 10 | 34 | 54 – 126 (typical 62–119) |
+| Rime Wisp | 75 – 86 (typical 75–86) | 8 | 0.83 | 100 | 70 | 13 – 31 (typical 15–29) |
+| Rime Specter | 175 – 201 (typical 175–201) | 15 | 0.91 | 125 | 74 | 30 – 70 (typical 34–66) |
+| Cinder Imp | 34 | 6 – 6.7 (typical 6–6.7) | 1.25 | 5 | 80 – 96 (typical 80–96) | 4 – 8 (typical 4–8) |
+| Flamecaller Imp | 30 | 6 – 6.7 (typical 6–6.7) | 0.71 | 100 | 66 – 79 (typical 66–79) | 4 – 10 (typical 5–9) |
+| Magma Fiend | 220 | 16 – 17.9 (typical 16–17.9) | 0.91 | 8 | 54 – 65 (typical 54–65) | 24 – 56 (typical 27–52) |
+| Broodling | 24 | 4 | 1.67 | 5 | 86 – 103 (typical 86–103) | 2 – 4 (typical 2–4) |
+| Web Spinner | 45 | 7 | 0.77 | 110 | 62 – 74 (typical 62–74) | 6 – 14 (typical 7–13) |
+| Widow Hunter | 95 | 12 | 1.11 | 6 | 82 – 98 (typical 82–98) | 10 – 22 (typical 11–21) |
+| Broodmother | 270 | 15 | 0.83 | 8 | 48 – 58 (typical 48–58) | 36 – 84 (typical 41–79) |
+| Grave Knight | 220 | 20 – 22.4 (typical 20–22.4) | 0.83 | 8 | 44 | 24 – 56 (typical 27–53) |
 
 ## Monster skills
 
@@ -1284,7 +1345,7 @@ Destroying a spawner pays **spoils** to the heroes who destroyed it, scaling wit
 | Troll Den | 900 | 35% | 10% | Frost Troll (1) | 3 | 38 s | 211–285 |
 | Rime Spire | 800 | 50% | 25% | Rime Wisp (1) | 3 | 30 s | 184–248 |
 | Ember Rift | 520 | 30% | 10% | Cinder Imp (5), Flamecaller Imp (3) | 8 | 15 s | 114–155 |
-| Spider Nest | 560 | 20% | 10% | Broodling (6), Web Spinner (3) | 9 | 14 s | 118–160 |
+| Spider Nest | 560 | 20% | 10% | Broodling (6), Web Spinner (3) | 9 | 14 s | 119–160 |
 | Sewer Grate | Indestructible | 60% | 30% | Sewer Rat (5), Gutter Roach (3), Sewer Ooze (2) | 3 | 28 s | — |
 | Heroes' Graveyard | Indestructible | 0% | 0% | Bonewalker (4), Bone Archer (3), Grave Ghoul (3), Grave Knight (1) | 2 + 1 per 5 graves | 65 s | — |
 | Old Graveyard | 420 | 30% | 40% | Bonewalker (3), Bone Archer (2), Grave Ghoul (2) | 2 | 50 s | 104–141 |

@@ -2,6 +2,12 @@
 
 All notable changes to Banners of Hollowmere, newest first. Each entry matches a published build.
 
+## 0.53 — Thief class, strength in numbers, fewer Keep guards
+- **New class: Thief**, hired from the **Thieves' Guild** (Keep tier 1). A hooded rogue that switches weapons as the fight changes: it shoots from range with a hand crossbow and pulls twin daggers when a monster closes within about 60 px. Signature **Backstab**: dagger hits on a monster busy fighting someone else deal +60% damage, and every kill pockets 2 to 6 gold of extra loot. Its **Vanish** skill hides it in smoke so monsters lose track of it and its next stab is a double backstab. Subclasses: **Assassin** (red scarf; much harder dagger strikes, keeps to the knife) and **Shadowshot** (feathered hat; longer-range, heavier bolts, steps back from melee). The guild gets its own look under each faith.
+- **Strength in numbers.** Heroes count nearby allies (other heroes fully, guards by half). Each ally makes a hero feel 25% stronger, up to double, when deciding to flee, attack a lair or monster, or take a monster bounty. Allies also let it hold its ground longer and factor into potion decisions.
+- **Fewer Keep guards:** 2, 3 and 4 at Keep tiers 1, 2 and 3 (was 2, 4 and 6). Watchtower guards are unchanged.
+- **README:** new Hidden personalities section listing exactly what each of the ten personalities changes, plus a Strength in numbers section under Hero AI.
+
 ## 0.52 — Roaming monsters
 - Monsters now roam the empty parts of the map. Every lair keeps at least 2 guards close by; most of its other monsters become roamers that travel 250 to 950 px out, heading for the emptiest spots and keeping clear of your town. A lair that loses all its guards calls a nearby roamer back.
 
