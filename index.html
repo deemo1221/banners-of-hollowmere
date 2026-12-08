@@ -1372,7 +1372,30 @@ let STYLE=1;const TINT=new Map();
 function tint(c,k){const key=c+k;let v=TINT.get(key);if(v)return v;const n=parseInt(c.slice(1),16);let r=n>>16,gg=n>>8&255,b=n&255;
  if(k>0){r+=(255-r)*k;gg+=(255-gg)*k;b+=(255-b)*k}else{r*=1+k;gg*=1+k;b*=1+k}v='#'+((1<<24)|(r|0)<<16|(gg|0)<<8|(b|0)).toString(16).slice(1);TINT.set(key,v);return v}
 const shadeOk=(c,sz)=>STYLE&&sz>=1.6&&typeof c==='string'&&c.length===7&&c[0]==='#'&&g.globalAlpha>.98;
-function ink(c,sz){g.strokeStyle=tint(c,-.62);g.lineWidth=sz>6?.8:.55;g.globalAlpha=.85;g.stroke();g.globalAlpha=1}
+/* Material textures for buildings, in the spirit of pre-rendered isometric art: wood boards with gaps, grain and knots;
+   roof planks; dressed stone. Each is a greyscale tile (mostly white) laid over a fill with 'multiply', so it keeps the
+   fill's own colour and shading and only adds the material's detail. Tiles are 4x resolution and scaled down, so they stay sharp when zoomed. */
+let TXW=null,TEXP=null;
+function texPats(){if(TEXP)return TEXP;const mk=f=>{const c=document.createElement('canvas');c.width=c.height=128;const x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,128,128);f(x);const p=g.createPattern(c,'repeat');p.setTransform(new DOMMatrix().scale(.25));return p},
+  v=(x,a,col)=>{x.globalAlpha=a;x.fillStyle=col};
+ TEXP={
+  wall:mk(x=>{for(let r=0;r<128;r+=16){const t=225+Math.random()*30|0;v(x,1,`rgb(${t},${t},${t})`);x.fillRect(0,r,128,16);
+    v(x,.9,'#6a6a6a');x.fillRect(0,r+15,128,1.6);v(x,.35,'#ffffff');x.fillRect(0,r,128,1.2);
+    for(let i=0;i<14;i++){v(x,.18,'#7a7a7a');x.fillRect(Math.random()*128,r+2+Math.random()*12,10+Math.random()*40,.8)}
+    for(let j=0;j<2;j++){const jx=Math.random()*128|0;v(x,.8,'#707070');x.fillRect(jx,r,1.5,16)}
+    if(Math.random()<.5){v(x,.45,'#606060');x.beginPath();x.ellipse(Math.random()*128,r+8,3,1.6,0,0,7);x.fill()}}x.globalAlpha=1}),
+  roof:mk(x=>{for(let c=0;c<128;c+=12){const t=215+Math.random()*40|0;v(x,1,`rgb(${t},${t},${t})`);x.fillRect(c,0,12,128);v(x,.85,'#5e5e5e');x.fillRect(c+11,0,1.4,128);
+    for(let i=0;i<6;i++){v(x,.2,'#777');x.fillRect(c+1+Math.random()*9,Math.random()*128,.8,14+Math.random()*30)}}
+    for(let r=0;r<128;r+=32){v(x,.55,'#5a5a5a');x.fillRect(0,r+(Math.random()*4|0),128,1.4)}x.globalAlpha=1}),
+  stone:mk(x=>{for(let r=0;r<128;r+=18){let c=-(Math.random()*20|0);while(c<128){const w=22+Math.random()*16|0,t=205+Math.random()*45|0;v(x,1,`rgb(${t},${t},${t})`);x.fillRect(c,r,w,18);
+     v(x,.7,'#7a7a7a');x.fillRect(c+w-1.5,r,1.5,18);v(x,.3,'#ffffff');x.fillRect(c,r,w,1.2);c+=w}v(x,.75,'#727272');x.fillRect(0,r+16.5,128,1.5)}
+    for(let i=0;i<220;i++){v(x,.12,Math.random()<.5?'#555':'#fff');x.fillRect(Math.random()*128,Math.random()*128,2,2)}x.globalAlpha=1})};
+ return TEXP}
+function txOver(col){if(!TXW||typeof col!=='string')return;const c=col.toLowerCase();let k=c===TXW.w?TXW.wk:c===TXW.r||c===TXW.r2?'roof':c===TXW.s?'stone':null;if(!k)return;
+ const P=texPats()[k],a=g.globalAlpha;g.save();g.globalCompositeOperation='multiply';g.globalAlpha=a*.9;g.fillStyle=P;g.fill();g.restore()}
+const hexN=c=>{g.fillStyle=c;return g.fillStyle};
+const luma=h=>{const n=parseInt(h.slice(1),16);return((n>>16)*.3+((n>>8)&255)*.59+(n&255)*.11)};
+function ink(c,sz){if(TXW){g.strokeStyle=tint(c,-.5);g.lineWidth=.5;const a=g.globalAlpha;g.globalAlpha=a*.3;g.stroke();g.globalAlpha=a;return}g.strokeStyle=tint(c,-.62);g.lineWidth=sz>6?.8:.55;g.globalAlpha=.85;g.stroke();g.globalAlpha=1}
 function ell(x,y,rx,ry,col){g.beginPath();g.ellipse(x,y,rx,ry,0,0,7);const sz=Math.min(rx,ry);
  if(shadeOk(col,sz)){const gr=g.createRadialGradient(x-rx*.35,y-ry*.45,0,x,y,Math.max(rx,ry)*1.1);gr.addColorStop(0,tint(col,.28));gr.addColorStop(.55,col);gr.addColorStop(1,tint(col,-.3));g.fillStyle=gr;g.fill();ink(col,sz)}
  else{g.fillStyle=col;g.fill()}}
@@ -1381,17 +1404,25 @@ function circ(x,y,r,col){g.beginPath();g.arc(x,y,r,0,7);
  else{g.fillStyle=col;g.fill()}}
 function poly(col,...p){g.beginPath();g.moveTo(p[0],p[1]);let x0=p[0],x1=p[0],y0=p[1],y1=p[1];for(let i=2;i<p.length;i+=2){g.lineTo(p[i],p[i+1]);if(p[i]<x0)x0=p[i];if(p[i]>x1)x1=p[i];if(p[i+1]<y0)y0=p[i+1];if(p[i+1]>y1)y1=p[i+1]}g.closePath();
  const sz=Math.min(x1-x0,y1-y0);
- if(shadeOk(col,sz)){const gr=g.createLinearGradient(x0,y0,x0+(x1-x0)*.35,y1);gr.addColorStop(0,tint(col,.22));gr.addColorStop(.5,col);gr.addColorStop(1,tint(col,-.28));g.fillStyle=gr;g.fill();ink(col,sz)}
- else{g.fillStyle=col;g.fill()}}
+ if(shadeOk(col,sz)){const gr=g.createLinearGradient(x0,y0,x0+(x1-x0)*.35,y1);gr.addColorStop(0,tint(col,.22));gr.addColorStop(.5,col);gr.addColorStop(1,tint(col,-.28));g.fillStyle=gr;g.fill();ink(col,sz);txOver(col)}
+ else{g.fillStyle=col;g.fill();txOver(col)}}
 /* rectangles drawn by models get the same treatment (bars and UI keep plain fills) */
 function fr(x,y,w,h){const col=g.fillStyle,sz=Math.min(Math.abs(w),Math.abs(h));
  if(shadeOk(col,sz)&&sz>=2.5){const gr=g.createLinearGradient(x,y,x+w*.3,y+h);gr.addColorStop(0,tint(col,.2));gr.addColorStop(.5,col);gr.addColorStop(1,tint(col,-.26));g.fillStyle=gr;g.fillRect(x,y,w,h);
-  g.beginPath();g.rect(x,y,w,h);ink(col,sz);g.fillStyle=col}else g.fillRect(x,y,w,h)}
+  g.beginPath();g.rect(x,y,w,h);ink(col,sz);txOver(col);g.fillStyle=col}else{g.fillRect(x,y,w,h);if(TXW){g.beginPath();g.rect(x,y,w,h);txOver(col)}}}
 function hpBar(x,y,w,f,col){g.fillStyle='#000a';g.fillRect(x-w/2-1,y-1,w+2,5);g.fillStyle=col||(f>.5?'#8fd06a':f>.25?'#e8b94a':'#e0553e');g.fillRect(x-w/2,y,w*clamp(f,0,1),3)}
-function house(x,y,w,h,wall,roof,rh){g.fillStyle=wall;fr(x-w/2,y-h,w,h);g.fillStyle='#0000001f';fr(x,y-h,w/2,h);poly(roof,x-w/2-4,y-h+2,x,y-h-rh,x+w/2+4,y-h+2);poly('#00000026',x,y-h-rh,x+w/2+4,y-h+2,x,y-h+2);if(!STYLE)return;
+function house(x,y,w,h,wall,roof,rh){g.fillStyle=wall;fr(x-w/2,y-h,w,h);g.fillStyle='#0000001f';fr(x,y-h,w/2,h);poly(roof,x-w/2-4,y-h+2,x,y-h-rh,x+w/2+4,y-h+2);poly('#00000026',x,y-h-rh,x+w/2+4,y-h+2,x,y-h+2);if(!STYLE||TXW)return;
  /* detail: stone or plank courses on the wall, shingle rows on the roof */
  g.save();g.beginPath();g.rect(x-w/2,y-h,w,h);g.clip();g.strokeStyle='#00000022';g.lineWidth=.6;for(let yy=y-h+4;yy<y;yy+=4){g.beginPath();g.moveTo(x-w/2,yy);g.lineTo(x+w/2,yy);g.stroke();const o=((yy/4)|0)%2?3:0;for(let xx=x-w/2+o;xx<x+w/2;xx+=7){g.beginPath();g.moveTo(xx,yy-4);g.lineTo(xx,yy);g.stroke()}}g.restore();
  if(rh>4){g.save();g.beginPath();g.moveTo(x-w/2-4,y-h+2);g.lineTo(x,y-h-rh);g.lineTo(x+w/2+4,y-h+2);g.closePath();g.clip();g.strokeStyle='#00000030';g.lineWidth=.7;for(let k=1;k<6;k++){const yy=y-h+2-rh*k/6;g.beginPath();g.moveTo(x-w/2-4,yy);g.lineTo(x+w/2+4,yy);g.stroke()}g.strokeStyle='#ffffff18';for(let k=1;k<6;k++){const yy=y-h+2.8-rh*k/6;g.beginPath();g.moveTo(x-w/2-4,yy);g.lineTo(x+w/2+4,yy);g.stroke()}g.restore()}}
+const HOUSE_WALLS=['#9a5038','#a87a50','#8c6844','#b0623e','#9e7c56'],HOUSE_ROOFS=['#8a6a48','#7a5a3c','#94704a','#6e5640','#83603e'];
+/* small yard props by a house, picked by its id: a fence run, crates and a sack, a hay bale, a barrel, or a little corn patch */
+function yardProp(x,y,id){const k=id%6,wd='#7a5434',dk='#5a3c24';
+ if(k===0){for(const px of [-20,-14,-8])line(dk,1.2,x+px,y+6,x+px,y-1);line(wd,1,x-21,y+1,x-7,y+1);line(wd,1,x-21,y+4,x-7,y+4)}
+ else if(k===1){g.fillStyle='#9a7046';fr(x+12,y-4,6,6);line('#6a4a2a',.5,x+12,y-1,x+18,y-1);line('#6a4a2a',.5,x+15,y-4,x+15,y+2);ell(x+20,y+1,2.4,2.8,'#d8c8a0')}
+ else if(k===2){g.fillStyle='#d8b860';fr(x-20,y-2,8,5);line('#a88a3a',.5,x-20,y,x-12,y);line('#a88a3a',.5,x-16,y-2,x-16,y+3)}
+ else if(k===3){ell(x+15,y-1,3,4,'#7a5434');line('#3a3a3a',.6,x+12,y-2.5,x+18,y-2.5);line('#3a3a3a',.6,x+12,y+.5,x+18,y+.5)}
+ else if(k===4){for(let i=0;i<5;i++){const cx=x-22+i*3.2+(i%2),cy=y+4-(i%2)*2;line('#6a8a3a',.9,cx,cy,cx,cy-8);line('#8aa84a',.7,cx,cy-4,cx-2.4,cy-6.5);line('#8aa84a',.7,cx,cy-6,cx+2.4,cy-8.5);circ(cx,cy-8.5,.6,'#d8c060')}}}
 function banner(x,y,col){g.strokeStyle='#3a2a1a';g.lineWidth=2;g.beginPath();g.moveTo(x,y);g.lineTo(x,y-22);g.stroke();const w=Math.sin(S.t*4+x)*2;poly(col,x,y-22,x+12,y-19+w,x,y-14)}
 /* buildings change as they are upgraded */
 function drawTierDeco(b){const {x,y}=b,tm=S.t,n=b.type==='keep'?S.keepTier:b.T.shop?S.tier[b.type]:b.type==='tower'?(b.armed?2:1):1;if(n<2)return;const gold='#e8b94a';
@@ -1463,7 +1494,7 @@ function drawFaithDeco(b){const {x,y,r}=b,tm=S.t,fa=S.faith,id=b.id,T=b.type,BG=
   case'spire':{const cy=y-112;g.globalAlpha=.5+.3*Math.sin(tm*4);for(let i=0;i<5;i++){const a=i*1.256+tm;line('#b070ff',1,x,cy,x+Math.cos(a)*10,cy+Math.sin(a)*10)}g.globalAlpha=1;fEye(x,cy,4,tm,id);fTent(x-12,y+2,30,1,tm,id,2.6);break}
   case'tower':fEye(x,y-64,6,tm,id);fTent(x+9,y+2,40,-1,tm,id,3);break;
   default:fEye(x,y-r*1.9,5,tm,id);fTent(x-r*1.1,y+2,r*1.4,1,tm,id,3)}}
-function drawBld(b){const r0=b.r;g.save();g.translate(b.x,b.y);g.scale(BSC,BSC);g.translate(-b.x,-b.y);b.r=r0/BSC;try{drawBld0(b)}finally{b.r=r0;g.restore()}}
+function drawBld(b){const r0=b.r,t=fsT(b),wl=b.type==='house'?(b.wallC||(b.wallC=pick(HOUSE_WALLS))):t.wall;TXW=STYLE?{w:hexN(wl),r:hexN(t.roof),r2:b.roofC?hexN(b.roofC):b.roofF?hexN(b.roofF):null,s:'#8a8378',wk:luma(hexN(wl))>165?'stone':'wall'}:null;g.save();g.translate(b.x,b.y);g.scale(BSC,BSC);g.translate(-b.x,-b.y);b.r=r0/BSC;try{drawBld0(b)}finally{b.r=r0;g.restore();TXW=null}}
 function drawBld0(b){const {x,y,r}=b,t=fsT(b),tm=S.t;{const gr=g.createRadialGradient(x+r*.45,y+r*.12,r*.2,x+r*.45,y+r*.12,r*1.45);gr.addColorStop(0,'#0a0804aa');gr.addColorStop(.55,'#0a080455');gr.addColorStop(1,'#0a080400');g.save();g.translate(x+r*.45,y+r*.12);g.scale(1,.42);g.translate(-(x+r*.45),-(y+r*.12));g.fillStyle=gr;g.beginPath();g.arc(x+r*.45,y+r*.12,r*1.45,0,7);g.fill();g.restore()}ell(x+2,y+2,r*.95,r*.34,'#00000038');
  if(!b.done)g.globalAlpha=.45+.5*b.prog;
  const wall=b.flash>0?'#fff':t.wall;
@@ -1548,7 +1579,15 @@ function drawBld0(b){const {x,y,r}=b,t=fsT(b),tm=S.t;{const gr=g.createRadialGra
  case'market':house(x,y,44,22,wall,t.roof,16);for(let i=0;i<5;i++){g.fillStyle=i%2?'#f3e4c6':'#c2402c';fr(x-26+i*10.4,y-6,10.4,6)}g.fillStyle='#e8b94a';fr(x-14,y-3,6,4);g.fillStyle='#8fd06a';fr(x+6,y-3,6,4);break;
  case'smithy':house(x,y,40,24,wall,t.roof,14);g.fillStyle='#5a504a';fr(x+10,y-46,8,18);g.fillStyle=`rgba(255,${140+Math.sin(tm*7)*40|0},40,.9)`;fr(x-6,y-12,12,12);
   if(b.done)for(let i=0;i<3;i++){const p=(tm*.6+i/3)%1;g.globalAlpha=.4*(1-p);circ(x+14+p*10,y-50-p*30,4+p*6,'#cfc8c0')}g.globalAlpha=1;break;
- case'house':house(x,y,22,14,wall,S.faith?FSTY[S.faith].hr[b.id%4]:b.roofC||(b.roofC=pick(['#8a5a3a','#9a4b32','#6f5a45','#7c6a3c'])),11);g.fillStyle='#4a3222';fr(x-3,y-7,6,7);g.fillStyle='#ffd98a';fr(x+4,y-11,3,3);break;
+ case'house':{ /* timber cottage: board walls, plank roof with a ridge beam, corner posts, framed window and plank door, and a yard prop */
+  const hw=b.flash>0?'#fff':b.wallC||(b.wallC=pick(HOUSE_WALLS)),rc=S.faith?(b.roofF=FSTY[S.faith].hr[b.id%4]):b.roofC||(b.roofC=pick(HOUSE_ROOFS));
+  if(S.faith&&TXW)TXW.r2=hexN(rc);
+  house(x,y,22,14,hw,rc,11);
+  g.fillStyle='#5a3e26';fr(x-11.5,y-14,2,14);fr(x+9.5,y-14,2,14);
+  g.fillStyle='#4a3222';fr(x-3,y-7.5,6,7.5);line('#2e1f14',.5,x-1,y-7.5,x-1,y);line('#2e1f14',.5,x+1,y-7.5,x+1,y);circ(x+1.8,y-3.6,.5,'#c8a040');
+  g.fillStyle='#5a3e26';fr(x+3.2,y-11.8,4.6,4.6);g.fillStyle='#ffd98a';fr(x+3.9,y-11.1,3.2,3.2);line('#5a3e26',.5,x+5.5,y-11.1,x+5.5,y-7.9);line('#5a3e26',.5,x+3.9,y-9.5,x+7.1,y-9.5);
+  if(b.id%5===0){g.fillStyle='#8a8378';fr(x-9.5,y-24.5,3.6,7.5);g.fillStyle='#6a645a';fr(x-10,y-25.5,4.6,1.4)}
+  if(b.done)yardProp(x,y,b.id);break}
  default:house(x,y,r*1.5,r*.85,wall,t.roof,r*.75);g.fillStyle='#3a2a1a';fr(x-5,y-12,10,12);banner(x+r*.55,y-r*.85,t.roof);
 }
  g.globalAlpha=1;if(b.burnT>0&&b.done){for(let i=0;i<4;i++){const fx=x-r*.6+i*r*.4,fl=Math.sin(tm*12+i*2+b.id)*2;g.globalAlpha=.85;poly('#ff6a1a',fx-3,y-r*.3,fx,y-r*.9-6-fl,fx+3,y-r*.3);poly('#ffd27a',fx-1.5,y-r*.3,fx,y-r*.7-3-fl,fx+1.5,y-r*.3)}g.globalAlpha=1}if(b.done)drawTierDeco(b);if(b.done&&S.faith&&!b.T.rel)drawFaithDeco(b);

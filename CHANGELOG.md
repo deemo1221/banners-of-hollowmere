@@ -2,6 +2,12 @@
 
 All notable changes to Banners of Hollowmere, newest first. Each entry matches a published build.
 
+## 0.76 — Timber and stone look
+- Buildings now have material textures, in the style of pre-rendered isometric farm and western art (original, nothing copied): wooden boards with gaps, grain, butt joints and knots on walls; plank roofs; dressed stone on light-walled buildings such as the Keep, towers and the Friary. The textures keep each building's own colours and shading, and the dark cartoon outlines on buildings are much fainter.
+- Houses are now timber cottages: board walls in reds and weathered browns, plank roofs, dark corner posts, a framed window, a plank door, and a stone chimney on some.
+- Houses get yard props by turn: a short fence run, crates and a sack, a hay bale, a barrel, or a little corn patch.
+- Draw time is unchanged.
+
 ## 0.75 — No roads, free house placement
 - Removed streets and roads. Nothing is painted on the ground for the town any more.
 - Houses are no longer tied to streets or a lot grid. Each new house goes up in open ground right beside any finished building (houses included), as long as it doesn't overlap a building, crowd a lair, sit in unexplored land or touch the map edge. The town grows as a loose sprawl around the Keep.
