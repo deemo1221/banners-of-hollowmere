@@ -20,10 +20,19 @@ created: 2026-12-08
 
 ## Decisions Log
 - [Entry] Start at Level 1 (Capabilities). Rationale: a new cross-cutting feature touching camera, input, ground, buildings, units and minimap.
+- [Level 1] Capabilities approved by the user (2026-12-08): five capabilities covering view and input, buildings, ground and shadows, units and depth, and props.
 - [Level 1] Chose a true isometric projection with the map rotated 45° into a diamond, because only that gives two-faced buildings and diamond ground like the reference (the user picked it on 2026-12-08). Rejected: an isometric look on the unrotated map, which is smaller but less faithful.
 
 ## Constraints (from decisions)
 - The projection is true 2:1 isometric with the world rotated 45°. Mouse picking, camera clamping, fog and minimap must all convert between screen and world space.
 
+## Design: Level 1 -- Capabilities
+1. Players see the world in a 2:1 isometric view and can still click, drag, zoom and use the minimap normally.
+2. Buildings appear as isometric blocks with two lit wall faces and sloped roofs, in textured wood and stone.
+3. The ground is sandy, textured isometric terrain, and every object casts a soft shadow in the same direction.
+4. Heroes, monsters, guards and peasants stand upright and are layered correctly in isometric depth.
+5. Towns show isometric farm props: fences, crop plots, crates, barrels and hay.
+
 ## Open questions
-- Level 1 capability list is awaiting the user's confirmation.
+- (Level 2) Buildings: model all 21 building types as iso boxes, or a generic iso box per type plus the existing ornaments?
+- (Level 2) Minimap: rotate it to the diamond view or keep it world-aligned?
