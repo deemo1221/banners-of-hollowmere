@@ -2,6 +2,10 @@
 
 All notable changes to Banners of Hollowmere, newest first. Each entry matches a published build.
 
+## 0.61 — Gravel roads, bigger buildings
+- Town roads are now gravel: dark edging, a grey bed and hundreds of small mixed-grey stones.
+- Every building is 30% bigger, both in looks and in the space it takes up. House lots grew to 72 × 62 px to match.
+
 ## 0.60 — Tidier town growth
 - (0.60b) Houses spaced further apart: lots widened from 44 × 38 to 62 × 54 px.
 - New houses no longer scatter around random buildings. They fill a loose street grid around the Keep (lots 62 × 54 px, every other row offset), from the centre outward, and prefer lots next to existing houses, so the town grows in tidy blocks and rows. Together with the new roads, towns now look like streets of houses around the Keep.
