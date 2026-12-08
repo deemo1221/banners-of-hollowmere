@@ -2,6 +2,10 @@
 
 All notable changes to Banners of Hollowmere, newest first. Each entry matches a published build.
 
+## 0.36 — Heroes judge when to drink
+- Heroes size up a fight before drinking a tonic. They estimate how long they would survive against every monster on them and how long the fight will take, and only drink when they expect to lose the race (or drop below 15% health). Wise heroes judge well; foolish ones misjudge, and greedy heroes hold out longer. They pick the cheaper tonic when it's enough and say what they're thinking.
+- Haste Potions and Giant's Brew are saved for long, hard fights.
+
 ## 0.35 — Gnarling morale, slower evolution
 - Monsters now need 20 seconds out of combat to evolve (was 3). Taking damage resets the timer.
 - Gnarling warbands size up your town first. A warband only marches if its strength is at least 70% of your heroes and guards combined; otherwise its scouts wait and check again later.

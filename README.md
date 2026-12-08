@@ -223,11 +223,11 @@ The hero picks the single most valuable thing it can afford from researched item
 
 | Item | When it is used |
 |---|---|
-| Healing Tonic / Greater Tonic | Health below 35% (Greater first) |
+| Healing Tonic / Greater Tonic | Sizes up the fight every half second: adds up the damage per second from every monster on it to guess how long it would last, and compares that with how long it needs to kill its foe. Drinks when it is missing over 35% health, expects to fall within 3 to 5 seconds and can't win first; or below 15% health no matter what. Wise heroes (WIS, then INT) judge accurately; foolish ones misread the fight by up to ±40% and drink too early or too late. Greedy heroes wait longer. Picks the cheaper tonic when it covers the gap, the Greater Tonic against 3+ foes or near death. |
 | Trail Rations | Out of combat and below 70% health |
 | Throwing Knives / Fire Flask | In a fight, about 60% chance per second when the foe is in reach |
-| Giant's Brew | Against a lair or a foe with threat above 70% of the hero's power |
-| Haste Potion | In a fight and below 60% health |
+| Giant's Brew | Against a lair or a foe with threat above 70% of the hero's power, when the fight will last more than 5 seconds |
+| Haste Potion | When it expects the fight to take more than 6 seconds and thinks it could fall before then |
 | Bravery Draught | Instead of fleeing |
 | Elixir of Life | On death: revives once at 50% health |
 

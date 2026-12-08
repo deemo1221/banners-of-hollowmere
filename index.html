@@ -469,14 +469,29 @@ function equip(h,id){const it=IT[id];if(it.slot==='ring'){if(h.eq.rings.length>=
  h.sk=h.sk.filter(k=>!k.ring);for(const r of h.eq.rings)if(IT[r].a)h.sk.push({n:IT[r].n,d:{a:IT[r].a},cd:2,ring:true});aggr(h);refresh(h);if(S.sel===h)infoKey=''}
 function buy(h,b,id){const it=IT[id],c=price(h,it.cost);if(b.dead||h.gold<c||!S.res.has(id))return;h.gold-=c;const cut=Math.round(c*SHOP_CUT);b.coffer=(b.coffer||0)+cut;b.sales=(b.sales||0)+cut;equip(h,id);sfxAt('coin',h.x,h.y);
  floatT(b.x,b.y-b.r-6,'+'+cut+' tax','#ffe28a');say(h,pick([`A fine ${it.n}!`,`Bought a ${it.n}.`,`Worth every coin.`]))}
+/* Heroes size up a fight before reaching for a potion. They estimate how long they would last (incoming damage per second
+   from every monster on them) and how long the fight will take (their damage against the foe's health). Wise heroes judge
+   this well; foolish ones misread it (random error) and drink too early or too late. Greedy heroes hold out longer. */
+function judge(h){const f=h.foe;let inc=0,n=0;for(const m of S.mon)if(!m.dead&&m.foe===h&&dist(m,h)<m.rng+m.r+h.r+40){inc+=atkOf(m)/m.cdMax*(1-(resist(h).ar||0));n++}
+ const out=atkOf(h)/h.cdMax,wit=clamp(.5+bon(h,'wis')*.06+bon(h,'int')*.03,.2,1),err=1+R(-1,1)*(1-wit)*.8;
+ const ttd=inc>0?h.hp/inc*err:1e9,ttk=f&&!f.dead?f.hp/Math.max(1,out):0;return {inc,n,ttd,ttk,wit}}
 function useItems(h,dt){const b=h.bag,f=h.foe;
- if(h.hp<h.maxhp*.35){const id=b.gtonic?'gtonic':b.tonic?'tonic':null;if(id){b[id]--;h.hp=Math.min(h.maxhp,h.hp+h.maxhp*IT[id].v);floatT(h.x,h.y-24,IT[id].n,'#8fd06a')}}
+ h.potT=(h.potT||0)-dt;
+ if((b.tonic||b.gtonic)&&h.potT<=0){h.potT=.5;const J=judge(h),miss=1-h.hp/h.maxhp,thrift=clamp((h.C.greed||1)-1,0,.5);
+  // lose the race? drink when the hero thinks it will fall within a few seconds and can't finish the foe first
+  const losing=J.inc>0&&miss>.35&&J.ttd<(3+2*J.wit)*(1-thrift)&&J.ttk>J.ttd*.7, desperate=h.hp<h.maxhp*.15, idleLow=!f&&J.inc===0&&h.hp<h.maxhp*.2&&!b.ration;
+  if(losing||desperate||idleLow){
+   // pick the cheapest potion that covers the gap; big trouble (several foes or near death) calls for the Greater Tonic
+   const big=J.n>=3||J.ttd<2||miss>.75;const id=b.tonic&&!(big&&b.gtonic)&&(miss<=IT.tonic.v+.1||!b.gtonic)?'tonic':b.gtonic?'gtonic':'tonic';
+   b[id]--;h.hp=Math.min(h.maxhp,h.hp+h.maxhp*IT[id].v);floatT(h.x,h.y-24,IT[id].n,'#8fd06a');sfxAt('chime',h.x,h.y);
+   say(h,desperate?pick(['Drink, drink, drink!','Too close!']):J.n>=3?pick(['Too many of them. Bottoms up.','I need this to hold them off.']):pick(['This one hits hard. Time for a tonic.',"I won't outlast it without this."]));h.potT=2}
+  else if(J.inc>0&&miss>.6&&J.ttk<J.ttd*.5&&Math.random()<dt*.3)say(h,pick(['I can finish this without a potion.','Almost got it, save the tonic.']))}
  if(!f&&b.ration&&h.hp<h.maxhp*.7){b.ration--;h.hp=Math.min(h.maxhp,h.hp+h.maxhp*.25);floatT(h.x,h.y-24,'Rations','#8fd06a')}
  if(f&&reach(h,f,30)&&Math.random()<dt*.6){
   if(b.knives&&f.kind!=='bld'){b.knives--;hit(f,atkOf(h)*3,h);floatT(h.x,h.y-30,'Throwing Knives','#9fd4ff')}
   else if(b.flask){b.flask--;for(const o of [...S.mon,...S.lairs])if(!o.dead&&dist(o,f)<60+(o.r||0))hit(o,atkOf(h)*2,h);S.fx.push({k:'ring',x:f.x,y:f.y,r:60,t:.5,c:'#ff8a3a'});floatT(h.x,h.y-30,'Fire Flask','#ff8a3a')}
-  if(b.brew&&!(h.buffT>0)&&(f.kind==='lair'||f.thr>power(h)*.7)){b.brew--;h.buffT=15;h.buffAtk=.5;floatT(h.x,h.y-36,"Giant's Brew",'#ffe28a')}
-  if(b.haste&&!(h.hasteT>0)&&h.hp<h.maxhp*.6){b.haste--;h.hasteT=15;floatT(h.x,h.y-36,'Haste!','#9fd4ff')}}}
+  if(b.brew&&!(h.buffT>0)&&(f.kind==='lair'||f.thr>power(h)*.7)&&judge(h).ttk>5){b.brew--;h.buffT=15;h.buffAtk=.5;floatT(h.x,h.y-36,"Giant's Brew",'#ffe28a')}
+  if(b.haste&&!(h.hasteT>0)){const J=judge(h);if(J.ttk>6&&J.ttd<J.ttk*1.5){b.haste--;h.hasteT=15;floatT(h.x,h.y-36,'Haste!','#9fd4ff');say(h,'This will take too long. Haste!')}}}}
 function research(id){const it=IT[id];if(S.res.has(id))return;if(S.tier[it.sh]<it.tier){toast(`Upgrade the ${BT[it.sh].n} to tier ${it.tier} first.`);return}if(S.gold<it.res){toast('Not enough gold to research that.');return}
  if(S.rsch[it.sh]){toast(`The ${BT[it.sh].n} is already researching something.`);return}S.gold-=it.res;S.rsch[it.sh]={id,t:0,d:RES_TIME(it)};logMsg(`Research begins on the <b>${it.n}</b>.`);infoKey=''}
 const RES_TIME=it=>15+15*it.tier;
