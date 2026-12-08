@@ -136,7 +136,9 @@ Peasants and town guards are free, never touch gold, and respawn on a timer (gua
 | 3 | 4 | 4 | Shrine of Renewal, your faith's third temple; tier 3 shop upgrades |
 
 - **Peasants** pick the nearest job with the fewest workers: construction and upgrades first, then repairs (badly damaged buildings first). Repair rate is 14 + 8 × Keep tier health per second per peasant. They ignore monsters and keep working.
-- **Keep guards** have 80 + 30 × (tier − 1) health, patrol 70–220 px around the Keep, and fight monsters within 480 px of it. They hit for 6 × (1 + 0.2 × (tier − 1)) and have 20% + 5% per tier armor. They are meant to buy time, not to win fights.
+- **Keep guards** have 80 + 30 × (tier − 1) health. Their ground is the town: anywhere within 110 px of a house or the Keep. They engage visible monsters inside that ground (spotted within 300 px of the guard) and give up the chase once the monster is more than 170 px from every house and the Keep, so they cover the whole town as it grows but never run far out.
+- **Patrols.** When not fighting, Keep guards patrol. The town is split into one slice per guard by direction from the Keep, and each guard walks house to house through its slice and back again, pausing 1.5–4 s at each to look around. About one stop in eight is a check-in at the Keep instead.
+- Keep guards hit for 6 × (1 + 0.2 × (tier − 1)) and have 20% + 5% per tier armor. They are meant to buy time, not to win fights.
 
 ## Heroes
 

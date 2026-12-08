@@ -2,6 +2,11 @@
 
 All notable changes to Banners of Hollowmere, newest first. Each entry matches a published build.
 
+## 0.74 — Town guard patrols
+- Keep guards now guard the town instead of a circle around the Keep. Their ground is anywhere within 110 px of a house or the Keep. They only take on monsters inside it and give up once a monster is more than 170 px from every house, instead of chasing anything up to 520 px from the Keep.
+- Idle Keep guards patrol the streets. Each guard takes its own slice of the town and walks house to house through it and back, pausing to look around, with an occasional check-in at the Keep. Watchtower guards are unchanged.
+- In 5-minute test games on all four maps (22 houses, 8 heroes), the furthest a Keep guard strayed from the nearest house dropped from as much as 331 px to at most 145 px, and guards no longer fought anything more than 200 px outside town (before, that happened in 5 of 8 games), and every house was visited on patrol.
+
 ## 0.73 — Monster leash
 - Monsters no longer chase forever. Each one has a leash measured from where its chase began. Past it, the monster gives up, walks back, and ignores that foe for 4 to 7 seconds.
 - Base leash by kind: web 200, ambush 220, stalker 260, troll 300, wisp 340, kite 380, swarm 420, pack 480, arson 520, relentless 750 px. Each monster rolls its own at 65% to 135% of its kind's base. Raiders, hunters and haunting spirits are exempt.
