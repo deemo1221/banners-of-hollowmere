@@ -2,6 +2,9 @@
 
 All notable changes to Banners of Hollowmere, newest first. Each entry matches a published build.
 
+## 0.58b
+- The hero panel shows each class's signature ability again (name and description), above the subclass description.
+
 ## 0.58 — Tax in lumps, no Keep tax, sales go to the market
 - Houses now pay tax in lumps every 30 seconds ("+N tax due") instead of a trickle every second. Houses are spread across the cycle, so payments arrive at different times.
 - The Crown Keep no longer raises its own tax; it is only where collectors bank gold.
@@ -12,7 +15,7 @@ All notable changes to Banners of Hollowmere, newest first. Each entry matches a
 - Removed the Tax rate and Houses counters from the top bar. It now shows Treasury, Heroes, Lairs left and Day.
 
 ## 0.56 — Leaner hero panel
-- Removed the Earned gold line from heroes, and trimmed extra text from the hero panel: no more "At level 10 this hero will evolve" note, signature blurb, "next skill at level" line, main-ability footnote, Marketplace hint or duplicate kill count. Subclass heroes still show their one-line subclass description.
+- Removed the Earned gold line from heroes, and trimmed extra text from the hero panel: no more "At level 10 this hero will evolve" note, "next skill at level" line, main-ability footnote, Marketplace hint or duplicate kill count. Subclass heroes still show their one-line subclass description.
 - The log takes a little less room so the hero panel has more space. The minimap keeps its original full-width size.
 
 ## 0.55 — Fits on one screen
