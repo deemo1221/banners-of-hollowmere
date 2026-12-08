@@ -347,11 +347,11 @@ Heroes buy from their own purses, using gold they earn from kills, bounties and 
 
 ## Monsters
 
-Each family has its own AI, armor profile, skills and look. Monsters **level up by fighting** (up to level 8): each level adds 15% health and 12% damage. Some **evolve** into a stronger form once they reach a set level, but only after being out of combat for 3 seconds, so kill veterans quickly. Monster health and damage also scale with game time (×(1 + minutes ÷ 20)).
+Each family has its own AI, armor profile, skills and look. Monsters **level up by fighting** (up to level 8): each level adds 15% health and 12% damage. Some **evolve** into a stronger form once they reach a set level, but only after 20 seconds out of combat (no target and no damage taken), so keep pressure on veterans. Monster health and damage also scale with game time (×(1 + minutes ÷ 20)).
 
 | Family | AI | Behaviour |
 |---|---|---|
-| Gnarlings | Pack | Regroup when alone. A nearby Warchief gives +25% damage; Hexers heal allies. The warren gathers until a Warchief rises, then sends a **warband** at your town. |
+| Gnarlings | Pack | Regroup when alone. A nearby Warchief gives +25% damage; Hexers heal allies. The warren gathers until a Warchief rises, then sends a **warband** at your town, but only if the band's strength (health × damage per second) is at least 70% of your heroes and guards combined; otherwise its scouts wait. A marching warband routs back home if its Warchief dies, it loses half its warriors, or defenders near it are twice its strength. |
 | Bog Hulks | Ambush | Lurk near the mire, hit hard, regenerate, and sink back to heal when badly hurt. A hungry hulk sometimes leaves to smash the nearest house. |
 | Ash Wraiths | Kite | Strike from range, back away from attackers, hunt the weakest hero, hard to hit. During **ash storms** every wraith hunts your heroes. |
 | Sewer vermin | Swarm | Swarm in numbers and scatter when friends fall; a Rat King rallies them (+25% damage). Grates build up rats, then they burst out toward houses. |

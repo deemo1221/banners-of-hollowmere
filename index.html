@@ -226,9 +226,9 @@ function gtownGrow(l,dt){if(l.size>=5)return;l.growT=(l.growT??R(150,200))-dt*di
 function spawnMon(l){const t=MT[wpick(l.m||l.T.m)],mult=(1+S.t/1200)*(l.type==='grave'||l.type==='hgrave'?GRAVE_MULT:1);const a=R(0,6.283);
  const m={id:S.id++,kind:'mon',born:S.t,T:t,x:l.x+Math.cos(a)*(l.r+8),y:l.y+Math.sin(a)*(l.r+8),r:t.r,lvl:1,xp:0,maxhp:1,hp:1,mult,thr:t.thr,rng:t.rng,cdMax:t.cd,cd:0,home:l,raid:false,foe:null,goal:null,think:0,walk:0,face:1,flash:0,calm:0,flee:0,healT:2,town:!!l.T.town,sk:[]};learn(m,0);monStats(m);m.hp=m.maxhp;S.mon.push(m);return m}
 function monStats(m){if(!m.P)aggr(m);const t=m.T,k=1+.15*(m.lvl-1),P=m.P;m.maxhp=t.hp*m.mult*k*P.hp;m.r=t.r;m.rng=t.rng+P.rng;m.cdMax=t.cd*P.cd;m.spd=t.spd*P.spd;m.thr=t.thr*k*(1+(m.mult-1)*.5)}
-const MXP=m=>30*m.lvl,GRAVE_MULT=.6;
+const MXP=m=>30*m.lvl,GRAVE_MULT=.6,EVO_CALM=20;
 function monXp(m,n){if(m.dead||m.lvl>=8)return;m.xp+=n;while(m.xp>=MXP(m)){m.xp-=MXP(m);m.lvl++;const f=m.hp/m.maxhp;const ti=MTIER.indexOf(m.lvl);if(ti>0)learn(m,ti);monStats(m);m.hp=Math.min(m.maxhp,m.maxhp*f+m.maxhp*.25);if(seen(m.x,m.y))floatT(m.x,m.y-m.r-18,'Lv '+m.lvl,'#ff9a7a')}}
-/* evolve only when calm (out of combat for 3 seconds) */
+/* evolve only when calm (out of combat for 20 seconds: no foe and no damage taken) */
 function monEvolve(m){const nt=MT[m.T.evo],old=m.T.n,f=m.hp/m.maxhp;m.T=nt;monStats(m);m.hp=m.maxhp*Math.max(f,.6);m.flash=.4;S.fx.push({k:'puff',x:m.x,y:m.y,t:.8,r:m.r*2});
  if(seen(m.x,m.y)){logMsg(`${/^[AEIOU]/.test(old)?'An':'A'} ${old} has evolved into ${/^[AEIOU]/.test(nt.n)?'an':'a'} <b>${nt.n}</b>!`);if(nt.aura||nt.n.includes('Titan')||nt.n.includes('Revenant')){toast(`A ${nt.n} has emerged!`);sfx('roar')}}if(S.sel===m)infoKey=''}
 function mkHero(cls,home){const C=HC[cls];const rolls=STATS.map(roll4d6).sort((a,b)=>b-a),ord=[...C.order];for(let i=1;i<ord.length;i++)if(Math.random()<.2)[ord[i-1],ord[i]]=[ord[i],ord[i-1]];if(ord[0]!==C.order[0]&&Math.random()<.7)[ord[0],ord[1]]=[ord[1],ord[0]];const st={};ord.forEach((k,i)=>st[k]=rolls[i]);
@@ -346,7 +346,7 @@ function resist(f){if(f.kind==='guard')return{ar:.2+.05*S.keepTier,mr:.05};const
 const pct=v=>Math.round(v*100)+'%';
 function weakTo(f){const r=resist(f);return r.ar-r.mr>.15?'Weak to magic: Hexwrights and Friars do well.':r.mr-r.ar>.15?'Weak to weapons: Sellswords and Pathfinders do well.':'No clear weakness.'}
 function hit(f,dmg,src){if(f.dead||(f.T&&f.T.inv))return;const dg=(f.kind==='mon'&&f.T.dodge||0)+(f.P?f.P.dodge:0);if(dg&&Math.random()<dg){floatT(f.x,f.y-f.r-8,'miss','#cbbbe8');return}if(src&&src.kind==='mon'&&!src.dead)monXp(src,dmg*(f.kind==='bld'?.06:.35));const mg=isMagic(src),rs=resist(f);dmg*=1-(mg?rs.mr:rs.ar);if(f.kind==='hero'&&f.sub&&f.sub.dr)dmg*=1-f.sub.dr;if(f.buffT>0&&f.buffDr)dmg*=1-f.buffDr;if(f.shT>0)dmg*=1-f.shDr;f.hp-=dmg;if(f.kind==='bld'){sfxAt('thud',f.x,f.y);if(src&&src.kind==='mon')sfx('alarm')}else sfxAt(mg?'zap':resist(f).ar>.3?'clang':'hit',f.x,f.y);if(src&&src.P&&src.P.ls&&!src.dead)src.hp=Math.min(src.maxhp,src.hp+dmg*src.P.ls);f.flash=.12;floatT(f.x+R(-4,4),f.y-(f.r||10)-8,Math.round(dmg),f.kind==='hero'||f.kind==='bld'?'#ff8f7a':mg?'#d7b8ff':'#fff');
- if(f.kind==='mon'&&!f.foe&&src&&!src.dead&&src.kind!=='bld')f.foe=src;
+ if(f.kind==='mon'){f.calm=0;if(!f.foe&&src&&!src.dead&&src.kind!=='bld')f.foe=src}
  if(f.kind==='hero'&&!f.foe&&!f.fear&&src&&src.kind==='mon'&&f.st!=='flee'){if(wantsFlee(f,src))startFear(f,src);else f.foe=src}
  if(f.hp<=0)die(f,src)}
 function payB(t,src){for(const b of S.bty.filter(b=>b.target===t)){if(src&&src.kind==='hero'){earn(src,b.reward);floatT(src.x,src.y-28,'+'+b.reward+' bounty','#e8b94a');logMsg(`<b>${esc(src.name)}</b> claimed a ${b.reward} gold bounty.`)}else{S.gold+=b.reward;logMsg(`Bounty of ${b.reward} returned to the treasury.`)}}S.bty=S.bty.filter(b=>b.target!==t)}
@@ -699,7 +699,7 @@ function monThink(m){const ai=m.T.ai,ag=(m.raid||m.town?190:140)*(ai==='ambush'?
 function upMon(m,dt){const T=m.T;m.cd-=dt;m.think-=dt;m.flash-=dt;m.calm=m.foe?0:m.calm+dt;if(tick(m,dt))return;
  if(m.haunt>0)m.haunt-=dt;if(m.foe&&(m.foe.dead||m.foe.inside||dist(m,m.foe)>(m.haunt>0?850:380)))m.foe=null;
  if(T.regen&&!m.foe)m.hp=Math.min(m.maxhp,m.hp+m.maxhp*T.regen*dt*(m.flee>0?3:1));
- if(T.evo&&m.lvl>=T.elv&&!m.foe&&m.calm>3)monEvolve(m);
+ if(T.evo&&m.lvl>=T.elv&&!m.foe&&m.calm>EVO_CALM)monEvolve(m);
  if(T.heal){m.healT-=dt;if(m.healT<=0){m.healT=2.5;let tg=null,lo=.85;for(const o of S.mon){if(o.dead||o.T.fam!==T.fam||dist(o,m)>130)continue;const f=o.hp/o.maxhp;if(f<lo){lo=f;tg=o}}
   if(tg){const amt=Math.round(T.heal*m.mult*(1+.15*(m.lvl-1)));tg.hp=Math.min(tg.maxhp,tg.hp+amt);S.fx.push({k:'heal',x:m.x,y:m.y-10,x2:tg.x,y2:tg.y-6,t:.5,c:'#9fe07a'});monXp(m,2)}}}
  if(m.think<=0){m.think=R(.4,.8);monThink(m)}
@@ -709,17 +709,31 @@ function upMon(m,dt){const T=m.T;m.cd-=dt;m.think-=dt;m.flash-=dt;m.calm=m.foe?0
   fight(m,f,dt,spd);return}
  if(m.goal&&Math.hypot(m.goal.x-m.x,m.goal.y-m.y)>6)step(m,m.goal.x,m.goal.y,spd*(m.raid?1:.55),dt)}
 const diff=()=>1+S.t/420;
+/* fighting strength: health x damage per second. Used by gnarlings to size up your defenders. */
+const pw=e=>e.dead?0:(e.maxhp||e.hp||1)*atkOf(e)/(e.cdMax||1.2);
+const defPow=(x,y,r)=>{let s=0;for(const h of S.her)if(!h.dead&&(r==null||dist(h,{x,y})<r))s+=pw(h);for(const u of S.town)if(u.kind==='guard'&&!u.dead&&(r==null||dist(u,{x,y})<r))s+=pw(u);return s};
+const GN_DARE=.7,GN_ROUT=.5,GN_LOCAL=2;
+function gnRout(l,why){const b=l.band;if(!b)return;for(const m of b.mem)if(!m.dead){m.raid=false;m.band=null;m.foe=null;m.goal=null;m.hunt=null;m.flee=14}
+ l.band=null;l.regroupT=R(70,100);logMsg(`The gnarling warband ${why} and flees back to its warren!`);toast('The gnarling warband is routed!')}
 /* each lair runs its family's own plan: warbands, hunger, ash storms, swarms, risings */
 const MACRO={gnar:'Gathers at its warren until a Warchief rises, then marches on your town as one warband behind the chief.',hulk:'Every so often a hungry hulk leaves the mire to smash the nearest house, then wanders home.',wraith:'During ash storms every wraith hunts your heroes across the map, ignoring buildings.',rat:'Rats pile up under the grate, then boil out all at once toward your houses.',bone:'The graveyard regularly raises a fresh wave of dead that march straight at your buildings.'};
 const famOfLair=l=>MT[l.T.m[0][0]].fam;
 function upLair(l,dt){l.flash-=dt;const T=l.T,mine=S.mon.filter(m=>m.home===l&&!m.dead),home=mine.filter(m=>!m.raid);
  l.spawnT-=dt;if(l.spawnT<=0){l.spawnT=spawnGap(T)/diff()/(l.spMul||1);const cap=l.buried?2+Math.floor(l.buried.length/5):l.cap||T.cap;if(home.length<cap){spawnMon(l);if(Math.random()<.15&&home.length+1<cap)spawnMon(l)}}
- if(l.macroT===undefined)l.macroT=T.town?R(40,60):({warren:R(200,260),mire:R(240,300),cairn:R(260,320)})[l.type];l.macroT-=dt;const where=seen(l.x,l.y)?'the '+T.n:'a hidden lair';
+ if(l.macroT===undefined)l.macroT=T.town?R(40,60):({warren:R(200,260),mire:R(240,300),cairn:R(260,320)})[l.type];l.macroT-=dt;const where=seen(l.x,l.y)?'the '+(l.name||T.n):'a hidden lair';
  switch(l.type){
  case'warren':{gtownGrow(l,dt);let chief=home.find(m=>m.T.aura);
   if(!chief&&home.length>=4&&l.macroT<=0){chief=home.slice().sort((a,b)=>b.lvl-a.lvl)[0];const f=chief.hp/chief.maxhp;chief.T=MT.chief;monStats(chief);chief.hp=chief.maxhp*Math.max(f,.8);l.macroT=R(60,90)/diff();
    logMsg(`A <b>Gnarling Warchief</b> rises at ${where} and starts gathering a warband.`);if(seen(l.x,l.y))toast('A Gnarling Warchief is gathering a warband!')}
-  if(chief&&S.t>300&&home.length>=Math.min(T.cap,5+Math.floor(S.t/500))){for(const m of home){m.raid=true;m.band=chief;m.goal=null}logMsg(`A gnarling warband of ${home.length} marches out of ${where}!`);toast('A gnarling warband marches on Hollowmere!')}
+  if(l.regroupT>0)l.regroupT-=dt;
+  if(l.band){const b=l.band,alive=b.mem.filter(m=>!m.dead);b.chk-=dt;
+   if(b.chief.dead)gnRout(l,'loses its Warchief');
+   else if(alive.length<=Math.ceil(b.n*GN_ROUT))gnRout(l,`loses ${b.n-alive.length} of ${b.n} warriors`);
+   else if(b.chk<=0){b.chk=1;const c=b.chief,war=alive.reduce((s,m)=>s+pw(m),0),def=defPow(c.x,c.y,260);if(def>war*GN_LOCAL)gnRout(l,'sees your defenders massing')}}
+  else if(chief&&S.t>300&&!(l.regroupT>0)&&home.length>=Math.min(T.cap,5+Math.floor(S.t/500))){l.scoutT=(l.scoutT||0)-dt;
+   const war=home.reduce((s,m)=>s+pw(m),0),def=defPow();
+   if(war>=def*GN_DARE){for(const m of home){m.raid=true;m.band=chief;m.goal=null}l.band={chief,mem:home.slice(),n:home.length,chk:1};logMsg(`A gnarling warband of ${home.length} marches out of ${where}!`);toast('A gnarling warband marches on Hollowmere!')}
+   else if(l.scoutT<=0){l.scoutT=R(80,120);logMsg(`Gnarling scouts from ${where} size up your defenders and decide to wait.`)}}
   break}
  case'mire':if(l.macroT<=0){l.macroT=R(130,170)/diff();const h=home.find(m=>!m.hunt),tg=nearest(S.bld,l,1e9,b=>b.type==='house');if(h&&tg){h.hunt=tg;logMsg(`A hungry ${h.T.n} lumbers out of ${where} toward your houses.`);toast('A hungry Bog Hulk is coming for your houses!')}}break;
  case'cairn':if(l.macroT<=0){l.macroT=R(120,160)/diff();if(mine.length){mine.forEach(m=>m.haunt=35);logMsg(`An ash storm howls out of ${where}. Its wraiths are hunting your heroes.`);toast('Ash storm! Wraiths are hunting your heroes!')}}break;

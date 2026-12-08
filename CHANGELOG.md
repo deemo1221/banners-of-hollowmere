@@ -2,6 +2,11 @@
 
 All notable changes to Banners of Hollowmere, newest first. Each entry matches a published build.
 
+## 0.35 — Gnarling morale, slower evolution
+- Monsters now need 20 seconds out of combat to evolve (was 3). Taking damage resets the timer.
+- Gnarling warbands size up your town first. A warband only marches if its strength is at least 70% of your heroes and guards combined; otherwise its scouts wait and check again later.
+- A marching warband breaks and flees home if its Warchief dies, it loses half its warriors, or the defenders near it are twice its strength. It regroups for 70 to 100 seconds before it can march again.
+
 ## 0.34 — Growing goblin towns
 - Gnarling Warrens are now goblin settlements that grow through five sizes over the game (Camp, Village, Town, Stronghold, Warcity). Each size adds huts, a palisade or watchtowers, more health, a bigger garrison, faster spawns and tougher goblins.
 
