@@ -2,6 +2,9 @@
 
 All notable changes to Banners of Hollowmere, newest first. Each entry matches a published build.
 
+## 0.46 — Stronger faith looks
+- Choosing a faith now restyles every building far more strongly: deeper recolouring of roofs and walls, and a unique ornament set for each building under each faith (for example the Keep gets a blazing sun, draping ivy and an oak, or giant tentacles and watching eyes; the Watchtower gets a beacon fire, a climbing vine and bird's nest, or a great eye). See the table in the README.
+
 ## 0.45 — Mutations fit each class
 - Deepcaller mutations are redrawn to fit each class's body and style: they take the class's colours and a class material (steel, arcane, quills, water, starlit crystal, rock, bark and thorns, bone, flesh, void, silk, holy light). Extra limbs, fins, spines and shells now grow from behind the body instead of covering it, the lure sprouts from each class's hat, helm, hood or antler, and the belly maw, eyes and ink sacs are smaller and sit on the torso.
 

@@ -385,11 +385,22 @@ When the Keep reaches **tier 2** the game pauses and you choose one of three fai
 | **The Earth Gods** | Stone, Forest and Death. Unbreakable wardens, druids and necromancers. | Hall of the Mountain (2), Sacred Grove (2), Ossuary of the Last Rite (3) | Stonewarden, Grovekeeper, Gravebinder |
 | **The Forgotten Ones** | The Sleeper Below, the Outer Dark and the Pallid King. Horrors that grant terrible power. | Drowned Chapel (2), Spire of the Outer Dark (2), Court of the Pallid King (3) | Deepcaller, Voidseer, Pallid Mask |
 
-**Your town changes with your faith.** Once you choose, every house, guild, shop and tower takes on the pantheon's look (temples keep their own):
+**Your town changes with your faith.** Once you choose, every non-temple building is recoloured in the pantheon's palette and gets its own ornament (temples keep their own look):
 
-- **The Star Gods:** blue and gold roofs on whitewashed walls, a gold star on every house and sun-disc standards beside larger buildings.
-- **The Earth Gods:** moss-green sod roofs, timber walls, ivy and flowers along the walls, mossy standing stones and antler crests.
-- **The Forgotten Ones:** dark indigo roofs on cold grey stone, glowing eye sigils, tentacles curling up beside buildings and a great watching eye hovering over each.
+| Building | The Star Gods | The Earth Gods | The Forgotten Ones |
+|---|---|---|---|
+| Crown Keep | Blazing sun over the keep, gold stars on the towers, white banners | Ivy draping every wall, an oak beside the walls, green banners | Two giant tentacles gripping the towers, an eye over the gate and a great eye above |
+| Sellsword Hall | Sun shield on the gable, gold and blue banners | Boar skull with tusks on the gable, ivy on the walls | Eye sigil on the gable, hanging chains, a tentacle at the door |
+| Pathfinder Lodge | Crescent moon and stars over the roof, a star lantern | An oak growing beside it, toadstools, a mossy roof | Bone and violet fetishes, a tentacle at the corner, a watching eye |
+| Hexwright Spire | Crescent moon and orbiting stars at the tip | Roots gripping the base, a vine climbing the tower | A crackling void rift with an eye at the tip, a tentacle at the base |
+| Marketplace | Blue and gold awning, strings of star lanterns | Green awning, baskets of produce, ivy | Dark awning with eye patterns, ghostly green lanterns |
+| Blacksmith | Sun emblem on the chimney, golden star sparks | A ring of mossy standing stones, ivy on the chimney | Violet forge glow, a rune circle, a tentacle from the chimney |
+| Magic Store | Orbiting stars and a crescent moon | Planters of glowing mushrooms, vines over the dome | A floating tome with an eye, a rune circle |
+| Watchtower | A golden beacon fire on top | A vine spiralling up, a bird's nest on top | A giant eye on top, a tentacle wrapped around it |
+| Shrine and Bastion | A sun disc and a gold banner | Ivy and an oak | A watching eye and a tentacle |
+| Houses | Blue roofs, gold star finials, moon windows | Sod roofs with flowers, ivy, toadstools | Dark roofs, glowing eye windows, a tentacle by the door |
+
+![Every building under each faith](models/faith-buildings.png)
 
 ![The town with no faith, and under each faith](models/faith-towns.png)
 

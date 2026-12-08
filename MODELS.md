@@ -64,3 +64,9 @@ Mutations the Deepcaller gives itself and its allies, drawn over any class.
 The town with no faith (top left), the Star Gods (top right), the Earth Gods (bottom left) and the Forgotten Ones (bottom right).
 
 ![Faith towns](models/faith-towns.png)
+
+## Buildings under each faith
+
+Every non-temple building with no faith, then under the Star Gods, the Earth Gods and the Forgotten Ones.
+
+![Faith buildings](models/faith-buildings.png)
