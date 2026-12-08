@@ -28,6 +28,7 @@ created: 2026-12-08
 - [Level 2] The ground and fog images are reused through one affine transform instead of being regenerated in iso, because a flat plane under 2:1 isometric is an affine map. Rejected: re-rendering the ground in iso (slow and duplicative).
 - [Level 3] Interactions approved by the user (2026-12-08). Clicks test building screen shapes before converting to world, because tall iso sprites cover ground behind them. Rejected: world-only picking, where clicking a roof would select the ground behind it.
 - [Level 4] Contracts approved by the user (2026-12-08). Kept the existing camera and input function names with iso semantics, so other code that calls them keeps working. Rejected: new parallel camera APIs.
+- [Scope] Unit restyling (heroes, monsters, guards, peasants) is out of scope for this design; units keep their current drawings, placed via atIso. It is a separate follow-up (user's choice, 2026-12-08).
 - Design approved at Level 4. Status set to approved; ready for implementation.
 
 ## Constraints (from decisions)
