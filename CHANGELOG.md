@@ -2,6 +2,9 @@
 
 All notable changes to Banners of Hollowmere, newest first. Each entry matches a published build.
 
+## 0.55 — Fits on one screen
+- On desktop the whole game now fits in the window with no page scrolling: the map grows or shrinks to fill the space left by the header, side panel and build bar. The side panel and hero details scroll inside themselves, the build bar wraps onto a second row when needed, and the header and buttons are a little more compact. Tested at 1100×650, 1280×720, 1366×768, 1536×864 and 1920×1080. Phones and narrow windows keep the stacked layout.
+
 ## 0.54 — Sewers come with growth
 - Sewer grates no longer open right away. They now come from new houses only: one grate for every 6 houses built after the start (the 6 starting houses don't count). In test runs the first grate opened at about 3 minutes 20 seconds, or not at all within 10 minutes if the town grew slowly.
 
