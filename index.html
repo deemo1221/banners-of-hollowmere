@@ -1299,7 +1299,7 @@ function gnRout(l,why){const b=l.band;if(!b)return;for(const m of b.mem)if(!m.de
 const MACRO={den:'Every so often a hungry troll leaves the den to smash the nearest house, then trudges home.',spire:'During blizzards every wisp hunts your heroes across the map, ignoring buildings.',rift:'Imps gather in the rift until it erupts and they pour out toward your town together. Later eruptions are led by a Magma Fiend.',nest:'Spits out broodlings at any hero who comes close, sends hunting parties after your heroes, and in time grows a Broodmother.',
  frost:'Trolls raid houses from their dens; wisps hunt heroes during blizzards.',imp:'Gathers in the rift until it erupts, then pours toward your town in one wave.',spider:'Ambushes heroes who come near the nest and sends hunting parties after them.',gnar:'Gathers at its warren until a Warchief rises, then marches on your town as one warband behind the chief.',hulk:'Every so often a hungry hulk leaves the mire to smash the nearest house, then wanders home.',wraith:'During ash storms every wraith hunts your heroes across the map, ignoring buildings.',rat:'Rats pile up under the grate, then boil out all at once toward your houses.',bone:'The graveyard regularly raises a fresh wave of dead that march straight at your buildings.'};
 const famOfLair=l=>MT[l.T.m[0][0]].fam;
-/* ---------- true wanderers (0.78): monsters that belong to no lair and roam every region ----------
+/* ---------- true wanderers (0.80): monsters that belong to no lair and roam every region ----------
    Fetchling copies the first hero it meets; the Ossuary Crawler follows battles and eats corpses to grow;
    the Cairnback walks a long route around the map and only fights back. */
 Object.assign(MT,{
