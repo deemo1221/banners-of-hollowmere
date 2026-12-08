@@ -70,3 +70,9 @@ The town with no faith (top left), the Star Gods (top right), the Earth Gods (bo
 Every non-temple building with no faith, then under the Star Gods, the Earth Gods and the Forgotten Ones.
 
 ![Faith buildings](models/faith-buildings.png)
+
+## Gear upgrades
+
+Each hero class with no gear, then armor, shield, weapon and ring at tiers 1, 2 and 3. Plate for sword fighters and stone and deep heroes, leather for Pathfinders and robes for casters; casters carry warding charms instead of shields.
+
+![Gear upgrades](models/gear.png)

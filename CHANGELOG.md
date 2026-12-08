@@ -2,6 +2,12 @@
 
 All notable changes to Banners of Hollowmere, newest first. Each entry matches a published build.
 
+## 0.47 — Skill effects, gear looks, trackless wilds, region AI
+- **Fewer plain-damage skills.** Most attack skills now carry an extra effect and deal a little less damage: slow, bleed, weaken, expose, knockback, drag in, daze, terrify, drain, chain, execute, ally shields, haste or cooldown cuts. Plain-damage skills went from 113 to 4. Slows, bleeds and weakens now work on heroes as well as monsters.
+- **Upgraded gear shows on heroes.** Armor tiers add a jerkin, mail with pauldrons, or gilded plate with a cape (leather for Pathfinders, mantles for casters). Shields show as buckler, kite shield or glowing Aegis, or warding charms for casters. Better weapons glint and tier 3 weapons carry runes; a tier 3 ring adds a golden aura. See the gear sheet in MODELS.md.
+- **No roads to lairs.** Roads now link only the town's buildings; the wilds are trackless.
+- **Each region's monsters fight differently.** Frost Trolls charge and rage and never retreat. Rime Wisps flock, slow heroes with frost bolts, blink away from fighters and burst when killed. Imps go for buildings and set them on fire. Web Spinners slow heroes with webs from range, while broodlings, hunters and broodmothers stalk isolated or slowed heroes.
+
 ## 0.46 — Stronger faith looks
 - Choosing a faith now restyles every building far more strongly: deeper recolouring of roofs and walls, and a unique ornament set for each building under each faith (for example the Keep gets a blazing sun, draping ivy and an oak, or giant tentacles and watching eyes; the Watchtower gets a beacon fire, a climbing vine and bird's nest, or a great eye). See the table in the README.
 

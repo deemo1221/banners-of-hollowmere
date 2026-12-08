@@ -498,33 +498,33 @@ Sampled from 3000 freshly hired level 1 heroes of each class using the game's ow
 
 | Class | STR | DEX | CON | INT | WIS | CHA |
 |---|---|---|---|---|---|---|
-| Sellsword | 7–18 (13–17) | 4–18 (11–15) | 7–18 (12–16) | 3–15 (6–12) | 3–17 (10–14) | 4–16 (8–13) |
-| Hexwright | 3–14 (6–11) | 7–18 (12–16) | 5–18 (11–15) | 7–18 (13–17) | 3–17 (9–14) | 3–16 (8–13) |
-| Pathfinder | 4–17 (10–14) | 8–18 (14–17) | 5–18 (11–15) | 3–17 (8–13) | 7–18 (12–16) | 3–16 (6–11) |
-| Tidecaller | 3–15 (6–11) | 3–17 (9–14) | 6–18 (11–15) | 4–18 (12–16) | 7–18 (13–17) | 3–16 (8–13) |
-| Starseer | 3–15 (6–11) | 3–18 (11–15) | 4–15 (8–13) | 8–18 (13–17) | 7–18 (12–16) | 3–17 (9–14) |
-| Stonewarden | 8–18 (13–17) | 4–17 (10–14) | 7–18 (12–16) | 3–16 (6–11) | 4–18 (11–15) | 3–16 (8–13) |
-| Grovekeeper | 3–16 (6–11) | 6–18 (11–15) | 6–18 (12–16) | 3–17 (10–14) | 9–18 (13–17) | 3–16 (8–13) |
-| Gravebinder | 3–15 (6–11) | 5–17 (9–14) | 6–18 (12–16) | 8–18 (13–17) | 4–18 (11–15) | 3–16 (8–13) |
-| Deepcaller | 4–18 (13–17) | 3–16 (8–13) | 8–18 (12–16) | 5–17 (9–14) | 6–18 (11–15) | 3–15 (6–11) |
-| Voidseer | 3–14 (6–11) | 3–17 (9–14) | 4–16 (8–13) | 9–18 (13–17) | 5–18 (12–16) | 3–18 (11–15) |
-| Pallid Mask | 4–18 (11–15) | 7–18 (13–17) | 4–17 (9–14) | 3–16 (8–13) | 3–15 (6–11) | 7–18 (12–16) |
-| Sun Friar | 6–18 (11–15) | 3–15 (6–11) | 5–18 (12–16) | 3–16 (8–13) | 8–18 (13–17) | 4–17 (9–14) |
+| Sellsword | 6–18 (13–17) | 5–18 (11–15) | 4–18 (12–16) | 3–15 (6–11) | 5–17 (9–14) | 3–16 (8–13) |
+| Hexwright | 3–15 (6–11) | 6–18 (12–16) | 6–18 (11–15) | 7–18 (13–17) | 4–17 (9–14) | 3–16 (8–13) |
+| Pathfinder | 4–17 (9–14) | 5–18 (13–17) | 4–18 (11–15) | 4–16 (8–13) | 7–18 (12–16) | 3–16 (6–11) |
+| Tidecaller | 3–15 (6–11) | 3–18 (9–14) | 3–18 (11–15) | 5–18 (12–16) | 7–18 (14–17) | 3–16 (8–13) |
+| Starseer | 3–15 (6–12) | 4–18 (11–15) | 3–16 (8–13) | 6–18 (14–17) | 7–18 (12–16) | 3–17 (9–14) |
+| Stonewarden | 7–18 (13–17) | 4–16 (9–14) | 7–18 (12–16) | 3–16 (6–11) | 6–18 (11–15) | 3–16 (8–13) |
+| Grovekeeper | 3–15 (6–11) | 4–18 (11–15) | 6–18 (12–16) | 4–17 (9–14) | 8–18 (14–17) | 3–16 (8–13) |
+| Gravebinder | 3–15 (6–11) | 3–17 (9–14) | 7–18 (12–16) | 8–18 (13–17) | 3–18 (11–15) | 3–16 (8–13) |
+| Deepcaller | 7–18 (13–17) | 4–16 (8–13) | 7–18 (12–16) | 5–17 (9–14) | 4–18 (11–15) | 3–15 (6–11) |
+| Voidseer | 3–15 (6–12) | 4–17 (9–14) | 3–16 (8–13) | 5–18 (13–17) | 5–18 (12–16) | 4–18 (11–15) |
+| Pallid Mask | 4–18 (11–15) | 8–18 (13–17) | 5–17 (9–14) | 3–16 (8–13) | 3–16 (6–11) | 7–18 (12–16) |
+| Sun Friar | 5–18 (11–15) | 3–15 (6–12) | 3–18 (12–16) | 3–16 (8–13) | 8–18 (13–17) | 3–17 (9–14) |
 
 | Class | Health | Damage per hit | Attacks per second | Range | Move speed | Nerve |
 |---|---|---|---|---|---|---|
-| Sellsword | 132 – 198 (typical 162–186) | 10.2 – 19.3 (typical 14.4–18.6) | 1.02 – 1.26 (typical 1.13–1.2) | 6 | 58 – 67 (typical 63–65) | 0.81 – 1.08 (typical 0.92–1.01) |
-| Hexwright | 58 – 95 (typical 75–86) | 17 – 30.8 (typical 24–28.6) | 0.64 – 0.76 (typical 0.69–0.73) | 150 | 52 – 58 (typical 55–57) | 0.17 – 0.42 (typical 0.25–0.35) |
-| Pathfinder | 76 – 125 (typical 99–114) | 9.5 – 15.1 (typical 12–14) | 1.14 – 1.34 (typical 1.25–1.31) | 170 – 190 (typical 170–190) | 78 – 99 (typical 83–98) | 0.37 – 0.64 (typical 0.46–0.55) |
-| Tidecaller | 80 – 125 (typical 99–114) | 11 – 18.2 (typical 14.9–17.6) | 0.7 – 0.95 (typical 0.77–0.89) | 140 | 56 – 64 (typical 59–62) | 0.34 – 0.58 (typical 0.44–0.53) |
-| Starseer | 53 – 84 (typical 64–78) | 16.2 – 25.2 (typical 20.7–24.3) | 0.57 – 0.71 (typical 0.63–0.68) | 190 – 220 (typical 190–220) | 52 – 60 (typical 57–59) | 0.22 – 0.47 (typical 0.3–0.4) |
-| Stonewarden | 167 – 288 (typical 205–262) | 9.9 – 15.4 (typical 12.6–14.9) | 0.76 – 0.93 (typical 0.83–0.89) | 7 | 47 – 54 (typical 50–52) | 0.96 – 1.3 (typical 1.04–1.3) |
-| Grovekeeper | 84 – 132 (typical 108–124) | 10.4 – 15.4 (typical 12.6–14.9) | 0.79 – 0.95 (typical 0.85–0.9) | 130 | 61 – 69 (typical 65–67) | 0.45 – 0.69 (typical 0.55–0.64) |
-| Gravebinder | 67 – 106 (typical 86–99) | 14.4 – 22.4 (typical 18.4–21.6) | 0.66 – 0.8 (typical 0.7–0.76) | 140 | 53 – 60 (typical 55–58) | 0.28 – 0.54 (typical 0.38–0.47) |
-| Deepcaller | 156 – 236 (typical 184–214) | 9.1 – 20.9 (typical 15.6–19.4) | 0.82 – 1 (typical 0.88–0.95) | 8 | 51 – 58 (typical 54–57) | 1.02 – 1.28 (typical 1.12–1.21) |
-| Voidseer | 57 – 93 (typical 69–84) | 18.1 – 29.8 (typical 22.8–27.7) | 0.6 – 0.74 (typical 0.66–0.71) | 160 | 50 – 58 (typical 53–56) | 0.13 – 0.38 (typical 0.21–0.31) |
-| Pallid Mask | 80 – 134 (typical 101–122) | 11.9 – 19.6 (typical 16.1–18.9) | 1.28 – 1.52 (typical 1.4–1.49) | 6 | 71 – 87 (typical 75–85) | 0.51 – 0.77 (typical 0.59–0.69) |
-| Sun Friar | 92 – 152 (typical 124–143) | 6.6 – 11.3 (typical 8.4–10.5) | 0.9 – 1.08 (typical 0.94–1.02) | 6 | 54 – 61 (typical 56–59) | 0.51 – 0.75 (typical 0.61–0.7) |
+| Sellsword | 114 – 198 (typical 162–186) | 9.6 – 19.3 (typical 14.4–17.9) | 1.03 – 1.26 (typical 1.13–1.2) | 6 | 59 – 67 (typical 63–65) | 0.84 – 1.08 (typical 0.92–1.01) |
+| Hexwright | 60 – 95 (typical 75–86) | 17 – 30.8 (typical 24–28.6) | 0.63 – 0.76 (typical 0.69–0.73) | 150 | 52 – 58 (typical 55–57) | 0.18 – 0.43 (typical 0.25–0.35) |
+| Pathfinder | 72 – 125 (typical 99–114) | 8.1 – 15.1 (typical 12–14) | 1.09 – 1.34 (typical 1.23–1.31) | 170 – 190 (typical 170–190) | 76 – 99 (typical 83–98) | 0.37 – 0.62 (typical 0.46–0.56) |
+| Tidecaller | 68 – 125 (typical 99–114) | 11 – 18.2 (typical 15.6–17.6) | 0.7 – 0.97 (typical 0.77–0.89) | 140 | 56 – 65 (typical 59–62) | 0.33 – 0.59 (typical 0.44–0.53) |
+| Starseer | 50 – 87 (typical 64–78) | 14.4 – 25.2 (typical 21.6–24.3) | 0.57 – 0.71 (typical 0.63–0.68) | 190 – 220 (typical 190–220) | 53 – 60 (typical 57–59) | 0.2 – 0.47 (typical 0.3–0.4) |
+| Stonewarden | 167 – 288 (typical 205–262) | 9.3 – 15.4 (typical 12.6–14.9) | 0.76 – 0.92 (typical 0.82–0.89) | 7 | 47 – 53 (typical 50–52) | 0.94 – 1.3 (typical 1.04–1.3) |
+| Grovekeeper | 84 – 132 (typical 108–124) | 9.9 – 15.4 (typical 13.2–14.9) | 0.76 – 0.95 (typical 0.85–0.9) | 130 | 60 – 69 (typical 65–67) | 0.48 – 0.69 (typical 0.55–0.64) |
+| Gravebinder | 70 – 106 (typical 86–99) | 14.4 – 22.4 (typical 18.4–21.6) | 0.65 – 0.8 (typical 0.7–0.76) | 140 | 52 – 60 (typical 55–58) | 0.29 – 0.54 (typical 0.38–0.47) |
+| Deepcaller | 150 – 236 (typical 184–214) | 11.7 – 20.9 (typical 15.6–19.4) | 0.83 – 1 (typical 0.88–0.95) | 8 | 52 – 58 (typical 54–57) | 1.03 – 1.28 (typical 1.12–1.21) |
+| Voidseer | 54 – 93 (typical 69–84) | 15.2 – 29.8 (typical 22.8–27.7) | 0.61 – 0.74 (typical 0.66–0.71) | 160 | 51 – 58 (typical 53–56) | 0.14 – 0.38 (typical 0.21–0.31) |
+| Pallid Mask | 84 – 134 (typical 101–122) | 12.6 – 19.6 (typical 16.1–18.9) | 1.29 – 1.52 (typical 1.4–1.49) | 6 | 71 – 87 (typical 75–85) | 0.48 – 0.78 (typical 0.59–0.69) |
+| Sun Friar | 83 – 152 (typical 124–143) | 6.3 – 11.3 (typical 8.4–10.5) | 0.9 – 1.08 (typical 0.94–1.03) | 6 | 54 – 61 (typical 56–59) | 0.51 – 0.77 (typical 0.61–0.7) |
 
 ## Hero skills
 
@@ -535,9 +535,9 @@ Heroes learn a skill at levels **1, 5, 10, 15 and 20**. Each time, one of three 
 | Level | Option A | Option B | Option C |
 |---|---|---|---|
 | 1 | **Heavy Arm**: Passive: +15% damage | **Shield Training**: Passive: +8% armor, +5% dodge | **Battle Rhythm**: Passive: +2 max Momentum stacks |
-| 5 | **Cleave**: Strikes everything around it for 120% damage (every 7s) | **Second Wind**: Below 40% health, heals 35% of max health (every 30s) | **Taunting Roar**: Pulls nearby monsters onto itself (every 12s) |
-| 10 | **Whirlwind**: Strikes everything around it for 180% damage (every 10s) | **Iron Skin**: Passive: +15% armor, +10% magic resist | **Bloodlust**: Passive: +2 max Momentum stacks, +10% damage |
-| 15 | **Executioner**: Hits for 350% damage (every 10s) | **Rallying Banner**: Allies nearby get +30% damage for 8s (every 25s) | **War Cry**: Gains 3 Momentum at once (every 20s) |
+| 5 | **Cleave**: Strikes everything around it for 102% damage; bleeds for 25% damage per second for 5s (every 7s) | **Second Wind**: Below 40% health, heals 35% of max health (every 30s) | **Taunting Roar**: Pulls nearby monsters onto itself (every 12s) |
+| 10 | **Whirlwind**: Strikes everything around it for 144% damage; knocks foes back (every 10s) | **Iron Skin**: Passive: +15% armor, +10% magic resist | **Bloodlust**: Passive: +2 max Momentum stacks, +10% damage |
+| 15 | **Executioner**: Hits for 263% damage; +100% damage to foes below 30% health (every 10s) | **Rallying Banner**: Allies nearby get +30% damage for 8s (every 25s) | **War Cry**: Gains 3 Momentum at once (every 20s) |
 | 20 | **Titan's Grip**: Passive: +35% damage | **Earthshaker**: Strikes everything around it for 250% damage, stunning for 2s (every 18s) | **Unstoppable**: Passive: +4 max Momentum stacks, +15% health |
 
 ### Hexwright
@@ -545,20 +545,20 @@ Heroes learn a skill at levels **1, 5, 10, 15 and 20**. Each time, one of three 
 | Level | Option A | Option B | Option C |
 |---|---|---|---|
 | 1 | **Searing Mind**: Passive: +10% damage, +8% critical hit chance | **Frost Skin**: Passive: +12% magic resist, +5% armor | **Volatile Hexes**: Passive: +40% hex detonation damage |
-| 5 | **Fireburst**: Blasts the target area for 130% damage (every 8s) | **Blink**: Leaps away when an enemy gets close (every 12s) | **Mana Ward**: Passive: +25% magic resist |
-| 10 | **Chain Lightning**: Fires 4 shots at different foes for 100% each (every 9s) | **Hexed Ground**: Blasts the target area for 30% damage, stunning for 3s (every 14s) | **Hex Mastery**: Passive: +60% hex detonation damage, +10% damage |
-| 15 | **Meteor**: Blasts the target area for 300% damage (every 18s) | **Mirror Image**: Passive: +25% dodge | **Unravel**: Detonates every hex mark within 150 px (every 16s) |
-| 20 | **Arcane Storm**: Fires 8 shots at different foes for 150% each (every 16s) | **Time Stop**: Blasts the target area for 20% damage, stunning for 3s (every 30s) | **Cataclysmic Hex**: Passive: +120% hex detonation damage |
+| 5 | **Fireburst**: Blasts the target area for 111% damage; bleeds for 30% damage per second for 5s (every 8s) | **Blink**: Leaps away when an enemy gets close (every 12s) | **Mana Ward**: Passive: +25% magic resist |
+| 10 | **Chain Lightning**: Fires 4 shots at different foes for 70% each; chains to 3 more foes for 70% (every 9s) | **Hexed Ground**: Blasts the target area for 30% damage, stunning for 3s (every 14s) | **Hex Mastery**: Passive: +60% hex detonation damage, +10% damage |
+| 15 | **Meteor**: Blasts the target area for 240% damage, stunning for 1s; knocks foes back (every 18s) | **Mirror Image**: Passive: +25% dodge | **Unravel**: Detonates every hex mark within 150 px (every 16s) |
+| 20 | **Arcane Storm**: Fires 8 shots at different foes for 127% each; weakens (−25% damage) for 5s, exposes (+15% damage taken) for 5s (every 16s) | **Time Stop**: Blasts the target area for 20% damage, stunning for 3s (every 30s) | **Cataclysmic Hex**: Passive: +120% hex detonation damage |
 
 ### Pathfinder
 
 | Level | Option A | Option B | Option C |
 |---|---|---|---|
 | 1 | **Steady Aim**: Passive: +20 range, +8% damage | **Quick Feet**: Passive: +15% speed, +10% dodge | **Hunter's Eye**: Passive: +10% mark damage bonus |
-| 5 | **Multishot**: Fires 3 shots at different foes for 80% each (every 7s) | **Pinning Arrow**: Hits for 100% damage, stunning for 1.5s (every 8s) | **Eagle Eye**: Passive: +40 range, +3 sight |
-| 10 | **Rain of Arrows**: Blasts the target area for 120% damage (every 12s) | **Evasive Roll**: Leaps away when an enemy gets close (every 10s) | **Predator**: Passive: +15% mark damage bonus, +10% critical hit chance |
-| 15 | **Piercing Shot**: Hits for 350% damage (every 9s) | **Camouflage**: Passive: +25% dodge | **Hunting Party**: Marks every monster within 200 px (every 18s) |
-| 20 | **Arrowstorm**: Fires 10 shots at different foes for 120% each (every 15s) | **Deadly Precision**: Passive: +40% critical hit chance | **Apex Hunter**: Passive: +25% mark damage bonus, +20 range |
+| 5 | **Multishot**: Fires 3 shots at different foes for 68% each; slows by 25% for 4s (every 7s) | **Pinning Arrow**: Hits for 100% damage, stunning for 1.5s (every 8s) | **Eagle Eye**: Passive: +40 range, +3 sight |
+| 10 | **Rain of Arrows**: Blasts the target area for 102% damage; slows by 30% for 3s (every 12s) | **Evasive Roll**: Leaps away when an enemy gets close (every 10s) | **Predator**: Passive: +15% mark damage bonus, +10% critical hit chance |
+| 15 | **Piercing Shot**: Hits for 298% damage; exposes (+25% damage taken) for 5s (every 9s) | **Camouflage**: Passive: +25% dodge | **Hunting Party**: Marks every monster within 200 px (every 18s) |
+| 20 | **Arrowstorm**: Fires 10 shots at different foes for 102% each; delays their next attack by 0.8s (every 15s) | **Deadly Precision**: Passive: +40% critical hit chance | **Apex Hunter**: Passive: +25% mark damage bonus, +20 range |
 
 ### Sun Friar
 
@@ -567,7 +567,7 @@ Heroes learn a skill at levels **1, 5, 10, 15 and 20**. Each time, one of three 
 | 1 | **Gentle Light**: Passive: +20% healing | **Righteous Arm**: Passive: +15% damage | **Searing Light**: Passive: +50% Radiance damage |
 | 5 | **Sanctuary**: Allies nearby get 30% less damage taken for 5s (every 20s) | **Lantern Flash**: Strikes everything around it for 30% damage, stunning for 2s (every 14s) | **Prayer of Vigor**: Allies nearby get +25% damage for 8s (every 22s) |
 | 10 | **Holy Nova**: Strikes everything around it for 150% damage, healing allies 20 (every 12s) | **Renewal**: Passive: +40% healing | **Dawn Aura**: Passive: +60% Radiance damage, +10% healing |
-| 15 | **Divine Intervention**: Fully heals an ally about to fall (every 45s) | **Radiant Shield**: Passive: +20% armor, +20% magic resist | **Solar Flare**: A burst of sunlight burns every monster within 120 px (triple against the undead) and heals nearby heroes (every 18s) |
+| 15 | **Divine Intervention**: Fully heals an ally about to fall (every 45s) | **Radiant Shield**: Passive: +20% armor, +20% magic resist | **Solar Flare**: A burst of sunlight burns every monster within 120 px (triple against the undead) and heals nearby heroes; terrifies them for 2.5s (every 18s) |
 | 20 | **Miracle**: Heals hurt allies nearby for 140 (every 40s) | **Avatar of Dawn**: Passive: +40% damage, +30% healing, +20% health | **Sunburst Aura**: Passive: +120% Radiance damage |
 
 ### Tidecaller
@@ -576,19 +576,19 @@ Heroes learn a skill at levels **1, 5, 10, 15 and 20**. Each time, one of three 
 |---|---|---|---|
 | 1 | **Tidal Grace**: Passive: +15% healing, +5% magic resist | **Ebb and Flow**: Passive: +10% attack speed | **Moon Phases**: Passive: +40% tide power |
 | 5 | **Riptide**: Hits for 180% damage, stunning for 1s (every 7s) | **Healing Rain**: Heals hurt allies nearby for 30 (every 12s) | **Undertow**: Blasts the target area for 60% damage, stunning for 1.5s (every 12s) |
-| 10 | **Tidal Wave**: Strikes everything around it for 160% damage (every 14s) | **Moonwell Spring**: Passive: +30% healing, +1% health regen per second | **Spring Tide**: Passive: +50% tide power, +10% healing |
-| 15 | **Crashing Surf**: Fires 4 shots at different foes for 110% each (every 10s) | **Lunar Ward**: Allies nearby get 30% less damage taken for 6s (every 22s) | **Turn the Tide**: Flips the tide at once and sends out a wave that hits foes within 90 px (every 16s) |
-| 20 | **Moonfall**: Blasts the target area for 300% damage (every 24s) | **High Tide**: Heals hurt allies nearby for 120 (every 30s) | **Ocean's Rhythm**: Passive: +100% tide power |
+| 10 | **Tidal Wave**: Strikes everything around it for 136% damage; knocks foes back (every 14s) | **Moonwell Spring**: Passive: +30% healing, +1% health regen per second | **Spring Tide**: Passive: +50% tide power, +10% healing |
+| 15 | **Crashing Surf**: Fires 4 shots at different foes for 94% each; knocks foes back, slows by 35% for 4s (every 10s) | **Lunar Ward**: Allies nearby get 30% less damage taken for 6s (every 22s) | **Turn the Tide**: Flips the tide at once and sends out a wave that hits foes within 90 px (every 16s) |
+| 20 | **Moonfall**: Blasts the target area for 240% damage; shields allies nearby for 3s (every 24s) | **High Tide**: Heals hurt allies nearby for 120 (every 30s) | **Ocean's Rhythm**: Passive: +100% tide power |
 
 ### Starseer
 
 | Level | Option A | Option B | Option C |
 |---|---|---|---|
 | 1 | **Starlit Eye**: Passive: +12% critical hit chance | **Far Sight**: Passive: +30 range, +3 sight | **Shooting Stars**: Passive: +60% falling star damage |
-| 5 | **Falling Star**: Blasts the target area for 160% damage (every 10s) | **Star Lance**: Hits for 240% damage (every 7s) | **Twinkle**: Leaps away when an enemy gets close (every 12s) |
-| 10 | **Constellation**: Fires 5 shots at different foes for 100% each (every 10s) | **Nova Burst**: Strikes everything around it for 140% damage, stunning for 1s (every 14s) | **Starfall**: Passive: +80% falling star damage, +20 range |
-| 15 | **Comet**: Blasts the target area for 260% damage (every 16s) | **Starshield**: Below 40% health, takes 50% less damage for 5s (every 30s) | **Comet**: Calls a falling star on its target right away (every 14s) |
-| 20 | **Supernova**: Blasts the target area for 350% damage (every 28s) | **Galaxy**: Fires 10 shots at different foes for 140% each (every 18s) | **Rain of Heaven**: Passive: +150% falling star damage |
+| 5 | **Falling Star**: Blasts the target area for 136% damage; delays their next attack by 0.8s (every 10s) | **Star Lance**: Hits for 204% damage; exposes (+25% damage taken) for 5s (every 7s) | **Twinkle**: Leaps away when an enemy gets close (every 12s) |
+| 10 | **Constellation**: Fires 5 shots at different foes for 70% each; chains to 2 more foes for 70% (every 10s) | **Nova Burst**: Strikes everything around it for 140% damage, stunning for 1s (every 14s) | **Starfall**: Passive: +80% falling star damage, +20 range |
+| 15 | **Comet**: Blasts the target area for 221% damage; knocks foes back (every 16s) | **Starshield**: Below 40% health, takes 50% less damage for 5s (every 30s) | **Comet**: Calls a falling star on its target right away; knocks foes back (every 14s) |
+| 20 | **Supernova**: Blasts the target area for 280% damage; terrifies them for 3s (every 28s) | **Galaxy**: Fires 10 shots at different foes for 119% each; drags foes in, slows by 30% for 4s (every 18s) | **Rain of Heaven**: Passive: +150% falling star damage |
 
 ### Stonewarden
 
@@ -606,19 +606,19 @@ Heroes learn a skill at levels **1, 5, 10, 15 and 20**. Each time, one of three 
 |---|---|---|---|
 | 1 | **Barkskin**: Passive: +10% armor | **Nature's Bounty**: Passive: +20% healing | **Feral Instinct**: Passive: +15% beast form power |
 | 5 | **Entangle**: Hits for 80% damage, stunning for 2s (every 9s) | **Rejuvenate**: Heals hurt allies nearby for 30 (every 12s) | **Call of the Wild**: Passive: +1 minion limit |
-| 10 | **Thornburst**: Blasts the target area for 140% damage (every 12s) | **Wild Growth**: Allies nearby get +20% damage and 15% less damage taken for 8s (every 20s) | **Maul**: Hits for 220% damage (every 8s) |
+| 10 | **Thornburst**: Blasts the target area for 119% damage; bleeds for 35% damage per second for 5s (every 12s) | **Wild Growth**: Allies nearby get +20% damage and 15% less damage taken for 8s (every 20s) | **Maul**: Hits for 187% damage; bleeds for 20% damage per second for 5s, delays their next attack by 1s (every 8s) |
 | 15 | **Briar Wall**: Blasts the target area for 40% damage, stunning for 2.5s (every 16s) | **Tranquility**: Heals hurt allies nearby for 90 (every 28s) | **Heart of the Oak**: Passive: +25% health, +1% health regen per second |
-| 20 | **Wrath of the Wild**: Fires 8 shots at different foes for 140% each (every 18s) | **World Tree**: Fully heals an ally about to fall (every 40s) | **Primal Avatar**: Passive: +40% beast form power, +20% health |
+| 20 | **Wrath of the Wild**: Fires 8 shots at different foes for 119% each; drags foes in (every 18s) | **World Tree**: Fully heals an ally about to fall (every 40s) | **Primal Avatar**: Passive: +40% beast form power, +20% health |
 
 ### Gravebinder
 
 | Level | Option A | Option B | Option C |
 |---|---|---|---|
 | 1 | **Grave Pact**: Passive: +8% life steal | **Lingering Rot**: Passive: +20% affliction strength | **Bone Collector**: Passive: +1 minion limit |
-| 5 | **Soul Bolt**: Hits for 210% damage (every 6s) | **Curse of Rot**: Curses foes in an area with rot (120% damage per second) for 5s (every 10s) | **Bone Shield**: Below 45% health, takes 40% less damage for 5s (every 25s) |
-| 10 | **Corpse Explosion**: Blasts the target area for 170% damage (every 14s) | **Withering Curse**: Curses foes in an area with wither (−30% damage) for 6s (every 12s) | **Drain Life**: Passive: +15% life steal |
-| 15 | **Plague Cloud**: Curses foes in an area with rot (80% damage per second), grave chill (−30% speed) for 6s (every 16s) | **Unholy Pact**: Allies nearby get +30% damage for 8s (every 22s) | **Dark Legion**: Passive: +1 minion limit, +10% affliction strength |
-| 20 | **Reaper's Harvest**: Strikes everything around it for 260% damage (every 24s) | **Lich Form**: Passive: +30% damage, +20% magic resist | **Doom**: Curses foes in an area with rot (150% damage per second), wither (−30% damage), frailty (+30% damage taken) for 8s (every 24s) |
+| 5 | **Soul Bolt**: Hits for 179% damage; heals itself for 40% of the damage (every 6s) | **Curse of Rot**: Curses foes in an area with rot (120% damage per second) for 5s (every 10s) | **Bone Shield**: Below 45% health, takes 40% less damage for 5s (every 25s) |
+| 10 | **Corpse Explosion**: Blasts the target area for 144% damage; knocks foes back, weakens (−20% damage) for 5s (every 14s) | **Withering Curse**: Curses foes in an area with wither (−30% damage) for 6s (every 12s) | **Drain Life**: Passive: +15% life steal |
+| 15 | **Plague Cloud**: Curses foes in an area with rot (80% damage per second), grave chill (−30% speed) for 6s; bleeds for 30% damage per second for 5s (every 16s) | **Unholy Pact**: Allies nearby get +30% damage for 8s (every 22s) | **Dark Legion**: Passive: +1 minion limit, +10% affliction strength |
+| 20 | **Reaper's Harvest**: Strikes everything around it for 195% damage; +100% damage to foes below 30% health, heals itself for 25% of the damage (every 24s) | **Lich Form**: Passive: +30% damage, +20% magic resist | **Doom**: Curses foes in an area with rot (150% damage per second), wither (−30% damage), frailty (+30% damage taken) for 8s (every 24s) |
 
 ### Deepcaller
 
@@ -626,7 +626,7 @@ Heroes learn a skill at levels **1, 5, 10, 15 and 20**. Each time, one of three 
 |---|---|---|---|
 | 1 | **Brine Hide**: Passive: +10% armor, +5% health | **Pressure of the Deep**: Passive: +15% damage | **Unstable Flesh**: Passive: +40% mutation rate |
 | 5 | **Tentacle Lash**: Hits for 190% damage, stunning for 0.8s (every 7s) | **Grasp of the Deep**: Strikes everything around it for 60% damage, stunning for 1.5s (every 12s) | **Ink Cloud**: Leaps away when an enemy gets close (every 12s) |
-| 10 | **Crushing Depths**: Strikes everything around it for 150% damage (every 14s) | **Regrowth**: Below 40% health, heals 40% of max health (every 25s) | **Spread the Gift**: Passive: +1 mutation slot, +20% mutation rate |
+| 10 | **Crushing Depths**: Strikes everything around it for 127% damage; drags foes in, slows by 35% for 4s (every 14s) | **Regrowth**: Below 40% health, heals 40% of max health (every 25s) | **Spread the Gift**: Passive: +1 mutation slot, +20% mutation rate |
 | 15 | **Maelstrom**: Blasts the target area for 180% damage, stunning for 1.5s (every 18s) | **Scaled Flesh**: Passive: +15% armor, +10% magic resist | **Forced Evolution**: Mutates itself and every ally hero within 160 px at once (if they have a free slot) (every 45s) |
 | 20 | **Call of the Sleeper**: Strikes everything around it for 280% damage, stunning for 2s (every 26s) | **Abyssal Form**: Passive: +40% health, +20% damage | **Perfect Form**: Passive: +50% mutation strength, +1 mutation slot |
 
@@ -635,20 +635,20 @@ Heroes learn a skill at levels **1, 5, 10, 15 and 20**. Each time, one of three 
 | Level | Option A | Option B | Option C |
 |---|---|---|---|
 | 1 | **Whispers**: Passive: +12% damage | **Unseen Ward**: Passive: +15% magic resist | **Whispering Madness**: Passive: +8% madness chance |
-| 5 | **Void Bolt**: Hits for 220% damage (every 6s) | **Madness**: Blasts the target area for 40% damage, stunning for 2s (every 14s) | **Fold Space**: Leaps away when an enemy gets close (every 10s) |
-| 10 | **Eldritch Blast**: Fires 4 shots at different foes for 110% each (every 10s) | **Gaze of the Outer Dark**: Hits for 280% damage, stunning for 1s (every 10s) | **Fractured Minds**: Passive: +10% madness chance, +10% damage |
-| 15 | **Rift**: Blasts the target area for 220% damage (every 16s) | **Shroud of Night**: Below 40% health, takes 50% less damage for 5s (every 30s) | **Mass Hysteria**: Drives every monster within 120 px mad for 5 s (every 20s) |
-| 20 | **Open the Gate**: Blasts the target area for 350% damage, stunning for 2s (every 30s) | **Thousand Eyes**: Fires 10 shots at different foes for 130% each (every 18s) | **Total Insanity**: Passive: +20% madness chance |
+| 5 | **Void Bolt**: Hits for 187% damage; exposes (+20% damage taken) for 5s (every 6s) | **Madness**: Blasts the target area for 40% damage, stunning for 2s (every 14s) | **Fold Space**: Leaps away when an enemy gets close (every 10s) |
+| 10 | **Eldritch Blast**: Fires 4 shots at different foes for 94% each; delays their next attack by 0.6s (every 10s) | **Gaze of the Outer Dark**: Hits for 280% damage, stunning for 1s (every 10s) | **Fractured Minds**: Passive: +10% madness chance, +10% damage |
+| 15 | **Rift**: Blasts the target area for 187% damage; drags foes in (every 16s) | **Shroud of Night**: Below 40% health, takes 50% less damage for 5s (every 30s) | **Mass Hysteria**: Drives every monster within 120 px mad for 5 s (every 20s) |
+| 20 | **Open the Gate**: Blasts the target area for 350% damage, stunning for 2s (every 30s) | **Thousand Eyes**: Fires 10 shots at different foes for 111% each; terrifies them for 2s (every 18s) | **Total Insanity**: Passive: +20% madness chance |
 
 ### Pallid Mask
 
 | Level | Option A | Option B | Option C |
 |---|---|---|---|
 | 1 | **Pale Mask**: Passive: +10% dodge | **Tattered Silk**: Passive: +12% speed | **Cruel Mercy**: Passive: +5% execute threshold |
-| 5 | **Yellow Sign**: Hits for 160% damage, stunning for 1.5s (every 8s) | **Flurry**: Hits for 170% damage (every 5s) | **Fade Away**: Leaps away when an enemy gets close (every 10s) |
-| 10 | **Masque of Blades**: Strikes everything around it for 140% damage (every 12s) | **Dreaming City**: Allies nearby get +25% damage for 8s (every 20s) | **Final Curtain**: Passive: +6% execute threshold, +8% critical hit chance |
-| 15 | **Final Act**: Hits for 400% damage (every 12s) | **Pallid Veil**: Passive: +20% dodge | **Unmasking**: Executes its target outright if it is below 35% health, otherwise strikes for 250% (every 14s) |
-| 20 | **The King Arrives**: Strikes everything around it for 280% damage, stunning for 2s (every 24s) | **Unmasking**: Hits for 600% damage (every 16s) | **The King in Tatters**: Passive: +10% execute threshold, +10% speed |
+| 5 | **Yellow Sign**: Hits for 160% damage, stunning for 1.5s (every 8s) | **Flurry**: Hits for 144% damage; cuts its other cooldowns by 2s (every 5s) | **Fade Away**: Leaps away when an enemy gets close (every 10s) |
+| 10 | **Masque of Blades**: Strikes everything around it for 119% damage; bleeds for 30% damage per second for 5s (every 12s) | **Dreaming City**: Allies nearby get +25% damage for 8s (every 20s) | **Final Curtain**: Passive: +6% execute threshold, +8% critical hit chance |
+| 15 | **Final Act**: Hits for 300% damage; +120% damage to foes below 30% health (every 12s) | **Pallid Veil**: Passive: +20% dodge | **Unmasking**: Executes its target outright if it is below 35% health, otherwise strikes for 250%; exposes (+30% damage taken) for 5s (every 14s) |
+| 20 | **The King Arrives**: Strikes everything around it for 280% damage, stunning for 2s (every 24s) | **Unmasking**: Hits for 510% damage; exposes (+30% damage taken) for 5s (every 16s) | **The King in Tatters**: Passive: +10% execute threshold, +10% speed |
 
 ## Subclass skills
 
@@ -658,9 +658,9 @@ From level 10 on, a hero's skill picks come from its subclass's own pool: one of
 
 | Level | Option A | Option B | Option C |
 |---|---|---|---|
-| 10 | **Riposte**: Hits for 240% damage (every 6s) | **Blade Dance**: Strikes everything around it for 150% damage (every 10s) | **Keen Edge**: Passive: +15% critical hit chance |
-| 15 | **Bladestorm**: Strikes everything around it for 220% damage (every 14s) | **Duelist**: Passive: +15% attack speed, +8% dodge | **Sunder**: Hits for 300% damage, stunning for 1s (every 10s) |
-| 20 | **Thousand Cuts**: Fires 6 shots at different foes for 150% each (every 14s) | **Sword Saint**: Passive: +40% damage, +15% critical hit chance | **Deathblow**: Hits for 650% damage (every 18s) |
+| 10 | **Riposte**: Hits for 204% damage; then attacks 35% faster for 4s (every 6s) | **Blade Dance**: Strikes everything around it for 127% damage; cuts its other cooldowns by 2s (every 10s) | **Keen Edge**: Passive: +15% critical hit chance |
+| 15 | **Bladestorm**: Strikes everything around it for 176% damage; knocks foes back, bleeds for 20% damage per second for 5s (every 14s) | **Duelist**: Passive: +15% attack speed, +8% dodge | **Sunder**: Hits for 300% damage, stunning for 1s (every 10s) |
+| 20 | **Thousand Cuts**: Fires 6 shots at different foes for 105% each; bleeds for 50% damage per second for 5s (every 14s) | **Sword Saint**: Passive: +40% damage, +15% critical hit chance | **Deathblow**: Hits for 488% damage; +120% damage to foes below 30% health (every 18s) |
 
 ### Bulwark (Sellsword)
 
@@ -674,15 +674,15 @@ From level 10 on, a hero's skill picks come from its subclass's own pool: one of
 
 | Level | Option A | Option B | Option C |
 |---|---|---|---|
-| 10 | **Thunderclap**: Strikes everything around it for 130% damage, stunning for 1s (every 12s) | **Static Charge**: Passive: +12% critical hit chance | **Ball Lightning**: Fires 3 shots at different foes for 110% each (every 9s) |
-| 15 | **Lightning Storm**: Blasts the target area for 200% damage (every 16s) | **Storm Speed**: Passive: +15% attack speed, +10% speed | **Sky Bolt**: Hits for 320% damage (every 10s) |
-| 20 | **Tempest**: Blasts the target area for 320% damage, stunning for 1.5s (every 26s) | **Eye of the Storm**: Passive: +40% damage | **Chain Storm**: Fires 10 shots at different foes for 150% each (every 16s) |
+| 10 | **Thunderclap**: Strikes everything around it for 130% damage, stunning for 1s (every 12s) | **Static Charge**: Passive: +12% critical hit chance | **Ball Lightning**: Fires 3 shots at different foes for 83% each; chains to 2 more foes for 70% (every 9s) |
+| 15 | **Lightning Storm**: Blasts the target area for 170% damage; delays their next attack by 0.8s (every 16s) | **Storm Speed**: Passive: +15% attack speed, +10% speed | **Sky Bolt**: Hits for 224% damage; chains to 3 more foes for 70% (every 10s) |
+| 20 | **Tempest**: Blasts the target area for 320% damage, stunning for 1.5s (every 26s) | **Eye of the Storm**: Passive: +40% damage | **Chain Storm**: Fires 10 shots at different foes for 98% each; chains to 4 more foes for 70% (every 16s) |
 
 ### Runeward (Hexwright)
 
 | Level | Option A | Option B | Option C |
 |---|---|---|---|
-| 10 | **Rune of Warding**: Allies nearby get 25% less damage taken for 6s (every 20s) | **Runed Skin**: Passive: +15% magic resist, +8% armor | **Glyph Bolt**: Hits for 200% damage (every 7s) |
+| 10 | **Rune of Warding**: Allies nearby get 25% less damage taken for 6s (every 20s) | **Runed Skin**: Passive: +15% magic resist, +8% armor | **Glyph Bolt**: Hits for 170% damage; weakens (−30% damage) for 5s (every 7s) |
 | 15 | **Rune Prison**: Blasts the target area for 40% damage, stunning for 3s (every 16s) | **Sigil Shield**: Below 50% health, takes 50% less damage for 6s (every 25s) | **Inscribed**: Passive: +20% health, +1% health regen per second |
 | 20 | **Grand Ward**: Allies nearby get 40% less damage taken for 8s (every 30s) | **Runic Mastery**: Passive: +30% damage, +15% magic resist | **Rune Burst**: Strikes everything around it for 240% damage, stunning for 1.5s (every 20s) |
 
@@ -690,41 +690,41 @@ From level 10 on, a hero's skill picks come from its subclass's own pool: one of
 
 | Level | Option A | Option B | Option C |
 |---|---|---|---|
-| 10 | **Headshot**: Hits for 300% damage (every 8s) | **Steady Breath**: Passive: +15% critical hit chance, +20 range | **Crippling Shot**: Hits for 120% damage, stunning for 2s (every 9s) |
-| 15 | **Sniper**: Passive: +25% damage, +30 range | **Ricochet**: Fires 3 shots at different foes for 160% each (every 10s) | **Explosive Arrow**: Blasts the target area for 200% damage (every 14s) |
-| 20 | **Killshot**: Hits for 700% damage (every 16s) | **Eagle Spirit**: Passive: +30% critical hit chance | **Barrage**: Fires 8 shots at different foes for 160% each (every 16s) |
+| 10 | **Headshot**: Hits for 240% damage; +100% damage to foes below 30% health (every 8s) | **Steady Breath**: Passive: +15% critical hit chance, +20 range | **Crippling Shot**: Hits for 120% damage, stunning for 2s (every 9s) |
+| 15 | **Sniper**: Passive: +25% damage, +30 range | **Ricochet**: Fires 3 shots at different foes for 112% each; chains to 3 more foes for 70% (every 10s) | **Explosive Arrow**: Blasts the target area for 170% damage; knocks foes back (every 14s) |
+| 20 | **Killshot**: Hits for 490% damage; +150% damage to foes below 30% health (every 16s) | **Eagle Spirit**: Passive: +30% critical hit chance | **Barrage**: Fires 8 shots at different foes for 160% each (every 16s) |
 
 ### Thornwarden (Pathfinder)
 
 | Level | Option A | Option B | Option C |
 |---|---|---|---|
-| 10 | **Thorn Volley**: Fires 4 shots at different foes for 90% each (every 8s) | **Bramble Hide**: Passive: +12% armor | **Snare Trap**: Blasts the target area for 50% damage, stunning for 2s (every 12s) |
-| 15 | **Wild Spirit**: Passive: +20% health, +1% health regen per second | **Thicket**: Allies nearby get 25% less damage taken for 6s (every 22s) | **Splinter Shot**: Blasts the target area for 160% damage (every 12s) |
-| 20 | **Forest Wrath**: Fires 10 shots at different foes for 130% each (every 16s) | **Warden of the Wood**: Passive: +30% damage, +20% health | **Strangleroot**: Blasts the target area for 150% damage, stunning for 3s (every 22s) |
+| 10 | **Thorn Volley**: Fires 4 shots at different foes for 77% each; bleeds for 25% damage per second for 5s (every 8s) | **Bramble Hide**: Passive: +12% armor | **Snare Trap**: Blasts the target area for 50% damage, stunning for 2s (every 12s) |
+| 15 | **Wild Spirit**: Passive: +20% health, +1% health regen per second | **Thicket**: Allies nearby get 25% less damage taken for 6s (every 22s) | **Splinter Shot**: Blasts the target area for 136% damage; slows by 30% for 4s (every 12s) |
+| 20 | **Forest Wrath**: Fires 10 shots at different foes for 104% each; drags foes in, bleeds for 20% damage per second for 5s (every 16s) | **Warden of the Wood**: Passive: +30% damage, +20% health | **Strangleroot**: Blasts the target area for 150% damage, stunning for 3s (every 22s) |
 
 ### Stormtide (Tidecaller)
 
 | Level | Option A | Option B | Option C |
 |---|---|---|---|
-| 10 | **Breaker**: Strikes everything around it for 140% damage (every 12s) | **Undertow Pull**: Blasts the target area for 60% damage, stunning for 2s (every 14s) | **Salt Spray**: Passive: +12% critical hit chance |
-| 15 | **Tsunami**: Blasts the target area for 220% damage (every 18s) | **Storm Surge**: Passive: +25% damage | **Hailstorm**: Fires 6 shots at different foes for 110% each (every 12s) |
-| 20 | **Drowning Deep**: Blasts the target area for 300% damage, stunning for 2s (every 26s) | **Wrath of the Sea**: Passive: +40% damage, +15% attack speed | **Typhoon**: Fires 10 shots at different foes for 140% each (every 18s) |
+| 10 | **Breaker**: Strikes everything around it for 119% damage; knocks foes back (every 12s) | **Undertow Pull**: Blasts the target area for 60% damage, stunning for 2s (every 14s) | **Salt Spray**: Passive: +12% critical hit chance |
+| 15 | **Tsunami**: Blasts the target area for 176% damage; knocks foes back (every 18s) | **Storm Surge**: Passive: +25% damage | **Hailstorm**: Fires 6 shots at different foes for 94% each; slows by 40% for 4s (every 12s) |
+| 20 | **Drowning Deep**: Blasts the target area for 300% damage, stunning for 2s (every 26s) | **Wrath of the Sea**: Passive: +40% damage, +15% attack speed | **Typhoon**: Fires 10 shots at different foes for 112% each; drags foes in, slows by 25% for 4s (every 18s) |
 
 ### Moonwell (Tidecaller)
 
 | Level | Option A | Option B | Option C |
 |---|---|---|---|
 | 10 | **Moonlight**: Heals hurt allies nearby for 40 (every 10s) | **Silver Tide**: Passive: +25% healing | **Lunar Veil**: Allies nearby get 25% less damage taken for 6s (every 20s) |
-| 15 | **Full Moon**: Heals hurt allies nearby for 80 (every 20s) | **Pale Light**: Passive: +20% magic resist, +1% health regen per second | **Moonbeam**: Hits for 260% damage (every 10s) |
+| 15 | **Full Moon**: Heals hurt allies nearby for 80 (every 20s) | **Pale Light**: Passive: +20% magic resist, +1% health regen per second | **Moonbeam**: Hits for 221% damage; shields allies nearby for 3s (every 10s) |
 | 20 | **Eclipse Rite**: Fully heals an ally about to fall (every 35s) | **Mother Moon**: Passive: +50% healing | **Tidal Blessing**: Heals hurt allies nearby for 160 (every 35s) |
 
 ### Astromancer (Starseer)
 
 | Level | Option A | Option B | Option C |
 |---|---|---|---|
-| 10 | **Meteor Shard**: Blasts the target area for 180% damage (every 10s) | **Starfire**: Passive: +20% damage | **Gravity Well**: Blasts the target area for 40% damage, stunning for 2.5s (every 14s) |
-| 15 | **Comet Rain**: Fires 6 shots at different foes for 130% each (every 12s) | **Orbit**: Passive: +15% attack speed, +20 range | **Star Collapse**: Hits for 360% damage (every 12s) |
-| 20 | **Big Bang**: Blasts the target area for 400% damage (every 30s) | **Cosmic Mind**: Passive: +45% damage, +10% critical hit chance | **Meteor Storm**: Fires 12 shots at different foes for 160% each (every 20s) |
+| 10 | **Meteor Shard**: Blasts the target area for 153% damage; delays their next attack by 0.6s (every 10s) | **Starfire**: Passive: +20% damage | **Gravity Well**: Blasts the target area for 40% damage, stunning for 2.5s (every 14s) |
+| 15 | **Comet Rain**: Fires 6 shots at different foes for 111% each; slows by 25% for 4s (every 12s) | **Orbit**: Passive: +15% attack speed, +20 range | **Star Collapse**: Hits for 288% damage; drags foes in (every 12s) |
+| 20 | **Big Bang**: Blasts the target area for 400% damage (every 30s) | **Cosmic Mind**: Passive: +45% damage, +10% critical hit chance | **Meteor Storm**: Fires 12 shots at different foes for 136% each; knocks foes back (every 20s) |
 
 ### Starward (Starseer)
 
@@ -746,8 +746,8 @@ From level 10 on, a hero's skill picks come from its subclass's own pool: one of
 
 | Level | Option A | Option B | Option C |
 |---|---|---|---|
-| 10 | **Seismic Punch**: Hits for 240% damage, stunning for 1s (every 7s) | **Fault Line**: Blasts the target area for 150% damage (every 12s) | **Rock Knuckles**: Passive: +15% damage |
-| 15 | **Shockwave**: Strikes everything around it for 180% damage, stunning for 1s (every 14s) | **Momentum**: Passive: +15% attack speed | **Boulder Smash**: Hits for 340% damage (every 12s) |
+| 10 | **Seismic Punch**: Hits for 240% damage, stunning for 1s (every 7s) | **Fault Line**: Blasts the target area for 127% damage; slows by 40% for 4s (every 12s) | **Rock Knuckles**: Passive: +15% damage |
+| 15 | **Shockwave**: Strikes everything around it for 180% damage, stunning for 1s (every 14s) | **Momentum**: Passive: +15% attack speed | **Boulder Smash**: Hits for 289% damage; knocks foes back, delays their next attack by 1s (every 12s) |
 | 20 | **Cataclysm**: Strikes everything around it for 300% damage, stunning for 2s (every 26s) | **Earthbreaker**: Passive: +45% damage | **Meteor Fist**: Hits for 650% damage, stunning for 2s (every 18s) |
 
 ### Packcaller (Grovekeeper)
@@ -755,32 +755,32 @@ From level 10 on, a hero's skill picks come from its subclass's own pool: one of
 | Level | Option A | Option B | Option C |
 |---|---|---|---|
 | 10 | **Pack Howl**: Allies nearby get +30% damage for 8s (every 18s) | **Alpha Bond**: Passive: +1 minion limit | **Mending Pack**: Heals hurt allies nearby for 40 (every 14s) |
-| 15 | **Thicket Guardians**: Passive: +1 minion limit, +10% health | **Hunt Together**: Allies nearby get +35% damage and 15% less damage taken for 8s (every 22s) | **Spirit Swarm**: Fires 5 shots at different foes for 100% each (every 10s) |
+| 15 | **Thicket Guardians**: Passive: +1 minion limit, +10% health | **Hunt Together**: Allies nearby get +35% damage and 15% less damage taken for 8s (every 22s) | **Spirit Swarm**: Fires 5 shots at different foes for 85% each; slows by 25% for 4s (every 10s) |
 | 20 | **Lord of Beasts**: Passive: +2 minion limit | **Stampede**: Blasts the target area for 240% damage, stunning for 1s (every 20s) | **Eternal Grove**: Heals hurt allies nearby for 120 (every 30s) |
 
 ### Wildshaper (Grovekeeper)
 
 | Level | Option A | Option B | Option C |
 |---|---|---|---|
-| 10 | **Ursine Might**: Passive: +30% beast form power, +10% armor | **Rend**: Hits for 240% damage (every 6s) | **Thick Hide**: Below 50% health, takes 50% less damage for 5s (every 22s) |
-| 15 | **Savage Roar**: Pulls nearby monsters onto itself (every 12s) | **Feral Frenzy**: Passive: +15% attack speed, +20% beast form power | **Pounce**: Hits for 350% damage, stunning for 1s (every 12s) |
-| 20 | **Avatar of the Wild**: Passive: +60% beast form power, +25% health | **Rampage**: Strikes everything around it for 280% damage (every 20s) | **Primal Regeneration**: Below 35% health, heals 60% of max health (every 28s) |
+| 10 | **Ursine Might**: Passive: +30% beast form power, +10% armor | **Rend**: Hits for 192% damage; bleeds for 40% damage per second for 5s (every 6s) | **Thick Hide**: Below 50% health, takes 50% less damage for 5s (every 22s) |
+| 15 | **Savage Roar**: Pulls nearby monsters onto itself (every 12s) | **Feral Frenzy**: Passive: +15% attack speed, +20% beast form power | **Pounce**: Hits for 298% damage, stunning for 1s; delays their next attack by 1s (every 12s) |
+| 20 | **Avatar of the Wild**: Passive: +60% beast form power, +25% health | **Rampage**: Strikes everything around it for 238% damage; knocks foes back, then attacks 35% faster for 4s (every 20s) | **Primal Regeneration**: Below 35% health, heals 60% of max health (every 28s) |
 
 ### Bonecaller (Gravebinder)
 
 | Level | Option A | Option B | Option C |
 |---|---|---|---|
 | 10 | **Bone Wall**: Below 50% health, takes 50% less damage for 5s (every 22s) | **Grave Call**: Passive: +1 minion limit | **Marrow Feast**: Below 40% health, heals 40% of max health (every 24s) |
-| 15 | **Command the Dead**: Allies nearby get +30% damage and 20% less damage taken for 8s (every 20s) | **Ossuary Lord**: Passive: +1 minion limit, +15% health | **Bone Spear**: Fires 4 shots at different foes for 120% each (every 10s) |
-| 20 | **Army of the Dead**: Passive: +2 minion limit | **Death Knight Vow**: Passive: +30% damage, +15% health | **Requiem**: Blasts the target area for 240% damage (every 22s) |
+| 15 | **Command the Dead**: Allies nearby get +30% damage and 20% less damage taken for 8s (every 20s) | **Ossuary Lord**: Passive: +1 minion limit, +15% health | **Bone Spear**: Fires 4 shots at different foes for 102% each; exposes (+20% damage taken) for 5s (every 10s) |
+| 20 | **Army of the Dead**: Passive: +2 minion limit | **Death Knight Vow**: Passive: +30% damage, +15% health | **Requiem**: Blasts the target area for 204% damage; terrifies them for 2.5s (every 22s) |
 
 ### Plaguebringer (Gravebinder)
 
 | Level | Option A | Option B | Option C |
 |---|---|---|---|
 | 10 | **Blight**: Curses foes in an area with rot (140% damage per second) for 6s (every 10s) | **Festering Wounds**: Passive: +30% affliction strength | **Enfeeble**: Curses foes in an area with wither (−35% damage), frailty (+25% damage taken) for 6s (every 12s) |
-| 15 | **Pestilence**: Curses foes in an area with rot (100% damage per second), grave chill (−35% speed) for 8s (every 14s) | **Virulence**: Passive: +40% affliction strength, +10% critical hit chance | **Contagion**: Passive: +20% affliction strength, +10% life steal |
-| 20 | **Black Death**: Curses foes in an area with rot (200% damage per second), wither (−30% damage), frailty (+30% damage taken) for 10s (every 24s) | **Plague Lord**: Passive: +60% affliction strength, +20% damage | **Rotting Nova**: Strikes everything around it for 220% damage (every 18s) |
+| 15 | **Pestilence**: Curses foes in an area with rot (100% damage per second), grave chill (−35% speed) for 8s; weakens (−25% damage) for 5s (every 14s) | **Virulence**: Passive: +40% affliction strength, +10% critical hit chance | **Contagion**: Passive: +20% affliction strength, +10% life steal |
+| 20 | **Black Death**: Curses foes in an area with rot (200% damage per second), wither (−30% damage), frailty (+30% damage taken) for 10s (every 24s) | **Plague Lord**: Passive: +60% affliction strength, +20% damage | **Rotting Nova**: Strikes everything around it for 187% damage; weakens (−30% damage) for 5s (every 18s) |
 
 ### Leviathan Spawn (Deepcaller)
 
@@ -794,17 +794,17 @@ From level 10 on, a hero's skill picks come from its subclass's own pool: one of
 
 | Level | Option A | Option B | Option C |
 |---|---|---|---|
-| 10 | **Rend**: Hits for 230% damage (every 6s) | **Rows of Teeth**: Passive: +12% life steal | **Frenzy of the Deep**: Passive: +12% attack speed |
-| 15 | **Devour**: Hits for 350% damage (every 12s) | **Feeding Frenzy**: Strikes everything around it for 180% damage (every 14s) | **Blood in the Water**: Passive: +15% critical hit chance |
-| 20 | **Swallow Whole**: Hits for 700% damage (every 18s) | **Maw of the Sleeper**: Passive: +45% damage | **Thrashing Horror**: Strikes everything around it for 280% damage (every 22s) |
+| 10 | **Rend**: Hits for 184% damage; bleeds for 40% damage per second for 5s (every 6s) | **Rows of Teeth**: Passive: +12% life steal | **Frenzy of the Deep**: Passive: +12% attack speed |
+| 15 | **Devour**: Hits for 280% damage; heals itself for 50% of the damage (every 12s) | **Feeding Frenzy**: Strikes everything around it for 153% damage; heals itself for 20% of the damage (every 14s) | **Blood in the Water**: Passive: +15% critical hit chance |
+| 20 | **Swallow Whole**: Hits for 700% damage (every 18s) | **Maw of the Sleeper**: Passive: +45% damage | **Thrashing Horror**: Strikes everything around it for 224% damage; terrifies them for 2.5s (every 22s) |
 
 ### Outer Herald (Voidseer)
 
 | Level | Option A | Option B | Option C |
 |---|---|---|---|
-| 10 | **Star Rift**: Blasts the target area for 160% damage (every 12s) | **Herald Voice**: Passive: +20% damage | **Shriek**: Strikes everything around it for 50% damage, stunning for 2s (every 14s) |
-| 15 | **Unmaking**: Hits for 360% damage (every 12s) | **Void Tendrils**: Fires 6 shots at different foes for 120% each (every 12s) | **Cosmic Dread**: Passive: +15% critical hit chance |
-| 20 | **The Stars Are Right**: Blasts the target area for 400% damage (every 30s) | **Herald Ascendant**: Passive: +45% damage | **Gate of a Thousand Eyes**: Fires 12 shots at different foes for 160% each (every 20s) |
+| 10 | **Star Rift**: Blasts the target area for 136% damage; drags foes in (every 12s) | **Herald Voice**: Passive: +20% damage | **Shriek**: Strikes everything around it for 50% damage, stunning for 2s (every 14s) |
+| 15 | **Unmaking**: Hits for 288% damage; exposes (+35% damage taken) for 5s (every 12s) | **Void Tendrils**: Fires 6 shots at different foes for 102% each; slows by 30% for 4s (every 12s) | **Cosmic Dread**: Passive: +15% critical hit chance |
+| 20 | **The Stars Are Right**: Blasts the target area for 400% damage (every 30s) | **Herald Ascendant**: Passive: +45% damage | **Gate of a Thousand Eyes**: Fires 12 shots at different foes for 136% each; terrifies them for 3s (every 20s) |
 
 ### Mindwarden (Voidseer)
 
@@ -818,9 +818,9 @@ From level 10 on, a hero's skill picks come from its subclass's own pool: one of
 
 | Level | Option A | Option B | Option C |
 |---|---|---|---|
-| 10 | **Lunge**: Hits for 220% damage (every 5s) | **Feint**: Passive: +12% dodge | **Disarm**: Hits for 100% damage, stunning for 2s (every 10s) |
-| 15 | **Whirling Silk**: Strikes everything around it for 180% damage (every 12s) | **Perfect Form**: Passive: +20% critical hit chance | **Riposte of Masks**: Hits for 320% damage (every 9s) |
-| 20 | **Death of a Thousand Masks**: Fires 8 shots at different foes for 160% each (every 16s) | **Grand Duelist**: Passive: +20% attack speed, +25% damage | **Coup de Grace**: Hits for 700% damage (every 18s) |
+| 10 | **Lunge**: Hits for 187% damage; then attacks 35% faster for 4s (every 5s) | **Feint**: Passive: +12% dodge | **Disarm**: Hits for 100% damage, stunning for 2s (every 10s) |
+| 15 | **Whirling Silk**: Strikes everything around it for 153% damage; delays their next attack by 0.8s (every 12s) | **Perfect Form**: Passive: +20% critical hit chance | **Riposte of Masks**: Hits for 272% damage; heals itself for 30% of the damage (every 9s) |
+| 20 | **Death of a Thousand Masks**: Fires 8 shots at different foes for 120% each; bleeds for 50% damage per second for 5s (every 16s) | **Grand Duelist**: Passive: +20% attack speed, +25% damage | **Coup de Grace**: Hits for 490% damage; +150% damage to foes below 30% health (every 18s) |
 
 ### Tattered Saint (Pallid Mask)
 
@@ -843,8 +843,8 @@ From level 10 on, a hero's skill picks come from its subclass's own pool: one of
 | Level | Option A | Option B | Option C |
 |---|---|---|---|
 | 10 | **Sun Hammer**: Hits for 220% damage, stunning for 0.8s (every 7s) | **Zeal**: Passive: +12% attack speed | **Holy Fervor**: Allies nearby get +25% damage for 6s (every 20s) |
-| 15 | **Solar Flare**: Strikes everything around it for 170% damage (every 14s) | **Crusader Plate**: Passive: +15% armor, +15% health | **Righteous Charge**: Hits for 300% damage, stunning for 1.5s (every 12s) |
-| 20 | **Wrath of the Sun**: Strikes everything around it for 300% damage (every 24s) | **Avatar of Light**: Passive: +35% damage, +20% health | **Blazing Smite**: Hits for 550% damage (every 16s) |
+| 15 | **Solar Flare**: Strikes everything around it for 144% damage; terrifies them for 2.5s (every 14s) | **Crusader Plate**: Passive: +15% armor, +15% health | **Righteous Charge**: Hits for 300% damage, stunning for 1.5s (every 12s) |
+| 20 | **Wrath of the Sun**: Strikes everything around it for 255% damage; weakens (−30% damage) for 5s (every 24s) | **Avatar of Light**: Passive: +35% damage, +20% health | **Blazing Smite**: Hits for 468% damage; shields allies nearby for 3s (every 16s) |
 
 ## Shops, research and items
 
@@ -887,6 +887,11 @@ Heroes buy from their own purses, using gold they earn from kills, bounties and 
 
 ## Combat
 
+**Skill effects.** Most attack skills (hero and monster) carry an extra effect and trade some raw damage for it: **slow**, **bleed** (damage over time), **weaken** (less damage dealt), **expose** (more damage taken), **knockback**, **drag in**, **daze** (delays the target's next attack), **terrify** (makes the target flee), **drain** (heals the user), **chain** (jumps to more foes for 70%), **execute** (bonus damage to foes below 30% health), **ally shields**, **haste** and **cooldown cuts**. Slows, bleeds, weakens and exposes now work on heroes too. Each skill's effect is listed in the skill tables below.
+
+**Gear shows on the hero.** Armor tiers add a quilted jerkin, mail with pauldrons, or gilded plate with a cape (leather and studs for Pathfinders, sashes, trimmed mantles and a gilded mantle for robed casters). Shields appear as a buckler, kite shield or glowing Aegis (casters get warding charms instead). Tier 2 weapons glint and tier 3 weapons are wreathed in runes. A tier 3 ring adds a faint golden aura.
+
+
 - **Armor** reduces physical damage by its percentage; **magic resist** reduces magic damage. Both cap at 85%. Hexwrights, Friars, Gnarling Hexers and Elders, and Ash Wraiths deal magic damage; everything else is physical.
 - **Dodge** gives a chance to avoid a hit entirely; **critical hits** deal double damage; **life steal** heals the attacker for part of the damage dealt.
 - Ranged attackers fire projectiles; Hexwright hexes burst and splash nearby foes.
@@ -903,10 +908,10 @@ Each family has its own AI, armor profile, skills and look. Monsters **level up 
 | Bog Hulks | Ambush | Lurk near the mire, hit hard, regenerate, and sink back to heal when badly hurt. A hungry hulk sometimes leaves to smash the nearest house. |
 | Ash Wraiths | Kite | Strike from range, back away from attackers, hunt the weakest hero, hard to hit. During **ash storms** every wraith hunts your heroes. |
 | Sewer vermin | Swarm | Swarm in numbers and scatter when friends fall; a Rat King rallies them (+25% damage). Grates build up rats, then they burst out toward houses. |
-| Frost Trolls | Ambush | Like Bog Hulks: tough, regenerating, stay near the den. A hungry troll sometimes stomps out to smash the nearest house. Evolve into Frost Giants. |
-| Rime Wisps | Kite | Like Ash Wraiths: fragile, evasive casters. During **blizzards** every wisp from a Rime Spire hunts your heroes. Evolve into Rime Specters. |
-| Imps | Swarm | Fast, weak and many. They gather in the Ember Rift until it **erupts** and they all charge your town at once; after the first few minutes each eruption promotes a **Magma Fiend** to lead them (+25% damage to imps nearby). |
-| Spiders | Swarm / kite | Broodlings swarm and grow into Widow Hunters; Web Spinners shoot from range. A nest **spits broodlings** at any hero who comes within 170 px, sends **hunting parties** after your heroes, and in time grows a **Broodmother** who rallies the brood. |
+| Frost Trolls | Troll | Guard the den but chase further than hulks. **Charge** at foes from range, knocking them down and stunning them; never retreat, and **rage** below half health (40% faster attacks). A hungry troll sometimes stomps out to smash the nearest house. Evolve into Frost Giants. |
+| Rime Wisps | Wisp | Drift in a **flock** with other wisps. Frost bolts **slow** heroes, they **blink away** when a fighter closes in, and **burst** in a chilling blast when destroyed. During **blizzards** every wisp hunts your heroes. Evolve into Rime Specters. |
+| Imps | Arson | Go for your **buildings** rather than your heroes and **set them on fire** (burning buildings lose health for 6 s). Scatter from heroes unless they outnumber them two to one. They gather in the Ember Rift until it **erupts**; later eruptions are led by a **Magma Fiend**. |
+| Spiders | Stalker / web | **Web Spinners** keep their distance and spit webs that badly slow heroes. Broodlings, Widow Hunters and Broodmothers **hunt the most isolated hero** and rush slowed heroes 50% faster. Broodlings lie still near the nest; the nest **spits broodlings** at heroes who come within 170 px and sends **hunting parties**. |
 | Undead | Relentless | Never retreat, march on buildings, and Bonewalkers may reassemble once when destroyed. Graveyards raise waves of dead. |
 
 ### Monster base stats
@@ -956,10 +961,10 @@ Sampled from 1500 freshly spawned level 1 monsters of each kind at the start of 
 | Gnarling Hexer | 36 – 41 (typical 36–41) | 4 | 0.63 – 0.69 (typical 0.63–0.69) | 90 | 52 | 6 – 14 (typical 7–13) |
 | Gnarling Brute | 110 – 126 (typical 110–126) | 13 | 0.91 – 1.01 (typical 0.91–1.01) | 7 | 55 | 11 – 25 (typical 12–24) |
 | Gnarling Sharpeye | 60 – 69 (typical 60–69) | 11 | 0.91 – 1.01 (typical 0.91–1.01) | 150 | 60 | 10 – 22 (typical 11–21) |
-| Gnarling Elder Hexer | 80 – 92 (typical 80–92) | 8 | 0.71 – 0.79 (typical 0.71–0.79) | 100 | 52 | 12 – 28 (typical 13–26) |
+| Gnarling Elder Hexer | 80 – 92 (typical 80–92) | 8 | 0.71 – 0.79 (typical 0.71–0.79) | 100 | 52 | 12 – 28 (typical 14–26) |
 | Gnarling Warchief | 260 – 299 (typical 260–299) | 15 | 0.91 – 1.01 (typical 0.91–1.01) | 8 | 56 | 36 – 84 (typical 41–79) |
 | Bog Hulk | 190 | 17 – 19.5 (typical 17–19.5) | 0.71 | 8 | 34 | 18 – 42 (typical 20–40) |
-| Mire Titan | 480 | 32 – 36.8 (typical 32–36.8) | 0.63 | 10 | 30 | 54 – 126 (typical 62–119) |
+| Mire Titan | 480 | 32 – 36.8 (typical 32–36.8) | 0.63 | 10 | 30 | 54 – 126 (typical 61–118) |
 | Ash Wraith | 85 | 8 – 9 (typical 8–9) | 0.77 | 90 | 66 | 13 – 31 (typical 15–29) |
 | Ash Revenant | 190 | 15 – 16.8 (typical 15–16.8) | 0.91 | 120 | 72 | 30 – 70 (typical 34–66) |
 | Sewer Rat | 20 | 4 – 4.6 (typical 4–4.6) | 1.43 | 4 | 74 – 89 (typical 74–89) | 2 – 4 (typical 2–4) |
@@ -970,13 +975,13 @@ Sampled from 1500 freshly spawned level 1 monsters of each kind at the start of 
 | Bone Archer | 50 | 8 – 9 (typical 8–9) | 0.71 | 130 | 46 | 7 – 17 (typical 8–16) |
 | Grave Ghoul | 70 | 8 – 9 (typical 8–9) | 1.25 | 5 | 64 | 7 – 17 (typical 8–16) |
 | Bonewalker | 75 | 9 – 10.1 (typical 9–10.1) | 0.91 | 6 | 46 | 7 – 17 (typical 8–16) |
-| Frost Troll | 175 – 201 (typical 175–201) | 16 | 0.77 | 8 | 40 | 18 – 42 (typical 20–40) |
-| Frost Giant | 450 – 518 (typical 450–518) | 30 | 0.67 | 10 | 34 | 54 – 126 (typical 61–119) |
+| Frost Troll | 175 – 201 (typical 175–201) | 16 | 0.77 | 8 | 40 | 18 – 42 (typical 21–40) |
+| Frost Giant | 450 – 518 (typical 450–518) | 30 | 0.67 | 10 | 34 | 54 – 126 (typical 61–118) |
 | Rime Wisp | 75 – 86 (typical 75–86) | 8 | 0.83 | 100 | 70 | 13 – 31 (typical 15–29) |
-| Rime Specter | 175 – 201 (typical 175–201) | 15 | 0.91 | 125 | 74 | 30 – 70 (typical 34–66) |
+| Rime Specter | 175 – 201 (typical 175–201) | 15 | 0.91 | 125 | 74 | 30 – 70 (typical 33–66) |
 | Cinder Imp | 34 | 6 – 6.7 (typical 6–6.7) | 1.25 | 5 | 80 – 96 (typical 80–96) | 4 – 8 (typical 4–8) |
 | Flamecaller Imp | 30 | 6 – 6.7 (typical 6–6.7) | 0.71 | 100 | 66 – 79 (typical 66–79) | 4 – 10 (typical 5–9) |
-| Magma Fiend | 220 | 16 – 17.9 (typical 16–17.9) | 0.91 | 8 | 54 – 65 (typical 54–65) | 24 – 56 (typical 28–53) |
+| Magma Fiend | 220 | 16 – 17.9 (typical 16–17.9) | 0.91 | 8 | 54 – 65 (typical 54–65) | 24 – 56 (typical 27–53) |
 | Broodling | 24 | 4 | 1.67 | 5 | 86 – 103 (typical 86–103) | 2 – 4 (typical 2–4) |
 | Web Spinner | 45 | 7 | 0.77 | 110 | 62 – 74 (typical 62–74) | 6 – 14 (typical 7–13) |
 | Widow Hunter | 95 | 12 | 1.11 | 6 | 82 – 98 (typical 82–98) | 10 – 22 (typical 11–21) |
@@ -1033,7 +1038,7 @@ Monsters learn a skill at levels **1, 3, 5 and 7** (one of three options per lev
 
 - **Warlord's Shout** · *Active, every 25 s* · Allies nearby get +40% damage and 20% less damage taken for 8 s.
 - **Bloodfury** · *Passive* · +20% life steal.
-- **Gang Up** · *Active, every 10 s* · Blasts the target area for 150% damage.
+- **Gang Up** · *Active, every 10 s* · Blasts the target area for 127% damage; exposes (+20% damage taken) for 5 s.
 
 ### Bog Hulks
 
@@ -1051,19 +1056,19 @@ Monsters learn a skill at levels **1, 3, 5 and 7** (one of three options per lev
 
 - **Swamp Grasp** · *Active, every 14 s* · Strikes everything around it for 40% damage, stunning for 2 s.
 - **Thick Moss** · *Passive* · +15% magic resist.
-- **Belly Flop** · *Active, every 10 s* · Strikes everything around it for 140% damage.
+- **Belly Flop** · *Active, every 10 s* · Strikes everything around it for 119% damage; knocks foes back.
 
 **Level 5** (learns one):
 
 - **Quagmire** · *Active, every 18 s* · Blasts the target area for 30% damage, stunning for 2.5 s.
 - **Bog Rage** · *Passive* · +25% damage.
-- **Rotting Spores** · *Active, every 8 s* · Strikes everything around it for 80% damage.
+- **Rotting Spores** · *Active, every 8 s* · Strikes everything around it for 68% damage; bleeds for 30% damage per second for 5 s, weakens (−15% damage) for 5 s.
 
 **Level 7** (learns one):
 
 - **Earthquake** · *Active, every 20 s* · Strikes everything around it for 200% damage, stunning for 1.5 s.
 - **Primordial** · *Passive* · +30% health, +1% health regen per second.
-- **Swallow** · *Active, every 16 s* · Hits for 400% damage.
+- **Swallow** · *Active, every 16 s* · Hits for 320% damage; heals itself for 50% of the damage.
 
 ### Ash Wraiths
 
@@ -1080,19 +1085,19 @@ Monsters learn a skill at levels **1, 3, 5 and 7** (one of three options per lev
 **Level 3** (learns one):
 
 - **Wail** · *Active, every 15 s* · Strikes everything around it for 50% damage, stunning for 1.2 s.
-- **Ember Volley** · *Active, every 9 s* · Fires 3 shots at different foes for 80% each.
+- **Ember Volley** · *Active, every 9 s* · Fires 3 shots at different foes for 68% each; bleeds for 20% damage per second for 5 s.
 - **Drain** · *Passive* · +20% life steal.
 
 **Level 5** (learns one):
 
-- **Cinder Storm** · *Active, every 12 s* · Blasts the target area for 130% damage.
+- **Cinder Storm** · *Active, every 12 s* · Blasts the target area for 111% damage; weakens (−20% damage) for 5 s.
 - **Phase Shift** · *Active, every 10 s* · Leaps away when an enemy gets close.
 - **Haunting** · *Passive* · +20% damage.
 
 **Level 7** (learns one):
 
-- **Pyre** · *Active, every 18 s* · Blasts the target area for 200% damage.
-- **Soul Rend** · *Active, every 14 s* · Hits for 350% damage.
+- **Pyre** · *Active, every 18 s* · Blasts the target area for 150% damage; bleeds for 35% damage per second for 5 s.
+- **Soul Rend** · *Active, every 14 s* · Hits for 280% damage; heals itself for 40% of the damage.
 - **Wraithform** · *Active, every 30 s* · Below 40% health, takes 50% less damage for 4 s.
 
 ### Frost (trolls and wisps)
@@ -1109,15 +1114,15 @@ Monsters learn a skill at levels **1, 3, 5 and 7** (one of three options per lev
 
 **Level 3** (learns one):
 
-- **Frost Breath** · *Active, every 12 s* · Blasts the target area for 90% damage.
-- **Ice Shards** · *Active, every 9 s* · Fires 3 shots at different foes for 70% each.
+- **Frost Breath** · *Active, every 12 s* · Blasts the target area for 77% damage; slows by 35% for 4 s.
+- **Ice Shards** · *Active, every 9 s* · Fires 3 shots at different foes for 60% each; slows by 20% for 4 s.
 - **Thick Fur** · *Passive* · +15% magic resist.
 
 **Level 5** (learns one):
 
 - **Avalanche** · *Active, every 18 s* · Strikes everything around it for 40% damage, stunning for 2.2 s.
 - **Winter's Fury** · *Passive* · +25% damage.
-- **Shatter** · *Active, every 12 s* · Hits for 280% damage.
+- **Shatter** · *Active, every 12 s* · Hits for 224% damage; +80% damage to foes below 30% health.
 
 **Level 7** (learns one):
 
@@ -1139,19 +1144,19 @@ Monsters learn a skill at levels **1, 3, 5 and 7** (one of three options per lev
 
 **Level 3** (learns one):
 
-- **Fire Spit** · *Active, every 8 s* · Fires 2 shots at different foes for 90% each.
+- **Fire Spit** · *Active, every 8 s* · Fires 2 shots at different foes for 77% each; bleeds for 25% damage per second for 5 s.
 - **Kindle** · *Active, every 14 s* · Allies nearby get +25% damage for 6 s.
 - **Scorch** · *Passive* · +12% critical hit chance.
 
 **Level 5** (learns one):
 
-- **Firebomb** · *Active, every 12 s* · Blasts the target area for 120% damage.
+- **Firebomb** · *Active, every 12 s* · Blasts the target area for 102% damage; knocks foes back.
 - **Cackle** · *Passive* · +20% attack speed.
 - **Blink Fire** · *Active, every 10 s* · Leaps away when an enemy gets close.
 
 **Level 7** (learns one):
 
-- **Eruption** · *Active, every 18 s* · Strikes everything around it for 180% damage.
+- **Eruption** · *Active, every 18 s* · Strikes everything around it for 144% damage; knocks foes back, bleeds for 20% damage per second for 5 s.
 - **Hellfire Pact** · *Active, every 22 s* · Allies nearby get +40% damage and 20% less damage taken for 8 s.
 - **Infernal** · *Passive* · +15% life steal, +15% damage.
 
@@ -1170,19 +1175,19 @@ Monsters learn a skill at levels **1, 3, 5 and 7** (one of three options per lev
 **Level 3** (learns one):
 
 - **Web Shot** · *Active, every 12 s* · Blasts the target area for 30% damage, stunning for 2 s.
-- **Pounce** · *Active, every 10 s* · Hits for 200% damage.
+- **Pounce** · *Active, every 10 s* · Hits for 170% damage; delays their next attack by 1 s.
 - **Many Eyes** · *Passive* · +12% dodge.
 
 **Level 5** (learns one):
 
-- **Venom Spray** · *Active, every 10 s* · Strikes everything around it for 90% damage.
+- **Venom Spray** · *Active, every 10 s* · Strikes everything around it for 77% damage; bleeds for 30% damage per second for 5 s, weakens (−15% damage) for 5 s.
 - **Brood Call** · *Active, every 16 s* · Allies nearby get +30% damage for 6 s.
 - **Leech Bite** · *Passive* · +15% life steal.
 
 **Level 7** (learns one):
 
 - **Cocoon** · *Active, every 20 s* · Blasts the target area for 50% damage, stunning for 3 s.
-- **Neurotoxin** · *Active, every 14 s* · Hits for 320% damage.
+- **Neurotoxin** · *Active, every 14 s* · Hits for 272% damage; slows by 45% for 5 s.
 - **Queen's Brood** · *Passive* · +30% health, +15% attack speed.
 
 ### Sewer vermin (rats, roaches, ooze)
@@ -1199,7 +1204,7 @@ Monsters learn a skill at levels **1, 3, 5 and 7** (one of three options per lev
 
 **Level 3** (learns one):
 
-- **Plague Cloud** · *Active, every 9 s* · Strikes everything around it for 60% damage.
+- **Plague Cloud** · *Active, every 9 s* · Strikes everything around it for 51% damage; bleeds for 30% damage per second for 5 s.
 - **Swarm Call** · *Active, every 14 s* · Allies nearby get +25% damage for 6 s.
 - **Tough Hide** · *Passive* · +25% health.
 
@@ -1212,8 +1217,8 @@ Monsters learn a skill at levels **1, 3, 5 and 7** (one of three options per lev
 **Level 7** (learns one):
 
 - **King's Decree** · *Active, every 22 s* · Allies nearby get +40% damage and 20% less damage taken for 8 s.
-- **Pestilence** · *Active, every 14 s* · Strikes everything around it for 120% damage.
-- **Gnawing Horde** · *Active, every 10 s* · Fires 4 shots at different foes for 100% each.
+- **Pestilence** · *Active, every 14 s* · Strikes everything around it for 102% damage; weakens (−25% damage) for 5 s.
+- **Gnawing Horde** · *Active, every 10 s* · Fires 4 shots at different foes for 85% each; bleeds for 15% damage per second for 5 s.
 
 ### Undead (bonewalkers, archers, ghouls, knights)
 
@@ -1229,21 +1234,21 @@ Monsters learn a skill at levels **1, 3, 5 and 7** (one of three options per lev
 
 **Level 3** (learns one):
 
-- **Rattle** · *Active, every 9 s* · Strikes everything around it for 90% damage.
+- **Rattle** · *Active, every 9 s* · Strikes everything around it for 77% damage; delays their next attack by 0.7 s.
 - **Marrow Mend** · *Active, every 25 s* · Below 40% health, heals 30% of max health.
 - **Hollow** · *Passive* · +15% magic resist.
 
 **Level 5** (learns one):
 
-- **Bone Spear** · *Active, every 9 s* · Fires 2 shots at different foes for 140% each.
+- **Bone Spear** · *Active, every 9 s* · Fires 2 shots at different foes for 119% each; exposes (+20% damage taken) for 5 s.
 - **Death March** · *Passive* · +20% speed, +10% damage.
 - **Dread Aura** · *Active, every 16 s* · Strikes everything around it for 20% damage, stunning for 1.5 s.
 
 **Level 7** (learns one):
 
-- **Soul Reap** · *Active, every 12 s* · Hits for 350% damage.
+- **Soul Reap** · *Active, every 12 s* · Hits for 280% damage; heals itself for 40% of the damage.
 - **Unholy Bulwark** · *Active, every 30 s* · Below 40% health, takes 50% less damage for 5 s.
-- **Necrotic Wave** · *Active, every 14 s* · Blasts the target area for 160% damage.
+- **Necrotic Wave** · *Active, every 14 s* · Blasts the target area for 128% damage; weakens (−25% damage) for 5 s.
 
 ## Spawners and lairs
 
@@ -1253,12 +1258,12 @@ Destroying a spawner pays **spoils** to the heroes who destroyed it, scaling wit
 
 | Spawner | Health | Armor | Magic resist | Spawns (weight) | Home cap | Base interval | Spoils at game start |
 |---|---|---|---|---|---|---|---|
-| Gnarling Town | 450 | 20% | 0% | Gnarling Cutter (5), Gnarling Slinger (4), Gnarling Hexer (2) | 8 | 18 s | 100–135 |
+| Gnarling Town | 450 | 20% | 0% | Gnarling Cutter (5), Gnarling Slinger (4), Gnarling Hexer (2) | 8 | 18 s | 100–136 |
 | Bog Hulk Mire | 900 | 30% | 10% | Bog Hulk (1) | 3 | 38 s | 211–285 |
 | Ash Cairn | 800 | 50% | 20% | Ash Wraith (1) | 3 | 30 s | 184–248 |
 | Troll Den | 900 | 35% | 10% | Frost Troll (1) | 3 | 38 s | 211–285 |
 | Rime Spire | 800 | 50% | 25% | Rime Wisp (1) | 3 | 30 s | 184–248 |
-| Ember Rift | 520 | 30% | 10% | Cinder Imp (5), Flamecaller Imp (3) | 8 | 15 s | 114–154 |
+| Ember Rift | 520 | 30% | 10% | Cinder Imp (5), Flamecaller Imp (3) | 8 | 15 s | 114–155 |
 | Spider Nest | 560 | 20% | 10% | Broodling (6), Web Spinner (3) | 9 | 14 s | 118–160 |
 | Sewer Grate | Indestructible | 60% | 30% | Sewer Rat (5), Gutter Roach (3), Sewer Ooze (2) | 3 | 28 s | — |
 | Heroes' Graveyard | Indestructible | 0% | 0% | Bonewalker (4), Bone Archer (3), Grave Ghoul (3), Grave Knight (1) | 2 + 1 per 5 graves | 65 s | — |
