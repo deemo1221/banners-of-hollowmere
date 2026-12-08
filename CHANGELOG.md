@@ -2,6 +2,12 @@
 
 All notable changes to Banners of Hollowmere, newest first. Each entry matches a published build.
 
+## 0.75 — No roads, free house placement
+- Removed streets and roads. Nothing is painted on the ground for the town any more.
+- Houses are no longer tied to streets or a lot grid. Each new house goes up in open ground right beside any finished building (houses included), as long as it doesn't overlap a building, crowd a lair, sit in unexplored land or touch the map edge. The town grows as a loose sprawl around the Keep.
+- The 0.74 build, with streets and roads, is kept as `index-0.74-roads.html`.
+- In 5-minute test games on all four maps, every map grew to 22 houses with no errors, and Keep guards still visited every house on patrol.
+
 ## 0.74 — Town guard patrols
 - Keep guards now guard the town instead of a circle around the Keep. Their ground is anywhere within 110 px of a house or the Keep. They only take on monsters inside it and give up once a monster is more than 170 px from every house, instead of chasing anything up to 520 px from the Keep.
 - Idle Keep guards patrol the streets. Each guard takes its own slice of the town and walks house to house through it and back, pausing to look around, with an occasional check-in at the Keep. Watchtower guards are unchanged.
