@@ -11,6 +11,10 @@ All notable changes to Banners of Hollowmere, newest first. Each entry matches a
 - **Dirgehounds** (from 4 min, packs of 3 or 4): follow heroes' scent trails, howl to call every wanderer within 500 px into the fight, cause bleeding, and scatter when half the pack is dead.
 - In 22-minute headless games on all four maps, every kind spawned and used its abilities with no script errors.
 
+## 0.79.1 — Units match the buildings
+- Heroes, monsters, townsfolk, pets and lairs now use the buildings' flat shading: a lit left side, a darker right side and a thin soft edge, in place of the glossy gradients and dark outlines.
+- Their ground shadows now fall to the lower right like the buildings' shadows.
+
 ## 0.79 — Isometric view
 - The whole game is now drawn in true 2:1 isometric. The map is turned 45° into a diamond. The ground, fog, roads and minimap all follow it, and camera, zoom, clicks and minimap clicks work in the new view. Game rules and positions are unchanged.
 - All 22 buildings are new hand-made isometric models: two visible walls (left lit, right shaded), gable, hip and cone roofs, domes and round towers, with wood, log, stone and shingle textures that follow each wall and roof slope, and soft shadows cast to the lower right.
