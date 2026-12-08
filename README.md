@@ -62,7 +62,7 @@ The town lairs (sewer grates and graveyards) appear in every region.
 
 **The only way gold reaches your treasury is a tax collector dropping it off at the Keep.** You start with 1000 gold.
 
-- **Coffers.** Houses don't trickle tax every second: every 30 seconds each house pays a lump of tax (its rate × 30) into its own coffer, shown as "+N tax due", capped at 250 gold. Houses start at random points in that cycle, so payments are spread out. The Keep raises no tax of its own; it is only where collectors bank gold.
+- **Coffers.** Houses don't trickle tax every second: every 30 seconds each house pays a lump of tax (its rate × 30) into its own coffer, capped at 250 gold. Houses start at random points in that cycle, so payments are spread out. The Keep raises no tax of its own; it is only where collectors bank gold.
 - **Tax collectors** walk to the fullest coffers, collect everything, and walk back to the Keep. You get 1 collector, plus 1 per 10 non-Keep buildings, up to 6. They move at speed 36 (slower than every monster) and have 45 health. They ignore monsters completely. A killed collector loses everything it carried, and a free replacement arrives 75 seconds later.
 - **Guild tax.** Guild halls take 25% of everything their heroes earn (monster loot, bounties, spoils) into the hall's coffer. Heroes resting at home also pay a 5 gold fee into the hall's coffer.
 - **Shop tax.** 40% of every item sale is paid into the town market: the coffer of the nearest Marketplace (or the shop's own coffer if no Marketplace stands). Collectors carry it to the Keep like any other tax.
