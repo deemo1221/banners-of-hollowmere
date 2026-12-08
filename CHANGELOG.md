@@ -3,6 +3,7 @@
 All notable changes to Banners of Hollowmere, newest first. Each entry matches a published build.
 
 ## 0.58b
+- Removed the tan town-square patch painted on the ground around the Keep.
 - Removed the gold pop-ups when collectors pick up tax, when they bank it at the Keep, and when a sale is paid into the market.
 - Removed the "tax due" pop-up over houses when they pay their tax.
 - The hero panel shows each class's signature ability again (name and description), above the subclass description.
