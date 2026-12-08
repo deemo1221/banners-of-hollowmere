@@ -2,6 +2,9 @@
 
 All notable changes to Banners of Hollowmere, newest first. Each entry matches a published build.
 
+## 0.54 — Sewers come with growth
+- Sewer grates no longer open right away. They now come from new houses only: one grate for every 6 houses built after the start (the 6 starting houses don't count). In test runs the first grate opened at about 3 minutes 20 seconds, or not at all within 10 minutes if the town grew slowly.
+
 ## 0.53 — Thief class, strength in numbers, fewer Keep guards
 - **New class: Thief**, hired from the **Thieves' Guild** (Keep tier 1). A hooded rogue that switches weapons as the fight changes: it shoots from range with a hand crossbow and pulls twin daggers when a monster closes within about 60 px. Signature **Backstab**: dagger hits on a monster busy fighting someone else deal +60% damage, and every kill pockets 2 to 6 gold of extra loot. Its **Vanish** skill hides it in smoke so monsters lose track of it and its next stab is a double backstab. Subclasses: **Assassin** (red scarf; much harder dagger strikes, keeps to the knife) and **Shadowshot** (feathered hat; longer-range, heavier bolts, steps back from melee). The guild gets its own look under each faith.
 - **Strength in numbers.** Heroes count nearby allies (other heroes fully, guards by half). Each ally makes a hero feel 25% stronger, up to double, when deciding to flee, attack a lair or monster, or take a monster bounty. Allies also let it hold its ground longer and factor into potion decisions.

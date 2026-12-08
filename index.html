@@ -280,7 +280,7 @@ function newGame(){
  fogC=document.createElement('canvas');fogC.width=MW;fogC.height=MH;fogX=fogC.getContext('2d');fogD=fogX.createImageData(MW,MH);
  const fc=LV.g.fog;for(let i=0;i<MW*MH;i++){fogD.data[i*4]=fc[0];fogD.data[i*4+1]=fc[1];fogD.data[i*4+2]=fc[2];fogD.data[i*4+3]=255}
  reveal(k.x,k.y,12);fogDirty=true;
- for(let i=0;i<START_HOUSES;i++)spawnHouse();
+ for(let i=0;i<START_HOUSES;i++)spawnHouse();S.newH=0;
  S.cam.z=1;centerOn(k.x,k.y);
  logMsg(`The banners rise over Hollowmere, in <b>${LV.n}</b>.`);$('lvlN').textContent=LV.n;$('lvlD').textContent=LV.d;
  $('end').hidden=true;$('intro').hidden=false;infoKey='';buildBar();
@@ -419,14 +419,15 @@ function step(e,tx,ty,spd,dt){if(e.kind!=='mon'&&e.aff&&e.aff.chill)spd*=1-e.aff
 
 /* ---------- town growth ---------- */
 function spawnHouse(){const base=S.bld.filter(b=>b.done);if(!base.length)return null;for(let tries=0;tries<60;tries++){const o=pick(base);const a=R(0,6.283),d=o.r+R(30,110);const x=o.x+Math.cos(a)*d,y=o.y+Math.sin(a)*d;
- if(placeErr('house',x,y,true))continue;const h=mkBld('house',x,y,true);return h}return null}
+ if(placeErr('house',x,y,true))continue;const h=mkBld('house',x,y,true);S.newH=(S.newH||0)+1;return h}return null}
 /* a bigger start but slower growth: new houses come every 22-32s and slow further as the town grows, with a lower target, so late-game income stays modest */
 const START_HOUSES=6;
 function townGrowth(dt){S.houseT-=dt;if(S.houseT>0)return;S.houseT=R(22,32)*(1+houses().length/20);
  const nonH=S.bld.filter(b=>b.type!=='house'&&b.done).length,target=Math.floor(START_HOUSES+S.her.length*.9+nonH*.7);
  const hs=houses().length;if(hs<target&&spawnHouse()){if((hs+1)%5===0)logMsg(`Hollowmere grows: ${hs+1} houses now.`)}
  const hn=houses().length,grates=S.lairs.filter(l=>l.type==='grate').length,graves=S.lairs.filter(l=>l.type==='grave').length;
- if(grates<Math.floor(hn/6))townInfra('grate');}
+/* sewer grates come with growth: one for every 6 houses the town has added since the start (starting houses don't count) */
+ if(grates<Math.floor((S.newH||0)/6))townInfra('grate');}
 function townInfra(type){const hs=houses();if(!hs.length)return;for(let tries=0;tries<60;tries++){const o=pick(hs);const a=R(0,6.283),d=o.r+R(24,70);const x=o.x+Math.cos(a)*d,y=o.y+Math.sin(a)*d;
  if(S.bld.some(b=>Math.hypot(b.x-x,b.y-y)<b.r+LT[type].r+(b.type==='keep'?180:8))||S.lairs.some(l=>Math.hypot(l.x-x,l.y-y)<l.r+LT[type].r+30))continue;
  const l=mkLair(type,x,y);reveal(x,y,2);if(type==='hgrave'){l.buried=[];logMsg("Too many heroes have died. A <b>Heroes' Graveyard</b> now stands in town, and the restless dead will rise from it.");toast("A Heroes' Graveyard has appeared. The dead will rise.")}else{logMsg('A sewer grate opens under the streets. Rats will follow.');toast('New sewer grate: rats incoming')}return l}}
