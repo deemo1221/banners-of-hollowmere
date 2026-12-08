@@ -311,9 +311,24 @@ function monXp(m,n){if(m.dead||m.lvl>=8)return;m.xp+=n;while(m.xp>=MXP(m)){m.xp-
 /* evolve only when calm (out of combat for 20 seconds: no foe and no damage taken) */
 function monEvolve(m){const nt=MT[m.T.evo],old=m.T.n,f=m.hp/m.maxhp;m.T=nt;monStats(m);m.hp=m.maxhp*Math.max(f,.6);m.flash=.4;S.fx.push({k:'puff',x:m.x,y:m.y,t:.8,r:m.r*2});
  if(seen(m.x,m.y)){logMsg(`${/^[AEIOU]/.test(old)?'An':'A'} ${old} has evolved into ${/^[AEIOU]/.test(nt.n)?'an':'a'} <b>${nt.n}</b>!`);if(nt.aura||nt.n.includes('Titan')||nt.n.includes('Revenant')){toast(`A ${nt.n} has emerged!`);sfx('roar')}}if(S.sel===m)infoKey=''}
+/* hidden personalities: each hero rolls one of ten at hiring. It is never shown; it only nudges decisions the class already makes
+   (flee, retreat, bounties, hunting, shopping, potions, roaming, helping). Class numbers stay the main driver; each nudge is small. */
+const PERS={
+ reckless:{flee:-.1,ret:-.05,hunt:1.4,pot:.85,aggro:1.15},
+ craven:{flee:.1,ret:.06,hunt:.6,aggro:.9,big:.8},
+ greedy:{greed:1.3,shop:.7,scout:1.15},
+ dutiful:{duty:1.5,greed:.85,ret:-.03},
+ glory:{big:1.3,scout:.7,hunt:1.3,flee:-.05},
+ wanderer:{roam:.2,scout:1.3,hunt:1.1},
+ spendthrift:{shop:1.25,pots:3,greed:1.1},
+ prudent:{pot:1.3,ret:.04,flee:.04,big:.9},
+ companion:{pack:1,flee:-.04},
+ idler:{slow:1.25,bar:1.4,greed:.9,hunt:.7}};
+const PKEYS=Object.keys(PERS);
+const pz=(h,k,d)=>{const p=PERS[h.pers];return p&&p[k]!==undefined?p[k]:d};
 function mkHero(cls,home){const C=HC[cls];const rolls=STATS.map(roll4d6).sort((a,b)=>b-a),ord=[...C.order];for(let i=1;i<ord.length;i++)if(Math.random()<.2)[ord[i-1],ord[i]]=[ord[i],ord[i-1]];if(ord[0]!==C.order[0]&&Math.random()<.7)[ord[0],ord[1]]=[ord[1],ord[0]];const st={};ord.forEach((k,i)=>st[k]=rolls[i]);
  const h={id:S.id++,kind:'hero',cls,C,s:st,sub:null,name:pick(FIRST)+' '+pick(LAST),x:home.x+R(-8,8),y:home.y+home.r+6,r:8,lvl:1,xp:0,maxhp:1,hp:1,rng:C.rng,cdMax:C.cd,spd:C.spd,cd:0,gold:Math.round(R(10,30)),eq:{wpn:null,arm:null,off:null,rings:[]},bag:{},kills:0,think:0,home,foe:null,goal:null,bounty:null,fear:null,thought:'Reporting for work.',thT:3,inside:false,healT:2,face:1,walk:0,flash:0,st:''};
- h.sk=[];learn(h,0);refresh(h);h.hp=h.maxhp;S.her.push(h);return h}
+ h.pers=pick(PKEYS);h.sk=[];learn(h,0);refresh(h);h.hp=h.maxhp;S.her.push(h);return h}
 /* derived numbers, all from stats + level + subclass */
 function refresh(h){if(!h.P)aggr(h);const C=h.C,s=h.s,u=h.sub||{},P=h.P;h.maxhp=Math.round(C.hp*Math.max(.5,1+bon(h,'con')*.04)*(1+.08*(h.lvl-1))*(u.hp||1)*P.hp+P.hpF);h.rng=C.rng+(u.rng||0)+P.rng;h.cdMax=C.cd*clamp(1-bon(h,'dex')*.015,.5,1.2)*(u.cd||1)*P.cd;h.spd=C.spd*clamp(1+bon(h,'dex')*.01,.85,1.35)*P.spd;if(h.form){h.rng=8;if(h.form==='cat'){h.cdMax*=.75;h.spd*=1.25}};if(h.dev)h.maxhp=Math.round(h.maxhp*(1+.02*h.dev))}
 const brave=h=>clamp(h.C.brave+(h.sub&&h.sub.brave||0)+(h.P?h.P.brave:0)+bon(h,'con')*.012+bon(h,'wis')*.008+bon(h,'cha')*.008,0,1.3);
@@ -322,7 +337,7 @@ const price=(h,c)=>Math.round(c*clamp(1-bon(h,'cha')*.02,.5,1.2));
 const healOf=h=>Math.round(h.C.heal*Math.max(.5,1+bon(h,'wis')*.04)*(1+.06*(h.lvl-1))*(h.sub&&h.sub.heal||1)*(h.P?h.P.heal:1));
 function temper(h){const b=brave(h);return b>.85?'Fearless':b>.6?'Bold':b>.4?'Steady':b>.25?'Cautious':'Skittish'}
 /* would this hero run from that foe? smarter heroes read danger better; braver ones ignore it */
-function wantsFlee(h,m){const d=m.thr*(m.hp/m.maxhp)/power(h),hurt=1-h.hp/h.maxhp,sc=d*smart(h)*.9+hurt*.7-brave(h);return sc>.15&&Math.random()<Math.min(.9,sc)}
+function wantsFlee(h,m){const d=m.thr*(m.hp/m.maxhp)/power(h),hurt=1-h.hp/h.maxhp,sc=d*smart(h)*.9+hurt*.7-brave(h)+pz(h,'flee',0);return sc>.15&&Math.random()<Math.min(.9,sc)}
 function startFear(h,m){if(h.bag&&h.bag.draught>0){h.bag.draught--;h.buffT=10;h.buffAtk=.2;h.foe=m;say(h,'Liquid courage! I stand!');floatT(h.x,h.y-30,'Bravery Draught','#ffe28a');return}h.fear={x:m.x,y:m.y,t:R(4,7)};h.foe=null;h.goal=null;h.bounty=null;say(h,pick(m.thr/power(h)>1.3?['That thing will kill me!','Not worth dying for!','Run!']:['I would rather not, thank you.','Better safe than sorry.','I know when to leave.']))}
 const keep=()=>S.bld.find(b=>b.type==='keep'&&!b.dead);
 const houses=()=>S.bld.filter(b=>b.type==='house');
@@ -463,35 +478,36 @@ function die(f,src){if(f.dead)return;
 function fight(e,f,dt,spd){const d=dist(e,f)-(f.r||0)-e.r;if(d>e.rng){step(e,f.x,f.y,spd,dt);return}e.face=f.x<e.x?-1:1;if(e.cd<=0){e.cd=e.cdMax*(e.hasteT>0?.65:1)*(e.mom?1-.04*e.mom:1);attack(e,f)}}
 
 /* ---------- heroes ---------- */
-function scoreB(h,b){const tx=b.target?b.target.x:b.x,ty=b.target?b.target.y:b.y;const d=Math.hypot(tx-h.x,ty-h.y);let s=b.reward*h.C.greed/(1+d/500);
+function scoreB(h,b){const tx=b.target?b.target.x:b.x,ty=b.target?b.target.y:b.y;const d=Math.hypot(tx-h.x,ty-h.y);let s=b.reward*h.C.greed*pz(h,'greed',1)*(b.target?pz(h,'big',1):pz(h,'scout',1))/(1+d/500);
  if(b.target){const need=b.target.thr,pow=power(h);if(pow<need*(1.25-brave(h)*.7)*(.6+smart(h)*.4))return 0;const rs=resist(b.target);s*=Math.min(1,pow/need)*(.7+brave(h)*.4)*(.5+(1-(h.C.magic?rs.mr:rs.ar)))}else if(h.cls==='path')s*=1.6;return s}
 function frontier(h){for(let i=0;i<40;i++){const x=clamp(h.x+R(-700,700),40,WW-40),y=clamp(h.y+R(-700,700),40,WH-40);if(!seen(x,y))return{x,y}}return null}
 const nearBld=(m,r)=>S.bld.some(b=>!b.dead&&dist(b,m)<b.r+r);
 function think(h){const C=h.C,pow=power(h);
  if(h.bounty&&!S.bty.includes(h.bounty))h.bounty=null;
- const aggro=90+110*brave(h);
+ const aggro=(90+110*brave(h))*pz(h,'aggro',1);
  if(h.foe&&h.foe.kind==='mon'&&Math.random()<.12&&wantsFlee(h,h.foe)){startFear(h,h.foe);return}
  let th=nearest(S.mon,h,aggro,m=>seen(m.x,m.y));
- if(!th)th=nearest(S.mon,h,420+300*brave(h),m=>(m.raid||m.town)&&nearBld(m,220)&&seen(m.x,m.y));
+ if(!th)th=nearest(S.mon,h,(420+300*brave(h))*pz(h,'duty',1),m=>(m.raid||m.town)&&nearBld(m,220)&&seen(m.x,m.y));
  if(th){if(h.foe!==th){if(wantsFlee(h,th)){startFear(h,th);return}h.foe=th;if(Math.random()<.5)say(h,pick(FIGHT))}return}
+ if(pz(h,'pack',0)){const al=S.her.find(o=>o!==h&&!o.dead&&!o.inside&&o.foe&&!o.foe.dead&&o.foe.kind==='mon'&&dist(o,h)<280);if(al&&!wantsFlee(h,al.foe)){h.foe=al.foe;return}}
  if(h.bounty){const b=h.bounty;if(b.target){if(dist(h,b.target)<aggro+60)h.foe=b.target;else h.goal={x:b.target.x,y:b.target.y,k:'bounty'}}else h.goal={x:b.x,y:b.y,k:'bounty'};return}
- let best=null,bs=26;for(const b of S.bty){const s=scoreB(h,b);if(s>bs){bs=s;best=b}}
+ let best=null,bs=26*pz(h,'bar',1);for(const b of S.bty){const s=scoreB(h,b);if(s>bs){bs=s;best=b}}
  if(best){h.bounty=best;h.goal=null;say(h,best.target?`${best.reward} gold for that ${best.target.T.n}? Done.`:`${best.reward} gold to scout? Easy money.`);return}
  if(h.goal)return;
  {const id=wants(h);if(id){const b=nearest(S.bld,h,1e9,o=>o.type===IT[id].sh&&o.done);if(b){h.goal={x:b.x,y:b.y+b.r,k:'buy',b,id};say(h,`Off to the ${b.T.n} for a ${IT[id].n}.`);return}}}
- if(Math.random()<.35){const prey=nearest(S.mon,h,260+h.lvl*90,m=>seen(m.x,m.y)&&m.thr<=pow*1.1)||(h.lvl>=4?nearest(S.lairs,h,320,l=>!l.T.inv&&seen(l.x,l.y)&&l.thr<=pow*.8):null);if(prey){h.foe=prey;say(h,'Spotted something worth hunting.');return}}
- if(h.cls==='path'&&Math.random()<.7){const p=frontier(h);if(p){h.goal={x:p.x,y:p.y,k:'wander'};say(h,'What lies past those trees?');return}}
- const base=S.bld.length?pick(S.bld):h,a=R(0,6.283),rad=170+h.lvl*60;
+ if(Math.random()<.35*pz(h,'hunt',1)){const prey=nearest(S.mon,h,260+h.lvl*90,m=>seen(m.x,m.y)&&m.thr<=pow*1.1)||(h.lvl>=4?nearest(S.lairs,h,320,l=>!l.T.inv&&seen(l.x,l.y)&&l.thr<=pow*.8):null);if(prey){h.foe=prey;say(h,'Spotted something worth hunting.');return}}
+ if(Math.random()<(h.cls==='path'?.7:0)+pz(h,'roam',0)){const p=frontier(h);if(p){h.goal={x:p.x,y:p.y,k:'wander'};say(h,'What lies past those trees?');return}}
+ const pal=pz(h,'pack',0)?S.her.filter(o=>o!==h&&!o.dead&&!o.inside):[];const base=pal.length&&Math.random()<.6?pick(pal):S.bld.length?pick(S.bld):h,a=R(0,6.283),rad=(170+h.lvl*60)*(pz(h,'slow',1)>1?.6:1);
  h.goal={x:clamp(base.x+Math.cos(a)*R(50,rad),40,WW-40),y:clamp(base.y+Math.sin(a)*R(50,rad),40,WH-40),k:'wander'};if(Math.random()<.25)say(h,pick(IDLE))}
 function arrive(h){const gl=h.goal;h.goal=null;if(!gl)return;
  if(gl.k==='buy')buy(h,gl.b,gl.id)}
-function upHero(h,dt){h.cd-=dt;h.think-=dt;h.thT-=dt;h.flash-=dt;if(h.aff&&!h.inside){affTick(h,dt);if(h.dead)return}if(h.inside&&h.aff)h.aff=null;
+function upHero(h,dt){if(h.tmut&&h.tmut.length)tmutTick(h,dt);h.cd-=dt;h.think-=dt;h.thT-=dt;h.flash-=dt;if(h.aff&&!h.inside){affTick(h,dt);if(h.dead)return}if(h.inside&&h.aff)h.aff=null;
  if(!h.inside&&tick(h,dt))return;
  if(h.inside){h.hp=Math.min(h.maxhp,h.hp+h.maxhp*.12*dt);if(h.hp>=h.maxhp){h.inside=false;h.st='';say(h,'Patched up. Back out there.')}return}
  useItems(h,dt);summonTick(h,dt);sigTick(h,dt);
  if(h.fear){const f=h.fear,home=keep()||h;f.t-=dt;const dx=h.x-f.x,dy=h.y-f.y,d=Math.hypot(dx,dy)||1;
   if(f.t<=0||d>300){h.fear=null;say(h,'Phew. That was close.')}else{const hx=home.x-h.x,hy=home.y-h.y,hd=Math.hypot(hx,hy)||1;step(h,h.x+dx/d*40+hx/hd*30,h.y+dy/d*40+hy/hd*30,h.spd*1.15,dt)}return}
- if(h.hp<h.maxhp*(.45-brave(h)*.25)){const home=h.home&&!h.home.dead&&h.home.done?h.home:keep();if(!home)return;h.foe=null;h.goal=null;
+ if(h.hp<h.maxhp*(.45-brave(h)*.25+pz(h,'ret',0))){const home=h.home&&!h.home.dead&&h.home.done?h.home:keep();if(!home)return;h.foe=null;h.goal=null;
   if(h.st!=='flee'){h.st='flee';say(h,'Too hurt! Falling back.')}
   if(dist(h,home)<home.r+6){h.inside=true;h.x=home.x;h.y=home.y+home.r+4;if(h.gold>=5){h.gold-=5;home.coffer=(home.coffer||0)+5}}else step(h,home.x,home.y,h.spd*1.1,dt);return}
  h.st='';
@@ -499,7 +515,7 @@ function upHero(h,dt){h.cd-=dt;h.think-=dt;h.thT-=dt;h.flash-=dt;if(h.aff&&!h.in
   const tg=h.sub&&h.sub.aoe?S.her.filter(o=>!o.dead&&!o.inside&&dist(o,h)<140&&o.hp<o.maxhp):tgt?[tgt]:[];
   for(const o of tg){const amt=healOf(h);o.hp=Math.min(o.maxhp,o.hp+amt);floatT(o.x,o.y-22,'+'+amt,'#8fd06a');S.fx.push({k:'heal',x:h.x,y:h.y-14,x2:o.x,y2:o.y-8,t:.5})}if(tg.length)gainXp(h,3)}}
  if(h.foe&&(h.foe.dead||dist(h,h.foe)>420))h.foe=null;
- if(h.think<=0){h.think=R(1.2,2);think(h)}
+ if(h.think<=0){h.think=R(1.2,2)*pz(h,'slow',1);think(h)}
  useSkills(h,dt);
  if(h.foe){fight(h,h.foe,dt,h.spd);return}
  if(h.goal){if(Math.hypot(h.goal.x-h.x,h.goal.y-h.y)<10)arrive(h);else step(h,h.goal.x,h.goal.y,h.spd*(h.goal.k==='wander'?.7:1),dt)}}
@@ -546,10 +562,10 @@ const SHOP_CUT=.4;
 const shopOpen=t=>S.bld.some(b=>b.type===t&&b.done);
 const eqItems=h=>[h.eq.wpn,h.eq.arm,h.eq.off,...h.eq.rings].filter(Boolean);
 const eqScore=h=>eqItems(h).reduce((a,id)=>a+IT[id].tier,0);
-function wants(h){let best=null,bv=0;for(const id in IT){const it=IT[id];if(!S.res.has(id)||S.tier[it.sh]<it.tier||!shopOpen(it.sh))continue;const c=price(h,it.cost);if(c>h.gold-5)continue;let v=0;
+function wants(h){let best=null,bv=0;for(const id in IT){const it=IT[id];if(!S.res.has(id)||S.tier[it.sh]<it.tier||!shopOpen(it.sh))continue;const c=price(h,it.cost);if(c>(h.gold-5)*Math.min(1,pz(h,'shop',1)))continue;let v=0;
   if(it.slot==='ring'){const rs=h.eq.rings;if(rs.includes(id))continue;if(rs.length<2)v=it.cost;else{const lo=Math.min(...rs.map(r=>IT[r].cost));if(it.cost<=lo)continue;v=it.cost-lo}}
   else if(it.slot){const cur=h.eq[it.slot];if(cur&&IT[cur].tier>=it.tier)continue;v=it.cost*1.2}
-  else{const n=h.bag[id]||0;if(n>=2)continue;v=(it.use==='heal'?150:it.cost)*(n?.4:1)}
+  else{const n=h.bag[id]||0;if(n>=pz(h,'pots',2))continue;v=(it.use==='heal'?150:it.cost)*(n?.4:1)}
   if(v>bv){bv=v;best=id}}return best}
 function equip(h,id){const it=IT[id];if(it.slot==='ring'){if(h.eq.rings.length>=2){let lo=0;h.eq.rings.forEach((r,i)=>{if(IT[r].cost<IT[h.eq.rings[lo]].cost)lo=i});h.eq.rings.splice(lo,1)}h.eq.rings.push(id)}
  else if(it.slot)h.eq[it.slot]=id;else h.bag[id]=(h.bag[id]||0)+1;
@@ -568,7 +584,7 @@ function judge(h){let inc=0,ehp=0,n=0;const f=h.foe;for(const m of S.mon)if(!m.d
 /* perceived odds: >1 means the hero thinks it outlasts the foes. heal = extra health, dmgX = damage multiplier */
 const odds=(h,J,heal=0,dmgX=1)=>J.inc<=0?9:((h.hp+heal)/J.inc)/(J.ehp/(J.out*dmgX))*J.err;
 function potDecide(h,J,heal,dmgX,name){const w0=odds(h,J),w1=odds(h,J,heal,dmgX);h.lastOdds=w0;
- if(w0>=1){if(Math.random()<.05)say(h,pick(['I can win this without a potion.',`Save the ${name}. I've got this.`]));return false}
+ if(w0>=pz(h,'pot',1)){if(Math.random()<.05)say(h,pick(['I can win this without a potion.',`Save the ${name}. I've got this.`]));return false}
  if(w1>=1)return true;
  if(Math.random()<.15)say(h,pick([`Not even a ${name} would save me here.`,`No point wasting the ${name}.`]));return false}
 function useItems(h,dt){const b=h.bag,f=h.foe;
@@ -638,12 +654,23 @@ const MUTS={
  ink:{n:'Ink Burst',d:m=>Ac('cleave',14,{r:70,m:.5*m,st:1.5}),say:'Something sloshes inside me...'},
  spines:{n:'Venom Spines',d:m=>Ac('volley',10,{n:3,m:1*m}),say:'Spines! I can shoot them!'}};
 const mutCap=h=>(h.cls==='deep'?3+(h.sub&&h.sub.n==='Leviathan Spawn'?1:0):2)+(h.cls==='deep'?h.P.mutc:0);
-function mutate(src,h){const have=h.mut||(h.mut=[]);if(have.length>=(h===src?mutCap(h):2+src.P.mutc))return false;const opts=Object.keys(MUTS).filter(k=>!have.includes(k));if(!opts.length)return false;
- const k=pick(opts),M=MUTS[k],m=1+src.P.mutp+(src.sub&&src.sub.n==='Abyssal Maw'&&h!==src?.25:0);have.push(k);h.sk.push({n:M.n,d:M.d(m),tier:-1,cd:R(1,4),mut:k});aggr(h);const f=h.hp/h.maxhp;refresh(h);h.hp=Math.min(h.maxhp,h.maxhp*f+h.maxhp*.1);
+/* lasting mutations: a Deepcaller may keep at most ALLYMUT of them on allies at once (both on one ally, or one each on two); each ally holds 2.
+   Temporary ones (Forced Evolution) last TMUT seconds and count toward neither cap. */
+const ALLYMUT=2,TMUT=25;
+const lastN=h=>(h.mut||[]).length-(h.tmut||[]).length;
+const givenN=src=>S.her.reduce((n,o)=>n+(o!==src&&!o.dead&&o.mutBy?o.mutBy.filter(i=>i===src.id).length:0),0);
+const canMut=(src,h)=>h===src?lastN(h)<mutCap(h):lastN(h)<2&&givenN(src)<ALLYMUT;
+function mutate(src,h,tmp){const have=h.mut||(h.mut=[]);if(!tmp&&!canMut(src,h))return false;const opts=Object.keys(MUTS).filter(k=>!have.includes(k));if(!opts.length)return false;
+ const k=pick(opts),M=MUTS[k],m=1+src.P.mutp+(src.sub&&src.sub.n==='Abyssal Maw'&&h!==src?.25:0);have.push(k);h.sk.push({n:M.n+(tmp?' (fading)':''),d:M.d(m),tier:-1,cd:R(1,4),mut:k,tmp:!!tmp});
+ if(tmp)(h.tmut||(h.tmut=[])).push({k,t:TMUT});else if(h!==src)(h.mutBy||(h.mutBy=[])).push(src.id);
+ aggr(h);const f=h.hp/h.maxhp;refresh(h);h.hp=Math.min(h.maxhp,h.maxhp*f+h.maxhp*.1);
  S.fx.push({k:'ring',x:h.x,y:h.y,r:22,t:.7,c:'#7ac8b8'});if(h!==src)S.fx.push({k:'heal',x:src.x,y:src.y-10,x2:h.x,y2:h.y-10,t:.6,c:'#7ac8b8'});
- if(seen(h.x,h.y)){floatT(h.x,h.y-36,'Mutation: '+M.n,'#7ac8b8');say(h,M.say)}logMsg(`<b>${esc(src.name)}</b> ${h===src?'mutates':'mutates <b>'+esc(h.name)+'</b>'}: <b>${M.n}</b>.`);if(S.sel===h)infoKey='';return true}
-function mutTick(h){h.mutT=(h.mutT??R(15,25))-1;if(h.mutT>0)return;const pool=[h,...S.her.filter(o=>o!==h&&!o.dead&&!o.inside&&dist(o,h)<160)].filter(o=>(o.mut||[]).length<(o===h?mutCap(h):2+h.P.mutc));
- if(!pool.length){h.mutT=10;return}const lo=Math.min(...pool.map(o=>(o.mut||[]).length)),tg=pick(pool.filter(o=>(o.mut||[]).length===lo));mutate(h,tg);h.mutT=40/(1+h.P.mutr)}
+ if(seen(h.x,h.y)){floatT(h.x,h.y-36,(tmp?'Brief mutation: ':'Mutation: ')+M.n,'#7ac8b8');say(h,M.say)}logMsg(`<b>${esc(src.name)}</b> ${h===src?'mutates':(tmp?'briefly mutates':'mutates')+' <b>'+esc(h.name)+'</b>'}: <b>${M.n}</b>.`);if(S.sel===h)infoKey='';return true}
+/* temporary mutations wither away */
+function tmutTick(h,dt){let ch=false;for(const tm of h.tmut)if((tm.t-=dt)<=0){ch=true;const i=h.mut.indexOf(tm.k);if(i>=0)h.mut.splice(i,1);const j=h.sk.findIndex(x=>x.mut===tm.k&&x.tmp);if(j>=0)h.sk.splice(j,1)}
+ if(!ch)return;h.tmut=h.tmut.filter(tm=>tm.t>0);aggr(h);const f=h.hp/h.maxhp;refresh(h);h.hp=Math.max(1,Math.min(h.maxhp,h.maxhp*f));if(S.sel===h)infoKey=''}
+function mutTick(h){h.mutT=(h.mutT??R(15,25))-1;if(h.mutT>0)return;const pool=[h,...S.her.filter(o=>o!==h&&!o.dead&&!o.inside&&dist(o,h)<160)].filter(o=>canMut(h,o));
+ if(!pool.length){h.mutT=10;return}const lo=Math.min(...pool.map(lastN)),tg=pick(pool.filter(o=>lastN(o)===lo));mutate(h,tg);h.mutT=40/(1+h.P.mutr)}
 const tideHigh=h=>Math.floor((S.t+h.id*3+(h.tideFlip||0))/10)%2===0;
 /* called whenever a hero (or its minion) lands damage */
 function sigHit(src,f,dmg){if(f.kind!=='mon'||f.dead)return;const c=src.cls;
@@ -668,7 +695,7 @@ function sigSkill(e,a,f){const c=e.cls;
  if(c==='tide'){if(!f)return false;e.tideFlip=(e.tideFlip||0)+10;for(const m of S.mon)if(!m.dead&&dist(m,e)<90)hit(m,atkOf(e)*1.4,e);return true}
  if(c==='star'){if(!f||f.kind!=='mon')return false;starFall(e,f);return true}
  if(c==='stone'){if(!S.mon.some(m=>!m.dead&&dist(m,e)<150))return false;e.bastT=6;e.shT=6;e.shDr=.5;for(const m of S.mon)if(!m.dead&&dist(m,e)<130)m.foe=e;return true}
- if(c==='deep'){let n=0;for(const o of [e,...S.her.filter(o=>o!==e&&!o.dead&&!o.inside&&dist(o,e)<160)])if(mutate(e,o))n++;return n>0}
+ if(c==='deep'){let n=mutate(e,e)?1:0;for(const o of S.her.filter(o=>o!==e&&!o.dead&&!o.inside&&dist(o,e)<160))if(mutate(e,o,true))n++;return n>0}
  if(c==='void'){let n=0;for(const m of S.mon)if(!m.dead&&dist(m,e)<120){maddenM(m,5);n++}return n>0}
  if(c==='pallid'){if(!f||f.kind!=='mon'||!reach(e,f,20))return false;if(f.hp<f.maxhp*.35){f.hp=0;floatT(f.x,f.y-f.r-14,'Unmasked!','#ffe28a');die(f,e)}else hit(f,atkOf(e)*2.5,e);return true}
  return false}
@@ -815,7 +842,7 @@ const SK={
   [['Bone Spear',Ac('volley',9,{n:2,m:1.4})],['Death March',Pa({spd:1.2,atk:1.1})],['Dread Aura',Ac('cleave',16,{r:80,m:.2,st:1.5})]],
   [['Soul Reap',Ac('strike',12,{m:3.5})],['Unholy Bulwark',Ac('shield',30,{w:.4,dr:.5,d:5})],['Necrotic Wave',Ac('cleave',14,{at:'foe',r:90,m:1.6})]]],
 };
-const PL={mutr:'mutation rate',mutc:'mutation slot',mutp:'mutation strength',mom:'max Momentum stacks',hexd:'hex detonation damage',mark:'mark damage bonus',rad:'Radiance damage',tide:'tide power',star:'falling star damage',guard:'Guardian share',dev:'Devour power',mad:'madness chance',exe:'execute threshold',cap:'minion limit',affp:'affliction strength',formp:'beast form power',atk:'damage',hp:'health',cd:'attack speed',spd:'speed',rng:'range',ar:'armor',mr:'magic resist',dodge:'dodge',ls:'life steal',crit:'critical hit chance',regen:'health regen per second',brave:'courage',heal:'healing',vis:'sight'};
+const PL={mutr:'mutation rate',mutc:'own mutation slot',mutp:'mutation strength',mom:'max Momentum stacks',hexd:'hex detonation damage',mark:'mark damage bonus',rad:'Radiance damage',tide:'tide power',star:'falling star damage',guard:'Guardian share',dev:'Devour power',mad:'madness chance',exe:'execute threshold',cap:'minion limit',affp:'affliction strength',formp:'beast form power',atk:'damage',hp:'health',cd:'attack speed',spd:'speed',rng:'range',ar:'armor',mr:'magic resist',dodge:'dodge',ls:'life steal',crit:'critical hit chance',regen:'health regen per second',brave:'courage',heal:'healing',vis:'sight'};
 function skDesc(d){const P=n=>Math.round(n*100)+'%';
  if(d.p)return'Passive: '+Object.entries(d.p).map(([k,v])=>k==='cd'?`+${P(1-v)} ${PL[k]}`:['atk','hp','spd','heal'].includes(k)?`${v>=1?'+':''}${P(v-1)} ${PL[k]}`:k==='rng'?`+${v} range`:k==='vis'?`+${v} sight`:k==='brave'?'+courage':k==='cap'||k==='mom'||k==='mutc'?`+${v} ${PL[k]}`:`+${P(v)} ${PL[k]}`).join(', ');
  const a=d.a,st=a.st?`, stunning for ${a.st}s`:'';let t;
@@ -844,8 +871,8 @@ SK.grave=[[["Grave Pact",Pa({ls:.08})],["Lingering Rot",Pa({affp:.2})],["Bone Co
 Object.assign(SUBSK,{"Bonecaller":[[["Bone Wall",Ac('shield',22,{w:.5,dr:.5,d:5})],["Grave Call",Pa({cap:1})],["Marrow Feast",Ac('selfheal',24,{w:.4,f:.4})]],[["Command the Dead",Ac('buff',20,{r:180,atk:.3,dr:.2,d:8})],["Ossuary Lord",Pa({cap:1,hp:1.15})],["Bone Spear",Ac('volley',10,{n:4,m:1.2})]],[["Army of the Dead",Pa({cap:2})],["Death Knight Vow",Pa({atk:1.3,hp:1.15})],["Requiem",Ac('cleave',22,{at:'foe',r:140,m:2.4})]]],"Plaguebringer":[[["Blight",Ac('curse',10,{at:'foe',r:80,rot:1.4,d:6})],["Festering Wounds",Pa({affp:.3})],["Enfeeble",Ac('curse',12,{at:'foe',r:60,wither:.35,frail:.25,d:6})]],[["Pestilence",Ac('curse',14,{at:'foe',r:120,rot:1,chill:.35,d:8})],["Virulence",Pa({affp:.4,crit:.1})],["Contagion",Pa({affp:.2,ls:.1})]],[["Black Death",Ac('curse',24,{at:'foe',r:170,rot:2,frail:.3,wither:.3,d:10})],["Plague Lord",Pa({affp:.6,atk:1.2})],["Rotting Nova",Ac('cleave',18,{r:130,m:2.2})]]],"Packcaller":[[["Pack Howl",Ac('buff',18,{r:160,atk:.3,d:8})],["Alpha Bond",Pa({cap:1})],["Mending Pack",Ac('gheal',14,{r:160,a:40})]],[["Thicket Guardians",Pa({cap:1,hp:1.1})],["Hunt Together",Ac('buff',22,{r:180,atk:.35,dr:.15,d:8})],["Spirit Swarm",Ac('volley',10,{n:5,m:1})]],[["Lord of Beasts",Pa({cap:2})],["Stampede",Ac('cleave',20,{at:'foe',r:120,m:2.4,st:1})],["Eternal Grove",Ac('gheal',30,{r:260,a:120})]]],"Wildshaper":[[["Ursine Might",Pa({formp:.3,ar:.1})],["Rend",Ac('strike',6,{m:2.4})],["Thick Hide",Ac('shield',22,{w:.5,dr:.5,d:5})]],[["Savage Roar",Ac('taunt',12,{r:140})],["Feral Frenzy",Pa({cd:.85,formp:.2})],["Pounce",Ac('strike',12,{m:3.5,st:1})]],[["Avatar of the Wild",Pa({formp:.6,hp:1.25})],["Rampage",Ac('cleave',20,{r:110,m:2.8})],["Primal Regeneration",Ac('selfheal',28,{w:.35,f:.6})]]]});for(const k of ['Lichborn','Soulreaver','Wildheart','Elder Bloom'])delete SUBSK[k];
 
 /* signature mechanics: every class has one, and its skill pool builds on it */
-const SIG={"sword": ["Momentum", "Each kill adds a Momentum stack: +6% damage and 4% faster attacks per stack (up to 5). Stacks fade 8 seconds after the fight."], "hex": ["Hex stacks", "Each hex bolt marks its target. The third mark detonates for 120% bonus magic damage to everything within 45 px."], "path": ["Hunter's Mark", "Marks whatever it is fighting. Marked monsters take +20% damage from every hero and minion for 6 seconds."], "friar": ["Radiance", "Burns undead and ash wraiths within 90 px every second, on top of its healing."], "tide": ["Tides", "Its power ebbs and flows every 10 seconds. At high tide its hits heal nearby heroes for 25% of the damage; at low tide they chill and slow the target."], "star": ["Starfall", "Every 5th attack calls down a falling star that hits everything within 70 px of the target for 200% damage."], "stone": ["Guardian", "Takes 25% of the damage dealt to any hero within 90 px onto itself."], "deep": ["Mutation", "Every 40 seconds it reshapes itself or a nearby ally hero (whoever has the fewest mutations) with a random permanent mutation that changes their body: barnacle plates, an extra tentacle, a dorsal fin, an anglerfish lure, a chitin shell, a hungry maw, scales, extra eyes, ink sacs or venom spines. Each gives a stat boost or a new skill. The Deepcaller holds up to 3 mutations, each ally up to 2."], "void": ["Madness", "Its hits have a 12% chance to drive a monster mad for 4 seconds, making it attack other monsters."], "pallid": ["Execution", "Instantly kills any monster it hits below 12% health, and each execution gives it a burst of speed."], "grove": ["Shapeshifting", "Turns into a bear when monsters close in, and keeps a small pack of spirit wolves."], "grave": ["Necromancy", "Raises skeletons from corpses and rots, withers, weakens and slows foes with afflictions."]};
-SK.sword[0][2]=["Battle Rhythm",Pa({mom:2})];SK.sword[2][2]=["Bloodlust",Pa({mom:2,atk:1.1})];SK.sword[3][2]=["War Cry",Ac('sig',20,{txt:'Gains 3 Momentum at once'})];SK.sword[4][2]=["Unstoppable",Pa({mom:4,hp:1.15})];SK.hex[0][2]=["Volatile Hexes",Pa({hexd:.4})];SK.hex[2][2]=["Hex Mastery",Pa({hexd:.6,atk:1.1})];SK.hex[3][2]=["Unravel",Ac('sig',16,{txt:'Detonates every hex mark within 150 px'})];SK.hex[4][2]=["Cataclysmic Hex",Pa({hexd:1.2})];SK.path[0][2]=["Hunter's Eye",Pa({mark:.1})];SK.path[2][2]=["Predator",Pa({mark:.15,crit:.1})];SK.path[3][2]=["Hunting Party",Ac('sig',18,{txt:'Marks every monster within 200 px'})];SK.path[4][2]=["Apex Hunter",Pa({mark:.25,rng:20})];SK.friar[0][2]=["Searing Light",Pa({rad:.5})];SK.friar[2][2]=["Dawn Aura",Pa({rad:.6,heal:1.1})];SK.friar[3][2]=["Solar Flare",Ac('sig',18,{txt:'A burst of sunlight burns every monster within 120 px (triple against the undead) and heals nearby heroes'})];SK.friar[4][2]=["Sunburst Aura",Pa({rad:1.2})];SK.tide[0][2]=["Moon Phases",Pa({tide:.4})];SK.tide[2][2]=["Spring Tide",Pa({tide:.5,heal:1.1})];SK.tide[3][2]=["Turn the Tide",Ac('sig',16,{txt:'Flips the tide at once and sends out a wave that hits foes within 90 px'})];SK.tide[4][2]=["Ocean's Rhythm",Pa({tide:1})];SK.star[0][2]=["Shooting Stars",Pa({star:.6})];SK.star[2][2]=["Starfall",Pa({star:.8,rng:20})];SK.star[3][2]=["Comet",Ac('sig',14,{txt:'Calls a falling star on its target right away'})];SK.star[4][2]=["Rain of Heaven",Pa({star:1.5})];SK.stone[0][2]=["Shieldbearer",Pa({guard:.1})];SK.stone[2][2]=["Living Wall",Pa({guard:.15,ar:.1})];SK.stone[3][2]=["Stone Bastion",Ac('sig',24,{txt:'For 6 s takes 60% of the damage dealt to nearby heroes, with 50% damage reduction, and pulls monsters onto itself'})];SK.stone[4][2]=["Unbreakable Oath",Pa({guard:.2,hp:1.2})];SK.deep[0][2]=["Unstable Flesh",Pa({mutr:.4})];SK.deep[2][2]=["Spread the Gift",Pa({mutc:1,mutr:.2})];SK.deep[3][2]=["Forced Evolution",Ac('sig',45,{txt:'Mutates itself and every ally hero within 160 px at once (if they have a free slot)'})];SK.deep[4][2]=["Perfect Form",Pa({mutp:.5,mutc:1})];SK.void[0][2]=["Whispering Madness",Pa({mad:.08})];SK.void[2][2]=["Fractured Minds",Pa({mad:.1,atk:1.1})];SK.void[3][2]=["Mass Hysteria",Ac('sig',20,{txt:'Drives every monster within 120 px mad for 5 s'})];SK.void[4][2]=["Total Insanity",Pa({mad:.2})];SK.pallid[0][2]=["Cruel Mercy",Pa({exe:.05})];SK.pallid[2][2]=["Final Curtain",Pa({exe:.06,crit:.08})];SK.pallid[3][2]=["Unmasking",Ac('sig',14,{txt:'Executes its target outright if it is below 35% health, otherwise strikes for 250%'})];SK.pallid[4][2]=["The King in Tatters",Pa({exe:.1,spd:1.1})];
+const SIG={"sword": ["Momentum", "Each kill adds a Momentum stack: +6% damage and 4% faster attacks per stack (up to 5). Stacks fade 8 seconds after the fight."], "hex": ["Hex stacks", "Each hex bolt marks its target. The third mark detonates for 120% bonus magic damage to everything within 45 px."], "path": ["Hunter's Mark", "Marks whatever it is fighting. Marked monsters take +20% damage from every hero and minion for 6 seconds."], "friar": ["Radiance", "Burns undead and ash wraiths within 90 px every second, on top of its healing."], "tide": ["Tides", "Its power ebbs and flows every 10 seconds. At high tide its hits heal nearby heroes for 25% of the damage; at low tide they chill and slow the target."], "star": ["Starfall", "Every 5th attack calls down a falling star that hits everything within 70 px of the target for 200% damage."], "stone": ["Guardian", "Takes 25% of the damage dealt to any hero within 90 px onto itself."], "deep": ["Mutation", "Every 40 seconds it reshapes itself or a nearby ally hero (whoever has the fewest mutations) with a random permanent mutation that changes their body: barnacle plates, an extra tentacle, a dorsal fin, an anglerfish lure, a chitin shell, a hungry maw, scales, extra eyes, ink sacs or venom spines. Each gives a stat boost or a new skill. The Deepcaller holds up to 3 mutations itself, and keeps at most 2 lasting mutations on allies in total (each ally holds up to 2)."], "void": ["Madness", "Its hits have a 12% chance to drive a monster mad for 4 seconds, making it attack other monsters."], "pallid": ["Execution", "Instantly kills any monster it hits below 12% health, and each execution gives it a burst of speed."], "grove": ["Shapeshifting", "Turns into a bear when monsters close in, and keeps a small pack of spirit wolves."], "grave": ["Necromancy", "Raises skeletons from corpses and rots, withers, weakens and slows foes with afflictions."]};
+SK.sword[0][2]=["Battle Rhythm",Pa({mom:2})];SK.sword[2][2]=["Bloodlust",Pa({mom:2,atk:1.1})];SK.sword[3][2]=["War Cry",Ac('sig',20,{txt:'Gains 3 Momentum at once'})];SK.sword[4][2]=["Unstoppable",Pa({mom:4,hp:1.15})];SK.hex[0][2]=["Volatile Hexes",Pa({hexd:.4})];SK.hex[2][2]=["Hex Mastery",Pa({hexd:.6,atk:1.1})];SK.hex[3][2]=["Unravel",Ac('sig',16,{txt:'Detonates every hex mark within 150 px'})];SK.hex[4][2]=["Cataclysmic Hex",Pa({hexd:1.2})];SK.path[0][2]=["Hunter's Eye",Pa({mark:.1})];SK.path[2][2]=["Predator",Pa({mark:.15,crit:.1})];SK.path[3][2]=["Hunting Party",Ac('sig',18,{txt:'Marks every monster within 200 px'})];SK.path[4][2]=["Apex Hunter",Pa({mark:.25,rng:20})];SK.friar[0][2]=["Searing Light",Pa({rad:.5})];SK.friar[2][2]=["Dawn Aura",Pa({rad:.6,heal:1.1})];SK.friar[3][2]=["Solar Flare",Ac('sig',18,{txt:'A burst of sunlight burns every monster within 120 px (triple against the undead) and heals nearby heroes'})];SK.friar[4][2]=["Sunburst Aura",Pa({rad:1.2})];SK.tide[0][2]=["Moon Phases",Pa({tide:.4})];SK.tide[2][2]=["Spring Tide",Pa({tide:.5,heal:1.1})];SK.tide[3][2]=["Turn the Tide",Ac('sig',16,{txt:'Flips the tide at once and sends out a wave that hits foes within 90 px'})];SK.tide[4][2]=["Ocean's Rhythm",Pa({tide:1})];SK.star[0][2]=["Shooting Stars",Pa({star:.6})];SK.star[2][2]=["Starfall",Pa({star:.8,rng:20})];SK.star[3][2]=["Comet",Ac('sig',14,{txt:'Calls a falling star on its target right away'})];SK.star[4][2]=["Rain of Heaven",Pa({star:1.5})];SK.stone[0][2]=["Shieldbearer",Pa({guard:.1})];SK.stone[2][2]=["Living Wall",Pa({guard:.15,ar:.1})];SK.stone[3][2]=["Stone Bastion",Ac('sig',24,{txt:'For 6 s takes 60% of the damage dealt to nearby heroes, with 50% damage reduction, and pulls monsters onto itself'})];SK.stone[4][2]=["Unbreakable Oath",Pa({guard:.2,hp:1.2})];SK.deep[0][2]=["Unstable Flesh",Pa({mutr:.4})];SK.deep[2][2]=["Spread the Gift",Pa({mutc:1,mutr:.2})];SK.deep[3][2]=["Forced Evolution",Ac('sig',45,{txt:'Mutates itself (if it has a free slot) and gives every ally hero within 160 px a temporary mutation for 25 s that does not count toward any limit'})];SK.deep[4][2]=["Perfect Form",Pa({mutp:.5,mutc:1})];SK.void[0][2]=["Whispering Madness",Pa({mad:.08})];SK.void[2][2]=["Fractured Minds",Pa({mad:.1,atk:1.1})];SK.void[3][2]=["Mass Hysteria",Ac('sig',20,{txt:'Drives every monster within 120 px mad for 5 s'})];SK.void[4][2]=["Total Insanity",Pa({mad:.2})];SK.pallid[0][2]=["Cruel Mercy",Pa({exe:.05})];SK.pallid[2][2]=["Final Curtain",Pa({exe:.06,crit:.08})];SK.pallid[3][2]=["Unmasking",Ac('sig',14,{txt:'Executes its target outright if it is below 35% health, otherwise strikes for 250%'})];SK.pallid[4][2]=["The King in Tatters",Pa({exe:.1,spd:1.1})];
 const SKFX={'Frost Breath':['frost','#bfe6ff',1.3],'Ice Shards':['fan','#dff4ff'],'Avalanche':['shock','#e8f0f8',1.3],'Shatter':['smite','#9fd8ff'],'Blizzard':['frost','#ffffff',1.6],'Ice Tomb':['shield','#bfe6ff'],
  'Fire Spit':['fan','#ff8a3a'],'Kindle':['banner','#ff9a3a'],'Firebomb':['burst','#ff6a1a'],'Blink Fire':['blink','#ff8a3a'],'Eruption':['burst','#ff5a1a',1.6],'Hellfire Pact':['roar','#ff4a1a'],
  'Web Shot':['vines','#e8e8e0'],'Pounce':['bite','#2a2228'],'Venom Spray':['cloud','#9adf4a'],'Brood Call':['roar','#8a6a8a'],'Cocoon':['vines','#f0f0e8',1.3],'Neurotoxin':['bite','#7adf4a',1.4],'Heavy Swing':['slash','#ffffff'],'Shield Bash':['stars','#ffe28a'],'Battle Hardened':0,'Cleave':['slash','#ffb070',1.6],'Second Wind':['heal','#9fe07a'],'Taunting Roar':['roar','#ff6a4a'],'Whirlwind':['spin','#dfe3e8'],'Executioner':['smite','#ff3a3a'],'Rallying Banner':['banner','#ffe28a'],'Unbreakable':['shield','#e8e0a0'],'Earthshaker':['shock','#c8a070'],

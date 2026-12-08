@@ -2,6 +2,11 @@
 
 All notable changes to Banners of Hollowmere, newest first. Each entry matches a published build.
 
+## 0.48 — Hidden personalities, Deepcaller mutation limit
+- **Hidden hero personalities.** Every hero is hired with one of ten personalities: Reckless, Craven, Greedy, Dutiful, Glory-seeker, Wanderer, Spendthrift, Prudent, Companion or Idler. It is never shown in the game; it only nudges how the hero flees, retreats, picks bounties, hunts, shops, drinks potions, roams and helps other heroes. Class still drives most decisions. The list is in the README under Hero AI.
+- **Deepcaller ally limit.** A Deepcaller can keep at most 2 lasting mutations on allies in total (both on one ally, or one each on two). A slot frees up when that ally dies. Its own limit is unchanged, and skills that add mutation slots now add to its own.
+- **Forced Evolution** now gives every nearby ally a temporary mutation for 25 seconds (shown as "fading" in the skill list) that counts toward no limit. The Deepcaller still mutates itself if it has a free slot.
+
 ## 0.47 — Skill effects, gear looks, trackless wilds, region AI
 - **Fewer plain-damage skills.** Most attack skills now carry an extra effect and deal a little less damage: slow, bleed, weaken, expose, knockback, drag in, daze, terrify, drain, chain, execute, ally shields, haste or cooldown cuts. Plain-damage skills went from 113 to 4. Slows, bleeds and weakens now work on heroes as well as monsters.
 - **Upgraded gear shows on heroes.** Armor tiers add a jerkin, mail with pauldrons, or gilded plate with a cape (leather for Pathfinders, mantles for casters). Shields show as buckler, kite shield or glowing Aegis, or warding charms for casters. Better weapons glint and tier 3 weapons carry runes; a tier 3 ring adds a golden aura. See the gear sheet in MODELS.md.
