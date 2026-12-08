@@ -3,7 +3,8 @@
 All notable changes to Banners of Hollowmere, newest first. Each entry matches a published build.
 
 ## 0.60 — Tidier town growth
-- New houses no longer scatter around random buildings. They fill a loose street grid around the Keep (lots 44 × 38 px, every other row offset), from the centre outward, and prefer lots next to existing houses, so the town grows in tidy blocks and rows. Together with the new roads, towns now look like streets of houses around the Keep.
+- (0.60b) Houses spaced further apart: lots widened from 44 × 38 to 62 × 54 px.
+- New houses no longer scatter around random buildings. They fill a loose street grid around the Keep (lots 62 × 54 px, every other row offset), from the centre outward, and prefer lots next to existing houses, so the town grows in tidy blocks and rows. Together with the new roads, towns now look like streets of houses around the Keep.
 
 ## 0.59 — Town roads
 - Dirt lanes now grow with the town. Each finished building gets a lane linking it to the nearest building closer to the Keep, so the road network spreads outward as houses and guilds go up. Roads are decoration only.
