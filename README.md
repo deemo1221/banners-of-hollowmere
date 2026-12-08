@@ -93,7 +93,7 @@ All buildings are placed near your town and then **built by peasants**: a new bu
 | Hall of the Mountain | 260 | 900 | 2 | Earth temple. Hires Stonewardens: slow, armored hammer-wielders who hold the line. |
 | Sacred Grove | 260 | 600 | 2 | Forest temple. Hires Grovekeepers: shapeshifting druids who heal and sling thorns at range, turn into a bear when foes close in, and keep a few spirit wolves at their side. |
 | Ossuary of the Last Rite | 320 | 650 | 3 | Death temple. Hires Gravebinders: necromancers who raise skeletons from fallen monsters and rot, weaken and slow their foes with afflictions. |
-| Drowned Chapel | 280 | 700 | 2 | Shrine to the Sleeper below. Hires Deepcallers: tentacled brutes who regenerate and grapple. |
+| Drowned Chapel | 280 | 700 | 2 | Shrine to the Sleeper below. Hires Deepcallers: tentacled brutes who mutate themselves and their allies. |
 | Spire of the Outer Dark | 320 | 550 | 2 | Shrine to what waits beyond the stars. Hires Voidseers: casters of madness and rifts. |
 | Court of the Pallid King | 340 | 600 | 3 | Tattered court of a masked king. Hires Pallid Masks: fast, cruel duelists. |
 | Temple of the Sun | 280 | 650 | 2 | Sun temple. Hires Sun Friars: healers who mend heroes around them with sunlight. |
@@ -343,12 +343,14 @@ A skull-masked necromancer with a scythe, circled by souls. It raises skeletons 
 
 *Drowned Chapel · The Forgotten Ones (Keep tier 2)*
 
-A barnacled, grey-skinned brute with a tentacled face and glowing eyes, raking with claws. It serves the Sleeper below. It is a tough, fearless melee fighter that regenerates and grapples crowds (Grasp of the Deep, Maelstrom). Its main stat is STR.
+A barnacled, grey-skinned brute with a tentacled face and glowing eyes, raking with claws. It serves the Sleeper below. It is a tough, fearless melee fighter who spreads the gifts of the deep: it **mutates itself and the heroes around it**, growing fins, shells, extra tentacles, glowing lures and more, each with a buff or a new skill. Its main stat is STR.
 
-**Signature: Devour.** Each kill heals it for 15% of its health and permanently grows its maximum health by 2% (up to +40%). Every 8 seconds it drags a ranged monster to itself with a tentacle.
+**Signature: Mutation.** Every 40 seconds it reshapes itself or a nearby ally hero (within 160 px, whoever has the fewest mutations) with a random permanent mutation that changes their body and gives a buff or a new skill. The Deepcaller holds up to 3 mutations, each ally up to 2. Mutations: Barnacle Plates (+12% armor), Extra Tentacle (+15% attack speed), Dorsal Fin (+15% speed), Anglerfish Lure (+12% crit), Chitin Shell (+20% health), Hungry Maw (+12% life steal), Scaled Skin (+12% magic resist), Many Eyes (+10% dodge), Ink Burst (new skill: stunning ink cloud) and Venom Spines (new skill: 3-spine volley). Skills can raise the rate, slots and strength, and Forced Evolution mutates everyone nearby at once.
 
-- **Leviathan Spawn:** Grows great horns and becomes a sea monster: huge health and 30% less damage taken. Its skill pool is coils, regrowth and Kraken Form.
-- **Abyssal Maw:** Grows a third eye and a hunger. Attacks faster and much harder, and its skill pool is rending bites, feeding frenzies and Swallow Whole.
+![Mutated heroes](models/mutations.png)
+
+- **Leviathan Spawn:** Grows great horns and becomes a sea monster: huge health and 30% less damage taken. Its own body takes one extra mutation (4 in all). Its skill pool is coils, regrowth and Kraken Form.
+- **Abyssal Maw:** Grows a third eye and a hunger. Attacks faster and much harder, and the mutations it gives allies are 25% stronger. Its skill pool is rending bites, feeding frenzies and Swallow Whole.
 
 ### Voidseer
 
@@ -382,6 +384,14 @@ When the Keep reaches **tier 2** the game pauses and you choose one of three fai
 | **The Star Gods** | Sun, Moon and Stars. Healing light, tidal magic and long-range starfire. | Temple of the Sun (2), Temple of the Tides (2), Star Observatory (3) | Sun Friar, Tidecaller, Starseer |
 | **The Earth Gods** | Stone, Forest and Death. Unbreakable wardens, druids and necromancers. | Hall of the Mountain (2), Sacred Grove (2), Ossuary of the Last Rite (3) | Stonewarden, Grovekeeper, Gravebinder |
 | **The Forgotten Ones** | The Sleeper Below, the Outer Dark and the Pallid King. Horrors that grant terrible power. | Drowned Chapel (2), Spire of the Outer Dark (2), Court of the Pallid King (3) | Deepcaller, Voidseer, Pallid Mask |
+
+**Your town changes with your faith.** Once you choose, every house, guild, shop and tower takes on the pantheon's look (temples keep their own):
+
+- **The Star Gods:** blue and gold roofs on whitewashed walls, a gold star on every house and sun-disc standards beside larger buildings.
+- **The Earth Gods:** moss-green sod roofs, timber walls, ivy and flowers along the walls, mossy standing stones and antler crests.
+- **The Forgotten Ones:** dark indigo roofs on cold grey stone, glowing eye sigils, tentacles curling up beside buildings and a great watching eye hovering over each.
+
+![The town with no faith, and under each faith](models/faith-towns.png)
 
 ## Hero AI
 
@@ -477,33 +487,33 @@ Sampled from 3000 freshly hired level 1 heroes of each class using the game's ow
 
 | Class | STR | DEX | CON | INT | WIS | CHA |
 |---|---|---|---|---|---|---|
-| Sellsword | 9–18 (13–17) | 3–18 (11–15) | 7–18 (12–16) | 3–15 (6–11) | 4–18 (9–14) | 3–17 (8–13) |
-| Hexwright | 3–16 (6–11) | 8–18 (12–16) | 3–18 (11–15) | 7–18 (13–17) | 4–17 (9–14) | 3–16 (8–13) |
-| Pathfinder | 3–17 (9–14) | 6–18 (13–17) | 6–18 (11–15) | 3–16 (8–13) | 7–18 (12–16) | 3–15 (6–11) |
-| Tidecaller | 3–15 (6–11) | 4–17 (9–14) | 3–18 (11–15) | 8–18 (12–16) | 9–18 (13–17) | 3–15 (8–13) |
-| Starseer | 3–15 (6–11) | 4–18 (11–15) | 3–16 (8–13) | 7–18 (13–17) | 5–18 (12–16) | 4–16 (9–14) |
-| Stonewarden | 7–18 (13–17) | 4–17 (9–14) | 5–18 (12–16) | 3–15 (6–11) | 5–18 (11–15) | 4–16 (8–13) |
-| Grovekeeper | 3–15 (6–11) | 5–18 (11–15) | 6–18 (12–16) | 4–17 (9–14) | 7–18 (14–17) | 3–16 (8–13) |
-| Gravebinder | 3–15 (6–11) | 4–17 (9–14) | 5–18 (12–16) | 8–18 (13–17) | 4–18 (11–15) | 3–16 (8–13) |
-| Deepcaller | 7–18 (13–17) | 3–16 (8–13) | 6–18 (12–16) | 3–16 (9–14) | 7–18 (11–15) | 3–15 (6–11) |
-| Voidseer | 3–14 (6–11) | 4–17 (10–14) | 3–16 (8–13) | 8–18 (14–17) | 6–18 (12–16) | 5–18 (11–15) |
-| Pallid Mask | 5–18 (11–15) | 9–18 (13–17) | 4–17 (10–14) | 3–16 (8–13) | 3–16 (6–11) | 7–18 (12–16) |
-| Sun Friar | 5–18 (11–15) | 3–15 (6–11) | 7–18 (12–16) | 3–16 (8–13) | 8–18 (13–17) | 3–18 (9–14) |
+| Sellsword | 7–18 (13–17) | 4–18 (11–15) | 7–18 (12–16) | 3–15 (6–12) | 3–17 (10–14) | 4–16 (8–13) |
+| Hexwright | 3–14 (6–11) | 7–18 (12–16) | 5–18 (11–15) | 7–18 (13–17) | 3–17 (9–14) | 3–16 (8–13) |
+| Pathfinder | 4–17 (10–14) | 8–18 (14–17) | 5–18 (11–15) | 3–17 (8–13) | 7–18 (12–16) | 3–16 (6–11) |
+| Tidecaller | 3–15 (6–11) | 3–17 (9–14) | 6–18 (11–15) | 4–18 (12–16) | 7–18 (13–17) | 3–16 (8–13) |
+| Starseer | 3–15 (6–11) | 3–18 (11–15) | 4–15 (8–13) | 8–18 (13–17) | 7–18 (12–16) | 3–17 (9–14) |
+| Stonewarden | 8–18 (13–17) | 4–17 (10–14) | 7–18 (12–16) | 3–16 (6–11) | 4–18 (11–15) | 3–16 (8–13) |
+| Grovekeeper | 3–16 (6–11) | 6–18 (11–15) | 6–18 (12–16) | 3–17 (10–14) | 9–18 (13–17) | 3–16 (8–13) |
+| Gravebinder | 3–15 (6–11) | 5–17 (9–14) | 6–18 (12–16) | 8–18 (13–17) | 4–18 (11–15) | 3–16 (8–13) |
+| Deepcaller | 4–18 (13–17) | 3–16 (8–13) | 8–18 (12–16) | 5–17 (9–14) | 6–18 (11–15) | 3–15 (6–11) |
+| Voidseer | 3–14 (6–11) | 3–17 (9–14) | 4–16 (8–13) | 9–18 (13–17) | 5–18 (12–16) | 3–18 (11–15) |
+| Pallid Mask | 4–18 (11–15) | 7–18 (13–17) | 4–17 (9–14) | 3–16 (8–13) | 3–15 (6–11) | 7–18 (12–16) |
+| Sun Friar | 6–18 (11–15) | 3–15 (6–11) | 5–18 (12–16) | 3–16 (8–13) | 8–18 (13–17) | 4–17 (9–14) |
 
 | Class | Health | Damage per hit | Attacks per second | Range | Move speed | Nerve |
 |---|---|---|---|---|---|---|
-| Sellsword | 132 – 198 (typical 162–186) | 12 – 19.3 (typical 14.4–17.9) | 1.01 – 1.26 (typical 1.13–1.2) | 6 | 58 – 67 (typical 63–65) | 0.84 – 1.09 (typical 0.92–1.01) |
-| Hexwright | 52 – 95 (typical 75–86) | 17 – 30.8 (typical 24–28.6) | 0.65 – 0.76 (typical 0.69–0.73) | 150 | 53 – 58 (typical 55–57) | 0.17 – 0.43 (typical 0.25–0.35) |
-| Pathfinder | 80 – 125 (typical 99–114) | 8.6 – 15.1 (typical 12–14.6) | 1.11 – 1.34 (typical 1.23–1.31) | 170 – 190 (typical 170–190) | 77 – 99 (typical 83–98) | 0.35 – 0.62 (typical 0.46–0.56) |
-| Tidecaller | 68 – 125 (typical 99–114) | 12.3 – 18.2 (typical 14.9–17.6) | 0.72 – 0.95 (typical 0.77–0.89) | 140 | 56 – 64 (typical 59–62) | 0.33 – 0.58 (typical 0.44–0.52) |
-| Starseer | 50 – 87 (typical 64–78) | 15.3 – 25.2 (typical 20.7–24.3) | 0.57 – 0.71 (typical 0.63–0.68) | 190 – 220 (typical 190–220) | 53 – 60 (typical 57–59) | 0.21 – 0.47 (typical 0.3–0.4) |
-| Stonewarden | 167 – 288 (typical 205–262) | 9.3 – 15.4 (typical 12.6–14.9) | 0.76 – 0.93 (typical 0.82–0.89) | 7 | 47 – 54 (typical 50–52) | 0.96 – 1.3 (typical 1.04–1.29) |
-| Grovekeeper | 84 – 132 (typical 108–124) | 9.3 – 15.4 (typical 13.2–14.9) | 0.78 – 0.95 (typical 0.85–0.9) | 130 | 61 – 69 (typical 65–67) | 0.47 – 0.69 (typical 0.55–0.64) |
-| Gravebinder | 64 – 106 (typical 86–99) | 14.4 – 22.4 (typical 18.4–21.6) | 0.66 – 0.8 (typical 0.7–0.76) | 140 | 53 – 60 (typical 55–58) | 0.3 – 0.55 (typical 0.38–0.47) |
-| Deepcaller | 143 – 236 (typical 184–214) | 11 – 20.9 (typical 15.6–19.4) | 0.82 – 1 (typical 0.88–0.95) | 8 | 51 – 58 (typical 54–57) | 1.03 – 1.28 (typical 1.12–1.21) |
-| Voidseer | 54 – 93 (typical 69–84) | 17.1 – 29.8 (typical 22.8–27.7) | 0.61 – 0.74 (typical 0.67–0.71) | 160 | 51 – 58 (typical 54–56) | 0.12 – 0.38 (typical 0.21–0.31) |
-| Pallid Mask | 80 – 134 (typical 105–122) | 13.3 – 19.6 (typical 16.1–18.9) | 1.31 – 1.52 (typical 1.4–1.49) | 6 | 72 – 87 (typical 75–85) | 0.52 – 0.78 (typical 0.6–0.69) |
-| Sun Friar | 101 – 152 (typical 124–143) | 6.3 – 11.3 (typical 8.4–10.5) | 0.9 – 1.08 (typical 0.94–1.02) | 6 | 54 – 61 (typical 56–59) | 0.49 – 0.77 (typical 0.61–0.7) |
+| Sellsword | 132 – 198 (typical 162–186) | 10.2 – 19.3 (typical 14.4–18.6) | 1.02 – 1.26 (typical 1.13–1.2) | 6 | 58 – 67 (typical 63–65) | 0.81 – 1.08 (typical 0.92–1.01) |
+| Hexwright | 58 – 95 (typical 75–86) | 17 – 30.8 (typical 24–28.6) | 0.64 – 0.76 (typical 0.69–0.73) | 150 | 52 – 58 (typical 55–57) | 0.17 – 0.42 (typical 0.25–0.35) |
+| Pathfinder | 76 – 125 (typical 99–114) | 9.5 – 15.1 (typical 12–14) | 1.14 – 1.34 (typical 1.25–1.31) | 170 – 190 (typical 170–190) | 78 – 99 (typical 83–98) | 0.37 – 0.64 (typical 0.46–0.55) |
+| Tidecaller | 80 – 125 (typical 99–114) | 11 – 18.2 (typical 14.9–17.6) | 0.7 – 0.95 (typical 0.77–0.89) | 140 | 56 – 64 (typical 59–62) | 0.34 – 0.58 (typical 0.44–0.53) |
+| Starseer | 53 – 84 (typical 64–78) | 16.2 – 25.2 (typical 20.7–24.3) | 0.57 – 0.71 (typical 0.63–0.68) | 190 – 220 (typical 190–220) | 52 – 60 (typical 57–59) | 0.22 – 0.47 (typical 0.3–0.4) |
+| Stonewarden | 167 – 288 (typical 205–262) | 9.9 – 15.4 (typical 12.6–14.9) | 0.76 – 0.93 (typical 0.83–0.89) | 7 | 47 – 54 (typical 50–52) | 0.96 – 1.3 (typical 1.04–1.3) |
+| Grovekeeper | 84 – 132 (typical 108–124) | 10.4 – 15.4 (typical 12.6–14.9) | 0.79 – 0.95 (typical 0.85–0.9) | 130 | 61 – 69 (typical 65–67) | 0.45 – 0.69 (typical 0.55–0.64) |
+| Gravebinder | 67 – 106 (typical 86–99) | 14.4 – 22.4 (typical 18.4–21.6) | 0.66 – 0.8 (typical 0.7–0.76) | 140 | 53 – 60 (typical 55–58) | 0.28 – 0.54 (typical 0.38–0.47) |
+| Deepcaller | 156 – 236 (typical 184–214) | 9.1 – 20.9 (typical 15.6–19.4) | 0.82 – 1 (typical 0.88–0.95) | 8 | 51 – 58 (typical 54–57) | 1.02 – 1.28 (typical 1.12–1.21) |
+| Voidseer | 57 – 93 (typical 69–84) | 18.1 – 29.8 (typical 22.8–27.7) | 0.6 – 0.74 (typical 0.66–0.71) | 160 | 50 – 58 (typical 53–56) | 0.13 – 0.38 (typical 0.21–0.31) |
+| Pallid Mask | 80 – 134 (typical 101–122) | 11.9 – 19.6 (typical 16.1–18.9) | 1.28 – 1.52 (typical 1.4–1.49) | 6 | 71 – 87 (typical 75–85) | 0.51 – 0.77 (typical 0.59–0.69) |
+| Sun Friar | 92 – 152 (typical 124–143) | 6.6 – 11.3 (typical 8.4–10.5) | 0.9 – 1.08 (typical 0.94–1.02) | 6 | 54 – 61 (typical 56–59) | 0.51 – 0.75 (typical 0.61–0.7) |
 
 ## Hero skills
 
@@ -603,11 +613,11 @@ Heroes learn a skill at levels **1, 5, 10, 15 and 20**. Each time, one of three 
 
 | Level | Option A | Option B | Option C |
 |---|---|---|---|
-| 1 | **Brine Hide**: Passive: +10% armor, +5% health | **Pressure of the Deep**: Passive: +15% damage | **Insatiable**: Passive: +50% Devour power |
+| 1 | **Brine Hide**: Passive: +10% armor, +5% health | **Pressure of the Deep**: Passive: +15% damage | **Unstable Flesh**: Passive: +40% mutation rate |
 | 5 | **Tentacle Lash**: Hits for 190% damage, stunning for 0.8s (every 7s) | **Grasp of the Deep**: Strikes everything around it for 60% damage, stunning for 1.5s (every 12s) | **Ink Cloud**: Leaps away when an enemy gets close (every 12s) |
-| 10 | **Crushing Depths**: Strikes everything around it for 150% damage (every 14s) | **Regrowth**: Below 40% health, heals 40% of max health (every 25s) | **Abyssal Feast**: Passive: +50% Devour power, +8% life steal |
-| 15 | **Maelstrom**: Blasts the target area for 180% damage, stunning for 1.5s (every 18s) | **Scaled Flesh**: Passive: +15% armor, +10% magic resist | **Many Arms**: Drags up to 3 ranged monsters within 200 px to itself and stuns them (every 16s) |
-| 20 | **Call of the Sleeper**: Strikes everything around it for 280% damage, stunning for 2s (every 26s) | **Abyssal Form**: Passive: +40% health, +20% damage | **Endless Hunger**: Passive: +100% Devour power |
+| 10 | **Crushing Depths**: Strikes everything around it for 150% damage (every 14s) | **Regrowth**: Below 40% health, heals 40% of max health (every 25s) | **Spread the Gift**: Passive: +1 mutation slot, +20% mutation rate |
+| 15 | **Maelstrom**: Blasts the target area for 180% damage, stunning for 1.5s (every 18s) | **Scaled Flesh**: Passive: +15% armor, +10% magic resist | **Forced Evolution**: Mutates itself and every ally hero within 160 px at once (if they have a free slot) (every 45s) |
+| 20 | **Call of the Sleeper**: Strikes everything around it for 280% damage, stunning for 2s (every 26s) | **Abyssal Form**: Passive: +40% health, +20% damage | **Perfect Form**: Passive: +50% mutation strength, +1 mutation slot |
 
 ### Voidseer
 
@@ -935,9 +945,9 @@ Sampled from 1500 freshly spawned level 1 monsters of each kind at the start of 
 | Gnarling Hexer | 36 – 41 (typical 36–41) | 4 | 0.63 – 0.69 (typical 0.63–0.69) | 90 | 52 | 6 – 14 (typical 7–13) |
 | Gnarling Brute | 110 – 126 (typical 110–126) | 13 | 0.91 – 1.01 (typical 0.91–1.01) | 7 | 55 | 11 – 25 (typical 12–24) |
 | Gnarling Sharpeye | 60 – 69 (typical 60–69) | 11 | 0.91 – 1.01 (typical 0.91–1.01) | 150 | 60 | 10 – 22 (typical 11–21) |
-| Gnarling Elder Hexer | 80 – 92 (typical 80–92) | 8 | 0.71 – 0.79 (typical 0.71–0.79) | 100 | 52 | 12 – 28 (typical 14–26) |
-| Gnarling Warchief | 260 – 299 (typical 260–299) | 15 | 0.91 – 1.01 (typical 0.91–1.01) | 8 | 56 | 36 – 84 (typical 41–80) |
-| Bog Hulk | 190 | 17 – 19.5 (typical 17–19.5) | 0.71 | 8 | 34 | 18 – 42 (typical 20–39) |
+| Gnarling Elder Hexer | 80 – 92 (typical 80–92) | 8 | 0.71 – 0.79 (typical 0.71–0.79) | 100 | 52 | 12 – 28 (typical 13–26) |
+| Gnarling Warchief | 260 – 299 (typical 260–299) | 15 | 0.91 – 1.01 (typical 0.91–1.01) | 8 | 56 | 36 – 84 (typical 41–79) |
+| Bog Hulk | 190 | 17 – 19.5 (typical 17–19.5) | 0.71 | 8 | 34 | 18 – 42 (typical 20–40) |
 | Mire Titan | 480 | 32 – 36.8 (typical 32–36.8) | 0.63 | 10 | 30 | 54 – 126 (typical 62–119) |
 | Ash Wraith | 85 | 8 – 9 (typical 8–9) | 0.77 | 90 | 66 | 13 – 31 (typical 15–29) |
 | Ash Revenant | 190 | 15 – 16.8 (typical 15–16.8) | 0.91 | 120 | 72 | 30 – 70 (typical 34–66) |
@@ -950,12 +960,12 @@ Sampled from 1500 freshly spawned level 1 monsters of each kind at the start of 
 | Grave Ghoul | 70 | 8 – 9 (typical 8–9) | 1.25 | 5 | 64 | 7 – 17 (typical 8–16) |
 | Bonewalker | 75 | 9 – 10.1 (typical 9–10.1) | 0.91 | 6 | 46 | 7 – 17 (typical 8–16) |
 | Frost Troll | 175 – 201 (typical 175–201) | 16 | 0.77 | 8 | 40 | 18 – 42 (typical 20–40) |
-| Frost Giant | 450 – 518 (typical 450–518) | 30 | 0.67 | 10 | 34 | 54 – 126 (typical 62–118) |
+| Frost Giant | 450 – 518 (typical 450–518) | 30 | 0.67 | 10 | 34 | 54 – 126 (typical 61–119) |
 | Rime Wisp | 75 – 86 (typical 75–86) | 8 | 0.83 | 100 | 70 | 13 – 31 (typical 15–29) |
 | Rime Specter | 175 – 201 (typical 175–201) | 15 | 0.91 | 125 | 74 | 30 – 70 (typical 34–66) |
 | Cinder Imp | 34 | 6 – 6.7 (typical 6–6.7) | 1.25 | 5 | 80 – 96 (typical 80–96) | 4 – 8 (typical 4–8) |
 | Flamecaller Imp | 30 | 6 – 6.7 (typical 6–6.7) | 0.71 | 100 | 66 – 79 (typical 66–79) | 4 – 10 (typical 5–9) |
-| Magma Fiend | 220 | 16 – 17.9 (typical 16–17.9) | 0.91 | 8 | 54 – 65 (typical 54–65) | 24 – 56 (typical 27–52) |
+| Magma Fiend | 220 | 16 – 17.9 (typical 16–17.9) | 0.91 | 8 | 54 – 65 (typical 54–65) | 24 – 56 (typical 28–53) |
 | Broodling | 24 | 4 | 1.67 | 5 | 86 – 103 (typical 86–103) | 2 – 4 (typical 2–4) |
 | Web Spinner | 45 | 7 | 0.77 | 110 | 62 – 74 (typical 62–74) | 6 – 14 (typical 7–13) |
 | Widow Hunter | 95 | 12 | 1.11 | 6 | 82 – 98 (typical 82–98) | 10 – 22 (typical 11–21) |
@@ -1232,12 +1242,12 @@ Destroying a spawner pays **spoils** to the heroes who destroyed it, scaling wit
 
 | Spawner | Health | Armor | Magic resist | Spawns (weight) | Home cap | Base interval | Spoils at game start |
 |---|---|---|---|---|---|---|---|
-| Gnarling Town | 450 | 20% | 0% | Gnarling Cutter (5), Gnarling Slinger (4), Gnarling Hexer (2) | 8 | 18 s | 100–136 |
+| Gnarling Town | 450 | 20% | 0% | Gnarling Cutter (5), Gnarling Slinger (4), Gnarling Hexer (2) | 8 | 18 s | 100–135 |
 | Bog Hulk Mire | 900 | 30% | 10% | Bog Hulk (1) | 3 | 38 s | 211–285 |
 | Ash Cairn | 800 | 50% | 20% | Ash Wraith (1) | 3 | 30 s | 184–248 |
 | Troll Den | 900 | 35% | 10% | Frost Troll (1) | 3 | 38 s | 211–285 |
 | Rime Spire | 800 | 50% | 25% | Rime Wisp (1) | 3 | 30 s | 184–248 |
-| Ember Rift | 520 | 30% | 10% | Cinder Imp (5), Flamecaller Imp (3) | 8 | 15 s | 114–155 |
+| Ember Rift | 520 | 30% | 10% | Cinder Imp (5), Flamecaller Imp (3) | 8 | 15 s | 114–154 |
 | Spider Nest | 560 | 20% | 10% | Broodling (6), Web Spinner (3) | 9 | 14 s | 118–160 |
 | Sewer Grate | Indestructible | 60% | 30% | Sewer Rat (5), Gutter Roach (3), Sewer Ooze (2) | 3 | 28 s | — |
 | Heroes' Graveyard | Indestructible | 0% | 0% | Bonewalker (4), Bone Archer (3), Grave Ghoul (3), Grave Knight (1) | 2 + 1 per 5 graves | 65 s | — |

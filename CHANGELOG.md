@@ -2,6 +2,11 @@
 
 All notable changes to Banners of Hollowmere, newest first. Each entry matches a published build.
 
+## 0.44 — Deepcaller mutations, faith-styled towns
+- **Deepcaller reworked around Mutation** (replaces Devour and the tentacle grapple). Every 40 seconds it reshapes itself or a nearby ally hero with a random permanent mutation that changes the hero's body and grants a buff or a new skill: Barnacle Plates, Extra Tentacle, Dorsal Fin, Anglerfish Lure, Chitin Shell, Hungry Maw, Scaled Skin, Many Eyes, Ink Burst (skill) and Venom Spines (skill). The Deepcaller holds 3, allies 2.
+- New Deepcaller skills: Unstable Flesh (faster mutation), Spread the Gift (+1 slot), Forced Evolution (mutates everyone nearby at once) and Perfect Form (+50% mutation strength, +1 slot). Leviathan Spawn holds one more mutation; Abyssal Maw gives allies 25% stronger mutations.
+- **Choosing a faith restyles your town:** houses, guilds, shops and towers take on the pantheon's colours and ornaments (star finials and sun standards, mossy roofs, ivy and standing stones, or eye sigils and tentacles).
+
 ## 0.43 — Regions, new monsters, slower towns
 - **Four regions, one picked at random each game**, each with its own ground, trees, lairs and monsters, tuned to similar difficulty:
   - **Hollowmere Vale**: the original meadows (gnarlings, bog hulks, ash wraiths).

@@ -52,3 +52,15 @@ This sheet shows the Keep and the three shops at tiers 1 to 3, the Watchtower wi
 The Warchief's seat at the heart of each goblin settlement is upgraded through five sizes, and the settlement raises huts, watchtowers and war totems around it. The other lairs have one look each. Sewer grates and the Heroes' Graveyard can't be destroyed.
 
 ![Lairs](models/lairs.png)
+
+## Deepcaller mutations
+
+Mutations the Deepcaller gives itself and its allies, drawn over any class.
+
+![Mutations](models/mutations.png)
+
+## Faith styles
+
+The town with no faith (top left), the Star Gods (top right), the Earth Gods (bottom left) and the Forgotten Ones (bottom right).
+
+![Faith towns](models/faith-towns.png)
