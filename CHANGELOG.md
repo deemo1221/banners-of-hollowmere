@@ -1,0 +1,113 @@
+# Changelog
+
+All notable changes to Banners of Hollowmere, newest first. Each entry matches a published build.
+
+## 0.30 — Spawner spoils
+- Destroying any enemy spawner now pays gold to the heroes who did it, based on its health and threat and growing with game time (about 50 for a sewer grate up to about 220 for a Mire or Cairn at the start).
+- The killing hero keeps about half; nearby heroes split the rest and share experience.
+
+## 0.29 — Semi-random spawning
+- Every spawner now releases monsters at semi-random intervals (usually 70–170% of base, sometimes a quick follow-up, sometimes a pair) instead of a steady pace.
+- First spawns are staggered between 3 and 18 seconds.
+
+## 0.28 — Slower tax collectors
+- Tax collectors move at 36 (slower than every monster) and have 45 health instead of 60.
+
+## 0.27 — Town spawner variety, Bastion removed
+- Sewer grates spawn about every 28 s (was 15) with a cap of 3 (was 4) and now release **Gutter Roaches** and **Sewer Ooze** as well as rats.
+- Graveyards spawn less often (Old Graveyard 50 s, Heroes' Graveyard 65 s) and waves come about every 4 minutes. They now raise **Bone Archers** and **Grave Ghouls** as well as Bonewalkers and Grave Knights.
+- New art for all four new monsters.
+- The Bastion Tower can no longer be built.
+
+## 0.26 — Keep no longer shoots
+- The Crown Keep has no archers.
+
+## 0.25 — Shorter start screen
+- The start screen is now one sentence and four bullets.
+
+## 0.24 — Income only through tax collectors
+- The treasury only grows when a collector drops off gold. The Keep's tax fills its own coffer, emptied on each drop-off. Hero rest fees go to the guild's coffer.
+
+## 0.23 — Passive level 1 skills
+- Every level 1 skill for every hero class and monster family is now a passive.
+
+## 0.22 — Fearless townsfolk
+- Peasants and tax collectors ignore monsters and keep working.
+
+## 0.21 — Timed research and peasant-built upgrades
+- Research takes 30 / 45 / 60 s by item tier, one at a time per shop type.
+- Shop tiers, Keep tiers and tower archers are work orders built on site by peasants, with scaffolding and progress bars.
+
+## 0.20 — Tower archers
+- Watchtowers no longer shoot until you pay to post archers in each one.
+
+## 0.19 — Guild pricing split
+- Each guild makes other guild types 20% dearer and another of the same type 40% dearer.
+
+## 0.18 — Watchtower guards, gentler graveyards, volume
+- Each Watchtower houses 2 guards who patrol around it; each tower makes the next 50% dearer.
+- Graveyard undead have 60% health and damage, waves are smaller and rarer, Grave Knights are rarer.
+- Volume slider added.
+- The hero panel no longer reveals a hero's level 10 subclass options.
+
+## 0.17 — Sound, monster art, follow-cams, hero tabs
+- Synthesized sound effects for combat, every ability, coins, building, levelling, alarms and more, with a mute button.
+- Every monster type redrawn with its own body, gear and idle motion.
+- Attack lunges, spawn rise-ins and death topples for heroes and monsters.
+- A unique animation for every ability.
+- Picture-in-picture follow-cams for up to 3 pinned heroes.
+- Hero panel gains an **Inventory & stats** tab.
+- Building panels show only coffer gold, not tax rates.
+- Buildings no longer heal on their own; peasants repair faster and are the only repair source.
+- Starting gold 1000; Keep tax 2.5/s.
+
+## 0.16 — Recruit training
+- Recruits train for 20 seconds before appearing.
+
+## 0.15 — Heroes' Graveyard
+- After 5 hero deaths an indestructible graveyard appears in town, raising undead and listing every fallen hero's name, level, day and cause of death. Each holds 20, then a new one appears.
+
+## 0.14 — Guild limits
+- Each guild holds 4 heroes; each standing guild raises the cost of new guilds.
+
+## 0.13 — Monster family plans
+- Gnarling warbands led by Warchiefs, hungry hulks hunting houses, ash storms, rat swarms bursting from grates, rising undead waves.
+
+## 0.12 — Keep tiers
+- The Keep upgrades to tier 3, unlocking buildings and shop tiers.
+
+## 0.11 — Peasants and town guards
+- Free peasants construct buildings and free guards defend the Keep; both respawn on timers and gain numbers with Keep tiers.
+
+## 0.10 — Killable tax collectors
+- Collectors can be killed, losing their gold, and are replaced for free after 75 seconds.
+
+## 0.9 — Shops
+- Blacksmith, Marketplace and Magic Store with three tiers each, item research, hero purchases, monster loot scaled to strength, and a cut of each sale into the shop's coffer.
+
+## 0.8 — Unique looks
+- Each building and hero class redesigned to look distinct.
+
+## 0.7 — Skills
+- Every hero class and monster family has its own skill pool: heroes pick one of three at levels 1, 5, 10, 15 and 20; monsters at 1, 3, 5 and 7.
+
+## 0.6 — Armor and magic resist
+- Physical and magic damage types, with armor and magic resistance tuned per monster type.
+
+## 0.5 — Monster AI and evolution
+- Each monster family has its own AI and stats; gnarlings come as cutters, slingers, hexers and a warchief. Monsters level up in combat and evolve when out of combat.
+
+## 0.4 — Levelling and custom stat scaling
+- 3 stat points per level: 1 in the class's main stat, 2 random. Linear custom scaling.
+
+## 0.3 — Tax collectors and guild tax
+- Tax collectors carry coffer gold to the Keep; guild halls are taxed on what their heroes earn.
+
+## 0.2 — Heroes with D&D stats and subclasses
+- 4d6-drop-lowest ability scores dealt by class priority; stat- and class-driven fleeing and courage; two subclasses per class at level 10, weighted by stats.
+
+## 0.1 — Houses and town infrastructure
+- Houses grow with the kingdom and pay most taxes; sewer grates appear as the town grows and spawn rats.
+
+## 0.0 — First playable
+- Indirect-control kingdom sim: build guild halls, hire heroes, post bounties, destroy five wilderness lairs.
