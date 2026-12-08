@@ -36,7 +36,7 @@ See [CHANGELOG.md](CHANGELOG.md) for the full history of changes.
 | Sound button and slider | Mute and set volume (sound starts after your first click) |
 ## Goal
 
-Destroy all five wilderness lairs (two Gnarling Warrens, two Bog Hulk Mires and one Ash Cairn) to win. If the Crown Keep falls, the realm falls and you lose. Town spawners (sewer grates and graveyards) do not count toward victory.
+Destroy all five wilderness lairs (two goblin settlements, two Bog Hulk Mires and one Ash Cairn) to win. If the Crown Keep falls, the realm falls and you lose. Town spawners (sewer grates and graveyards) do not count toward victory.
 ## Economy
 
 **The only way gold reaches your treasury is a tax collector dropping it off at the Keep.** You start with 1000 gold.
@@ -424,14 +424,24 @@ Destroying a spawner pays **spoils** to the heroes who destroyed it, scaling wit
 
 | Spawner | Health | Armor | Magic resist | Spawns (weight) | Home cap | Base interval | Spoils at game start |
 |---|---|---|---|---|---|---|---|
-| Gnarling Warren | 450 | 20% | 0% | Gnarling Cutter (5), Gnarling Slinger (4), Gnarling Hexer (2) | 8 | 18 s | 100–136 |
+| Goblin settlement (size 1–5) | 450–1900 | 20% | 0% | Grows with size (see below) | 6–18 | 18 s ÷ 1–2.5 | 100–136 at size 1, more when larger |
 | Bog Hulk Mire | 900 | 30% | 10% | Bog Hulk (1) | 3 | 38 s | 211–285 |
 | Ash Cairn | 800 | 50% | 20% | Ash Wraith (1) | 3 | 30 s | 184–248 |
 | Sewer Grate | Indestructible | 60% | 30% | Sewer Rat (5), Gutter Roach (3), Sewer Ooze (2) | 3 | 28 s | — |
 | Heroes' Graveyard | Indestructible | 0% | 0% | Bonewalker (4), Bone Archer (3), Grave Ghoul (3), Grave Knight (1) | 2 + 1 per 5 graves | 65 s | — |
 | Old Graveyard | 420 | 30% | 40% | Bonewalker (3), Bone Archer (2), Grave Ghoul (2) | 2 | 50 s | 104–141 |
 
-- **Wilderness lairs** (Warrens, Mires, Cairn) also run their family's plan: warbands, hunts and ash storms, starting a few minutes in.
+- **Gnarling settlements grow.** Each of the two goblin settlements starts as a small camp and grows on its own through five sizes, faster as the game goes on (roughly every 5 minutes early, every 2 minutes late). Each size adds huts, health, a larger home garrison, faster spawns and tougher goblin types, so destroy them early:
+
+| Size | Name | Health | Home cap | Spawn speed | Spawns |
+|---|---|---|---|---|---|
+| 1 | Gnarling Camp | 450 | 6 | ×1 | Cutters, Slingers, Hexers |
+| 2 | Gnarling Village | 700 | 9 | ×1.3 | + Brutes |
+| 3 | Gnarling Town | 1000 | 12 | ×1.6 | + Sharpeyes; palisade wall |
+| 4 | Gnarling Stronghold | 1400 | 15 | ×2 | + Elder Hexers; watchtowers |
+| 5 | Gnarling Warcity | 1900 | 18 | ×2.5 | Mostly Brutes, Sharpeyes and Elders |
+
+- **Wilderness lairs** (goblin settlements, Mires, Cairn) also run their family's plan: warbands, hunts and ash storms, starting a few minutes in.
 - **Graveyards** raise a wave every 3.5–4.5 minutes (faster later), of 1 to 3 undead depending on game time.
 
 ## The town grows

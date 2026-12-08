@@ -2,6 +2,9 @@
 
 All notable changes to Banners of Hollowmere, newest first. Each entry matches a published build.
 
+## 0.34 — Growing goblin towns
+- Gnarling Warrens are now goblin settlements that grow through five sizes over the game (Camp, Village, Town, Stronghold, Warcity). Each size adds huts, a palisade or watchtowers, more health, a bigger garrison, faster spawns and tougher goblins.
+
 ## 0.33 — Attack animations, crowd spacing, README expansion
 - Detailed hero attack animations: sword swings with slash trails (Blademasters swing a greatsword), hex staff flares with rune circles, bow draw, nock and release, and swinging lanterns.
 - Heroes, monsters and townsfolk push apart instead of piling onto one spot.
