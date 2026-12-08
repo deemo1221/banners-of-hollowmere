@@ -1,0 +1,32 @@
+# Models
+
+Every hero, monster, building and lair in Banners of Hollowmere. The pictures are drawn by the game's own drawing code (rendered headlessly), so they match what you see in play. All art is drawn in code; there are no image files in the game itself.
+
+- [Heroes](#heroes)
+- [Monsters](#monsters)
+- [Buildings](#buildings)
+- [Lairs and settlements](#lairs-and-settlements)
+
+## Heroes
+
+Each row is one class. From left to right: the base hero, the base hero mid-attack, then its two subclasses (heroes evolve into one of them at level 10). The Sun Friar, Tidecaller and Starseer follow the Star Gods. The Stonewarden, Grovekeeper and Gravebinder follow the Earth Gods. The Deepcaller, Voidseer and Pallid Mask follow the Forgotten Ones.
+
+![Heroes](models/heroes.png)
+
+## Monsters
+
+Each monster is shown idle and mid-attack. Large monsters are drawn at a smaller scale so they fit in their cell.
+
+![Monsters](models/monsters.png)
+
+## Buildings
+
+This sheet shows the Keep and the three shops at tiers 1 to 3, the Watchtower with and without archers, every guild and every faith temple.
+
+![Buildings](models/buildings.png)
+
+## Lairs and settlements
+
+The goblin settlement grows through five sizes during a game. The other lairs have one look each. Sewer grates and the Heroes' Graveyard can't be destroyed.
+
+![Lairs](models/lairs.png)

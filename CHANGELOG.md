@@ -2,6 +2,16 @@
 
 All notable changes to Banners of Hollowmere, newest first. Each entry matches a published build.
 
+## 0.37 — Faiths
+- When the Keep reaches tier 2 you choose a permanent faith: **the Star Gods**, **the Earth Gods** or **the Forgotten Ones**. Each faith unlocks three temples, two at Keep tier 2 and one at Keep tier 3.
+- Star Gods: the Lantern Friar is now the **Sun Friar** (Temple of the Sun). New classes: **Tidecaller** (Temple of the Tides, a water caster) and **Starseer** (Star Observatory, long-range starfire).
+- Earth Gods: **Stonewarden** (Hall of the Mountain), **Grovekeeper** (Sacred Grove, a druid) and **Gravebinder** (Ossuary of the Last Rite, a necromancer).
+- Forgotten Ones: **Deepcaller** (Drowned Chapel), **Voidseer** (Spire of the Outer Dark) and **Pallid Mask** (Court of the Pallid King).
+- Every new class has 2 subclasses, 15 class skills, its own look, projectile and attack animation, and its own temple building.
+- Every subclass (all 24) now has its own skill pool for levels 10, 15 and 20.
+- Heroes re-think every 1.2 to 2 seconds instead of every 0.35 to 0.7, so they change plans less often.
+- New MODELS.md with picture sheets of every hero, monster, building and lair.
+
 ## 0.36 — Heroes judge when to drink
 - Heroes run a win-odds check before drinking tonics, Haste Potions or Giant's Brew. If they think they can win without it, they keep it. If they can win only with it, they drink. If they'll lose even with it, they don't waste it.
 - The check is a gut read with random error that shrinks with INT, so even the smartest hero can misjudge. Heroes try the cheaper tonic first and say what they're thinking.
