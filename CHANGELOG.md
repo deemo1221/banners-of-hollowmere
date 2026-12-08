@@ -2,6 +2,9 @@
 
 All notable changes to Banners of Hollowmere, newest first. Each entry matches a published build.
 
+## 0.72 — Grey roads on Emberscar
+- Emberscar roads were dark brown on dark brown ground and disappeared. They are now ash-grey gravel, which stands out clearly against the scorched earth.
+
 ## 0.71 — Heroes count enemy numbers
 - When heroes size up a monster for fight-or-flee, bounties or hunting, they now add the other visible monsters within 150 px (85% each, scaled by health). Lair judgements count every monster near the lair, not just its own guards. In fights, nearby monsters that haven't joined in yet count at half weight.
 - In 8-minute test games with 8 heroes on all four maps (2 runs each), hero deaths fell from 50 to 33, lairs destroyed went from 13 to 14, and the Keep was lost 0 times instead of 2.
