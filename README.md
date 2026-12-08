@@ -11,15 +11,17 @@ See [CHANGELOG.md](CHANGELOG.md) for the full history of changes.
 5. [Keep tiers, peasants and guards](#keep-tiers-peasants-and-guards)
 6. [Heroes](#heroes)
 7. [Hero stat ranges](#hero-stat-ranges)
-8. [Skills](#skills)
-9. [Shops, research and items](#shops-research-and-items)
-10. [Combat](#combat)
-11. [Monsters](#monsters)
-12. [Monster stat ranges](#monster-stat-ranges)
-13. [Spawners and lairs](#spawners-and-lairs)
-14. [The town grows](#the-town-grows)
-15. [Death and the Heroes' Graveyard](#death-and-the-heroes-graveyard)
-16. [Interface](#interface)
+8. [Hero AI](#hero-ai)
+9. [Hero skills](#hero-skills)
+10. [Shops, research and items](#shops-research-and-items)
+11. [Combat](#combat)
+12. [Monsters](#monsters)
+13. [Monster stat ranges](#monster-stat-ranges)
+14. [Monster skills](#monster-skills)
+15. [Spawners and lairs](#spawners-and-lairs)
+16. [The town grows](#the-town-grows)
+17. [Death and the Heroes' Graveyard](#death-and-the-heroes-graveyard)
+18. [Interface](#interface)
 ## Controls
 
 | Input | Action |
@@ -138,11 +140,7 @@ You cannot command heroes. Recruit them from a finished guild hall (select the h
 
 ### Behaviour
 
-Heroes patrol, shop, rest at home to heal (paying a 5 gold fee to their guild), chase bounties and fight on their own.
-
-- **Bounties:** heroes weigh the reward against the danger and the distance. Raising a bounty tempts braver heroes. Unexplored-land bounties attract scouts, especially Pathfinders.
-- **Running away** depends on stats and class. Each time a hero faces a foe it scores danger as (foe threat × foe health %) ÷ hero power, multiplied by its INT-based judgment, plus how hurt it is, minus its **nerve** (class nerve + CON, WIS and CHA bonuses + subclass + items). High-nerve Sellswords stand their ground; clever, low-nerve Hexwrights run even from fights they could win.
-- Heroes retreat home to heal when badly hurt, and use potions from their pack automatically.
+Heroes act entirely on their own. See [Hero AI](#hero-ai) for exactly how they decide what to do.
 
 ### Subclasses
 
@@ -158,6 +156,85 @@ At **level 10** every hero evolves into one of two subclasses, and gets a new lo
 | Pathfinder | Thornwarden | CON | Looses two arrows at once. |
 | Lantern Friar | Dawnkeeper | WIS | Heals every hero nearby at once. |
 | Lantern Friar | Battle Friar | STR | Swings a heavy lantern-mace. |
+## Hero AI
+
+You never give heroes orders. Each hero re-thinks every 0.35–0.7 seconds and works through the list below **in priority order**, taking the first thing that applies. Every rule is driven by the hero's stats, class, level, gear and health, so two heroes of the same class can behave very differently.
+
+### Key numbers behind every decision
+
+| Value | Formula | What raises it |
+|---|---|---|
+| **Power** (how strong the hero thinks it is) | level × (1 + 2.5% per point of main stat + CON above 10) × (1 + 5% per tier of each equipped item) × 1.3 after evolving | Levels, main stat, CON, better gear, subclass |
+| **Nerve** (courage) | class nerve + 1.2% per CON point + 0.8% per WIS point + 0.8% per CHA point above 10, + subclass and skill bonuses, capped 0–1.3 | High CON/WIS/CHA, Bulwark/Runeward/Thornwarden/Battle Friar, Last Stand, Bravery Draught |
+| **Judgment** (how well it reads danger) | 0.75 + 5% per INT point above 10 (minimum 0.3) | INT |
+| **Greed** | class value: Hexwright 1.25, Sellsword 1.0, Pathfinder 1.0, Friar 0.75 | Class only |
+| **Alert radius** | 90 + 110 × nerve pixels | Nerve |
+
+Class nerve: Sellsword 0.9, Lantern Friar 0.55, Pathfinder 0.45, Hexwright 0.25.
+
+### The decision list
+
+1. **Resting.** A hero inside its guild hall heals 12% of max health per second and only comes out at full health.
+2. **Fleeing in fear.** A frightened hero runs away from the threat (drifting toward the Keep) for 4–7 seconds, or until it is 300 px away.
+3. **Retreating to heal.** If health drops below **45% − 25% × nerve** (about 22% for a fearless Sellsword, about 39% for a skittish Hexwright), the hero drops everything and walks home. It goes inside the guild hall (or the Keep if its hall is gone or unfinished) and pays a 5 gold fee into the hall's coffer.
+4. **Friar healing.** Lantern Friars heal the most injured hero within 140 px (below 92% health) every 2.2 seconds. Dawnkeepers heal everyone nearby at once.
+5. **Second thoughts mid-fight.** While fighting a monster, there is a 12% chance on each think to re-check whether to flee (see the flee test below).
+6. **Threats nearby.** The hero targets the closest visible monster within its alert radius. If there is none, it looks for monsters raiding the town (near any building) within 420 + 300 × nerve px. Before engaging a **new** foe it runs the flee test.
+7. **Its current bounty.** A hero that has accepted a bounty walks to the target (or the scouting spot) and attacks once it is within alert radius + 60 px.
+8. **Choosing a bounty.** It scores every posted bounty and takes the best one if it scores above 26 (formula below).
+9. **Shopping.** If it can afford an upgrade it wants (keeping 5 gold in reserve), it walks to the nearest shop that sells it.
+10. **Hunting.** With a 35% chance, it goes after a visible monster it thinks it can beat (threat ≤ 1.1 × power) within 260 + 90 × level px. From level 4, it may also attack a lair it can beat (threat ≤ 0.8 × power) within 320 px. Indestructible spawners are ignored.
+11. **Scouting.** Pathfinders, 70% of the time, head for a random unexplored spot up to 700 px away.
+12. **Patrolling.** Otherwise it wanders to a random spot around a random building, ranging farther as it levels (170 + 60 × level px).
+
+Once engaged, a hero walks into range and attacks on its cooldown, using its active skills whenever their cooldowns are ready and their conditions are met. A target that dies or gets more than 420 px away is dropped.
+
+### The flee test
+
+Danger = (foe threat × foe's health %) ÷ hero power.
+
+Flee score = danger × judgment × 0.9 + (fraction of health missing) × 0.7 − nerve.
+
+If the score is above 0.15, the hero flees with probability equal to the score (capped at 90%). So:
+
+- **Smart heroes (high INT) weigh danger more heavily** and run sooner, which is why Hexwrights often run even from fights they could win.
+- **Brave heroes (high nerve) subtract more**, so Sellswords and Bulwarks hold their ground.
+- **Hurt heroes are more likely to run**, and wounded foes look less scary.
+- A hero carrying a **Bravery Draught** drinks it instead of fleeing, and fights on with +20% damage for 10 seconds.
+
+### How heroes score bounties
+
+Score = reward × greed ÷ (1 + distance ÷ 500).
+
+- **Bounty on a target:** the hero refuses outright if its power is below threat × (1.25 − 0.7 × nerve) × (0.6 + 0.4 × judgment). Otherwise the score is multiplied by min(1, power ÷ threat) × (0.7 + 0.4 × nerve) × (0.5 + (1 − the target's armor, or magic resist for magic users)). Heroes prefer targets their damage type is good against.
+- **Scouting bounty** on unexplored land: Pathfinders score it 60% higher.
+- Raising the reward, posting closer to heroes, and posting on targets that are weak to a class's damage all attract more takers. Greedy Hexwrights chase gold hardest; Friars care least.
+
+### Shopping
+
+The hero picks the single most valuable thing it can afford from researched items in open shops:
+
+- **Weapon, armor or off-hand:** only if it is a higher tier than what it has (valued at 1.2 × price).
+- **Rings:** fills empty ring slots first, then replaces its cheapest ring with a pricier one.
+- **Consumables:** carries up to 2 of each; healing tonics are valued most highly.
+- CHA lowers prices by 2% per point above 10 (up to 50% off).
+
+### Using consumables (automatic)
+
+| Item | When it is used |
+|---|---|
+| Healing Tonic / Greater Tonic | Health below 35% (Greater first) |
+| Trail Rations | Out of combat and below 70% health |
+| Throwing Knives / Fire Flask | In a fight, about 60% chance per second when the foe is in reach |
+| Giant's Brew | Against a lair or a foe with threat above 70% of the hero's power |
+| Haste Potion | In a fight and below 60% health |
+| Bravery Draught | Instead of fleeing |
+| Elixir of Life | On death: revives once at 50% health |
+
+### Levelling and growth
+
+Experience comes from kills (scaled by the monster's level), destroying spawners, and Friar heals. Each level gives 3 stat points (1 main stat, 2 random), a full heal, and every few levels a new skill, so heroes get braver, stronger and better at judging fights as they grow.
+
 
 ## Hero stat ranges
 
@@ -177,9 +254,9 @@ Sampled from 3000 freshly hired level 1 heroes of each class using the game's ow
 | Pathfinder | 76 – 125 (typical 99–114) | 8 – 15.1 (typical 12–14.6) | 1.11 – 1.34 (typical 1.23–1.31) | 170 – 190 (typical 170–190) | 77 – 99 (typical 83–98) | 0.37 – 0.62 (typical 0.46–0.56) |
 | Lantern Friar | 97 – 152 (typical 124–143) | 6.4 – 11.3 (typical 8.4–10.9) | 0.9 – 1.08 (typical 0.94–1.02) | 6 | 54 – 61 (typical 56–59) | 0.53 – 0.76 (typical 0.61–0.7) |
 
-## Skills
+## Hero skills
 
-Heroes learn a skill at levels **1, 5, 10, 15 and 20**; monsters at levels **1, 3, 5 and 7**. Each time, one of three options is picked at random. **Level 1 skills are always passives**; active skills come later. Every ability has its own animation and sound.
+Heroes learn a skill at levels **1, 5, 10, 15 and 20**. Each time, one of three class-exclusive options is picked at random. **Level 1 skills are always passives**; active skills come later. Every ability has its own animation and sound. The Ring of Fireblast also grants an active spell.
 
 ### Sellsword
 
@@ -220,51 +297,6 @@ Heroes learn a skill at levels **1, 5, 10, 15 and 20**; monsters at levels **1, 
 | 10 | **Holy Nova**: Strikes everything around it for 150% damage, healing allies 20 (every 12s) | **Renewal**: Passive: +40% healing | **Consecrate**: Blasts the target area for 60% damage, stunning for 3s (every 15s) |
 | 15 | **Divine Intervention**: Fully heals an ally about to fall (every 45s) | **Radiant Shield**: Passive: +20% armor, +20% magic resist | **Beacon of Hope**: Heals hurt allies nearby for 50 (every 15s) |
 | 20 | **Miracle**: Heals hurt allies nearby for 140 (every 40s) | **Avatar of Dawn**: Passive: +40% damage, +30% healing, +20% health | **Judgment**: Hits for 500% damage (every 15s) |
-
-### Gnarlings
-
-| Level | Option A | Option B | Option C |
-|---|---|---|---|
-| 1 | **Dirty Fighter**: Passive: +12% critical hit chance | **Twitchy**: Passive: +10% attack speed | **Scavenger**: Passive: +15% health |
-| 3 | **Pack Tactics**: Allies nearby get +20% damage for 6s (every 15s) | **Sneaky**: Passive: +15% dodge | **Gnarl Grit**: Passive: +10% armor |
-| 5 | **War Drum**: Allies nearby get +30% damage for 8s (every 20s) | **Smoke Bomb**: Strikes everything around it for 20% damage, stunning for 1.5s (every 16s) | **Frenzy**: Passive: +20% attack speed |
-| 7 | **Warlord's Shout**: Allies nearby get +40% damage and 20% less damage taken for 8s (every 25s) | **Bloodfury**: Passive: +20% life steal | **Gang Up**: Blasts the target area for 150% damage (every 10s) |
-
-### Bog Hulks
-
-| Level | Option A | Option B | Option C |
-|---|---|---|---|
-| 1 | **Crushing Weight**: Passive: +15% damage | **Mud Hide**: Passive: +10% armor | **Bog Regrowth**: Passive: +1% health regen per second |
-| 3 | **Swamp Grasp**: Strikes everything around it for 40% damage, stunning for 2s (every 14s) | **Thick Moss**: Passive: +15% magic resist | **Belly Flop**: Strikes everything around it for 140% damage (every 10s) |
-| 5 | **Quagmire**: Blasts the target area for 30% damage, stunning for 2.5s (every 18s) | **Bog Rage**: Passive: +25% damage | **Rotting Spores**: Strikes everything around it for 80% damage (every 8s) |
-| 7 | **Earthquake**: Strikes everything around it for 200% damage, stunning for 1.5s (every 20s) | **Primordial**: Passive: +30% health, +1% health regen per second | **Swallow**: Hits for 400% damage (every 16s) |
-
-### Ash Wraiths
-
-| Level | Option A | Option B | Option C |
-|---|---|---|---|
-| 1 | **Ashen Heart**: Passive: +12% damage | **Fade**: Passive: +10% dodge | **Chill Aura**: Passive: +10% magic resist, +5% life steal |
-| 3 | **Wail**: Strikes everything around it for 50% damage, stunning for 1.2s (every 15s) | **Ember Volley**: Fires 3 shots at different foes for 80% each (every 9s) | **Drain**: Passive: +20% life steal |
-| 5 | **Cinder Storm**: Blasts the target area for 130% damage (every 12s) | **Phase Shift**: Leaps away when an enemy gets close (every 10s) | **Haunting**: Passive: +20% damage |
-| 7 | **Pyre**: Blasts the target area for 200% damage (every 18s) | **Soul Rend**: Hits for 350% damage (every 14s) | **Wraithform**: Below 40% health, takes 50% less damage for 4s (every 30s) |
-
-### Sewer vermin (rats, roaches, ooze)
-
-| Level | Option A | Option B | Option C |
-|---|---|---|---|
-| 1 | **Sharp Teeth**: Passive: +15% damage | **Scurry**: Passive: +20% speed | **Diseased Bite**: Passive: +8% life steal |
-| 3 | **Plague Cloud**: Strikes everything around it for 60% damage (every 9s) | **Swarm Call**: Allies nearby get +25% damage for 6s (every 14s) | **Tough Hide**: Passive: +25% health |
-| 5 | **Frenzied Bite**: Passive: +25% attack speed | **Rabid**: Passive: +15% life steal | **Burrow**: Leaps away when an enemy gets close (every 12s) |
-| 7 | **King's Decree**: Allies nearby get +40% damage and 20% less damage taken for 8s (every 22s) | **Pestilence**: Strikes everything around it for 120% damage (every 14s) | **Gnawing Horde**: Fires 4 shots at different foes for 100% each (every 10s) |
-
-### Undead (bonewalkers, archers, ghouls, knights)
-
-| Level | Option A | Option B | Option C |
-|---|---|---|---|
-| 1 | **Heavy Bones**: Passive: +12% damage | **Brittle Armor**: Passive: +10% armor | **Grave Chill**: Passive: +10% magic resist |
-| 3 | **Rattle**: Strikes everything around it for 90% damage (every 9s) | **Marrow Mend**: Below 40% health, heals 30% of max health (every 25s) | **Hollow**: Passive: +15% magic resist |
-| 5 | **Bone Spear**: Fires 2 shots at different foes for 140% each (every 9s) | **Death March**: Passive: +20% speed, +10% damage | **Dread Aura**: Strikes everything around it for 20% damage, stunning for 1.5s (every 16s) |
-| 7 | **Soul Reap**: Hits for 350% damage (every 12s) | **Unholy Bulwark**: Below 40% health, takes 50% less damage for 5s (every 30s) | **Necrotic Wave**: Blasts the target area for 160% damage (every 14s) |
 
 ## Shops, research and items
 
@@ -310,7 +342,8 @@ Heroes buy from their own purses, using gold they earn from kills, bounties and 
 - **Armor** reduces physical damage by its percentage; **magic resist** reduces magic damage. Both cap at 85%. Hexwrights, Friars, Gnarling Hexers and Elders, and Ash Wraiths deal magic damage; everything else is physical.
 - **Dodge** gives a chance to avoid a hit entirely; **critical hits** deal double damage; **life steal** heals the attacker for part of the damage dealt.
 - Ranged attackers fire projectiles; Hexwright hexes burst and splash nearby foes.
-- Units lunge when they attack, flash when hit, and topple and fade when they die.
+- Units lunge when they attack, flash when hit, and topple and fade when they die. Heroes have full attack motions: Sellswords swing with a slash trail, Hexwrights flare their staff over a rune circle, Pathfinders draw, nock and loose, and Friars swing a blazing lantern.
+- Units push gently apart, so crowds spread into rings around a target instead of stacking into one pile.
 
 ## Monsters
 
@@ -376,6 +409,13 @@ Sampled from 1500 freshly spawned level 1 monsters of each kind at the start of 
 | Bonewalker | 75 | 9 – 10.1 (typical 9–10.1) | 0.91 | 6 | 46 | 7 – 17 (typical 8–16) |
 | Grave Knight | 220 | 20 – 22.4 (typical 20–22.4) | 0.83 | 8 | 44 | 24 – 56 (typical 27–53) |
 
+## Monster skills
+
+Monsters learn a skill at levels **1, 3, 5 and 7** (one of three options per level, picked at random), as they level up by fighting. Level 1 skills are always passives. Each family shares a skill pool, so every member of the family can roll any of them.
+
+**How monsters use skills:** monsters fire an active skill as soon as its cooldown is ready and its condition is met (a foe in reach for attacks, low health for self-heals and shields, allies nearby for buffs). Stuns do not work on buildings.
+
+\n### Gnarlings\n\nUsed by: Gnarling Cutter, Gnarling Slinger, Gnarling Hexer, Gnarling Brute, Gnarling Sharpeye, Gnarling Elder Hexer, Gnarling Warchief.\n\n| Level | Option A | Option B | Option C |\n|---|---|---|---|\n| 1 | **Dirty Fighter**: Passive: +12% critical hit chance | **Twitchy**: Passive: +10% attack speed | **Scavenger**: Passive: +15% health |\n| 3 | **Pack Tactics**: Allies nearby get +20% damage for 6s (every 15s) | **Sneaky**: Passive: +15% dodge | **Gnarl Grit**: Passive: +10% armor |\n| 5 | **War Drum**: Allies nearby get +30% damage for 8s (every 20s) | **Smoke Bomb**: Strikes everything around it for 20% damage, stunning for 1.5s (every 16s) | **Frenzy**: Passive: +20% attack speed |\n| 7 | **Warlord's Shout**: Allies nearby get +40% damage and 20% less damage taken for 8s (every 25s) | **Bloodfury**: Passive: +20% life steal | **Gang Up**: Blasts the target area for 150% damage (every 10s) |\n\n### Bog Hulks\n\nUsed by: Bog Hulk, Mire Titan.\n\n| Level | Option A | Option B | Option C |\n|---|---|---|---|\n| 1 | **Crushing Weight**: Passive: +15% damage | **Mud Hide**: Passive: +10% armor | **Bog Regrowth**: Passive: +1% health regen per second |\n| 3 | **Swamp Grasp**: Strikes everything around it for 40% damage, stunning for 2s (every 14s) | **Thick Moss**: Passive: +15% magic resist | **Belly Flop**: Strikes everything around it for 140% damage (every 10s) |\n| 5 | **Quagmire**: Blasts the target area for 30% damage, stunning for 2.5s (every 18s) | **Bog Rage**: Passive: +25% damage | **Rotting Spores**: Strikes everything around it for 80% damage (every 8s) |\n| 7 | **Earthquake**: Strikes everything around it for 200% damage, stunning for 1.5s (every 20s) | **Primordial**: Passive: +30% health, +1% health regen per second | **Swallow**: Hits for 400% damage (every 16s) |\n\n### Ash Wraiths\n\nUsed by: Ash Wraith, Ash Revenant.\n\n| Level | Option A | Option B | Option C |\n|---|---|---|---|\n| 1 | **Ashen Heart**: Passive: +12% damage | **Fade**: Passive: +10% dodge | **Chill Aura**: Passive: +10% magic resist, +5% life steal |\n| 3 | **Wail**: Strikes everything around it for 50% damage, stunning for 1.2s (every 15s) | **Ember Volley**: Fires 3 shots at different foes for 80% each (every 9s) | **Drain**: Passive: +20% life steal |\n| 5 | **Cinder Storm**: Blasts the target area for 130% damage (every 12s) | **Phase Shift**: Leaps away when an enemy gets close (every 10s) | **Haunting**: Passive: +20% damage |\n| 7 | **Pyre**: Blasts the target area for 200% damage (every 18s) | **Soul Rend**: Hits for 350% damage (every 14s) | **Wraithform**: Below 40% health, takes 50% less damage for 4s (every 30s) |\n\n### Sewer vermin (rats, roaches, ooze)\n\nUsed by: Sewer Rat, Plague Rat, Rat King, Gutter Roach, Sewer Ooze.\n\n| Level | Option A | Option B | Option C |\n|---|---|---|---|\n| 1 | **Sharp Teeth**: Passive: +15% damage | **Scurry**: Passive: +20% speed | **Diseased Bite**: Passive: +8% life steal |\n| 3 | **Plague Cloud**: Strikes everything around it for 60% damage (every 9s) | **Swarm Call**: Allies nearby get +25% damage for 6s (every 14s) | **Tough Hide**: Passive: +25% health |\n| 5 | **Frenzied Bite**: Passive: +25% attack speed | **Rabid**: Passive: +15% life steal | **Burrow**: Leaps away when an enemy gets close (every 12s) |\n| 7 | **King's Decree**: Allies nearby get +40% damage and 20% less damage taken for 8s (every 22s) | **Pestilence**: Strikes everything around it for 120% damage (every 14s) | **Gnawing Horde**: Fires 4 shots at different foes for 100% each (every 10s) |\n\n### Undead (bonewalkers, archers, ghouls, knights)\n\nUsed by: Bone Archer, Grave Ghoul, Bonewalker, Grave Knight.\n\n| Level | Option A | Option B | Option C |\n|---|---|---|---|\n| 1 | **Heavy Bones**: Passive: +12% damage | **Brittle Armor**: Passive: +10% armor | **Grave Chill**: Passive: +10% magic resist |\n| 3 | **Rattle**: Strikes everything around it for 90% damage (every 9s) | **Marrow Mend**: Below 40% health, heals 30% of max health (every 25s) | **Hollow**: Passive: +15% magic resist |\n| 5 | **Bone Spear**: Fires 2 shots at different foes for 140% each (every 9s) | **Death March**: Passive: +20% speed, +10% damage | **Dread Aura**: Strikes everything around it for 20% damage, stunning for 1.5s (every 16s) |\n| 7 | **Soul Reap**: Hits for 350% damage (every 12s) | **Unholy Bulwark**: Below 40% health, takes 50% less damage for 5s (every 30s) | **Necrotic Wave**: Blasts the target area for 160% damage (every 14s) |\n
 ## Spawners and lairs
 
 Every spawner releases monsters on a **semi-random timer**: usually 70–170% of its base interval, sometimes (20%) a quick follow-up at 30–60%, and occasionally (15%) a pair at once. Intervals shrink as the game goes on (÷(1 + minutes ÷ 7)). Each spawner keeps at most its cap of monsters at home.
