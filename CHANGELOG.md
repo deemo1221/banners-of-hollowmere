@@ -2,6 +2,16 @@
 
 All notable changes to Banners of Hollowmere, newest first. Each entry matches a published build.
 
+## 0.43 — Regions, new monsters, slower towns
+- **Four regions, one picked at random each game**, each with its own ground, trees, lairs and monsters, tuned to similar difficulty:
+  - **Hollowmere Vale**: the original meadows (gnarlings, bog hulks, ash wraiths).
+  - **Frostfang Reach**: snow, frozen ponds and pines. New **Troll Dens** (Frost Troll → Frost Giant) and **Rime Spires** (Rime Wisp → Rime Specter, blizzards send wisps hunting heroes).
+  - **Emberscar**: lava rivers and dead trees. New **Ember Rifts** full of Cinder Imps and Flamecallers that erupt toward your town, led by a Magma Fiend.
+  - **Gloomweald**: a dark forest of toadstools and webs. New **Spider Nests** (Broodlings, Web Spinners, Widow Hunters, Broodmothers) that ambush nearby heroes and send hunting parties.
+- Three new monster families (frost, imp, spider) with their own skill pools, art and lair art. The region name shows on the start screen.
+- The town starts with **6 houses** (was 3), but new houses come much more slowly (every 22–32 s, slowing as the town grows) with a lower target size, so late-game income is lower.
+- **Destroyed houses become ruins** that pay nothing until peasants rebuild them. Monsters ignore ruins.
+
 ## Docs — Readable monster skills
 - README's Monster skills section rewritten: a quick-look table of each family's fighting style and threats, then each level as a short list showing whether a skill is passive or active, its cooldown, and its effect. No game changes.
 

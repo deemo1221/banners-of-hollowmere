@@ -5,7 +5,7 @@ See [CHANGELOG.md](CHANGELOG.md) for the full history of changes.
 ## Contents
 
 1. [Controls](#controls)
-2. [Goal](#goal)
+2. [Goal](#goal) and [Regions](#regions)
 3. [Economy](#economy)
 4. [Buildings](#buildings)
 5. [Keep tiers, peasants and guards](#keep-tiers-peasants-and-guards)
@@ -41,7 +41,22 @@ Pictures of every hero, monster, building and lair are in [MODELS.md](MODELS.md)
 | Sound button and slider | Mute and set volume (sound starts after your first click) |
 ## Goal
 
-Destroy all five wilderness lairs (two goblin settlements, two Bog Hulk Mires and one Ash Cairn) to win. If the Crown Keep falls, the realm falls and you lose. Town spawners (sewer grates and graveyards) do not count toward victory.
+Destroy all five wilderness lairs to win (which lairs depends on the [region](#regions)). If the Crown Keep falls, the realm falls and you lose. Town spawners (sewer grates and graveyards) do not count toward victory.
+## Regions
+
+Each new game picks one of four regions at random. Every region has its own ground, trees and weather, its own five wilderness lairs, and its own monsters. They are tuned to about the same difficulty: regions with weaker monsters get more of them, and their monsters get a strength bonus (**Power** below, which multiplies health and damage). Swarm lairs sit closest to the Keep, brutes in the middle ring and casters furthest out.
+
+| Region | Look | Lairs | Monsters | Power |
+|---|---|---|---|---|
+| Hollowmere Vale | Green meadows, flowers and round oaks. | 2 Gnarling Towns, 2 Bog Hulk Mires, 1 Ash Cairn | Gnarlings, Bog Hulks, Ash Wraiths | ×1 |
+| Frostfang Reach | Snowfields, frozen ponds and snowy pines. | 1 Gnarling Town, 2 Troll Dens, 2 Rime Spires | Gnarlings, Frost Trolls, Rime Wisps | ×1 |
+| Emberscar | Scorched badlands, lava rivers and dead trees. | 3 Ember Rifts, 2 Ash Cairns | Cinder Imps, Flamecallers, Magma Fiends, Ash Wraiths | ×1.3 |
+| Gloomweald | A dark, dense forest with toadstools, glowing fungus and webs. | 3 Spider Nests, 2 Bog Hulk Mires | Broodlings, Web Spinners, Widow Hunters, Broodmothers, Bog Hulks | ×1.25 |
+
+The town lairs (sewer grates and graveyards) appear in every region.
+
+![The four regions: Hollowmere Vale, Frostfang Reach, Emberscar and Gloomweald](models/regions.png)
+
 ## Economy
 
 **The only way gold reaches your treasury is a tax collector dropping it off at the Keep.** You start with 1000 gold.
@@ -462,33 +477,33 @@ Sampled from 3000 freshly hired level 1 heroes of each class using the game's ow
 
 | Class | STR | DEX | CON | INT | WIS | CHA |
 |---|---|---|---|---|---|---|
-| Sellsword | 9–18 (13–17) | 4–18 (11–15) | 7–18 (12–16) | 3–15 (6–11) | 4–17 (9–14) | 4–16 (8–13) |
-| Hexwright | 3–14 (6–11) | 7–18 (12–16) | 3–18 (11–15) | 8–18 (13–17) | 4–16 (9–14) | 3–16 (8–13) |
-| Pathfinder | 4–17 (9–14) | 9–18 (13–17) | 5–18 (11–15) | 3–15 (8–13) | 6–18 (12–16) | 3–15 (6–11) |
-| Tidecaller | 3–15 (6–11) | 4–17 (9–14) | 4–18 (11–15) | 6–18 (12–16) | 9–18 (13–17) | 3–16 (8–13) |
-| Starseer | 3–15 (6–11) | 4–18 (11–15) | 4–17 (8–13) | 9–18 (13–17) | 7–18 (12–16) | 3–17 (9–14) |
-| Stonewarden | 9–18 (13–17) | 4–17 (9–14) | 4–18 (12–16) | 3–15 (6–11) | 4–18 (11–15) | 3–16 (8–13) |
-| Grovekeeper | 3–15 (6–11) | 6–18 (11–15) | 6–18 (12–16) | 3–17 (9–14) | 5–18 (13–17) | 3–17 (8–13) |
-| Gravebinder | 3–15 (6–11) | 4–17 (9–14) | 8–18 (12–16) | 8–18 (13–17) | 3–18 (11–15) | 3–16 (8–13) |
-| Deepcaller | 7–18 (13–17) | 3–16 (8–13) | 7–18 (12–16) | 4–17 (9–14) | 5–18 (11–15) | 3–15 (6–11) |
-| Voidseer | 3–15 (6–11) | 3–17 (9–14) | 3–16 (8–13) | 10–18 (13–17) | 6–18 (12–16) | 5–18 (11–15) |
-| Pallid Mask | 6–18 (11–15) | 9–18 (13–17) | 3–17 (10–14) | 3–16 (8–13) | 3–16 (6–11) | 7–18 (12–16) |
-| Sun Friar | 5–18 (11–15) | 3–15 (6–11) | 7–18 (12–16) | 3–16 (8–13) | 5–18 (13–17) | 4–17 (9–14) |
+| Sellsword | 9–18 (13–17) | 3–18 (11–15) | 7–18 (12–16) | 3–15 (6–11) | 4–18 (9–14) | 3–17 (8–13) |
+| Hexwright | 3–16 (6–11) | 8–18 (12–16) | 3–18 (11–15) | 7–18 (13–17) | 4–17 (9–14) | 3–16 (8–13) |
+| Pathfinder | 3–17 (9–14) | 6–18 (13–17) | 6–18 (11–15) | 3–16 (8–13) | 7–18 (12–16) | 3–15 (6–11) |
+| Tidecaller | 3–15 (6–11) | 4–17 (9–14) | 3–18 (11–15) | 8–18 (12–16) | 9–18 (13–17) | 3–15 (8–13) |
+| Starseer | 3–15 (6–11) | 4–18 (11–15) | 3–16 (8–13) | 7–18 (13–17) | 5–18 (12–16) | 4–16 (9–14) |
+| Stonewarden | 7–18 (13–17) | 4–17 (9–14) | 5–18 (12–16) | 3–15 (6–11) | 5–18 (11–15) | 4–16 (8–13) |
+| Grovekeeper | 3–15 (6–11) | 5–18 (11–15) | 6–18 (12–16) | 4–17 (9–14) | 7–18 (14–17) | 3–16 (8–13) |
+| Gravebinder | 3–15 (6–11) | 4–17 (9–14) | 5–18 (12–16) | 8–18 (13–17) | 4–18 (11–15) | 3–16 (8–13) |
+| Deepcaller | 7–18 (13–17) | 3–16 (8–13) | 6–18 (12–16) | 3–16 (9–14) | 7–18 (11–15) | 3–15 (6–11) |
+| Voidseer | 3–14 (6–11) | 4–17 (10–14) | 3–16 (8–13) | 8–18 (14–17) | 6–18 (12–16) | 5–18 (11–15) |
+| Pallid Mask | 5–18 (11–15) | 9–18 (13–17) | 4–17 (10–14) | 3–16 (8–13) | 3–16 (6–11) | 7–18 (12–16) |
+| Sun Friar | 5–18 (11–15) | 3–15 (6–11) | 7–18 (12–16) | 3–16 (8–13) | 8–18 (13–17) | 3–18 (9–14) |
 
 | Class | Health | Damage per hit | Attacks per second | Range | Move speed | Nerve |
 |---|---|---|---|---|---|---|
-| Sellsword | 132 – 198 (typical 162–186) | 11.4 – 19.3 (typical 14.4–17.9) | 1.02 – 1.26 (typical 1.13–1.2) | 6 | 58 – 67 (typical 63–65) | 0.84 – 1.09 (typical 0.92–1.01) |
-| Hexwright | 52 – 95 (typical 75–86) | 19.8 – 30.8 (typical 24–28.6) | 0.64 – 0.76 (typical 0.69–0.73) | 150 | 52 – 58 (typical 55–57) | 0.16 – 0.42 (typical 0.25–0.35) |
-| Pathfinder | 76 – 125 (typical 99–114) | 9.5 – 15.1 (typical 12–14) | 1.16 – 1.34 (typical 1.23–1.31) | 170 – 190 (typical 170–190) | 79 – 99 (typical 83–98) | 0.33 – 0.64 (typical 0.46–0.55) |
-| Tidecaller | 72 – 125 (typical 99–114) | 12.3 – 18.2 (typical 14.9–17.6) | 0.72 – 0.95 (typical 0.77–0.89) | 140 | 56 – 64 (typical 59–62) | 0.36 – 0.59 (typical 0.44–0.53) |
-| Starseer | 53 – 90 (typical 64–78) | 17.1 – 25.2 (typical 20.7–24.3) | 0.57 – 0.71 (typical 0.63–0.68) | 190 – 220 (typical 190–220) | 53 – 60 (typical 57–59) | 0.22 – 0.47 (typical 0.3–0.4) |
-| Stonewarden | 144 – 288 (typical 205–262) | 10.4 – 15.4 (typical 12.6–14.9) | 0.76 – 0.93 (typical 0.82–0.89) | 7 | 47 – 54 (typical 50–52) | 0.95 – 1.3 (typical 1.04–1.3) |
-| Grovekeeper | 84 – 132 (typical 108–124) | 8.3 – 15.4 (typical 12.6–14.9) | 0.79 – 0.95 (typical 0.85–0.9) | 130 | 61 – 69 (typical 65–67) | 0.47 – 0.7 (typical 0.55–0.64) |
-| Gravebinder | 74 – 106 (typical 86–99) | 14.4 – 22.4 (typical 18.4–21.6) | 0.66 – 0.8 (typical 0.7–0.76) | 140 | 53 – 60 (typical 55–58) | 0.27 – 0.55 (typical 0.38–0.47) |
-| Deepcaller | 150 – 236 (typical 184–214) | 11.7 – 20.9 (typical 15.6–19.4) | 0.82 – 1 (typical 0.88–0.95) | 8 | 51 – 58 (typical 54–57) | 1.04 – 1.28 (typical 1.12–1.21) |
-| Voidseer | 54 – 93 (typical 69–84) | 19 – 29.8 (typical 22.8–27.7) | 0.6 – 0.74 (typical 0.66–0.71) | 160 | 50 – 58 (typical 53–56) | 0.1 – 0.38 (typical 0.21–0.31) |
-| Pallid Mask | 76 – 134 (typical 105–122) | 13.3 – 19.6 (typical 16.1–18.9) | 1.31 – 1.52 (typical 1.4–1.49) | 6 | 71 – 87 (typical 75–85) | 0.52 – 0.77 (typical 0.6–0.69) |
-| Sun Friar | 101 – 152 (typical 124–143) | 6 – 11.3 (typical 8.4–10.5) | 0.9 – 1.08 (typical 0.94–1.02) | 6 | 54 – 61 (typical 56–59) | 0.51 – 0.75 (typical 0.61–0.7) |
+| Sellsword | 132 – 198 (typical 162–186) | 12 – 19.3 (typical 14.4–17.9) | 1.01 – 1.26 (typical 1.13–1.2) | 6 | 58 – 67 (typical 63–65) | 0.84 – 1.09 (typical 0.92–1.01) |
+| Hexwright | 52 – 95 (typical 75–86) | 17 – 30.8 (typical 24–28.6) | 0.65 – 0.76 (typical 0.69–0.73) | 150 | 53 – 58 (typical 55–57) | 0.17 – 0.43 (typical 0.25–0.35) |
+| Pathfinder | 80 – 125 (typical 99–114) | 8.6 – 15.1 (typical 12–14.6) | 1.11 – 1.34 (typical 1.23–1.31) | 170 – 190 (typical 170–190) | 77 – 99 (typical 83–98) | 0.35 – 0.62 (typical 0.46–0.56) |
+| Tidecaller | 68 – 125 (typical 99–114) | 12.3 – 18.2 (typical 14.9–17.6) | 0.72 – 0.95 (typical 0.77–0.89) | 140 | 56 – 64 (typical 59–62) | 0.33 – 0.58 (typical 0.44–0.52) |
+| Starseer | 50 – 87 (typical 64–78) | 15.3 – 25.2 (typical 20.7–24.3) | 0.57 – 0.71 (typical 0.63–0.68) | 190 – 220 (typical 190–220) | 53 – 60 (typical 57–59) | 0.21 – 0.47 (typical 0.3–0.4) |
+| Stonewarden | 167 – 288 (typical 205–262) | 9.3 – 15.4 (typical 12.6–14.9) | 0.76 – 0.93 (typical 0.82–0.89) | 7 | 47 – 54 (typical 50–52) | 0.96 – 1.3 (typical 1.04–1.29) |
+| Grovekeeper | 84 – 132 (typical 108–124) | 9.3 – 15.4 (typical 13.2–14.9) | 0.78 – 0.95 (typical 0.85–0.9) | 130 | 61 – 69 (typical 65–67) | 0.47 – 0.69 (typical 0.55–0.64) |
+| Gravebinder | 64 – 106 (typical 86–99) | 14.4 – 22.4 (typical 18.4–21.6) | 0.66 – 0.8 (typical 0.7–0.76) | 140 | 53 – 60 (typical 55–58) | 0.3 – 0.55 (typical 0.38–0.47) |
+| Deepcaller | 143 – 236 (typical 184–214) | 11 – 20.9 (typical 15.6–19.4) | 0.82 – 1 (typical 0.88–0.95) | 8 | 51 – 58 (typical 54–57) | 1.03 – 1.28 (typical 1.12–1.21) |
+| Voidseer | 54 – 93 (typical 69–84) | 17.1 – 29.8 (typical 22.8–27.7) | 0.61 – 0.74 (typical 0.67–0.71) | 160 | 51 – 58 (typical 54–56) | 0.12 – 0.38 (typical 0.21–0.31) |
+| Pallid Mask | 80 – 134 (typical 105–122) | 13.3 – 19.6 (typical 16.1–18.9) | 1.31 – 1.52 (typical 1.4–1.49) | 6 | 72 – 87 (typical 75–85) | 0.52 – 0.78 (typical 0.6–0.69) |
+| Sun Friar | 101 – 152 (typical 124–143) | 6.3 – 11.3 (typical 8.4–10.5) | 0.9 – 1.08 (typical 0.94–1.02) | 6 | 54 – 61 (typical 56–59) | 0.49 – 0.77 (typical 0.61–0.7) |
 
 ## Hero skills
 
@@ -867,6 +882,10 @@ Each family has its own AI, armor profile, skills and look. Monsters **level up 
 | Bog Hulks | Ambush | Lurk near the mire, hit hard, regenerate, and sink back to heal when badly hurt. A hungry hulk sometimes leaves to smash the nearest house. |
 | Ash Wraiths | Kite | Strike from range, back away from attackers, hunt the weakest hero, hard to hit. During **ash storms** every wraith hunts your heroes. |
 | Sewer vermin | Swarm | Swarm in numbers and scatter when friends fall; a Rat King rallies them (+25% damage). Grates build up rats, then they burst out toward houses. |
+| Frost Trolls | Ambush | Like Bog Hulks: tough, regenerating, stay near the den. A hungry troll sometimes stomps out to smash the nearest house. Evolve into Frost Giants. |
+| Rime Wisps | Kite | Like Ash Wraiths: fragile, evasive casters. During **blizzards** every wisp from a Rime Spire hunts your heroes. Evolve into Rime Specters. |
+| Imps | Swarm | Fast, weak and many. They gather in the Ember Rift until it **erupts** and they all charge your town at once; after the first few minutes each eruption promotes a **Magma Fiend** to lead them (+25% damage to imps nearby). |
+| Spiders | Swarm / kite | Broodlings swarm and grow into Widow Hunters; Web Spinners shoot from range. A nest **spits broodlings** at any hero who comes within 170 px, sends **hunting parties** after your heroes, and in time grows a **Broodmother** who rallies the brood. |
 | Undead | Relentless | Never retreat, march on buildings, and Bonewalkers may reassemble once when destroyed. Graveyards raise waves of dead. |
 
 ### Monster base stats
@@ -892,6 +911,17 @@ Each family has its own AI, armor profile, skills and look. Monsters **level up 
 | Bone Archer | bone | 50 | 8 | 1.4 s | 130 | 46 | 15% | 10% | No | — | 30% chance to reassemble |
 | Grave Ghoul | bone | 70 | 8 | 0.8 s | Melee | 64 | 10% | 10% | No | — | — |
 | Bonewalker | bone | 75 | 9 | 1.1 s | Melee | 46 | 25% | 10% | No | Grave Knight (4) | 50% chance to reassemble |
+| Frost Troll | frost | 175 | 16 | 1.3 s | Melee | 40 | 40% | 5% | No | Frost Giant (4) | regenerates 4%/s out of combat |
+| Frost Giant | frost | 450 | 30 | 1.5 s | Melee | 34 | 50% | 10% | No | — | regenerates 3%/s out of combat |
+| Rime Wisp | frost | 75 | 8 | 1.2 s | 100 | 70 | 15% | 30% | Yes | Rime Specter (4) | 15% dodge |
+| Rime Specter | frost | 175 | 15 | 1.1 s | 125 | 74 | 35% | 45% | Yes | — | 20% dodge |
+| Cinder Imp | imp | 34 | 6 | 0.8 s | Melee | 80 | 5% | 10% | No | Magma Fiend (5) | — |
+| Flamecaller Imp | imp | 30 | 6 | 1.4 s | 100 | 66 | 0% | 20% | Yes | Magma Fiend (5) | — |
+| Magma Fiend | imp | 220 | 16 | 1.1 s | Melee | 54 | 30% | 25% | No | — | +25% damage aura for its family |
+| Broodling | spider | 24 | 4 | 0.6 s | Melee | 86 | 5% | 0% | No | Widow Hunter (3) | — |
+| Web Spinner | spider | 45 | 7 | 1.3 s | 110 | 62 | 5% | 10% | No | Broodmother (5) | — |
+| Widow Hunter | spider | 95 | 12 | 0.9 s | Melee | 82 | 15% | 5% | No | Broodmother (6) | 10% dodge |
+| Broodmother | spider | 270 | 15 | 1.2 s | Melee | 48 | 30% | 15% | No | — | +25% damage aura for its family |
 | Grave Knight | bone | 220 | 20 | 1.2 s | Melee | 44 | 55% | 15% | No | — | 50% chance to reassemble |
 
 ## Monster stat ranges
@@ -906,9 +936,9 @@ Sampled from 1500 freshly spawned level 1 monsters of each kind at the start of 
 | Gnarling Brute | 110 – 126 (typical 110–126) | 13 | 0.91 – 1.01 (typical 0.91–1.01) | 7 | 55 | 11 – 25 (typical 12–24) |
 | Gnarling Sharpeye | 60 – 69 (typical 60–69) | 11 | 0.91 – 1.01 (typical 0.91–1.01) | 150 | 60 | 10 – 22 (typical 11–21) |
 | Gnarling Elder Hexer | 80 – 92 (typical 80–92) | 8 | 0.71 – 0.79 (typical 0.71–0.79) | 100 | 52 | 12 – 28 (typical 14–26) |
-| Gnarling Warchief | 260 – 299 (typical 260–299) | 15 | 0.91 – 1.01 (typical 0.91–1.01) | 8 | 56 | 36 – 84 (typical 41–79) |
-| Bog Hulk | 190 | 17 – 19.5 (typical 17–19.5) | 0.71 | 8 | 34 | 18 – 42 (typical 20–40) |
-| Mire Titan | 480 | 32 – 36.8 (typical 32–36.8) | 0.63 | 10 | 30 | 54 – 126 (typical 62–120) |
+| Gnarling Warchief | 260 – 299 (typical 260–299) | 15 | 0.91 – 1.01 (typical 0.91–1.01) | 8 | 56 | 36 – 84 (typical 41–80) |
+| Bog Hulk | 190 | 17 – 19.5 (typical 17–19.5) | 0.71 | 8 | 34 | 18 – 42 (typical 20–39) |
+| Mire Titan | 480 | 32 – 36.8 (typical 32–36.8) | 0.63 | 10 | 30 | 54 – 126 (typical 62–119) |
 | Ash Wraith | 85 | 8 – 9 (typical 8–9) | 0.77 | 90 | 66 | 13 – 31 (typical 15–29) |
 | Ash Revenant | 190 | 15 – 16.8 (typical 15–16.8) | 0.91 | 120 | 72 | 30 – 70 (typical 34–66) |
 | Sewer Rat | 20 | 4 – 4.6 (typical 4–4.6) | 1.43 | 4 | 74 – 89 (typical 74–89) | 2 – 4 (typical 2–4) |
@@ -919,6 +949,17 @@ Sampled from 1500 freshly spawned level 1 monsters of each kind at the start of 
 | Bone Archer | 50 | 8 – 9 (typical 8–9) | 0.71 | 130 | 46 | 7 – 17 (typical 8–16) |
 | Grave Ghoul | 70 | 8 – 9 (typical 8–9) | 1.25 | 5 | 64 | 7 – 17 (typical 8–16) |
 | Bonewalker | 75 | 9 – 10.1 (typical 9–10.1) | 0.91 | 6 | 46 | 7 – 17 (typical 8–16) |
+| Frost Troll | 175 – 201 (typical 175–201) | 16 | 0.77 | 8 | 40 | 18 – 42 (typical 20–40) |
+| Frost Giant | 450 – 518 (typical 450–518) | 30 | 0.67 | 10 | 34 | 54 – 126 (typical 62–118) |
+| Rime Wisp | 75 – 86 (typical 75–86) | 8 | 0.83 | 100 | 70 | 13 – 31 (typical 15–29) |
+| Rime Specter | 175 – 201 (typical 175–201) | 15 | 0.91 | 125 | 74 | 30 – 70 (typical 34–66) |
+| Cinder Imp | 34 | 6 – 6.7 (typical 6–6.7) | 1.25 | 5 | 80 – 96 (typical 80–96) | 4 – 8 (typical 4–8) |
+| Flamecaller Imp | 30 | 6 – 6.7 (typical 6–6.7) | 0.71 | 100 | 66 – 79 (typical 66–79) | 4 – 10 (typical 5–9) |
+| Magma Fiend | 220 | 16 – 17.9 (typical 16–17.9) | 0.91 | 8 | 54 – 65 (typical 54–65) | 24 – 56 (typical 27–52) |
+| Broodling | 24 | 4 | 1.67 | 5 | 86 – 103 (typical 86–103) | 2 – 4 (typical 2–4) |
+| Web Spinner | 45 | 7 | 0.77 | 110 | 62 – 74 (typical 62–74) | 6 – 14 (typical 7–13) |
+| Widow Hunter | 95 | 12 | 1.11 | 6 | 82 – 98 (typical 82–98) | 10 – 22 (typical 11–21) |
+| Broodmother | 270 | 15 | 0.83 | 8 | 48 – 58 (typical 48–58) | 36 – 84 (typical 41–79) |
 | Grave Knight | 220 | 20 – 22.4 (typical 20–22.4) | 0.83 | 8 | 44 | 24 – 56 (typical 27–53) |
 
 ## Monster skills
@@ -936,6 +977,9 @@ Monsters learn a skill at levels **1, 3, 5 and 7** (one of three options per lev
 | Bog Hulks | Slow, tanky brutes that stun and crush everything around them. | Area stuns (Swamp Grasp, Quagmire, Earthquake) and one huge single hit (Swallow). Keep fragile heroes out of melee range. |
 | Ash Wraiths | Fragile, slippery casters that burn from a distance. | Ranged area blasts (Cinder Storm, Pyre) and Phase Shift, which hops away from melee. Fast heroes and archers catch them best. |
 | Sewer vermin | Fast swarms that grow dangerous in numbers. | Speed and attack speed passives, plus King's Decree, which turns a whole swarm into a real threat. |
+| Frost | Trolls that crush and freeze, and wisps that shatter from afar. | Avalanche and Blizzard stun whole groups; Ice Tomb makes a wounded troll nearly unkillable for a few seconds. |
+| Imps | Fast, fiery swarms that come all at once. | Kindle and Hellfire Pact buff the whole swarm; Eruption and Firebomb punish heroes who stand together. |
+| Spiders | Ambushers that pin heroes down and bite hard. | Web Shot and Cocoon stun a hero for up to 3 seconds while the rest of the brood piles on. Neurotoxin hits very hard. |
 | Undead | Sturdy undead that heal, wall up and hit hard late. | Self-saves (Marrow Mend, Unholy Bulwark) make them hard to finish, and Soul Reap hits like a truck. |
 
 **How to read the lists:** each level shows the three skills a monster can roll there; it gets exactly one. *Passive* skills are always on. *Active* skills show how often they can fire. Damage is a percentage of the monster's normal hit.
@@ -1030,6 +1074,96 @@ Monsters learn a skill at levels **1, 3, 5 and 7** (one of three options per lev
 - **Soul Rend** · *Active, every 14 s* · Hits for 350% damage.
 - **Wraithform** · *Active, every 30 s* · Below 40% health, takes 50% less damage for 4 s.
 
+### Frost (trolls and wisps)
+
+*Trolls that crush and freeze, and wisps that shatter from afar.*
+
+**Used by:** Frost Troll, Frost Giant, Rime Wisp, Rime Specter.
+
+**Level 1** (learns one):
+
+- **Frozen Hide** · *Passive* · +10% armor.
+- **Cold Blood** · *Passive* · +1% health regen per second.
+- **Glacial Bulk** · *Passive* · +15% health.
+
+**Level 3** (learns one):
+
+- **Frost Breath** · *Active, every 12 s* · Blasts the target area for 90% damage.
+- **Ice Shards** · *Active, every 9 s* · Fires 3 shots at different foes for 70% each.
+- **Thick Fur** · *Passive* · +15% magic resist.
+
+**Level 5** (learns one):
+
+- **Avalanche** · *Active, every 18 s* · Strikes everything around it for 40% damage, stunning for 2.2 s.
+- **Winter's Fury** · *Passive* · +25% damage.
+- **Shatter** · *Active, every 12 s* · Hits for 280% damage.
+
+**Level 7** (learns one):
+
+- **Blizzard** · *Active, every 20 s* · Blasts the target area for 160% damage, stunning for 1 s.
+- **Ice Tomb** · *Active, every 30 s* · Below 40% health, takes 60% less damage for 4 s.
+- **Permafrost** · *Passive* · +30% health, +10% armor.
+
+### Imps
+
+*Fast, fiery swarms that come all at once.*
+
+**Used by:** Cinder Imp, Flamecaller Imp, Magma Fiend.
+
+**Level 1** (learns one):
+
+- **Hot Blood** · *Passive* · +12% damage.
+- **Flicker** · *Passive* · +20% speed.
+- **Ember Skin** · *Passive* · +12% magic resist.
+
+**Level 3** (learns one):
+
+- **Fire Spit** · *Active, every 8 s* · Fires 2 shots at different foes for 90% each.
+- **Kindle** · *Active, every 14 s* · Allies nearby get +25% damage for 6 s.
+- **Scorch** · *Passive* · +12% critical hit chance.
+
+**Level 5** (learns one):
+
+- **Firebomb** · *Active, every 12 s* · Blasts the target area for 120% damage.
+- **Cackle** · *Passive* · +20% attack speed.
+- **Blink Fire** · *Active, every 10 s* · Leaps away when an enemy gets close.
+
+**Level 7** (learns one):
+
+- **Eruption** · *Active, every 18 s* · Strikes everything around it for 180% damage.
+- **Hellfire Pact** · *Active, every 22 s* · Allies nearby get +40% damage and 20% less damage taken for 8 s.
+- **Infernal** · *Passive* · +15% life steal, +15% damage.
+
+### Spiders
+
+*Ambushers that pin heroes down and bite hard.*
+
+**Used by:** Broodling, Web Spinner, Widow Hunter, Broodmother.
+
+**Level 1** (learns one):
+
+- **Venom Fangs** · *Passive* · +12% critical hit chance.
+- **Skitter** · *Passive* · +20% speed.
+- **Chitin** · *Passive* · +10% armor.
+
+**Level 3** (learns one):
+
+- **Web Shot** · *Active, every 12 s* · Blasts the target area for 30% damage, stunning for 2 s.
+- **Pounce** · *Active, every 10 s* · Hits for 200% damage.
+- **Many Eyes** · *Passive* · +12% dodge.
+
+**Level 5** (learns one):
+
+- **Venom Spray** · *Active, every 10 s* · Strikes everything around it for 90% damage.
+- **Brood Call** · *Active, every 16 s* · Allies nearby get +30% damage for 6 s.
+- **Leech Bite** · *Passive* · +15% life steal.
+
+**Level 7** (learns one):
+
+- **Cocoon** · *Active, every 20 s* · Blasts the target area for 50% damage, stunning for 3 s.
+- **Neurotoxin** · *Active, every 14 s* · Hits for 320% damage.
+- **Queen's Brood** · *Passive* · +30% health, +15% attack speed.
+
 ### Sewer vermin (rats, roaches, ooze)
 
 *Fast swarms that grow dangerous in numbers.*
@@ -1101,6 +1235,10 @@ Destroying a spawner pays **spoils** to the heroes who destroyed it, scaling wit
 | Gnarling Town | 450 | 20% | 0% | Gnarling Cutter (5), Gnarling Slinger (4), Gnarling Hexer (2) | 8 | 18 s | 100–136 |
 | Bog Hulk Mire | 900 | 30% | 10% | Bog Hulk (1) | 3 | 38 s | 211–285 |
 | Ash Cairn | 800 | 50% | 20% | Ash Wraith (1) | 3 | 30 s | 184–248 |
+| Troll Den | 900 | 35% | 10% | Frost Troll (1) | 3 | 38 s | 211–285 |
+| Rime Spire | 800 | 50% | 25% | Rime Wisp (1) | 3 | 30 s | 184–248 |
+| Ember Rift | 520 | 30% | 10% | Cinder Imp (5), Flamecaller Imp (3) | 8 | 15 s | 114–155 |
+| Spider Nest | 560 | 20% | 10% | Broodling (6), Web Spinner (3) | 9 | 14 s | 118–160 |
 | Sewer Grate | Indestructible | 60% | 30% | Sewer Rat (5), Gutter Roach (3), Sewer Ooze (2) | 3 | 28 s | — |
 | Heroes' Graveyard | Indestructible | 0% | 0% | Bonewalker (4), Bone Archer (3), Grave Ghoul (3), Grave Knight (1) | 2 + 1 per 5 graves | 65 s | — |
 | Old Graveyard | 420 | 30% | 40% | Bonewalker (3), Bone Archer (2), Grave Ghoul (2) | 2 | 50 s | 104–141 |
@@ -1128,7 +1266,8 @@ Destroying a spawner pays **spoils** to the heroes who destroyed it, scaling wit
 
 ## The town grows
 
-- **Houses** appear on their own every 9–14 seconds while the town is below its target size of 2 + 1.5 × heroes + 1.2 × other finished buildings. Houses are the main source of tax.
+- **Houses**: the town starts with **6**. New ones appear on their own every 22–32 seconds, slowed further as the town grows (+5% per house), while the town is below its target of 6 + 0.9 × heroes + 0.7 × other finished buildings. Houses are the main source of tax, so income grows slowly late in the game.
+- **Destroyed houses become ruins.** A ruin pays no tax and monsters ignore it. Peasants rebuild it like a new building (16 peasant-seconds of work); the town will not replace it with a new house elsewhere.
 - **Sewer grates** open as the town grows: one for every 6 houses. They are **indestructible** town spawners for rats, roaches and ooze, so the only answer is to kill what comes out.
 
 ## Death and the Heroes' Graveyard

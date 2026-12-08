@@ -29,6 +29,12 @@ Each monster is shown idle and mid-attack. Large monsters are drawn at a smaller
 
 ![Monsters](models/monsters.png)
 
+## Regions
+
+Each game picks one of these at random (top row: Hollowmere Vale, Frostfang Reach; bottom row: Emberscar, Gloomweald).
+
+![Regions](models/regions.png)
+
 ## Minions
 
 Summoned by Grovekeepers (wolves and treants) and Gravebinders (the risen dead), plus the Grovekeeper's beast forms.
