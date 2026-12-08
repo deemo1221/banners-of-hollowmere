@@ -134,7 +134,7 @@ const R=(a,b)=>a+Math.random()*(b-a),pick=a=>a[Math.floor(Math.random()*a.length
 const dist=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y),clamp=(v,a,b)=>v<a?a:v>b?b:v;
 
 const BT={
- keep:{n:'Crown Keep',cost:0,r:46,hp:2400,roof:'#2f4f86',wall:'#cbbd9f',tax:2.5,desc:'Heart of the realm. Its tax fills its own coffer, which collectors empty whenever they drop off gold. It has no archers, so guard it well. If it falls, the realm falls.'},
+ keep:{n:'Crown Keep',cost:0,r:46,hp:2400,roof:'#2f4f86',wall:'#cbbd9f',tax:0,desc:'Heart of the realm. Tax collectors bring all your gold here. It raises no tax of its own and has no archers, so guard it well. If it falls, the realm falls.'},
  hall:{n:'Sellsword Hall',cost:220,r:30,hp:700,roof:'#9a3426',wall:'#bfae8e',tax:0,hero:'sword',desc:'Hires Sellswords: tough melee fighters who stand their ground.'},
  spire:{kt:2,n:'Hexwright Spire',cost:320,r:22,hp:550,roof:'#5a3b8f',wall:'#a9a2b8',tax:0,hero:'hex',desc:'Hires Hexwrights: fragile casters whose hex bolts burst on impact.'},
  thief:{n:"Thieves' Guild",cost:240,r:26,hp:520,roof:'#3a3a4a',wall:'#7a6a58',tax:0,hero:'thief',desc:'A crooked, shuttered townhouse behind a coin-purse sign. Hires Thieves: greedy rogues who stab with daggers up close and snipe with crossbows from afar.'},
@@ -590,7 +590,7 @@ const IT={
  rfire:{n:'Ring of Fireblast',sh:'magic',tier:3,slot:'ring',cost:400,res:450,a:Ac('cleave',12,{at:'foe',r:70,m:2}),d:'Spell: blasts an area for 200% damage every 12s'},
  rlife:{n:'Ring of Lifebinding',sh:'magic',tier:3,slot:'ring',cost:350,res:420,p:{ls:.15},d:'+15% life steal'},
 };
-const SHOP_CUT=.4;
+const SHOP_CUT=.4,TAX_EVERY=30;
 const shopOpen=t=>S.bld.some(b=>b.type===t&&b.done);
 const eqItems=h=>[h.eq.wpn,h.eq.arm,h.eq.off,...h.eq.rings].filter(Boolean);
 const eqScore=h=>eqItems(h).reduce((a,id)=>a+IT[id].tier,0);
@@ -602,8 +602,9 @@ function wants(h){let best=null,bv=0;for(const id in IT){const it=IT[id];if(!S.r
 function equip(h,id){const it=IT[id];if(it.slot==='ring'){if(h.eq.rings.length>=2){let lo=0;h.eq.rings.forEach((r,i)=>{if(IT[r].cost<IT[h.eq.rings[lo]].cost)lo=i});h.eq.rings.splice(lo,1)}h.eq.rings.push(id)}
  else if(it.slot)h.eq[it.slot]=id;else h.bag[id]=(h.bag[id]||0)+1;
  h.sk=h.sk.filter(k=>!k.ring);for(const r of h.eq.rings)if(IT[r].a)h.sk.push({n:IT[r].n,d:{a:IT[r].a},cd:2,ring:true});aggr(h);refresh(h);if(S.sel===h)infoKey=''}
-function buy(h,b,id){const it=IT[id],c=price(h,it.cost);if(b.dead||h.gold<c||!S.res.has(id))return;h.gold-=c;const cut=Math.round(c*SHOP_CUT);b.coffer=(b.coffer||0)+cut;b.sales=(b.sales||0)+cut;equip(h,id);sfxAt('coin',h.x,h.y);
- floatT(b.x,b.y-b.r-6,'+'+cut+' tax','#ffe28a');say(h,pick([`A fine ${it.n}!`,`Bought a ${it.n}.`,`Worth every coin.`]))}
+/* every hero purchase is paid into the town market (the nearest Marketplace, or the shop itself if no Marketplace stands); collectors carry it to the Keep */
+function buy(h,b,id){const it=IT[id],c=price(h,it.cost);if(b.dead||h.gold<c||!S.res.has(id))return;h.gold-=c;const cut=Math.round(c*SHOP_CUT);const mk=nearest(S.bld,b,1e9,o=>o.type==='market'&&o.done&&!o.dead&&!o.ruin)||b;mk.coffer=(mk.coffer||0)+cut;b.sales=(b.sales||0)+cut;if(mk!==b)S.fx.push({k:'heal',x:b.x,y:b.y-10,x2:mk.x,y2:mk.y-10,t:.6,c:'#ffe28a'});equip(h,id);sfxAt('coin',h.x,h.y);
+ floatT(mk.x,mk.y-mk.r-6,'+'+cut+(mk!==b?' to market':' sales'),'#ffe28a');say(h,pick([`A fine ${it.n}!`,`Bought a ${it.n}.`,`Worth every coin.`]))}
 /* Heroes size up a fight before reaching for a potion. They compare how long they would last (their health against the
    damage per second of every monster on them) with how long they need to kill those monsters, first without the potion and
    then with it. Each fight they form one gut read that is off by a random factor: the smarter the hero (INT) the smaller the
@@ -1106,7 +1107,7 @@ function upLair(l,dt){l.flash-=dt;if(l.T.sat){satTick(l,dt);return}const T=l.T,m
 function upBld(b,dt){b.flash-=dt;if(b.burnT>0){b.burnT-=dt;if(b.done&&!b.ruin){b.hp-=b.maxhp*.008*dt;if(b.hp<=0){die(b,null);return}}else b.burnT=0}
  if(!b.done){const crew=Math.min(3,S.town.filter(u=>u.working===b).length),rate=crew/16;b.prog+=dt*rate;b.hp=Math.min(b.maxhp,b.hp+b.maxhp*.9*dt*rate);if(b.prog>=1){b.done=true;b.prog=1;logMsg(b.ruin?'Peasants have rebuilt a house.':`The ${b.T.n} is complete.`);b.ruin=false;sfxAt('done',b.x,b.y);if(b===S.sel)infoKey=''}return}
  if(b.upg){const crew=Math.min(3,S.town.filter(u=>u.working===b).length);b.upg.prog+=dt*crew/b.upg.work;if(b.upg.prog>=1)finishUpg(b)}
- if(b.T.hero){trainTick(b,dt);S.inc+=b.rate||0;b.rate=(b.rate||0)*Math.exp(-dt/60)}else{S.inc+=b.T.tax;if(b.type==='keep')b.coffer=(b.coffer||0)+b.T.tax*dt;else b.coffer=Math.min(250,(b.coffer||0)+b.T.tax*dt)}
+ if(b.T.hero){trainTick(b,dt);S.inc+=b.rate||0;b.rate=(b.rate||0)*Math.exp(-dt/60)}else if(b.T.tax){S.inc+=b.T.tax;b.taxT=(b.taxT??R(0,TAX_EVERY))+dt;if(b.taxT>=TAX_EVERY){b.taxT-=TAX_EVERY;const amt=Math.round(b.T.tax*TAX_EVERY);b.coffer=Math.min(250,(b.coffer||0)+amt);if(seen(b.x,b.y)&&S.cam.z>.8)floatT(b.x,b.y-b.r-4,'+'+amt+' tax due','#d8c070')}}
  if(b.type==='shrine'){for(const o of [...S.her,...S.town,...S.cols])if(!o.dead&&!o.inside&&o.hp<o.maxhp&&dist(o,b)<150)o.hp=Math.min(o.maxhp,o.hp+o.maxhp*.03*dt)}
  if(b.type==='bastion'){b.cd-=dt;if(b.cd<=0){const m=nearest(S.mon,b,250)||nearest(S.lairs,b,160,l=>l.T.town&&!l.T.inv);if(m){b.cd=1.6;S.proj.push({x:b.x,y:b.y-58,t:m,dmg:22,src:b,sp:460,k:'bolt'})}}}
  if(b.type==='tower'&&b.armed){b.cd-=dt;if(b.cd<=0){const rng=b.type==='keep'?210:190,m=nearest(S.mon,b,rng)||nearest(S.lairs,b,rng*.6,l=>l.T.town&&!l.T.inv);if(m){b.cd=b.type==='keep'?1.4:1.1;S.proj.push({x:b.x,y:b.y-(b.type==='keep'?50:38),t:m,dmg:b.type==='keep'?10:9,src:b,sp:380,k:'bolt'})}}}}

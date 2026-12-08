@@ -2,6 +2,12 @@
 
 All notable changes to Banners of Hollowmere, newest first. Each entry matches a published build.
 
+## 0.58 — Tax in lumps, no Keep tax, sales go to the market
+- Houses now pay tax in lumps every 30 seconds ("+N tax due") instead of a trickle every second. Houses are spread across the cycle, so payments arrive at different times.
+- The Crown Keep no longer raises its own tax; it is only where collectors bank gold.
+- Every hero purchase is paid into the town market: the coffer of the nearest Marketplace (or the shop's own coffer if there is no Marketplace). Collectors carry it to the Keep from there.
+- With the Keep's tax gone, income is lower: in 10-minute test runs, gold banked fell from about 3,900–4,300 to about 2,600–3,900.
+
 ## 0.57 — Cleaner top bar
 - Removed the Tax rate and Houses counters from the top bar. It now shows Treasury, Heroes, Lairs left and Day.
 
