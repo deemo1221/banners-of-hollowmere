@@ -2,6 +2,10 @@
 
 All notable changes to Banners of Hollowmere, newest first. Each entry matches a published build.
 
+## 0.69 — Wandering monsters
+- Small bands of 1 to 3 monsters that belong to no lair now appear out in the wilds, away from the town, lairs and heroes. Up to 8 are alive at once, plus 2 per Keep tier.
+- They drift slowly across the map behind a leader, never attack buildings, and don't chase far, so they're encounters for exploring heroes rather than raids. Early on only the weaker kinds wander.
+
 ## 0.68 — Russet Pathfinders
 - Pathfinder heroes wore green and vanished into grassy maps. They now wear a tawny tunic with a deep russet cloak and hood, and their class colour in the UI is amber.
 

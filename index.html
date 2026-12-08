@@ -325,6 +325,26 @@ function gtownGrow(l,dt){if(l.size>=5)return;l.growT=(l.growT??R(150,200))-dt*di
 function spawnMon(l){const t=MT[wpick(l.m||l.T.m)],mult=(1+S.t/1200)*(l.type==='grave'||l.type==='hgrave'?GRAVE_MULT:1)*(l.T.town?1:LV.pow||1);const a=R(0,6.283);
  const m={id:S.id++,kind:'mon',born:S.t,T:t,x:l.x+Math.cos(a)*(l.r+8),y:l.y+Math.sin(a)*(l.r+8),r:t.r,lvl:1,xp:0,maxhp:1,hp:1,mult,thr:t.thr,rng:t.rng,cdMax:t.cd,cd:0,home:l,raid:false,foe:null,goal:null,think:0,walk:0,face:1,flash:0,calm:0,flee:0,healT:2,town:!!l.T.town,sk:[]};learn(m,0);monStats(m);m.hp=m.maxhp;S.mon.push(m);return m}
 function monStats(m){if(!m.P)aggr(m);const t=m.T,k=1+.15*(m.lvl-1),P=m.P;m.maxhp=t.hp*m.mult*k*P.hp;m.r=t.r;m.rng=t.rng+P.rng;m.cdMax=t.cd*P.cd;m.spd=t.spd*P.spd;m.thr=t.thr*k*(1+(m.mult-1)*.5)}
+/* wandering monsters: small bands that belong to no lair. They appear out in the wilds away from the town and lairs,
+   drift slowly across the map in loose groups, and give exploring heroes something to find. Up to WILD_MAX alive at once. */
+const WILD_MAX=8,WILD_EVERY=[35,55];
+function wildSpot(){const k=keep();for(let i=0;i<60;i++){const a=R(0,6.283),d=R(800,1600),x=k.x+Math.cos(a)*d,y=k.y+Math.sin(a)*d;
+  if(x<80||y<80||x>WW-80||y>WH-80)continue;if(S.lairs.some(l=>!l.dead&&Math.hypot(l.x-x,l.y-y)<l.r+320))continue;if(S.bld.some(b=>!b.dead&&Math.hypot(b.x-x,b.y-y)<650))continue;
+  if(S.her.some(h=>!h.dead&&Math.hypot(h.x-x,h.y-y)<260))continue;return{x,y}}return null}
+function spawnWild(){const p=wildSpot();if(!p)return 0;const lt=LT[pick(LV.lairs)];let tbl=lt.m.filter(e=>MT[e[0]]&&!MT[e[0]].aura);if(!tbl.length)return 0;
+ /* early on only the weaker kinds wander; after 15 minutes anything but a boss may */
+ if(S.t<900){tbl=tbl.slice().sort((p,q)=>MT[p[0]].thr-MT[q[0]].thr).slice(0,2)}
+ const key=wpick(tbl),n=Math.random()<.35?1:Math.random()<.7?2:3,camp={x:p.x,y:p.y,r:0,dead:false,wild:true,T:{n:'the wilds',m:tbl,town:false}};
+ for(let i=0;i<n;i++){const m=spawnMon({x:p.x,y:p.y,r:6,type:'wild',m:[[key,1]],T:camp.T});m.home=camp;m.wild=true;m.role='roam';m.x=p.x+R(-20,20);m.y=p.y+R(-20,20)}return n}
+function wildTick(dt){if(S.wildT==null){S.wildT=R(20,30);for(let i=0;i<2;i++)spawnWild()}if((S.wildT-=dt)>0)return;S.wildT=R(...WILD_EVERY);
+ if(S.mon.filter(m=>m.wild&&!m.dead).length<WILD_MAX+2*((S.keepTier||1)-1))spawnWild()}
+/* the band follows its first living member; that leader drifts 150-400 px at a time, keeping clear of the town and of lairs */
+function wildThink(m){const lead=S.mon.find(o=>o.wild&&!o.dead&&o.home===m.home);
+ if(lead&&lead!==m){m.goal={x:lead.x+Math.cos(m.id*2.3)*24,y:lead.y+Math.sin(m.id*2.3)*18};return}
+ if(m.goal&&Math.hypot(m.goal.x-m.x,m.goal.y-m.y)>10)return;
+ for(let i=0;i<10;i++){const a=R(0,6.283),d=R(150,400),x=clamp(m.x+Math.cos(a)*d,60,WW-60),y=clamp(m.y+Math.sin(a)*d,60,WH-60);
+  if(S.bld.some(b=>!b.dead&&Math.hypot(b.x-x,b.y-y)<600))continue;if(S.lairs.some(l=>!l.dead&&Math.hypot(l.x-x,l.y-y)<l.r+200))continue;m.goal={x,y};m.home.x=x;m.home.y=y;return}
+ m.goal={x:m.x+R(-60,60),y:m.y+R(-60,60)}}
 const MXP=m=>30*m.lvl,GRAVE_MULT=.6,EVO_CALM=20;
 function monXp(m,n){if(m.dead||m.lvl>=8)return;m.xp+=n;while(m.xp>=MXP(m)){m.xp-=MXP(m);m.lvl++;const f=m.hp/m.maxhp;const ti=MTIER.indexOf(m.lvl);if(ti>0)learn(m,ti);monStats(m);m.hp=Math.min(m.maxhp,m.maxhp*f+m.maxhp*.25);if(seen(m.x,m.y))floatT(m.x,m.y-m.r-18,'Lv '+m.lvl,'#ff9a7a')}}
 /* evolve only when calm (out of combat for 20 seconds: no foe and no damage taken) */
@@ -1057,14 +1077,17 @@ function monThink(m){if(m.foe&&m.foe.vanT>0)m.foe=null;if(m.mad>0){if(!m.foe||m.
  if(ai==='ambush'&&m.hp<m.maxhp*.3&&m.home&&!m.home.dead){m.flee=6;m.foe=null;m.hunt=null;return}
  if(m.haunt>0){if(m.foe&&m.foe.kind!=='hero')m.foe=null;if(!m.foe){let best=null,lo=1e9;for(const h of S.her){if(h.dead||h.inside||dist(h,m)>800)continue;if(h.hp<lo){lo=h.hp;best=h}}m.foe=best}if(m.foe)return}
  if(m.hunt){if(m.hunt.dead)m.hunt=null;else{if(m.foe)return;const hh=nearest(S.her,m,ag,h=>!h.inside);m.foe=hh||(dist(m,m.hunt)<m.hunt.r+40?m.hunt:null);if(!m.foe)m.goal={x:m.hunt.x,y:m.hunt.y};return}}
+ if(m.wild&&m.foe&&!m.raid&&(m.foe.kind==='bld'||dist(m,m.home)>420)){m.foe=null;m.goal={x:m.home.x,y:m.home.y}}
  if(m.foe)return;
  let t=monTarget(m,ag);
+ if(t&&m.wild&&!m.raid&&(t.kind==='bld'||dist(t,m.home)>300&&dist(t,m)>60))t=null; /* wanderers don't chase far from their band's ground */
  if(t&&(ai==='ambush'||ai==='troll')&&m.role!=='roam'&&m.home&&!m.home.dead&&!m.raid&&!m.hunt&&dist(t,m.home)>(ai==='troll'?380:280))t=null;
  if(t&&ai==='pack'){const pack=S.mon.filter(o=>!o.dead&&o.T.fam==='gnar'&&dist(o,m)<220);
   if(pack.length<3&&!m.raid&&t.kind==='hero'&&!pack.some(o=>o.T.aura)&&m.home&&!m.home.dead){m.flee=2.5;return}
   for(const o of pack)if(!o.foe&&!o.flee)o.foe=t}
  if(t){m.foe=t;return}
  if(m.raid&&m.band&&!m.band.dead&&m.band!==m){m.goal={x:m.band.x+Math.cos(m.id)*26,y:m.band.y+Math.sin(m.id)*26};return}
+ if(m.wild&&!m.raid){wildThink(m);return}
  if(m.raid||!m.home||m.home.dead){m.raid=true;const b=nearest(S.bld,m,1e9,b=>!b.ruin);if(b)m.goal={x:b.x,y:b.y};return}
  /* lair roles: each lair keeps at least LAIR_GUARDS monsters close as guards; the rest may become roamers that range far into the wilds */
  if(!m.town&&m.home&&!m.home.dead&&!m.home.T.town){const gs=S.mon.filter(o=>o!==m&&!o.dead&&o.home===m.home&&!o.raid&&o.role!=='roam').length;
@@ -1154,7 +1177,7 @@ function oops(err,e){try{const k=(err&&err.message)||String(err);if(!ERRSEEN.has
  if(e&&typeof e==='object'){e.errN=(e.errN||0)+1;if(e.kind==='hero'||e.kind==='peas'||e.kind==='guard'||e.kind==='pet'){e.foe=null;e.goal=null;e.fear=null;if(e.kind==='hero')e.bounty=null}if(e.errN>40&&e.type!=='keep'&&e.kind!=='hero')e.dead=true}}catch(_){}}
 const SAFE=(f,e,dt)=>{try{f(e,dt)}catch(x){oops(x,e)}};
 function update(dt){S.t+=dt;S.inc=0;
- for(const b of S.bld)SAFE(upBld,b,dt);if((S.roadT=(S.roadT||0)-dt)<=0){S.roadT=1;SAFE(townRoads)}SAFE(colGrowth,dt);for(const c of S.cols)if(!c.dead)SAFE(upCol,c,dt);SAFE(townCrew,dt);SAFE(researchTick,dt);for(const u of S.town)if(!u.dead)SAFE(u.kind==='pet'?upPet:u.kind==='guard'?upGuard:upPeas,u,dt);
+ for(const b of S.bld)SAFE(upBld,b,dt);if((S.roadT=(S.roadT||0)-dt)<=0){S.roadT=1;SAFE(townRoads)}SAFE(colGrowth,dt);SAFE(wildTick,dt);for(const c of S.cols)if(!c.dead)SAFE(upCol,c,dt);SAFE(townCrew,dt);SAFE(researchTick,dt);for(const u of S.town)if(!u.dead)SAFE(u.kind==='pet'?upPet:u.kind==='guard'?upGuard:upPeas,u,dt);
  SAFE(townGrowth,dt);
  if(S.corpses){for(const c of S.corpses)c.t-=dt;S.corpses=S.corpses.filter(c=>c.t>0)}for(const l of S.lairs)SAFE(upLair,l,dt);
  for(const h of S.her)if(!h.dead)SAFE(upHero,h,dt);

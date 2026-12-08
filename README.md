@@ -1331,6 +1331,8 @@ Monsters learn a skill at levels **1, 3, 5 and 7** (one of three options per lev
 
 **Guards and roamers.** Every lair keeps at least 2 of its monsters close as **guards**. Most of the rest become **roamers**: they range 250 to 950 px into the wilds, heading for the emptiest spots (furthest from lairs and other monsters) and staying more than 420 px from your buildings. If a lair loses all its guards, a roamer within 500 px returns to guard it. Gnarling packs roam together behind a roaming leader. Roaming trolls and bog hulks don't hold back from fights far from their lair.
 
+**Wandering monsters.** Some monsters belong to no lair at all. Every 35 to 55 seconds, a band of 1 to 3 monsters appears in the wilds if fewer than 8 are alive (+2 per Keep tier above 1). Bands appear 800 to 1600 px from the Keep, at least 650 px from your buildings and well clear of lairs and heroes, and two bands appear early in the game. Each band uses one monster kind from this map's lairs; for the first 15 minutes only the two weakest kinds of a lair wander, and bosses never do. A band drifts 150 to 400 px at a time behind its leader, staying 600 px from your buildings. Wanderers never attack buildings, won't chase more than about 300 px from their band's ground, and give up a chase beyond 420 px. They exist to give exploring heroes something to find.
+
 
 Every spawner releases monsters on a **semi-random timer**: usually 70–170% of its base interval, sometimes (20%) a quick follow-up at 30–60%, and occasionally (15%) a pair at once. Intervals shrink as the game goes on (÷(1 + minutes ÷ 7)). Each spawner keeps at most its cap of monsters at home.
 
