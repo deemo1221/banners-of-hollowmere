@@ -2,6 +2,13 @@
 
 All notable changes to Banners of Hollowmere, newest first. Each entry matches a published build.
 
+## 0.38 — Painted art style
+- Every shape now has soft lighting from the upper left and a thin ink outline, so heroes, monsters, buildings and lairs read as rounded and painted instead of flat blocks.
+- Heroes have faces (eyes, cheeks and a mouth).
+- Walls show stone courses and roofs show shingle rows.
+- The ground is painted at higher resolution with grass blades, flower clusters, mossy shaded rocks, and lobed, shaded tree canopies (some with fruit).
+- Lines have rounded ends and joints.
+
 ## 0.37 — Faiths
 - When the Keep reaches tier 2 you choose a permanent faith: **the Star Gods**, **the Earth Gods** or **the Forgotten Ones**. Each faith unlocks three temples, two at Keep tier 2 and one at Keep tier 3.
 - Star Gods: the Lantern Friar is now the **Sun Friar** (Temple of the Sun). New classes: **Tidecaller** (Temple of the Tides, a water caster) and **Starseer** (Star Observatory, long-range starfire).

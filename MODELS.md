@@ -2,10 +2,15 @@
 
 Every hero, monster, building and lair in Banners of Hollowmere. The pictures are drawn by the game's own drawing code (rendered headlessly), so they match what you see in play. All art is drawn in code; there are no image files in the game itself.
 
+- [In game](#in-game)
 - [Heroes](#heroes)
 - [Monsters](#monsters)
 - [Buildings](#buildings)
 - [Lairs and settlements](#lairs-and-settlements)
+
+## In game
+
+![Town](models/town.png)
 
 ## Heroes
 
