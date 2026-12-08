@@ -2,6 +2,10 @@
 
 All notable changes to Banners of Hollowmere, newest first. Each entry matches a published build.
 
+## 0.51 — Heroes raid lairs and patrol the wilds
+- Heroes now attack lairs on their own. Before, they only considered a lair from level 4, within 320 px, and only when no monster was in sight, so in practice they never did. Now each hero sizes up every lair it has seen nearby: the lair's strength (less when damaged) plus the monsters guarding it. If it can handle that, it marches over and tears the lair down, so lightly guarded lairs get cleared at any level.
+- Heroes roam much more. Most idle walks now head out 320 px or more past the town edge (further for brave and high-level heroes), steering clear of lairs they can't handle. In test runs heroes spent about 57% of their time out of town, up from about 28%.
+
 ## 0.50 — Monsters off the map edge, fewer speech bubbles
 - Fixed monsters running to the edge of the map and standing there. Monsters whose lair sits near the edge could pick a wander spot outside the map, press against the border and never reach it. Wander spots now stay inside the map, and a monster gives up on any spot it can't reach within 12 seconds.
 - At most 4 speech bubbles show at once. The selected hero's bubble always shows first, then the newest lines, and bubbles that would overlap another are skipped.

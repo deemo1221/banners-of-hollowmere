@@ -496,12 +496,20 @@ function think(h){const C=h.C,pow=power(h);
  if(best){h.bounty=best;h.goal=null;say(h,best.target?`${best.reward} gold for that ${best.target.T.n}? Done.`:`${best.reward} gold to scout? Easy money.`);return}
  if(h.goal)return;
  {const id=wants(h);if(id){const b=nearest(S.bld,h,1e9,o=>o.type===IT[id].sh&&o.done);if(b){h.goal={x:b.x,y:b.y+b.r,k:'buy',b,id};say(h,`Off to the ${b.T.n} for a ${IT[id].n}.`);return}}}
- if(Math.random()<.35*pz(h,'hunt',1)){const prey=nearest(S.mon,h,260+h.lvl*90,m=>seen(m.x,m.y)&&m.thr<=pow*1.1)||(h.lvl>=4?nearest(S.lairs,h,320,l=>!l.T.inv&&seen(l.x,l.y)&&l.thr<=pow*.8):null);if(prey){h.foe=prey;say(h,'Spotted something worth hunting.');return}}
+ /* lairs: heroes size up a known lair by its own strength plus the monsters guarding it, and go for the weakly guarded ones */
+ if(Math.random()<.5*pz(h,'hunt',1)){let lb=null,ls=0;const reach=450+h.lvl*120,nerve=.8+brave(h)*.4;
+  for(const l of S.lairs){if(l.dead||l.T.inv||!seen(l.x,l.y))continue;const d=dist(h,l);if(d>reach)continue;let def=0;for(const m of S.mon)if(!m.dead&&m.home===l&&dist(m,l)<220)def+=m.thr;
+   const need=l.thr*.5*(l.hp/l.maxhp+.3)+def;if(pow*nerve<need)continue;const sc=(1+pow/need)/(1+d/400);if(sc>ls){ls=sc;lb=l}}
+  if(lb){if(dist(h,lb)<380){h.foe=lb;h.goal=null}else{const a=Math.atan2(h.y-lb.y,h.x-lb.x);h.goal={x:lb.x+Math.cos(a)*(lb.r+20),y:lb.y+Math.sin(a)*(lb.r+20),k:'lair'}}say(h,pick([`That ${lb.T.n} looks poorly guarded. Let's tear it down.`,`Time to burn out that ${lb.T.n}.`,'A lair, barely guarded. Now is the time.']));return}}
+ if(Math.random()<.35*pz(h,'hunt',1)){const prey=nearest(S.mon,h,260+h.lvl*90,m=>seen(m.x,m.y)&&m.thr<=pow*1.1);if(prey){h.foe=prey;say(h,'Spotted something worth hunting.');return}}
  if(Math.random()<(h.cls==='path'?.7:0)+pz(h,'roam',0)){const p=frontier(h);if(p){h.goal={x:p.x,y:p.y,k:'wander'};say(h,'What lies past those trees?');return}}
+ /* patrols: heroes often head out past the town edge instead of idling among the houses (braver and higher level ones go further) */
+ {const kp=keep();if(kp&&Math.random()<.4+brave(h)*.25+pz(h,'roam',0)-(pz(h,'slow',1)>1?.2:0)){for(let i=0;i<8;i++){const a=R(0,6.283),r=R(320,520+h.lvl*90+brave(h)*200),x=clamp(kp.x+Math.cos(a)*r,40,WW-40),y=clamp(kp.y+Math.sin(a)*r,40,WH-40);
+  if(S.lairs.some(l=>!l.dead&&!l.T.town&&Math.hypot(l.x-x,l.y-y)<(power(h)>=l.thr?120:260)))continue;h.goal={x,y,k:'wander'};if(Math.random()<.2)say(h,pick(['Going on patrol.','Let us see what lurks out there.','A walk past the walls.']));return}}}
  const pal=pz(h,'pack',0)?S.her.filter(o=>o!==h&&!o.dead&&!o.inside):[];const base=pal.length&&Math.random()<.6?pick(pal):S.bld.length?pick(S.bld):h,a=R(0,6.283),rad=(170+h.lvl*60)*(pz(h,'slow',1)>1?.6:1);
  h.goal={x:clamp(base.x+Math.cos(a)*R(50,rad),40,WW-40),y:clamp(base.y+Math.sin(a)*R(50,rad),40,WH-40),k:'wander'};if(Math.random()<.25)say(h,pick(IDLE))}
 function arrive(h){const gl=h.goal;h.goal=null;if(!gl)return;
- if(gl.k==='buy')buy(h,gl.b,gl.id)}
+ if(gl.k==='buy')buy(h,gl.b,gl.id);else if(gl.k==='lair'){const l=nearest(S.lairs,h,140,l=>!l.dead&&!l.T.inv);if(l)h.foe=l}}
 function upHero(h,dt){if(h.tmut&&h.tmut.length)tmutTick(h,dt);h.cd-=dt;h.think-=dt;h.thT-=dt;h.flash-=dt;if(h.aff&&!h.inside){affTick(h,dt);if(h.dead)return}if(h.inside&&h.aff)h.aff=null;
  if(!h.inside&&tick(h,dt))return;
  if(h.inside){h.hp=Math.min(h.maxhp,h.hp+h.maxhp*.12*dt);if(h.hp>=h.maxhp){h.inside=false;h.st='';say(h,'Patched up. Back out there.')}return}
