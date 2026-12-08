@@ -2,6 +2,9 @@
 
 All notable changes to Banners of Hollowmere, newest first. Each entry matches a published build.
 
+## 0.79.2 — Semi-3D creatures
+- Every creature, hero, townsperson and pet is now cel-shaded to read as a solid figure: each body part has a darker band where it turns away from the light, round parts get a soft highlight, flat parts (robes, armour plates, shields) show a thin darker side toward the back right like the buildings' walls, and thick limbs and weapons get a lit ridge and a shaded edge.
+
 ## 0.79.1 — Units match the buildings
 - Heroes, monsters, townsfolk, pets and lairs now use the buildings' flat shading: a lit left side, a darker right side and a thin soft edge, in place of the glossy gradients and dark outlines.
 - Their ground shadows now fall to the lower right like the buildings' shadows.

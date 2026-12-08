@@ -1555,24 +1555,31 @@ const hexN=c=>{g.fillStyle=c;return g.fillStyle};
 const luma=h=>{const n=parseInt(h.slice(1),16);return((n>>16)*.3+((n>>8)&255)*.59+(n&255)*.11)};
 function ink(c,sz){if(TXW){g.strokeStyle=tint(c,-.5);g.lineWidth=.5;const a=g.globalAlpha;g.globalAlpha=a*.3;g.stroke();g.globalAlpha=a;return}g.strokeStyle=tint(c,-.62);g.lineWidth=sz>6?.8:.55;g.globalAlpha=.85;g.stroke();g.globalAlpha=1}
 function ell(x,y,rx,ry,col){if(FLATU){if(typeof col==='string'&&col.length===9&&col.startsWith('#000000')){g.beginPath();const A=g.globalAlpha;g.globalAlpha=A*.55;g.ellipse(x+rx*.55,y+ry*.25,rx*1.45,ry*1.15,0,0,7);g.fillStyle=col;g.fill();g.globalAlpha=A;g.beginPath();g.ellipse(x+rx*.15,y+ry*.05,rx*1.02,ry,0,0,7);g.fill();return}
-  if(shadeOk(col,Math.min(rx,ry))){g.beginPath();g.ellipse(x,y,rx,ry,0,0,7);flatFill(col,x+rx*.12,y-ry,y+ry);return}}g.beginPath();g.ellipse(x,y,rx,ry,0,0,7);const sz=Math.min(rx,ry);
+  if(shadeOk(col,Math.min(rx,ry))){const P=new Path2D();P.ellipse(x,y,rx,ry,0,0,7);celFill(P,col,rx*2,ry*2,[x-rx*.4,y-ry*.42]);return}}g.beginPath();g.ellipse(x,y,rx,ry,0,0,7);const sz=Math.min(rx,ry);
  if(shadeOk(col,sz)){const gr=g.createRadialGradient(x-rx*.35,y-ry*.45,0,x,y,Math.max(rx,ry)*1.1);gr.addColorStop(0,tint(col,.28));gr.addColorStop(.55,col);gr.addColorStop(1,tint(col,-.3));g.fillStyle=gr;g.fill();ink(col,sz)}
  else{g.fillStyle=col;g.fill()}}
-function circ(x,y,r,col){if(FLATU&&shadeOk(col,r)){g.beginPath();g.arc(x,y,r,0,7);flatFill(col,x+r*.12,y-r,y+r);return}g.beginPath();g.arc(x,y,r,0,7);
+function circ(x,y,r,col){if(FLATU&&shadeOk(col,r)){const P=new Path2D();P.arc(x,y,r,0,7);celFill(P,col,r*2,r*2,[x-r*.4,y-r*.42]);return}g.beginPath();g.arc(x,y,r,0,7);
  if(shadeOk(col,r)){const gr=g.createRadialGradient(x-r*.38,y-r*.42,r*.05,x,y,r*1.05);gr.addColorStop(0,tint(col,.32));gr.addColorStop(.6,col);gr.addColorStop(1,tint(col,-.32));g.fillStyle=gr;g.fill();if(r>2.2)ink(col,r)}
  else{g.fillStyle=col;g.fill()}}
-function poly(col,...p){if(FLATU&&shadeOk(col,2)){g.beginPath();g.moveTo(p[0],p[1]);let x0=p[0],x1=p[0],y0=p[1],y1=p[1];for(let i=2;i<p.length;i+=2){g.lineTo(p[i],p[i+1]);x0=Math.min(x0,p[i]);x1=Math.max(x1,p[i]);y0=Math.min(y0,p[i+1]);y1=Math.max(y1,p[i+1])}g.closePath();
-  if(Math.min(x1-x0,y1-y0)<1.6){g.fillStyle=col;g.fill()}else flatFill(col,x0+(x1-x0)*.56,y0,y1);return}if(TXW&&typeof col==='string'&&col.length===7&&g.globalAlpha>.98&&(TXW.flat||(TXW.flat=1))){g.beginPath();g.moveTo(p[0],p[1]);for(let i=2;i<p.length;i+=2)g.lineTo(p[i],p[i+1]);g.closePath();g.fillStyle=col;g.fill();txOver(col);return}g.beginPath();g.moveTo(p[0],p[1]);let x0=p[0],x1=p[0],y0=p[1],y1=p[1];for(let i=2;i<p.length;i+=2){g.lineTo(p[i],p[i+1]);if(p[i]<x0)x0=p[i];if(p[i]>x1)x1=p[i];if(p[i+1]<y0)y0=p[i+1];if(p[i+1]>y1)y1=p[i+1]}g.closePath();
+function poly(col,...p){if(FLATU&&shadeOk(col,2)){const P=new Path2D();P.moveTo(p[0],p[1]);let x0=p[0],x1=p[0],y0=p[1],y1=p[1];for(let i=2;i<p.length;i+=2){P.lineTo(p[i],p[i+1]);x0=Math.min(x0,p[i]);x1=Math.max(x1,p[i]);y0=Math.min(y0,p[i+1]);y1=Math.max(y1,p[i+1])}P.closePath();
+  celFill(P,col,x1-x0,y1-y0);return}if(TXW&&typeof col==='string'&&col.length===7&&g.globalAlpha>.98&&(TXW.flat||(TXW.flat=1))){g.beginPath();g.moveTo(p[0],p[1]);for(let i=2;i<p.length;i+=2)g.lineTo(p[i],p[i+1]);g.closePath();g.fillStyle=col;g.fill();txOver(col);return}g.beginPath();g.moveTo(p[0],p[1]);let x0=p[0],x1=p[0],y0=p[1],y1=p[1];for(let i=2;i<p.length;i+=2){g.lineTo(p[i],p[i+1]);if(p[i]<x0)x0=p[i];if(p[i]>x1)x1=p[i];if(p[i+1]<y0)y0=p[i+1];if(p[i+1]>y1)y1=p[i+1]}g.closePath();
  const sz=Math.min(x1-x0,y1-y0);
  if(shadeOk(col,sz)){const gr=g.createLinearGradient(x0,y0,x0+(x1-x0)*.35,y1);gr.addColorStop(0,tint(col,.22));gr.addColorStop(.5,col);gr.addColorStop(1,tint(col,-.28));g.fillStyle=gr;g.fill();ink(col,sz);txOver(col)}
  else{g.fillStyle=col;g.fill();txOver(col)}}
 /* rectangles drawn by models get the same treatment (bars and UI keep plain fills) */
-function fr(x,y,w,h){const col=g.fillStyle,sz=Math.min(Math.abs(w),Math.abs(h));if(FLATU&&shadeOk(col,sz)&&sz>=2){const X=Math.min(x,x+w),Y=Math.min(y,y+h);g.beginPath();g.rect(X,Y,Math.abs(w),Math.abs(h));flatFill(col,X+Math.abs(w)*.56,Y,Y+Math.abs(h));g.fillStyle=col;return}if(TXW&&typeof col==='string'&&g.globalAlpha>.98){g.fillRect(x,y,w,h);g.beginPath();g.rect(x,y,w,h);txOver(col);return}
+function fr(x,y,w,h){const col=g.fillStyle,sz=Math.min(Math.abs(w),Math.abs(h));if(FLATU&&shadeOk(col,sz)&&sz>=2){const X=Math.min(x,x+w),Y=Math.min(y,y+h),P=new Path2D();P.rect(X,Y,Math.abs(w),Math.abs(h));celFill(P,col,Math.abs(w),Math.abs(h));g.fillStyle=col;return}if(TXW&&typeof col==='string'&&g.globalAlpha>.98){g.fillRect(x,y,w,h);g.beginPath();g.rect(x,y,w,h);txOver(col);return}
  if(shadeOk(col,sz)&&sz>=2.5){const gr=g.createLinearGradient(x,y,x+w*.3,y+h);gr.addColorStop(0,tint(col,.2));gr.addColorStop(.5,col);gr.addColorStop(1,tint(col,-.26));g.fillStyle=gr;g.fillRect(x,y,w,h);
   g.beginPath();g.rect(x,y,w,h);ink(col,sz);txOver(col);g.fillStyle=col}else{g.fillRect(x,y,w,h);if(TXW){g.beginPath();g.rect(x,y,w,h);txOver(col)}}}
 /* units and lairs share the buildings' flat style: a lit left side, a darker right side and a thin soft edge */
 let FLATU=0;
-function flatFill(col,sx,y0,y1){g.fillStyle=col;g.fill();g.save();g.clip();g.fillStyle=tint(col,-.3);g.fillRect(sx,y0-1,9999,y1-y0+2);g.restore();const a=g.globalAlpha;g.globalAlpha=a*.45;g.strokeStyle=tint(col,-.55);g.lineWidth=.6;g.stroke();g.globalAlpha=a}
+const UD=1.7;
+/* cel shading for unit parts: a darker band on the lower right where the shape turns away from the light, a small highlight on round parts,
+   and for flat parts (FLATU 1) a thin darker side showing toward the back right, like the buildings' right walls */
+function celFill(P,col,w,h,hl){if(Math.min(w,h)<2.2){g.fillStyle=col;g.fill(P);return}
+ if(FLATU===1&&!hl){g.save();g.translate(UD,-UD*.5);g.fillStyle=tint(col,-.45);g.fill(P);g.restore()}
+ g.save();g.clip(P);g.fillStyle=tint(col,-.3);g.fill(P);g.translate(-w*.16,-h*.12);g.fillStyle=col;g.fill(P);g.restore();
+ if(hl&&Math.min(w,h)>4){g.save();g.clip(P);const a=g.globalAlpha;g.globalAlpha=a*.55;g.beginPath();g.ellipse(hl[0],hl[1],w*.16,h*.12,-.5,0,7);g.fillStyle=tint(col,.3);g.fill();g.globalAlpha=a;g.restore()}
+ const a=g.globalAlpha;g.globalAlpha=a*.5;g.strokeStyle=tint(col,-.6);g.lineWidth=.6;g.stroke(P);g.globalAlpha=a}
 function hpBar(x,y,w,f,col){g.fillStyle='#000a';g.fillRect(x-w/2-1,y-1,w+2,5);g.fillStyle=col||(f>.5?'#8fd06a':f>.25?'#e8b94a':'#e0553e');g.fillRect(x-w/2,y,w*clamp(f,0,1),3)}
 function house(x,y,w,h,wall,roof,rh){g.fillStyle=wall;fr(x-w/2,y-h,w,h);g.fillStyle='#0000001f';fr(x,y-h,w/2,h);poly(roof,x-w/2-4,y-h+2,x,y-h-rh,x+w/2+4,y-h+2);poly('#00000026',x,y-h-rh,x+w/2+4,y-h+2,x,y-h+2);if(!STYLE||TXW)return;
  /* detail: stone or plank courses on the wall, shingle rows on the roof */
@@ -1945,7 +1952,7 @@ function drawLair(l){const {x,y,r}=l,tm=S.t;const fl=l.flash>0;
   line('#5a5a5a',2,x-6,y+r*.8,x-6,y+r*.8-14);line('#5a5a5a',2,x+6,y+r*.8,x+6,y+r*.8-14);g.globalAlpha=.2+.1*Math.sin(tm*1.5);ell(x,y-6,r*1.2,9,'#c8d6cf');g.globalAlpha=1}
  else if(l.type==='grave'){ell(x,y,r*1.3,r*.75,'#4d5a3a');for(let i=0;i<5;i++){const sx=x-r+i*r*.5,sy=y+(i%2?-4:6);g.fillStyle=fl?'#fff':'#9a978e';g.beginPath();g.moveTo(sx-5,sy);g.lineTo(sx-5,sy-10);g.arc(sx,sy-10,5,Math.PI,0);g.lineTo(sx+5,sy);g.fill()}g.globalAlpha=.25+.1*Math.sin(tm*2);ell(x,y-6,r*1.1,8,'#c8d6cf');g.globalAlpha=1}
  if(l.hp<l.maxhp)hpBar(x,y+r*.8+6,r*1.6,l.hp/l.maxhp,'#c55ad9')}
-function line(c,w,...p){g.strokeStyle=c;g.lineWidth=w;g.beginPath();g.moveTo(p[0],p[1]);for(let i=2;i<p.length;i+=2)g.lineTo(p[i],p[i+1]);g.stroke()}
+function line(c,w,...p){g.lineWidth=w;g.beginPath();g.moveTo(p[0],p[1]);for(let i=2;i<p.length;i+=2)g.lineTo(p[i],p[i+1]);if(FLATU===1&&w>=1.5&&typeof c==='string'&&c.length===7&&g.globalAlpha>.98){g.save();g.translate(UD*.8,-UD*.4);g.strokeStyle=tint(c,-.45);g.stroke();g.restore();g.strokeStyle=c;g.stroke();if(w>=2.2){g.save();g.translate(-w*.18,-w*.12);g.lineWidth=w*.38;g.strokeStyle=tint(c,.22);g.stroke();g.restore()}return}g.strokeStyle=c;g.stroke()}
 function drawHero(h){drawHero0(h);if(h.vanT>0){const t=S.t;for(let i=0;i<5;i++){const a=t*1.5+i*1.26;g.globalAlpha=.5;ell(h.x+Math.cos(a)*5,h.y-5+Math.sin(a)*6,7,6,i%2?'#9a9aaa':'#c8c8d8')}g.globalAlpha=1}}
 function drawHero0(h){const q=(S.t-(h.atkAt??-9))/.3,sw=q>=0&&q<1?Math.sin(q*Math.PI):0,k=h.rng>40?-1.5:4.5;h._ap=q>=0&&q<1?q:0;if(!sw)return drawHeroBody(h);g.save();g.translate((h.atkDx||0)*sw*k,(h.atkDy||0)*sw*k*.6);drawHeroBody(h);g.restore()}
 /* subclass looks: drawn over the base class figure */
@@ -2389,7 +2396,7 @@ function render(c,VW,VH,main){const z=c.z,K=dpr*z/(LOWRES||1);g.setTransform(K,0
  onGround(()=>{const e=S.sel;if(e&&!e.dead&&e.x!=null&&inV(e,80)){g.strokeStyle='#ffe28a';g.lineWidth=2;g.beginPath();g.arc(e.x,e.y,e.kind==='bld'?e.r*1.05:e.kind==='lair'?e.r*1.3:e.r+6,0,7);g.stroke()}
   for(const f of S.fx)if(f.k==='ring'){g.globalAlpha=Math.min(1,f.t*2);g.strokeStyle=f.c;g.lineWidth=2.5;g.beginPath();g.arc(f.x,f.y,f.r*(1.15-f.t*.3),0,7);g.stroke();g.globalAlpha=1}});
  const ents=[...S.lairs.filter(l=>inV(l,90)),...S.bld.filter(b=>inV(b,90)),...S.her.filter(h=>!h.inside&&inV(h,40)),...S.cols.filter(c=>inV(c,40)),...S.town.filter(c=>inV(c,40)),...S.mon.filter(m=>inV(m,40)&&seen(m.x,m.y))].sort((a,b)=>depth(a)-depth(b));
- for(const e of ents)atIso(e,()=>{FLATU=e.kind!=='bld';try{e.kind==='lair'?drawLair(e):e.kind==='bld'?(drawBld(e),e.upg&&drawUpg(e)):e.kind==='hero'?drawHero(e):e.kind==='col'?drawCol(e):e.kind==='guard'||e.kind==='peas'?drawTown(e):e.kind==='pet'?drawPet(e):drawMon(e)}finally{FLATU=0}});
+ for(const e of ents)atIso(e,()=>{FLATU=e.kind==='bld'?0:e.kind==='lair'?2:1;try{e.kind==='lair'?drawLair(e):e.kind==='bld'?(drawBld(e),e.upg&&drawUpg(e)):e.kind==='hero'?drawHero(e):e.kind==='col'?drawCol(e):e.kind==='guard'||e.kind==='peas'?drawTown(e):e.kind==='pet'?drawPet(e):drawMon(e)}finally{FLATU=0}});
  for(const p of S.proj){if(p.k==='arrow'){const a=w2i(p.x,p.y),b=w2i(p.x-Math.cos(p.a||0)*8,p.y-Math.sin(p.a||0)*8);g.strokeStyle='#f3e8d2';g.lineWidth=1.5;g.beginPath();g.moveTo(a.u,a.v-8);g.lineTo(b.u,b.v-8);g.stroke();continue}
   atIso(p,()=>{
   if(p.k==='hex'){g.globalAlpha=.4;circ(p.x,p.y,7,'#a070ff');g.globalAlpha=1;circ(p.x,p.y,3.5,'#e6d4ff')}else if(p.k==='ash'){circ(p.x,p.y,3.5,'#b9a3d6')}else if(p.k==='stone'){circ(p.x,p.y,2,'#8a8478')}else if(p.k==='water'){g.globalAlpha=.45;circ(p.x,p.y,6,'#6ac8ff');g.globalAlpha=1;circ(p.x,p.y,3,'#bfe8ff')}
