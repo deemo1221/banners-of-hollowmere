@@ -22,7 +22,7 @@ created: 2026-12-08
 | Path | Role |
 |---|---|
 | index.html | Whole game. Iso view: `ISO_AFFINE`, `w2i`, `i2w`, `onGround`, `atIso`, `pickScreen`, `render`, `clampCam`, `centerOn`, `toWorld`, `zoomAt`, `MINI`, `miniToWorld`, `drawMini` |
-| index.html (iso kit) | `IO`, `IP`, `at`, `M`, `face`, `isoBox`, `isoGable`, `isoHip`, `isoCyl`, `isoCone`, `isoDome`, `isoShadow`, `onFace`, `isoYard`, `ISO_BLD`, `drawBld0`, `drawTierDeco`, `keepWall` |
+| index.html (iso kit) | `IO`, `IP`, `at`, `M`, `face`, `isoBox`, `isoGable`, `isoHip`, `isoCyl`, `isoCone`, `isoDome`, `isoShadow`, `onFace`, `isoYard`, `ISO_BLD`, `drawBld0`, `drawTierDeco`, `keepWall`, `drawFaithDeco`, `fPaint`, `fCloth`, `fFin`, `fMoss`, `fIvyF` |
 
 ## Decisions Log
 - [Entry] Start at Level 1 (Capabilities). Rationale: a new cross-cutting feature touching camera, input, ground, buildings, units and minimap.
@@ -38,6 +38,7 @@ created: 2026-12-08
 - [Impl] Phase A built: w2i/i2w/ISO_AFFINE/isoBounds/depth, onGround, atIso, pickScreen (b._sb per frame), camera functions with iso semantics, diamond minimap with miniToWorld. Effects that span two points (lines, arrows) convert both ends; skill effects anchor on their target. Tests: projection round trip 0 error, zoom drift 0, roof pick correct, minimap round trip 0; regression sim, fuzz and layout pass; draw about 15 ms.
 - [Impl] Phase B built: iso kit (`IO`/`IP`/`at`, `M` materials, `face` with face-aligned texture via pattern DOMMatrix, `isoBox`, `isoGable`, `isoHip`, `isoCyl`, `isoCone`, `isoDome`, `isoShadow` as a convex hull cast to the lower right, `onFace` for drawing doors and windows in wall coordinates) and `ISO_BLD` with 21 hand-made models plus a fallback. Added a `log` texture for the lodge. Iso textures use their own pattern objects so the old `txOver` patterns keep their transform.
 - [Impl] Tier ornaments were redrawn in iso (`drawTierDeco`); the keep's curtain wall and donjon moved into the keep model (`keepWall(back)`) so the back wall draws before the keep. Faith ornaments keep their old screen offsets; they land on or near the new models and were left for a later pass. Yard props are `isoYard(id)`.
+- [Impl] Faith ornaments redesigned for iso at the user's request (2026-12-08): painted wall emblems and swallow-tailed cloth banners drawn in wall coordinates (`fPaint`, `fCloth`), roof finials (`fFin`), moss on roof slopes (`fMoss`), ivy hanging on walls (`fIvyF`), iso rune rings and lantern strings (`fRunesI`, `fLantI`), and ground props placed only in front of buildings so draw order stays right. Rejected: keeping the old screen offsets, which floated off the new models.
 - [Impl] Tests after phase B: regression sim, fuzz (3 maps) and layout pass; iso tests unchanged (round trip 0, roof pick correct, minimap 0); draw about 18 ms (15 ms after phase A).
 - Design approved at Level 4. Status set to approved; ready for implementation.
 

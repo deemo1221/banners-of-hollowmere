@@ -1622,43 +1622,75 @@ function fShroom(x,y,s,glow){line('#e8dcc0',s*.5,x,y,x,y-s*1.4);g.fillStyle=glow
 function fEye(x,y,r,tm,id){g.globalAlpha=.25;circ(x,y,r*1.8,'#b070ff');g.globalAlpha=1;ell(x,y,r,r*.6,'#e8dcf8');const px=x+Math.sin(tm*.7+id)*r*.35;circ(px,y,r*.42,'#6a2aa0');circ(px,y,r*.18,'#0a0410');g.strokeStyle='#2a1040';g.lineWidth=.8;g.beginPath();g.ellipse(x,y,r,r*.6,0,0,7);g.stroke()}
 function fTent(x,y,len,dir,tm,ph,th){let px=x,py=y;for(let i=1;i<=9;i++){const u=i/9,nx=x+dir*Math.sin(u*2.2)*len*.45+Math.sin(tm*1.8+u*4+ph)*len*.1*u,ny=y-u*len;line('#2a4a4a',th*(1-u*.75)+.6,px,py,nx,ny);line('#3f7a6a',th*(1-u*.75),px,py,nx,ny);if(i%2&&i<8)circ(nx-dir*th*.35,ny,th*.18+.3,'#a8e0d0');px=nx;py=ny}}
 function fRunes(x,y,rx,c,tm){g.globalAlpha=.4+.2*Math.sin(tm*2);g.strokeStyle=c;g.lineWidth=1;g.beginPath();g.ellipse(x,y,rx,rx*.35,0,0,7);g.stroke();for(let i=0;i<6;i++){const a=i*1.047+tm*.4;line(c,1,x+Math.cos(a)*rx,y+Math.sin(a)*rx*.35-2,x+Math.cos(a)*rx,y+Math.sin(a)*rx*.35+1)}g.globalAlpha=1}
-function drawFaithDeco(b){const {x,y,r}=b,tm=S.t,fa=S.faith,id=b.id,T=b.type,BG='#2a4a9a';
+/* faith ornaments, built onto the iso models: painted wall emblems and cloth banners (drawn in wall coordinates), roof finials,
+   moss on roof slopes, ivy on walls, and props standing on the ground in front of the building */
+function fSunS(x,y,r,tm){for(let i=0;i<8;i++){const a=i*.785+tm*.3;line('#e8b94a',1.1,x+Math.cos(a)*r*1.2,y+Math.sin(a)*r*1.2,x+Math.cos(a)*r*1.75,y+Math.sin(a)*r*1.75)}circ(x,y,r,'#e8b94a');circ(x,y,r*.6,'#ffe28a')}
+function femb(k,x,y,r,c,tm){if(k==='star')fStar(x,y,r,c);else if(k==='sun')fSunS(x,y,r,tm);else if(k==='moon')fMoon(x,y,r,c);else if(k==='eye')fEye(x,y,r,tm,0);else if(k==='leaf')emblem('leaf',x,y,r,c);else if(k==='skull'){emblem('skull',x,y,r,c)}}
+/* a painted emblem on a wall, in onFace coordinates (t runs up) */
+function fPaint(k,s,t,r,c,tm){g.save();g.translate(s,t);g.scale(1,-1);femb(k,0,0,r,c,tm);g.restore()}
+/* a cloth banner hanging on a wall: top edge at t, hanging h down, swallow-tailed, with an emblem */
+function fCloth(s,t,w,h,col,emb,ec,tm){g.fillStyle='#3a2a1a';g.fillRect(s-1,t-.6,w+2,1.4);g.fillStyle=col;g.beginPath();g.moveTo(s,t);g.lineTo(s+w,t);g.lineTo(s+w,t-h);g.lineTo(s+w/2,t-h+w*.45);g.lineTo(s,t-h);g.closePath();g.fill();
+ g.fillStyle='#00000026';g.fillRect(s+w*.68,t-h+1,w*.32,h-1.4);if(emb)fPaint(emb,s+w/2,t-h*.4,w*.3,ec,tm)}
+/* a finial on a roof point: a short pole with an emblem on top */
+function fFin(dx,dy,dz,k,c,tm,r=3){const p=IP(dx,dy,dz);line('#4a3a2a',1.2,p[0],p[1],p[0],p[1]-7);femb(k,p[0],p[1]-7-r,r,c,tm)}
+function fIvyF(s0,s1,tt,len,id){for(let xx=s0;xx<=s1;xx+=2.6){const L=len*(.45+.55*Math.abs(Math.sin(xx*1.7+id)));line('#2f5a22',.8,xx,tt,xx+Math.sin(xx)*1.2,tt-L);for(let q=0;q<L;q+=2.6)ell(xx+(q%5.2?1.1:-1.1),tt-q-1,1.4,1,q%7.8<2.6?'#6aa040':'#4f8a32')}}
+function fFlowerBox(s,t,w){RF('#6a4a2a',s-.5,t-2.4,w+1,2.4);for(let i=0;i<w;i+=1.6){circ(s+.6+i,t+.4,1,'#4f8a32');if((i*10|0)%3===0)circ(s+.6+i,t+1,.7,['#f4d34a','#e98fb0','#ffffff'][(i*10|0)%3?1:0])}}
+/* moss clumps on the front roof slope of a gable (axis x: the +y slope, axis y: the +x slope) */
+function fMoss(w,d,h,rise,ax,n,id){const D=(ax==='y'?w:d)/2+2.5,L=ax==='y'?d:w;for(let i=0;i<n;i++){const f=Math.abs(Math.sin(id*7.1+i*3.3)),e=.2+.6*Math.abs(Math.sin(id*3.7+i*5.1)),a=(f-.5)*L*.8,o=e*D,z=h+rise*(1-o/D),p=ax==='y'?IP(o,a,z):IP(a,o,z);
+ ell(p[0],p[1],3.6,1.7,'#4f7a30');ell(p[0]-.8,p[1]-.6,2,1,'#6a9a40')}}
+function fRunesI(r,c,tm){const o=IP(0,0,-IO.dz),rx=r*1.414,ry=r*.707,a0=g.globalAlpha;g.globalAlpha=a0*(.45+.2*Math.sin(tm*2));g.strokeStyle=c;g.lineWidth=1;g.beginPath();g.ellipse(o[0],o[1],rx,ry,0,0,7);g.stroke();
+ for(let i=0;i<8;i++){const a=i*.785+tm*.4,x=o[0]+Math.cos(a)*rx,y=o[1]+Math.sin(a)*ry;line(c,1.2,x,y-3,x,y+1)}g.globalAlpha=a0}
+function fLantI(a,b,c,tm,n){const p=IP(...a),q=IP(...b);g.strokeStyle='#3a2a1a';g.lineWidth=.6;g.beginPath();g.moveTo(p[0],p[1]);g.quadraticCurveTo((p[0]+q[0])/2,(p[1]+q[1])/2+6,q[0],q[1]);g.stroke();
+ for(let i=1;i<n;i++){const u=i/n,x=p[0]+(q[0]-p[0])*u,y=p[1]+(q[1]-p[1])*u+12*u*(1-u)+2;g.globalAlpha=.35+.15*Math.sin(tm*3+i);circ(x,y,3,c);g.globalAlpha=1;circ(x,y,1.3,c)}}
+const gp=(dx,dy)=>IP(dx,dy,-IO.dz);
+function fShrooms(dx,dy,n,glow){for(let i=0;i<n;i++){const p=gp(dx+i*2.2,dy+(i%2)*1.5);fShroom(p[0],p[1],1.2,glow&&i===1)}}
+function fTentI(dx,dy,len,dir,tm,id,th){const p=gp(dx,dy);fTent(p[0],p[1],len,dir,tm,id,th)}
+function fTreeI(dx,dy,sz,id){const p=gp(dx,dy);fTree(p[0],p[1],sz,id)}
+const FTOP={house:21,keep:50,hall:38,thief:44,lodge:33,market:24,smithy:27,magic:33,spire:90,tower:48,bastion:60,shrine:37};
+function drawFaithDeco(b){const tm=S.t,fa=S.faith,id=b.id,T=b.type,G='#e8b94a',B='#2a4a9a',C='#f4ecd8',P='#4a1a6a',V='#b070ff';
+ const ax=T==='house'&&id%3===1?'y':'x',top=T==='keep'&&S.keepTier>=3?100:FTOP[T]||b.r*1.6;
  if(fa==='star')switch(T){
-  case'house':fStar(x,y-28,3,'#e8b94a');g.globalAlpha=.6+.2*Math.sin(tm*2+id);circ(x+5.5,y-9.5,2.4,'#ffe9a8');g.globalAlpha=1;fMoon(x+5.5,y-9.5,1.4,'#c8d8f0');break;
-  case'keep':fSun(x,y-86,9,tm);for(const sx of [-30,30]){fStar(x+sx,y-86,3.4,'#e8b94a');line('#e8b94a',1.2,x+sx,y-80,x+sx,y-83)}line('#e8b94a',1.4,x-24,y-42,x+24,y-42);for(const sx of [-12,12])banner(x+sx,y-14,'#f4ecd8');fStar(x-12+6,y-32,2,'#2a4a9a');fStar(x+12+6,y-32,2,'#2a4a9a');break;
-  case'hall':fSun(x,y-34,5.5,tm);banner(x-26,y-24,'#e8b94a');banner(x+26,y-24,'#2a4a9a');fStar(x+32,y-42,2.2,'#e8b94a');break;
-  case'thief':fMoon(x-10,y-58,4,'#ffe28a');fStar(x+12,y-54,2,'#ffe28a');g.globalAlpha=.5;circ(x+17,y-5,6,'#ffe28a');g.globalAlpha=1;fStar(x-2,y-60,1.8,'#fff4c0');break;
-  case'lodge':fMoon(x,y-52,6,'#4f7a3a');fStar(x+9,y-58,2.4,'#ffe28a');fStar(x-8,y-60,1.6,'#ffe28a');line('#3a2a1a',.8,x+22,y-24,x+22,y-17);g.globalAlpha=.4;circ(x+22,y-14,4,'#ffe28a');g.globalAlpha=1;fStar(x+22,y-14,2.4,'#ffe28a');break;
-  case'market':for(let i=0;i<6;i++){g.fillStyle=i%2?'#2a4a9a':'#e8b94a';fr(x-22+i*7.3,y-16,7.3,4)}poly('#2a4a9a',x-24,y-12,x+24,y-12,x+22,y-10,x-22,y-10);fLanterns(x-24,x+24,y-26,'#ffe28a',tm,5);fStar(x,y-44,2.6,'#e8b94a');break;
-  case'smithy':fSun(x+14,y-54,4,tm);g.globalAlpha=.35+.15*Math.sin(tm*6);circ(x,y-6,11,'#ffd36a');g.globalAlpha=1;for(let i=0;i<4;i++){const p=(tm*1.2+i/4)%1;g.globalAlpha=1-p;fStar(x-8+i*5,y-10-p*20,1.2,'#ffe28a')}g.globalAlpha=1;break;
-  case'magic':for(let i=0;i<5;i++){const a=tm*.8+i*1.2566;fStar(x+Math.cos(a)*20,y-46+Math.sin(a)*6,1.8,i%2?'#ffffff':'#ffe28a')}fMoon(x-14,y-38,3.5,'#2a6a7a');break;
-  case'spire':fMoon(x,y-118,6,'#5a6a9a');for(let i=0;i<4;i++){const a=tm*.9+i*1.57;fStar(x+Math.cos(a)*13,y-108+Math.sin(a)*4,1.8,'#ffe28a')}break;
-  case'tower':g.fillStyle='#5a504a';fr(x-5,y-60,10,4);for(let i=0;i<3;i++){const fl=Math.sin(tm*10+i*2)*1.5;poly(i===1?'#ffe28a':'#ff9a3a',x-4+i*4-2,y-60,x-4+i*4,y-67-fl-(i===1?3:0),x-4+i*4+2,y-60)}g.globalAlpha=.25+.1*Math.sin(tm*5);circ(x,y-64,12,'#ffd36a');g.globalAlpha=1;fStar(x+10,y-46,2,'#e8b94a');break;
-  default:fSun(x,y-r*2,5,tm);banner(x+r*.9,y-r*.6,'#e8b94a')}
+  case'house':fFin(ax==='x'?11:0,ax==='x'?0:7,21,'star',G,tm,2.6);onFace('L',7,()=>{fPaint('star',-3.5,10,1.6,G,tm);RF(B,1.2,5,1.3,4);RF(B,6.5,5,1.3,4)});break;
+  case'keep':for(const [sx,sy] of [[-26,-22],[26,-22],[-26,22],[26,22]])fFin(sx,sy,66,'star',G,tm,3);{const s=IP(0,0,top+14);fSunS(s[0],s[1],6,tm)}
+   onFace('L',18,()=>{fCloth(-19,28,6,14,C,'star',B,tm);fCloth(13,28,6,14,C,'star',B,tm)});onFace('R',21,()=>fCloth(4,28,6,14,B,'star',G,tm));break;
+  case'hall':at(0,0,5,()=>{onFace('L',16,()=>{fCloth(-22,17,6,12,G,'sun',G,tm);fCloth(16,17,6,12,B,'star',G,tm)});onFace('R',25,()=>fPaint('sun',0,23,3.4,G,tm))});fFin(27,0,38,'star',G,tm);break;
+  case'thief':fFin(0,10,44,'moon','#3a3a4a',tm,3.4);onFace('L',11,()=>{line('#3a2a1a',.8,7,11,10,11);g.globalAlpha=.5;circ(10,8,3.5,'#ffe28a');g.globalAlpha=1;circ(10,8.5,1.5,'#ffe28a');fPaint('star',-4.5,23,1.4,'#ffe28a',tm);fPaint('star',7.5,23,1.4,'#ffe28a',tm)});break;
+  case'lodge':onFace('R',19,()=>fPaint('moon',0,23,3.6,'#7a5530',tm));{const p=gp(-24,16);line('#5a4028',1.4,p[0],p[1],p[0],p[1]-14);line('#3a2a1a',.8,p[0],p[1]-14,p[0]+3,p[1]-14);g.globalAlpha=.4;circ(p[0]+3,p[1]-10,4,'#ffe28a');g.globalAlpha=1;fStar(p[0]+3,p[1]-10,2.2,'#ffe28a')}fFin(21,0,33,'star',G,tm);break;
+  case'market':fLantI([-18,20,8],[18,20,8],'#ffe28a',tm,6);fFin(20,0,24,'star',G,tm);onFace('R',18,()=>fPaint('star',0,17,2.4,B,tm));break;
+  case'smithy':onFace('R',16,()=>fPaint('sun',0,20,3,G,tm));{const f=IP(0,11,4);g.globalAlpha=.35+.15*Math.sin(tm*6);circ(f[0],f[1],11,'#ffd36a');g.globalAlpha=1;for(let i=0;i<4;i++){const p=(tm*1.2+i/4)%1;g.globalAlpha=1-p;fStar(f[0]-8+i*5,f[1]-6-p*20,1.2,'#ffe28a')}g.globalAlpha=1}fFin(11,-6,42,'star',G,tm,2.4);break;
+  case'magic':onFace('L',14,()=>fPaint('moon',-9,12,3,'#b8c4c8',tm));for(let i=0;i<5;i++){const a=tm*.8+i*1.2566,p=IP(Math.cos(a)*19,Math.sin(a)*19,26);fStar(p[0],p[1],1.8,i%2?'#ffffff':'#ffe28a')}break;
+  case'spire':{const m=IP(0,0,108);fMoon(m[0],m[1],5,'#5a6a9a');for(let i=0;i<4;i++){const a=tm*.9+i*1.57,p=IP(Math.cos(a)*13,Math.sin(a)*13,98);fStar(p[0],p[1],1.8,'#ffe28a')}break}
+  case'tower':at(0,0,44,()=>isoBox(6,6,3,M('#5a504a','stone')));{const p=IP(0,0,47);for(let i=0;i<3;i++){const fl=Math.sin(tm*10+i*2)*1.5;poly(i===1?'#ffe28a':'#ff9a3a',p[0]-4+i*4-2,p[1],p[0]-4+i*4,p[1]-7-fl-(i===1?3:0),p[0]-4+i*4+2,p[1])}g.globalAlpha=.25+.1*Math.sin(tm*5);circ(p[0],p[1]-4,11,'#ffd36a');g.globalAlpha=1}onFace('L',7,()=>fCloth(-3,40,6,10,C,'star',B,tm));break;
+  default:{const s=IP(0,0,top+10);fSunS(s[0],s[1],5,tm)}if(T==='bastion')onFace('L',12,()=>fCloth(-3,50,6,12,C,'star',B,tm))}
  else if(fa==='earth')switch(T){
-  case'house':for(let i=0;i<5;i++)ell(x-8+i*4,y-18+Math.abs(i-2)*1.6,3,1.6,i%2?'#5f9a3a':'#4f8a32');circ(x-3,y-21,.9,'#f4d34a');circ(x+4,y-19,.9,'#e98fb0');fIvy(x-10,x-6,y-14,8,id);for(let i=0;i<3;i++)fShroom(x-12+i*2.5,y+3,1.1,0);break;
-  case'keep':fIvy(x-24,x+24,y-42,20,id);fIvy(x-40,x-21,y-56,26,id+1);fIvy(x+21,x+40,y-56,22,id+2);fTree(x+52,y+4,14,id);for(const sx of [-12,12])banner(x+sx,y-14,'#4f8a32');for(const sx of [-30,30])ell(x+sx,y-58,10,3,'#5f9a3a');break;
-  case'hall':{const gx=x,gy=y-36;ell(gx,gy,5,3.6,'#e8e0cc');circ(gx-1.8,gy-.5,.9,'#111');circ(gx+1.8,gy-.5,.9,'#111');for(const sd of [-1,1]){g.strokeStyle='#f3efe0';g.lineWidth=1.4;g.beginPath();g.arc(gx+sd*3.5,gy+3,3,sd>0?Math.PI:0,sd>0?Math.PI*1.6:-Math.PI*.6,sd<0);g.stroke()}fIvy(x-28,x-18,y-24,14,id);fIvy(x+18,x+28,y-24,12,id+3);banner(x-26,y-24,'#4f8a32');banner(x+26,y-24,'#6a4a2a');break}
-  case'thief':fTree(x+30,y-6,12,id);for(let i=0;i<3;i++)fShroom(x-24+i*3,y+3,1.2,i===1);ell(x-2,y-48,10,2.4,'#5f9a3a');break;
-  case'lodge':fTree(x-24,y-8,15,id);for(let i=0;i<4;i++)fShroom(x+16+i*3,y+3,1.3,i===2);ell(x,y-40,14,3,'#5f9a3a');break;
-  case'market':for(let i=0;i<4;i++){const bx=x-20+i*12;ell(bx,y+1,5,2.4,'#8a6236');for(let q=0;q<3;q++)circ(bx-2.5+q*2.5,y-1,1.6,['#e8702a','#c8382a','#8fd06a','#f4d34a'][(i+q)%4])}g.fillStyle='#4f8a32';fr(x-24,y-17,48,3);for(let i=0;i<8;i++)ell(x-22+i*6.2,y-14,3.2,1.6,'#4f8a32');fIvy(x-20,x-14,y-30,10,id);break;
-  case'smithy':for(let i=0;i<7;i++){const a=i*.9;const sx=x+Math.cos(a)*30,sy=y+2+Math.sin(a)*9;if(sy<y-2)continue;poly('#8a8a80',sx-3,sy,sx-2,sy-8,sx+2,sy-9,sx+3,sy);ell(sx,sy-8,2.2,1,'#5f9a3a')}fIvy(x+10,x+18,y-46,18,id);break;
-  case'magic':for(const sd of [-1,1]){g.fillStyle='#6a4a2a';fr(x+sd*20-5,y-4,10,5);for(let i=0;i<3;i++)fShroom(x+sd*20-3+i*3,y-4,1.2,1)}fVine(x-14,y-20,y-42,5,id);fVine(x+14,y-20,y-40,5,id+2);break;
-  case'spire':for(const sd of [-1,1])for(let i=0;i<3;i++){line('#5b3d24',2.2-i*.5,x+sd*(10+i*4),y+2,x+sd*8,y-10-i*6)}fVine(x,y-10,y-54,9,id);break;
-  case'tower':fVine(x,y,y-50,7,id);ell(x+6,y-56,5,2.2,'#6a4a2a');circ(x+5,y-58,1.2,'#bfe6ff');circ(x+7,y-58,1.2,'#bfe6ff');break;
-  default:fIvy(x-r*.6,x+r*.6,y-r*1.1,12,id);fTree(x+r*1.2,y+2,10,id)}
+  case'house':fMoss(20,14,12,9,ax,3,id);onFace('L',7,()=>{fFlowerBox(2.5,5,4);fIvyF(-9.5,-7,12,8,id)});fShrooms(-10,10,3,0);break;
+  case'keep':{const R=M(fsT(b).roof,'roof');for(let i=0;i<4;i++){const p=IP(-14+i*9,12-(i%2)*3,36+(i%2)*3);ell(p[0],p[1],4,1.8,'#4f7a30');ell(p[0]-.8,p[1]-.6,2.2,1,'#6a9a40')}
+   for(const [sx,sy] of [[-26,-22],[26,-22],[-26,22],[26,22]]){const p=IP(sx,sy,43);ell(p[0],p[1],10,3,'#4f7a30')}
+   onFace('L',18,()=>{fIvyF(-20,-12,30,20,id);fIvyF(13,20,30,16,id+2);fCloth(-8,28,5,12,'#4f8a32','leaf','#a8d070',tm);fCloth(3,28,5,12,'#4f8a32','leaf','#a8d070',tm)});
+   fTreeI(S.keepTier>=2?26:30,S.keepTier>=2?48:28,13,id);break}
+  case'hall':at(0,0,5,()=>{fMoss(50,32,18,15,'x',5,id);onFace('L',16,()=>{fIvyF(-24,-19,17,12,id);fIvyF(19,24,17,10,id+3)});onFace('R',25,()=>{fPaint('skull',0,23,3.2,'#e8e0cc',tm);line('#f3efe0',1.2,-3,25,-7,29);line('#f3efe0',1.2,3,25,7,29)})});fShrooms(-24,20,3,0);break;
+  case'thief':fMoss(24,22,28,16,'y',3,id);fTreeI(18,18,11,id);fShrooms(-6,14,3,1);break;
+  case'lodge':fMoss(38,26,18,15,'x',3,id+5);fTreeI(-14,24,14,id);fShrooms(12,16,4,0);break;
+  case'market':for(let i=0;i<4;i++){const p=IP(-11+i*7,15,5);ell(p[0],p[1],3.4,1.8,'#8a6236');for(let q=0;q<3;q++)circ(p[0]-1.8+q*1.8,p[1]-1.2,1.2,['#e8702a','#c8382a','#8fd06a','#f4d34a'][(i+q)%4])}
+   for(let i=0;i<9;i++){const p=IP(-18+i*4.5,20,7);ell(p[0],p[1]+.5,2.6,1.4,i%2?'#4f8a32':'#6aa040')}break;
+  case'smithy':for(const [sx,sy] of [[-22,18],[-6,22],[12,21],[24,12]])at(sx,sy,0,()=>{isoBox(3.5,3,8,M('#8a8a80','stone'));const p=IP(0,0,8);ell(p[0],p[1],2.4,1.1,'#5f9a3a')});at(11,-6,16,()=>onFace('L',3,()=>fIvyF(-2.5,2.5,26,16,id)));break;
+  case'magic':for(const sx of [-16,6])at(sx,18,0,()=>{isoBox(8,3,3,M('#6a4a2a','wood'));for(let i=0;i<3;i++){const p=IP(-2.5+i*2.5,0,3);fShroom(p[0],p[1],1.2,1)}});onFace('L',14,()=>{fIvyF(-13,-10,18,14,id);fIvyF(10,13,18,12,id+2)});break;
+  case'spire':for(let i=0;i<5;i++){const a=-.6+i*.55,p=IP(Math.cos(a)*9,Math.sin(a)*9,8),q=gp(Math.cos(a)*16,Math.sin(a)*16);line('#5b3d24',2.2,p[0],p[1],q[0],q[1])}
+   {let pp=IP(-3,8,6);for(let i=1;i<=14;i++){const z=6+i*3.4,q=IP(-3+Math.sin(i*1.3+id)*3,8-Math.sin(i*1.3+id)*1,z);line('#3f6a2a',1.2,pp[0],pp[1],q[0],q[1]);if(i%2)ell(q[0]+(i%4?2:-2),q[1],1.8,1.1,'#6aa040');pp=q}}break;
+  case'tower':onFace('L',7,()=>fIvyF(-6,-1,44,30,id));{const p=IP(2,2,44);ell(p[0],p[1]-1,5,2.2,'#6a4a2a');circ(p[0]-1,p[1]-2.5,1.1,'#bfe6ff');circ(p[0]+1.2,p[1]-2.5,1.1,'#bfe6ff')}break;
+  default:fTreeI(b.r*.7,b.r*.8,10,id);fShrooms(-b.r*.5,b.r*.6,3,1)}
  else if(fa==='old')switch(T){
-  case'house':g.globalAlpha=.7+.3*Math.sin(tm*2+id);circ(x+5.5,y-9.5,2.2,'#b070ff');circ(x+5.5,y-9.5,.8,'#120818');g.globalAlpha=1;fTent(x-11,y+2,12,-1,tm,id,2);break;
-  case'keep':fTent(x-44,y+6,70,1,tm,0,5);fTent(x+44,y+6,66,-1,tm,2,5);fEye(x,y-26,7,tm,id);fEye(x,y-100,10,tm,id+1);for(const sx of [-12,12])banner(x+sx,y-14,'#6a2aa0');break;
-  case'hall':fEye(x,y-34,5,tm,id);for(const sx of [-18,-6,6,18]){for(let i=0;i<4;i++)circ(x+sx,y-24+i*2,.8,'#5a5f68')}banner(x-26,y-24,'#6a2aa0');banner(x+26,y-24,'#2a1040');fTent(x+30,y,24,-1,tm,id,2.6);break;
-  case'thief':fTent(x+20,y,26,1,tm,id,3);fEye(x+9,y-19,2.6,tm,id);fEye(x-9,y-19,2.6,tm,id);break;
-  case'lodge':fTent(x-26,y,34,1,tm,id,3.4);for(let i=0;i<4;i++){const fx=x-16+i*10;line('#2a2018',.6,fx,y-30,fx,y-24);circ(fx,y-23,1.3,i%2?'#e6e0cf':'#b070ff')}fEye(x,y-52,4,tm,id);break;
-  case'market':for(let i=0;i<6;i++){g.fillStyle=i%2?'#3a2a5a':'#1a0f2a';fr(x-22+i*7.3,y-16,7.3,4);if(i%2)circ(x-18.5+i*7.3,y-14,1,'#b070ff')}fLanterns(x-24,x+24,y-26,'#7affb0',tm,5);fEye(x,y-44,3.4,tm,id);break;
-  case'smithy':g.globalAlpha=.4+.2*Math.sin(tm*5);circ(x,y-6,12,'#9a4aff');g.globalAlpha=1;fRunes(x,y+3,30,'#b070ff',tm);fTent(x+14,y-46,16,1,tm,id,2.2);break;
-  case'magic':{const fy=y-64+Math.sin(tm*1.5)*2;g.fillStyle='#3a2050';fr(x-6,fy-4,12,8);g.fillStyle='#e8dcc0';fr(x-5,fy-3,4.6,6);fr(x+.4,fy-3,4.6,6);fEye(x,fy-10,3,tm,id);fRunes(x,y+2,26,'#b070ff',tm);break}
-  case'spire':{const cy=y-112;g.globalAlpha=.5+.3*Math.sin(tm*4);for(let i=0;i<5;i++){const a=i*1.256+tm;line('#b070ff',1,x,cy,x+Math.cos(a)*10,cy+Math.sin(a)*10)}g.globalAlpha=1;fEye(x,cy,4,tm,id);fTent(x-12,y+2,30,1,tm,id,2.6);break}
-  case'tower':fEye(x,y-64,6,tm,id);fTent(x+9,y+2,40,-1,tm,id,3);break;
-  default:fEye(x,y-r*1.9,5,tm,id);fTent(x-r*1.1,y+2,r*1.4,1,tm,id,3)}}
+  case'house':onFace('L',7,()=>{g.globalAlpha=.7+.3*Math.sin(tm*2+id);RF(V,2.5,5,4,4);g.globalAlpha=1;circ(4.5,7,.9,'#120818')});fTentI(-12,10,12,-1,tm,id,2);break;
+  case'keep':fTentI(-20,30,62,1,tm,0,4.5);fTentI(30,-4,58,-1,tm,2,4.5);onFace('L',18,()=>{fPaint('eye',0,24,4.5,V,tm);fCloth(-19,28,6,14,P,'eye',V,tm);fCloth(13,28,6,14,P,'eye',V,tm)});{const e=IP(0,0,top+18);fEye(e[0],e[1],9,tm,id+1)}break;
+  case'hall':at(0,0,5,()=>{onFace('R',25,()=>fPaint('eye',0,23,4,V,tm));onFace('L',16,()=>{fCloth(-22,17,6,12,P,'eye',V,tm);fCloth(16,17,6,12,'#2a1040','eye',V,tm)})});fTentI(32,10,24,-1,tm,id,2.6);break;
+  case'thief':fTentI(18,14,26,1,tm,id,3);onFace('L',11,()=>{fPaint('eye',-4.5,17.5,2.3,V,tm);fPaint('eye',7.5,17.5,2.3,V,tm)});break;
+  case'lodge':fTentI(-12,20,32,1,tm,id,3.2);for(let i=0;i<5;i++){const p=IP(-16+i*8,15.5,17);line('#2a2018',.6,p[0],p[1],p[0],p[1]+5);circ(p[0],p[1]+6,1.3,i%2?'#e6e0cf':V)}{const e=IP(0,0,33+12);fEye(e[0],e[1],4,tm,id)}break;
+  case'market':fLantI([-18,20,8],[18,20,8],'#7affb0',tm,6);{const e=IP(18,0,24+8);fEye(e[0],e[1],3.4,tm,id)}onFace('R',18,()=>fPaint('eye',0,17,2.6,V,tm));break;
+  case'smithy':fRunesI(26,V,tm);onFace('L',11,()=>{g.globalAlpha=.45+.2*Math.sin(tm*5);circ(0,5,9,'#9a4aff');g.globalAlpha=1});{const p=IP(11,-6,42);fTent(p[0],p[1],16,1,tm,id,2.2)}break;
+  case'magic':{fRunesI(22,V,tm);const f=IP(0,0,52+Math.sin(tm*1.5)*2);g.fillStyle='#3a2050';g.fillRect(f[0]-6,f[1]-4,12,8);g.fillStyle='#e8dcc0';g.fillRect(f[0]-5,f[1]-3,4.6,6);g.fillRect(f[0]+.4,f[1]-3,4.6,6);fEye(f[0],f[1]-10,3,tm,id);break}
+  case'spire':{const c=IP(0,0,106);g.globalAlpha=.5+.3*Math.sin(tm*4);for(let i=0;i<5;i++){const a=i*1.256+tm;line(V,1,c[0],c[1],c[0]+Math.cos(a)*10,c[1]+Math.sin(a)*10)}g.globalAlpha=1;fEye(c[0],c[1],4,tm,id);fTentI(10,14,30,1,tm,id,2.6);break}
+  case'tower':{const e=IP(0,0,62);fEye(e[0],e[1],6,tm,id)}fTentI(8,12,40,-1,tm,id,3);break;
+  default:{const e=IP(0,0,top+12);fEye(e[0],e[1],5,tm,id)}fTentI(b.r*.6,b.r*.8,b.r*1.4,1,tm,id,3)}}
 function drawBld(b){if(b.id!=null){const p=w2i(b.x,b.y);b._sb={u0:p.u-b.r*1.4,u1:p.u+b.r*1.4,v0:p.v-b.r*3,v1:p.v+b.r*.6,t:FRAME}}const r0=b.r,t=fsT(b),wl=b.type==='house'?(b.wallC||(b.wallC=pick(HOUSE_WALLS))):t.wall;TXW=STYLE?{w:hexN(wl),r:hexN(t.roof),r2:b.roofC?hexN(b.roofC):b.roofF?hexN(b.roofF):null,s:'#8a8378',wk:luma(hexN(wl))>165?'stone':'wall'}:null;g.save();g.translate(b.x,b.y);g.scale(BSC,BSC);g.translate(-b.x,-b.y);b.r=r0/BSC;try{drawBld0(b)}finally{b.r=r0;g.restore();TXW=null}}
 /* ---- isometric building kit. Origin is the building's ground centre; a 3D offset (dx,dy,dz) projects to (x+dx-dy, y+(dx+dy)/2-dz).
    Left faces (+y) are lit, right faces (+x) are darker, shadows fall to the lower right. ---- */
