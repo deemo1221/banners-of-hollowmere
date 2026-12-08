@@ -10,20 +10,21 @@ See [CHANGELOG.md](CHANGELOG.md) for the full history of changes.
 4. [Buildings](#buildings)
 5. [Keep tiers, peasants and guards](#keep-tiers-peasants-and-guards)
 6. [Heroes](#heroes)
-7. [Faiths](#faiths)
-8. [Hero AI](#hero-ai)
-9. [Hero stat ranges](#hero-stat-ranges)
-10. [Hero skills](#hero-skills)
-11. [Subclass skills](#subclass-skills)
-12. [Shops, research and items](#shops-research-and-items)
-13. [Combat](#combat)
-14. [Monsters](#monsters)
-15. [Monster stat ranges](#monster-stat-ranges)
-16. [Monster skills](#monster-skills)
-17. [Spawners and lairs](#spawners-and-lairs)
-18. [The town grows](#the-town-grows)
-19. [Death and the Heroes' Graveyard](#death-and-the-heroes-graveyard)
-20. [Interface](#interface)
+7. [Class guide](#class-guide)
+8. [Faiths](#faiths)
+9. [Hero AI](#hero-ai)
+10. [Hero stat ranges](#hero-stat-ranges)
+11. [Hero skills](#hero-skills)
+12. [Subclass skills](#subclass-skills)
+13. [Shops, research and items](#shops-research-and-items)
+14. [Combat](#combat)
+15. [Monsters](#monsters)
+16. [Monster stat ranges](#monster-stat-ranges)
+17. [Monster skills](#monster-skills)
+18. [Spawners and lairs](#spawners-and-lairs)
+19. [The town grows](#the-town-grows)
+20. [Death and the Heroes' Graveyard](#death-and-the-heroes-graveyard)
+21. [Interface](#interface)
 
 Pictures of every hero, monster, building and lair are in [MODELS.md](MODELS.md).
 ## Controls
@@ -75,8 +76,8 @@ All buildings are placed near your town and then **built by peasants**: a new bu
 | Temple of the Tides | 280 | 600 | 2 | Moon temple. Hires Tidecallers: water mages whose waves splash and who heal a little. |
 | Star Observatory | 340 | 550 | 3 | Star temple. Hires Starseers: long-range star mages who call down comets. |
 | Hall of the Mountain | 260 | 900 | 2 | Earth temple. Hires Stonewardens: slow, armored hammer-wielders who hold the line. |
-| Sacred Grove | 260 | 600 | 2 | Forest temple. Hires Grovekeepers: druids who sling thorns, mend allies and call spirit wolves (dire wolves or treants later) to fight beside them. |
-| Ossuary of the Last Rite | 320 | 650 | 3 | Death temple. Hires Gravebinders: necromancers who raise skeletons from the ground and from monsters that fall nearby. |
+| Sacred Grove | 260 | 600 | 2 | Forest temple. Hires Grovekeepers: shapeshifting druids who heal and sling thorns at range, turn into a bear when foes close in, and keep a few spirit wolves at their side. |
+| Ossuary of the Last Rite | 320 | 650 | 3 | Death temple. Hires Gravebinders: necromancers who raise skeletons from fallen monsters and rot, weaken and slow their foes with afflictions. |
 | Drowned Chapel | 280 | 700 | 2 | Shrine to the Sleeper below. Hires Deepcallers: tentacled brutes who regenerate and grapple. |
 | Spire of the Outer Dark | 320 | 550 | 2 | Shrine to what waits beyond the stars. Hires Voidseers: casters of madness and rifts. |
 | Court of the Pallid King | 340 | 600 | 3 | Tattered court of a masked king. Hires Pallid Masks: fast, cruel duelists. |
@@ -162,18 +163,32 @@ You cannot command heroes. Recruit them from a finished guild hall (select the h
 
 Heroes act entirely on their own. See [Hero AI](#hero-ai) for exactly how they decide what to do.
 
-### Minions
+### Minions, beast forms and afflictions
 
-**Grovekeepers** and **Gravebinders** summon minions that follow them, attack their foe (or the nearest monster within 150 px), and fade after a while or when their summoner dies or goes indoors. Kills by minions count for their summoner. Each can keep 1 + 1 per 6 levels minions at once (+1 for Wildheart and Lichborn, at most 4).
+**Minions.** Grovekeepers and Gravebinders keep minions that **last until their summoner dies**. Minions follow their summoner, attack its foe (or the nearest monster within 150 px), and wait beside its guild while it rests indoors. Kills by minions count for their summoner. Each summoner has a **minion limit**:
 
-| Summoner | How | Minion | Health | Damage | Lasts |
-|---|---|---|---|---|---|
-| Grovekeeper | Calls one every 22 s in combat | Spirit Wolf (base) | 40 + 7/level | 4 + 1.1/level | 45 s |
-| Wildheart | same | Dire Wolf | 70 + 10/level | 6 + 1.6/level | 55 s |
-| Elder Bloom | same | Treant (35% armor, slow) | 140 + 16/level | 5 + 1.2/level | 60 s |
-| Gravebinder | Raises one every 28 s in combat, and has a 35% chance to raise any monster that dies within 170 px | Raised Skeleton (base) | 35 + 6/level | 4 + 1.1/level | 40 s |
-| Lichborn | same | Skeleton Archer (ranged) | 28 + 5/level | 4 + 1.2/level | 40 s |
-| Soulreaver | same | Bone Knight (45% armor) | 80 + 11/level | 5 + 1.3/level | 50 s |
+- **Gravebinder:** 1 + 1 per 4 levels, +2 for Bonecaller, + skills (at most 9).
+- **Grovekeeper:** 1 + 1 per 10 levels, +2 for Packcaller, + skills (at most 7).
+
+| Summoner | How it gets minions | Minion | Health | Damage |
+|---|---|---|---|---|
+| Grovekeeper | Calls one every 20 s while fighting, if under its limit | Spirit Wolf | 40 + 7/level | 4 + 1.1/level |
+| Packcaller | same | Dire Wolf, or a Treant (35% armor, slow) | 70 + 10/level / 140 + 16/level | 6 + 1.6/level / 5 + 1.2/level |
+| Gravebinder | **Only from corpses**: every 2.5 s, if under its limit, it raises the nearest monster corpse within 230 px (corpses last 30 s) | Raised Skeleton | 35 + 6/level | 4 + 1.1/level |
+| Bonecaller | same, but the corpse decides the minion | Skeleton Archer from ranged monsters; Bone Knight (45% armor) from big ones; otherwise a Skeleton | 28 + 5/level / 80 + 11/level | 4 + 1.2/level / 5 + 1.3/level |
+
+**Beast forms (Grovekeeper).** When a monster comes within 80 px (110 for Wildshapers) and the druid is above 25% health, it shifts into **bear form**: melee range, +30% damage, 30% less damage taken, and no healing. It changes back 3 seconds after the fight, or when it drops to 25% health. **Wildshapers** fight as a **panther** while above 60% health (+50% damage, 25% faster attacks and movement) and as a horned **dire bear** when hurt. "Beast form power" skills add to the form's damage.
+
+**Afflictions (Gravebinder).** Every hit a Gravebinder lands rots the target, and its curses spread afflictions over an area. Afflicted monsters show colored motes.
+
+| Affliction | Effect | Gravebinder | Plaguebringer |
+|---|---|---|---|
+| Rot | Damage every second, ignoring armor | 25% of the hit per second for 4 s | 40% per second for 6 s; spreads to monsters within 90 px when the victim dies |
+| Wither | The monster deals less damage | 25% chance on hit, −20% | 50% chance, stronger |
+| Frailty | The monster takes more damage | curses only | 35% chance on hit, +20% |
+| Grave Chill | The monster moves slower | curses only | 35% chance on hit, −25% |
+
+"Affliction strength" skills raise all of these; debuffs are capped at 60%.
 
 ### Subclasses
 
@@ -193,10 +208,10 @@ At **level 10** every hero evolves into one of two subclasses, and gets a new lo
 | Starseer | Starward | WIS | Wrapped in a ward of starlight. |
 | Stonewarden | Mountainheart | CON | Huge health, shrugs off 35% of damage. |
 | Stonewarden | Quakefist | STR | Earth-shaking blows. |
-| Grovekeeper | Wildheart | STR | Fights like a beast of the wood. |
-| Grovekeeper | Elder Bloom | WIS | Heals every hero nearby at once. |
-| Gravebinder | Lichborn | INT | Deadlier death magic. |
-| Gravebinder | Soulreaver | CON | Feeds on souls to stay standing. |
+| Grovekeeper | Packcaller | WIS | Leads a pack: +2 summons, calling dire wolves and treants. |
+| Grovekeeper | Wildshaper | STR | Master of beast forms: a dire bear when hurt, a swift panther when healthy. |
+| Gravebinder | Bonecaller | CHA | Commands a larger army of the dead: +2 minions, raised as archers and bone knights. |
+| Gravebinder | Plaguebringer | INT | Stronger, longer afflictions that spread when a victim dies. |
 | Deepcaller | Leviathan Spawn | CON | Massive, barnacled and hard to kill. |
 | Deepcaller | Abyssal Maw | STR | Tears foes apart. |
 | Voidseer | Outer Herald | INT | Rifts that swallow whole crowds. |
@@ -205,6 +220,119 @@ At **level 10** every hero evolves into one of two subclasses, and gets a new lo
 | Pallid Mask | Tattered Saint | CHA | Draped in ragged holy cloth. |
 | Sun Friar | Dawnkeeper | WIS | Heals every hero nearby at once. |
 | Sun Friar | Battle Friar | STR | Swings a heavy lantern-mace. |
+
+## Class guide
+
+What each class and subclass is like to own. Every hero picks its subclass at level 10, weighted by the two subclasses' key stats, and the game doesn't tell you which one in advance.
+
+### Sellsword
+
+*Sellsword Hall · Open to every faith*
+
+A hired blade in plate and a plumed helm, with a broadsword and a round shield. The Sellsword is the backbone of any early town: sturdy, brave and simple. It walks straight up to monsters and trades blows, holds its ground longer than anyone else of its tier, and rarely runs. It is a melee fighter with no tricks, so it suffers against swarms and ranged foes it can't reach, but it is the most reliable bounty hunter for anything with a body to hit. Its main stat is STR.
+
+- **Blademaster:** Swaps the round shield for a two-handed greatsword and fights with reckless speed. Hits much harder and faster, and its skill pool is all about cleaving crowds and finishing blows (Bladestorm, Thousand Cuts, Deathblow). Best for clearing packs and killing big targets fast.
+- **Bulwark:** Carries a tower shield and a closed great-helm. Takes much less damage and pulls monsters onto itself (Challenge, Shield Wall, Rally the Line), protecting the heroes around it. Best as the front line that keeps casters alive.
+
+### Hexwright
+
+*Hexwright Spire · Open to every faith (needs Keep tier 2)*
+
+A robed spellcaster in a crooked wide-brimmed hat, with an orb staff and runes orbiting its body. It stays at range and lobs slow hex bolts that splash on impact. Its damage is magical, so it cuts through armored foes, but it is fragile and cowardly: it flees early and dies fast if anything reaches it. It is also the greediest hero and spends a lot in shops. Its main stat is INT.
+
+- **Stormcaller:** Calls a storm cloud overhead and channels lightning. Deals more damage over a wider splash, and its skill pool is chain lightning, thunderclaps and storms that hit whole groups.
+- **Runeward:** Wraps itself in protective runes. Becomes much tougher and braver, and its skill pool shields and buffs allies (Rune of Warding, Grand Ward) and locks enemies down with rune prisons.
+
+### Pathfinder
+
+*Pathfinder Lodge · Open to every faith*
+
+A lean archer in a green hooded cloak, with a longbow and a quiver. It is fast, shoots from long range and is the best scout in the game: when idle it explores the fog, finds lairs and reveals the map. It is fragile up close but kites well. Its main stat is DEX.
+
+- **Deadeye:** A sniper with a red headband and a huge bow. Gets more range and much bigger hits, and its skill pool is headshots, explosive arrows and the Killshot finisher. Best at killing single dangerous targets from safety.
+- **Thornwarden:** A woodland ranger crowned with leaves and wrapped in vines. Tougher, braver and fires a second arrow at a nearby foe. Its skill pool mixes thorn volleys, snares and protective thickets.
+
+### Sun Friar
+
+*Temple of the Sun · The Star Gods (Keep tier 2)*
+
+A tonsured friar in a cream habit with a sun disc behind its head and a sun lantern on a pole. It is the Star Gods' healer: every 2.2 seconds it heals the most injured hero within 140 px, and it fights in melee with its lantern when it has to. It has good magic resist and stays near the other heroes. Its main stat is WIS.
+
+- **Dawnkeeper:** Crowned with a halo and radiating light. Heals every hurt hero nearby at once, and its skill pool is big group heals (Sunrise, Eternal Day) and Resurrection, which saves an ally about to fall.
+- **Battle Friar:** Puts on a helm and pauldrons and takes up a flanged mace. Hits much harder and is far tougher. Its skill pool is holy smites, solar flares and zeal buffs for the heroes around it.
+
+### Tidecaller
+
+*Temple of the Tides · The Star Gods (Keep tier 2)*
+
+A hooded water mage of the Moon, with a trident, dripping robes and a crescent emblem. It throws bolts of water that splash on impact and quietly heals nearby heroes as it fights. It is a flexible mid-range support caster: some damage, some healing, and crowd control (Undertow, Whirlpool). Its main stat is WIS.
+
+- **Stormtide:** Wears a crown of seafoam and leans into destruction. Its waves hit harder and splash wider, and its skill pool is tsunamis, hailstorms and the Drowning Deep.
+- **Moonwell:** Crowned with a silver halo. Heals every hero nearby at once, and its skill pool is moonlight heals, lunar wards and Eclipse Rite, which saves a falling ally.
+
+### Starseer
+
+*Star Observatory · The Star Gods (Keep tier 3)*
+
+A star-robed astrologer in a tall pointed hat, with a staff of starlight and tiny stars circling it. It has the longest range of any hero and calls down comets and falling stars on distant groups. It is very fragile and timid, so it needs a front line. Its main stat is INT.
+
+- **Astromancer:** Watched over by a floating star-eye. Gets even more range and damage, and its skill pool is meteors, gravity wells and the Big Bang, the biggest area attack in the game.
+- **Starward:** Grows wings of starlight. Becomes much tougher and braver, and its skill pool shields and protects allies (Starlight Ward, Polaris, Celestial Aegis).
+
+### Stonewarden
+
+*Hall of the Mountain · The Earth Gods (Keep tier 2)*
+
+A slow, heavily armored warden in a crested helm, swinging a great stone hammer. It has the most health and armor of any base class and is very brave. It hits hard but slowly and is easy to outrun. It is the Earth Gods' tank. Its main stat is STR.
+
+- **Mountainheart:** Grows stone horns and becomes nearly unbreakable: huge health and 35% less damage taken. Its skill pool is stoneskin, taunts and walls that protect the whole party.
+- **Quakefist:** Wreathed in an aura of dust. Attacks faster and much harder, and its skill pool is earth-shaking blows: shockwaves, landslides and Cataclysm.
+
+### Grovekeeper
+
+*Sacred Grove · The Earth Gods (Keep tier 2)*
+
+An antlered druid with a living staff, trailing falling leaves. It is a shapeshifter. At range it throws thorny leaves and heals nearby heroes. When a monster comes within reach it turns into a bear (tougher, takes 30% less damage, fights in melee) and changes back a few seconds after the fight. In combat it also calls Spirit Wolves to its side, up to a small limit; they stay until the druid falls. Its main stat is WIS.
+
+- **Packcaller:** Crowned with green leaves, the leader of a pack. It can keep 2 extra beasts and calls Dire Wolves and Treants instead of Spirit Wolves. Its skill pool buffs and heals the pack (Pack Howl, Hunt Together, Lord of Beasts). Best if you want an army of animals.
+- **Wildshaper:** Grows horns and lives in beast form. It shifts sooner and fights as a swift panther (faster attacks and movement, +50% damage) while healthy, and as a horned dire bear when hurt. Its skill pool strengthens its forms and adds savage melee attacks (Rend, Pounce, Rampage). Best as a self-healing melee brawler.
+
+### Gravebinder
+
+*Ossuary of the Last Rite · The Earth Gods (Keep tier 3)*
+
+A skull-masked necromancer with a scythe, circled by souls. It raises skeletons only from corpses: when a monster dies within about 230 px it can turn the body into a minion, up to a limit that grows with level. Its minions serve until it falls. Every hit it lands also afflicts the target with rot (damage over time), and sometimes with wither (weaker attacks). Its curses spread rot, wither, frailty and grave chill over whole groups. Its main stat is INT.
+
+- **Bonecaller:** Wears a bone crown and commands the largest army of the dead: +2 minions, and it raises Skeleton Archers from ranged monsters and Bone Knights from big ones. Its skill pool buffs and grows the army (Command the Dead, Army of the Dead).
+- **Plaguebringer:** Surrounded by a green plague aura. Its afflictions are about 30% stronger and last longer. Its hits can also cause frailty and grave chill, and rot jumps to nearby monsters when a victim dies. Its skill pool is all curses (Blight, Pestilence, Black Death).
+
+### Deepcaller
+
+*Drowned Chapel · The Forgotten Ones (Keep tier 2)*
+
+A barnacled, grey-skinned brute with a tentacled face and glowing eyes, raking with claws. It serves the Sleeper below. It is a tough, fearless melee fighter that regenerates and grapples crowds (Grasp of the Deep, Maelstrom). Its main stat is STR.
+
+- **Leviathan Spawn:** Grows great horns and becomes a sea monster: huge health and 30% less damage taken. Its skill pool is coils, regrowth and Kraken Form.
+- **Abyssal Maw:** Grows a third eye and a hunger. Attacks faster and much harder, and its skill pool is rending bites, feeding frenzies and Swallow Whole.
+
+### Voidseer
+
+*Spire of the Outer Dark · The Forgotten Ones (Keep tier 2)*
+
+A shadow-robed seer whose hood hides many violet eyes, holding a floating orb of the void. It hurls rifts that splash widely and drives monsters mad (Madness stuns). It is fragile and cowardly but deals some of the highest area damage in the game. Its main stat is INT.
+
+- **Outer Herald:** A great eye opens above it. Its rifts hit harder and swallow bigger crowds, and its skill pool is star rifts, void tendrils and The Stars Are Right.
+- **Mindwarden:** Crowned with a violet halo. Becomes much tougher and braver, and its skill pool shields allies' minds (Mind Shield, Thoughtwall) and calms the wounded.
+
+### Pallid Mask
+
+*Court of the Pallid King · The Forgotten Ones (Keep tier 3)*
+
+A swift duelist in tattered yellow robes and a pale expressionless mask, with a slender blade. It serves the Pallid King. It is the fastest melee hero, with quick attacks, dodges and cruel critical hits, but it is the greediest of all. Its main stat is DEX.
+
+- **Masked Duelist:** Wears a golden crown. Attacks faster and harder, and its skill pool is lunges, feints, perfect form and Coup de Grace.
+- **Tattered Saint:** Grows wings of pale cloth. Becomes tougher and braver, and its skill pool heals and shelters allies (Rag Blessing, Pallid Sanctuary, Last Rites).
+
 
 ## Faiths
 
@@ -237,7 +365,7 @@ Class nerve: "+', '.join(f"{h['n']} {h['brave']}" for h in sorted(HC.values(),ke
 1. **Resting.** A hero inside its guild hall heals 12% of max health per second and only comes out at full health.
 2. **Fleeing in fear.** A frightened hero runs away from the threat (drifting toward the Keep) for 4–7 seconds, or until it is 300 px away.
 3. **Retreating to heal.** If health drops below **45% − 25% × nerve** (about 22% for a fearless Sellsword, about 39% for a skittish Hexwright), the hero drops everything and walks home. It goes inside the guild hall (or the Keep if its hall is gone or unfinished) and pays a 5 gold fee into the hall's coffer.
-4. **Healing.** Healer classes (Sun Friar, Tidecaller, Grovekeeper) heal the most injured hero within 140 px (below 92% health) every 2.2 seconds. Dawnkeepers, Moonwells and Elder Blooms heal everyone nearby at once.
+4. **Healing.** Healer classes (Sun Friar, Tidecaller, Grovekeeper) heal the most injured hero within 140 px (below 92% health) every 2.2 seconds. Dawnkeepers and Moonwells heal everyone nearby at once. Grovekeepers don't heal while in beast form.
 5. **Second thoughts mid-fight.** While fighting a monster, there is a 12% chance on each think to re-check whether to flee (see the flee test below).
 6. **Threats nearby.** The hero targets the closest visible monster within its alert radius. If there is none, it looks for monsters raiding the town (near any building) within 420 + 300 × nerve px. Before engaging a **new** foe it runs the flee test.
 7. **Its current bounty.** A hero that has accepted a bounty walks to the target (or the scouting spot) and attacks once it is within alert radius + 60 px.
@@ -310,33 +438,33 @@ Sampled from 3000 freshly hired level 1 heroes of each class using the game's ow
 
 | Class | STR | DEX | CON | INT | WIS | CHA |
 |---|---|---|---|---|---|---|
-| Sellsword | 8–18 (13–17) | 5–18 (11–15) | 7–18 (12–16) | 3–15 (6–11) | 4–17 (9–14) | 3–16 (8–13) |
-| Hexwright | 3–15 (6–11) | 7–18 (12–16) | 4–18 (11–15) | 9–18 (13–17) | 5–17 (9–14) | 4–16 (8–13) |
-| Pathfinder | 4–18 (10–14) | 8–18 (13–17) | 4–18 (11–15) | 3–15 (8–13) | 6–18 (12–16) | 3–14 (6–11) |
-| Tidecaller | 3–15 (6–11) | 4–17 (9–14) | 5–18 (11–15) | 8–18 (12–16) | 8–18 (13–17) | 3–16 (8–13) |
-| Starseer | 3–15 (6–11) | 4–18 (11–15) | 3–17 (8–13) | 7–18 (13–17) | 7–18 (12–16) | 3–17 (9–14) |
-| Stonewarden | 9–18 (13–17) | 4–17 (9–14) | 6–18 (12–16) | 3–15 (6–11) | 6–18 (11–15) | 3–15 (8–13) |
-| Grovekeeper | 3–15 (6–11) | 5–18 (11–15) | 7–18 (12–16) | 5–17 (9–14) | 9–18 (14–17) | 4–15 (8–13) |
-| Gravebinder | 3–15 (6–11) | 3–18 (9–14) | 5–18 (12–16) | 8–18 (14–17) | 4–18 (11–15) | 3–16 (8–13) |
-| Deepcaller | 7–18 (14–17) | 3–16 (8–13) | 6–18 (12–16) | 5–17 (10–14) | 4–18 (11–15) | 3–14 (6–11) |
-| Voidseer | 3–15 (6–11) | 4–17 (10–14) | 3–16 (8–13) | 4–18 (14–17) | 8–18 (12–16) | 6–18 (11–15) |
-| Pallid Mask | 4–18 (11–15) | 7–18 (13–17) | 3–17 (9–14) | 3–16 (8–13) | 3–16 (6–11) | 6–18 (12–16) |
-| Sun Friar | 5–18 (11–15) | 3–15 (6–11) | 7–18 (12–16) | 3–16 (8–13) | 8–18 (13–17) | 4–17 (9–14) |
+| Sellsword | 9–18 (13–17) | 6–18 (11–15) | 7–18 (12–16) | 3–15 (6–11) | 3–17 (9–14) | 3–16 (8–13) |
+| Hexwright | 3–16 (6–11) | 5–18 (12–16) | 6–18 (11–15) | 9–18 (13–17) | 4–17 (10–14) | 3–17 (8–13) |
+| Pathfinder | 4–17 (9–14) | 7–18 (13–17) | 5–18 (11–15) | 3–16 (8–13) | 6–18 (12–16) | 3–15 (6–11) |
+| Tidecaller | 3–15 (6–11) | 4–17 (9–14) | 3–18 (11–15) | 6–18 (12–16) | 8–18 (13–17) | 3–16 (8–13) |
+| Starseer | 3–15 (6–11) | 5–18 (11–15) | 3–16 (8–13) | 6–18 (14–17) | 6–18 (12–16) | 3–16 (9–14) |
+| Stonewarden | 6–18 (13–17) | 3–17 (10–14) | 6–18 (12–16) | 3–14 (6–11) | 6–18 (11–15) | 3–16 (8–13) |
+| Grovekeeper | 3–15 (6–11) | 4–18 (11–15) | 8–18 (12–16) | 3–17 (9–14) | 9–18 (14–17) | 3–16 (8–13) |
+| Gravebinder | 3–15 (6–11) | 4–16 (9–14) | 5–18 (12–16) | 7–18 (13–17) | 5–18 (11–15) | 3–16 (8–13) |
+| Deepcaller | 9–18 (13–17) | 3–16 (8–13) | 7–18 (12–16) | 4–17 (9–14) | 6–18 (11–15) | 3–15 (6–12) |
+| Voidseer | 3–15 (6–11) | 5–17 (9–14) | 4–16 (8–13) | 5–18 (13–17) | 6–18 (12–16) | 5–18 (11–15) |
+| Pallid Mask | 4–18 (11–15) | 9–18 (13–17) | 4–17 (9–14) | 3–16 (8–13) | 3–15 (6–12) | 7–18 (12–16) |
+| Sun Friar | 3–18 (11–15) | 3–15 (6–11) | 7–18 (12–16) | 3–16 (8–13) | 8–18 (13–17) | 4–17 (9–14) |
 
 | Class | Health | Damage per hit | Attacks per second | Range | Move speed | Nerve |
 |---|---|---|---|---|---|---|
-| Sellsword | 132 – 218 (typical 162–198) | 12 – 19.3 (typical 14.4–17.9) | 1.03 – 1.26 (typical 1.13–1.2) | 6 | 59 – 67 (typical 63–65) | 0.83 – 1.09 (typical 0.92–1.01) |
-| Hexwright | 55 – 95 (typical 75–86) | 19 – 32.2 (typical 25–30.8) | 0.64 – 0.76 (typical 0.69–0.73) | 150 | 52 – 58 (typical 55–57) | 0.17 – 0.43 (typical 0.25–0.35) |
-| Pathfinder | 72 – 125 (typical 99–114) | 9 – 15.1 (typical 12–14) | 1.14 – 1.34 (typical 1.23–1.31) | 170 – 190 (typical 170–190) | 78 – 99 (typical 83–98) | 0.38 – 0.63 (typical 0.46–0.55) |
-| Tidecaller | 76 – 125 (typical 99–114) | 11.7 – 18.2 (typical 14.9–17.6) | 0.71 – 0.94 (typical 0.77–0.89) | 140 | 56 – 64 (typical 59–62) | 0.36 – 0.58 (typical 0.44–0.53) |
-| Starseer | 50 – 90 (typical 64–78) | 15.3 – 29 (typical 21.6–26.9) | 0.57 – 0.71 (typical 0.63–0.68) | 190 – 220 (typical 190–220) | 53 – 60 (typical 57–59) | 0.21 – 0.46 (typical 0.3–0.4) |
-| Stonewarden | 160 – 288 (typical 205–262) | 10.4 – 17.7 (typical 13.2–16.4) | 0.76 – 0.93 (typical 0.82–0.89) | 7 | 47 – 54 (typical 50–52) | 0.96 – 1.3 (typical 1.04–1.29) |
-| Grovekeeper | 88 – 132 (typical 108–124) | 10.4 – 17.2 (typical 13.2–16) | 0.78 – 0.95 (typical 0.85–0.9) | 130 | 61 – 69 (typical 65–67) | 0.47 – 0.69 (typical 0.55–0.64) |
-| Gravebinder | 64 – 106 (typical 86–99) | 14.4 – 25.1 (typical 19.2–23.3) | 0.65 – 0.81 (typical 0.7–0.76) | 140 | 52 – 60 (typical 55–58) | 0.3 – 0.55 (typical 0.38–0.47) |
-| Deepcaller | 150 – 236 (typical 184–214) | 11 – 20.9 (typical 15.6–19.4) | 0.82 – 1 (typical 0.88–0.95) | 8 | 51 – 58 (typical 54–57) | 1.04 – 1.3 (typical 1.13–1.3) |
-| Voidseer | 54 – 93 (typical 69–84) | 13.3 – 29.8 (typical 22.8–27.7) | 0.61 – 0.74 (typical 0.67–0.71) | 160 | 51 – 58 (typical 54–56) | 0.14 – 0.38 (typical 0.21–0.31) |
-| Pallid Mask | 76 – 134 (typical 101–122) | 11.9 – 19.6 (typical 16.1–18.9) | 1.28 – 1.52 (typical 1.4–1.49) | 6 | 71 – 87 (typical 75–85) | 0.5 – 0.78 (typical 0.59–0.69) |
-| Sun Friar | 101 – 152 (typical 124–143) | 6.3 – 11.3 (typical 8.4–10.5) | 0.9 – 1.08 (typical 0.94–1.02) | 6 | 54 – 61 (typical 56–59) | 0.51 – 0.76 (typical 0.61–0.7) |
+| Sellsword | 132 – 218 (typical 162–198) | 11.4 – 19.3 (typical 14.4–17.9) | 1.05 – 1.26 (typical 1.13–1.2) | 6 | 60 – 67 (typical 63–65) | 0.84 – 1.07 (typical 0.92–1.02) |
+| Hexwright | 60 – 95 (typical 75–86) | 20 – 32.2 (typical 25–30.8) | 0.62 – 0.76 (typical 0.69–0.73) | 150 | 51 – 58 (typical 55–57) | 0.17 – 0.41 (typical 0.25–0.35) |
+| Pathfinder | 76 – 125 (typical 99–114) | 8.5 – 15.1 (typical 12–14) | 1.13 – 1.34 (typical 1.23–1.31) | 170 – 190 (typical 170–190) | 78 – 99 (typical 83–98) | 0.39 – 0.64 (typical 0.46–0.56) |
+| Tidecaller | 68 – 125 (typical 99–114) | 11.7 – 18.2 (typical 14.9–17.6) | 0.71 – 0.95 (typical 0.77–0.89) | 140 | 56 – 64 (typical 59–62) | 0.32 – 0.58 (typical 0.44–0.53) |
+| Starseer | 50 – 87 (typical 64–78) | 14.4 – 29 (typical 21.6–26.9) | 0.58 – 0.71 (typical 0.63–0.68) | 190 – 220 (typical 190–220) | 53 – 60 (typical 57–59) | 0.21 – 0.48 (typical 0.3–0.4) |
+| Stonewarden | 160 – 288 (typical 205–262) | 8.8 – 17.7 (typical 13.2–16.4) | 0.75 – 0.93 (typical 0.83–0.89) | 7 | 47 – 54 (typical 50–52) | 0.93 – 1.3 (typical 1.04–1.3) |
+| Grovekeeper | 92 – 132 (typical 108–124) | 10.4 – 15.4 (typical 13.2–14.9) | 0.76 – 0.95 (typical 0.85–0.9) | 130 | 60 – 69 (typical 65–67) | 0.46 – 0.71 (typical 0.55–0.64) |
+| Gravebinder | 64 – 106 (typical 86–99) | 13.6 – 22.4 (typical 18.4–21.6) | 0.66 – 0.78 (typical 0.7–0.76) | 140 | 53 – 59 (typical 55–58) | 0.3 – 0.54 (typical 0.38–0.47) |
+| Deepcaller | 156 – 236 (typical 184–218) | 12.3 – 20.9 (typical 15.6–19.4) | 0.82 – 1 (typical 0.88–0.95) | 8 | 51 – 58 (typical 54–57) | 1.01 – 1.3 (typical 1.13–1.3) |
+| Voidseer | 57 – 93 (typical 69–84) | 14.3 – 29.8 (typical 22.8–27.7) | 0.62 – 0.74 (typical 0.66–0.71) | 160 | 51 – 58 (typical 53–56) | 0.13 – 0.38 (typical 0.21–0.31) |
+| Pallid Mask | 80 – 134 (typical 101–122) | 13.3 – 19.6 (typical 16.1–18.9) | 1.31 – 1.52 (typical 1.4–1.49) | 6 | 71 – 87 (typical 75–85) | 0.49 – 0.78 (typical 0.6–0.69) |
+| Sun Friar | 101 – 152 (typical 124–143) | 6.6 – 11.3 (typical 8.4–10.5) | 0.9 – 1.08 (typical 0.94–1.02) | 6 | 54 – 61 (typical 56–59) | 0.53 – 0.77 (typical 0.61–0.7) |
 
 ## Hero skills
 
@@ -416,21 +544,21 @@ Heroes learn a skill at levels **1, 5, 10, 15 and 20**. Each time, one of three 
 
 | Level | Option A | Option B | Option C |
 |---|---|---|---|
-| 1 | **Barkskin**: Passive: +10% armor | **Nature's Bounty**: Passive: +20% healing | **Thorn Spirit**: Passive: +12% damage |
-| 5 | **Entangle**: Hits for 80% damage, stunning for 2s (every 9s) | **Rejuvenate**: Heals hurt allies nearby for 30 (every 12s) | **Swarm of Bees**: Fires 3 shots at different foes for 80% each (every 8s) |
-| 10 | **Thornburst**: Blasts the target area for 140% damage (every 12s) | **Wild Growth**: Allies nearby get +20% damage and 15% less damage taken for 8s (every 20s) | **Bear Form**: Below 50% health, takes 40% less damage for 6s (every 25s) |
+| 1 | **Barkskin**: Passive: +10% armor | **Nature's Bounty**: Passive: +20% healing | **Feral Instinct**: Passive: +15% beast form power |
+| 5 | **Entangle**: Hits for 80% damage, stunning for 2s (every 9s) | **Rejuvenate**: Heals hurt allies nearby for 30 (every 12s) | **Call of the Wild**: Passive: +1 minion limit |
+| 10 | **Thornburst**: Blasts the target area for 140% damage (every 12s) | **Wild Growth**: Allies nearby get +20% damage and 15% less damage taken for 8s (every 20s) | **Maul**: Hits for 220% damage (every 8s) |
 | 15 | **Briar Wall**: Blasts the target area for 40% damage, stunning for 2.5s (every 16s) | **Tranquility**: Heals hurt allies nearby for 90 (every 28s) | **Heart of the Oak**: Passive: +25% health, +1% health regen per second |
-| 20 | **Wrath of the Wild**: Fires 8 shots at different foes for 140% each (every 18s) | **World Tree**: Fully heals an ally about to fall (every 40s) | **Verdant Avatar**: Passive: +35% damage, +30% healing |
+| 20 | **Wrath of the Wild**: Fires 8 shots at different foes for 140% each (every 18s) | **World Tree**: Fully heals an ally about to fall (every 40s) | **Primal Avatar**: Passive: +40% beast form power, +20% health |
 
 ### Gravebinder
 
 | Level | Option A | Option B | Option C |
 |---|---|---|---|
-| 1 | **Grave Pact**: Passive: +8% life steal | **Cold Hands**: Passive: +12% damage | **Deathward**: Passive: +12% magic resist |
-| 5 | **Soul Bolt**: Hits for 210% damage (every 6s) | **Bone Shield**: Below 45% health, takes 40% less damage for 5s (every 25s) | **Wither**: Blasts the target area for 80% damage, stunning for 1s (every 12s) |
-| 10 | **Corpse Explosion**: Blasts the target area for 170% damage (every 14s) | **Drain Life**: Passive: +15% life steal | **Spirit Volley**: Fires 4 shots at different foes for 100% each (every 10s) |
-| 15 | **Death Coil**: Hits for 320% damage (every 12s) | **Unholy Pact**: Allies nearby get +30% damage for 8s (every 22s) | **Chill of the Grave**: Strikes everything around it for 40% damage, stunning for 2s (every 16s) |
-| 20 | **Reaper's Harvest**: Strikes everything around it for 260% damage (every 24s) | **Lich Form**: Passive: +30% damage, +20% magic resist | **Deathless**: Below 30% health, heals 60% of max health (every 35s) |
+| 1 | **Grave Pact**: Passive: +8% life steal | **Lingering Rot**: Passive: +20% affliction strength | **Bone Collector**: Passive: +1 minion limit |
+| 5 | **Soul Bolt**: Hits for 210% damage (every 6s) | **Curse of Rot**: Curses foes in an area with rot (120% damage per second) for 5s (every 10s) | **Bone Shield**: Below 45% health, takes 40% less damage for 5s (every 25s) |
+| 10 | **Corpse Explosion**: Blasts the target area for 170% damage (every 14s) | **Withering Curse**: Curses foes in an area with wither (−30% damage) for 6s (every 12s) | **Drain Life**: Passive: +15% life steal |
+| 15 | **Plague Cloud**: Curses foes in an area with rot (80% damage per second), grave chill (−30% speed) for 6s (every 16s) | **Unholy Pact**: Allies nearby get +30% damage for 8s (every 22s) | **Dark Legion**: Passive: +1 minion limit, +10% affliction strength |
+| 20 | **Reaper's Harvest**: Strikes everything around it for 260% damage (every 24s) | **Lich Form**: Passive: +30% damage, +20% magic resist | **Doom**: Curses foes in an area with rot (150% damage per second), wither (−30% damage), frailty (+30% damage taken) for 8s (every 24s) |
 
 ### Deepcaller
 
@@ -562,37 +690,37 @@ From level 10 on, a hero's skill picks come from its subclass's own pool: one of
 | 15 | **Shockwave**: Strikes everything around it for 180% damage, stunning for 1s (every 14s) | **Momentum**: Passive: +15% attack speed | **Boulder Smash**: Hits for 340% damage (every 12s) |
 | 20 | **Cataclysm**: Strikes everything around it for 300% damage, stunning for 2s (every 26s) | **Earthbreaker**: Passive: +45% damage | **Meteor Fist**: Hits for 650% damage, stunning for 2s (every 18s) |
 
-### Wildheart (Grovekeeper)
+### Packcaller (Grovekeeper)
 
 | Level | Option A | Option B | Option C |
 |---|---|---|---|
-| 10 | **Maul**: Hits for 220% damage (every 6s) | **Feral Hide**: Passive: +12% armor, +10% health | **Roar of the Wild**: Pulls nearby monsters onto itself (every 12s) |
-| 15 | **Rending Claws**: Strikes everything around it for 160% damage (every 12s) | **Pack Leader**: Allies nearby get +25% damage for 8s (every 22s) | **Bloodscent**: Passive: +12% life steal |
-| 20 | **Primal Fury**: Strikes everything around it for 260% damage (every 22s) | **Great Bear**: Passive: +35% health, +20% damage | **Pounce**: Hits for 500% damage, stunning for 1.5s (every 14s) |
+| 10 | **Pack Howl**: Allies nearby get +30% damage for 8s (every 18s) | **Alpha Bond**: Passive: +1 minion limit | **Mending Pack**: Heals hurt allies nearby for 40 (every 14s) |
+| 15 | **Thicket Guardians**: Passive: +1 minion limit, +10% health | **Hunt Together**: Allies nearby get +35% damage and 15% less damage taken for 8s (every 22s) | **Spirit Swarm**: Fires 5 shots at different foes for 100% each (every 10s) |
+| 20 | **Lord of Beasts**: Passive: +2 minion limit | **Stampede**: Blasts the target area for 240% damage, stunning for 1s (every 20s) | **Eternal Grove**: Heals hurt allies nearby for 120 (every 30s) |
 
-### Elder Bloom (Grovekeeper)
-
-| Level | Option A | Option B | Option C |
-|---|---|---|---|
-| 10 | **Blossom**: Heals hurt allies nearby for 40 (every 10s) | **Pollen Ward**: Passive: +25% healing | **Lifebloom**: Allies nearby get 20% less damage taken for 6s (every 20s) |
-| 15 | **Spring Rain**: Heals hurt allies nearby for 80 (every 20s) | **Sap Blood**: Passive: +2% health regen per second, +10% magic resist | **Sleeping Spores**: Blasts the target area for 30% damage, stunning for 3s (every 14s) |
-| 20 | **Rebirth**: Fully heals an ally about to fall (every 35s) | **Eternal Spring**: Passive: +50% healing | **Garden of Life**: Heals hurt allies nearby for 160 (every 35s) |
-
-### Lichborn (Gravebinder)
+### Wildshaper (Grovekeeper)
 
 | Level | Option A | Option B | Option C |
 |---|---|---|---|
-| 10 | **Frost Nova**: Strikes everything around it for 120% damage, stunning for 1.5s (every 12s) | **Phylactery**: Passive: +15% health, +15% magic resist | **Soul Spear**: Hits for 260% damage (every 8s) |
-| 15 | **Plague Field**: Blasts the target area for 180% damage (every 16s) | **Necromastery**: Passive: +25% damage | **Bone Storm**: Fires 6 shots at different foes for 120% each (every 12s) |
-| 20 | **Death Knell**: Blasts the target area for 360% damage (every 28s) | **Archlich**: Passive: +40% damage, +20% magic resist | **Soul Shatter**: Hits for 600% damage (every 16s) |
+| 10 | **Ursine Might**: Passive: +30% beast form power, +10% armor | **Rend**: Hits for 240% damage (every 6s) | **Thick Hide**: Below 50% health, takes 50% less damage for 5s (every 22s) |
+| 15 | **Savage Roar**: Pulls nearby monsters onto itself (every 12s) | **Feral Frenzy**: Passive: +15% attack speed, +20% beast form power | **Pounce**: Hits for 350% damage, stunning for 1s (every 12s) |
+| 20 | **Avatar of the Wild**: Passive: +60% beast form power, +25% health | **Rampage**: Strikes everything around it for 280% damage (every 20s) | **Primal Regeneration**: Below 35% health, heals 60% of max health (every 28s) |
 
-### Soulreaver (Gravebinder)
+### Bonecaller (Gravebinder)
 
 | Level | Option A | Option B | Option C |
 |---|---|---|---|
-| 10 | **Reap**: Hits for 220% damage (every 7s) | **Soul Hunger**: Passive: +15% life steal | **Dark Mend**: Below 45% health, heals 35% of max health (every 22s) |
-| 15 | **Soul Harvest**: Strikes everything around it for 150% damage (every 14s) | **Wraith Armor**: Passive: +12% armor, +12% magic resist | **Spirit Shield**: Below 45% health, takes 50% less damage for 5s (every 25s) |
-| 20 | **Devour Soul**: Hits for 550% damage (every 16s) | **Undying**: Below 30% health, heals 70% of max health (every 30s) | **Reaper Form**: Passive: +25% life steal, +20% health |
+| 10 | **Bone Wall**: Below 50% health, takes 50% less damage for 5s (every 22s) | **Grave Call**: Passive: +1 minion limit | **Marrow Feast**: Below 40% health, heals 40% of max health (every 24s) |
+| 15 | **Command the Dead**: Allies nearby get +30% damage and 20% less damage taken for 8s (every 20s) | **Ossuary Lord**: Passive: +1 minion limit, +15% health | **Bone Spear**: Fires 4 shots at different foes for 120% each (every 10s) |
+| 20 | **Army of the Dead**: Passive: +2 minion limit | **Death Knight Vow**: Passive: +30% damage, +15% health | **Requiem**: Blasts the target area for 240% damage (every 22s) |
+
+### Plaguebringer (Gravebinder)
+
+| Level | Option A | Option B | Option C |
+|---|---|---|---|
+| 10 | **Blight**: Curses foes in an area with rot (140% damage per second) for 6s (every 10s) | **Festering Wounds**: Passive: +30% affliction strength | **Enfeeble**: Curses foes in an area with wither (−35% damage), frailty (+25% damage taken) for 6s (every 12s) |
+| 15 | **Pestilence**: Curses foes in an area with rot (100% damage per second), grave chill (−35% speed) for 8s (every 14s) | **Virulence**: Passive: +40% affliction strength, +10% critical hit chance | **Contagion**: Passive: +20% affliction strength, +10% life steal |
+| 20 | **Black Death**: Curses foes in an area with rot (200% damage per second), wither (−30% damage), frailty (+30% damage taken) for 10s (every 24s) | **Plague Lord**: Passive: +60% affliction strength, +20% damage | **Rotting Nova**: Strikes everything around it for 220% damage (every 18s) |
 
 ### Leviathan Spawn (Deepcaller)
 
@@ -755,10 +883,10 @@ Sampled from 1500 freshly spawned level 1 monsters of each kind at the start of 
 | Gnarling Sharpeye | 60 – 69 (typical 60–69) | 11 | 0.91 – 1.01 (typical 0.91–1.01) | 150 | 60 | 10 – 22 (typical 11–21) |
 | Gnarling Elder Hexer | 80 – 92 (typical 80–92) | 8 | 0.71 – 0.79 (typical 0.71–0.79) | 100 | 52 | 12 – 28 (typical 14–26) |
 | Gnarling Warchief | 260 – 299 (typical 260–299) | 15 | 0.91 – 1.01 (typical 0.91–1.01) | 8 | 56 | 36 – 84 (typical 41–79) |
-| Bog Hulk | 190 | 17 – 19.5 (typical 17–19.5) | 0.71 | 8 | 34 | 18 – 42 (typical 21–39) |
-| Mire Titan | 480 | 32 – 36.8 (typical 32–36.8) | 0.63 | 10 | 30 | 54 – 126 (typical 61–119) |
+| Bog Hulk | 190 | 17 – 19.5 (typical 17–19.5) | 0.71 | 8 | 34 | 18 – 42 (typical 20–40) |
+| Mire Titan | 480 | 32 – 36.8 (typical 32–36.8) | 0.63 | 10 | 30 | 54 – 126 (typical 62–120) |
 | Ash Wraith | 85 | 8 – 9 (typical 8–9) | 0.77 | 90 | 66 | 13 – 31 (typical 15–29) |
-| Ash Revenant | 190 | 15 – 16.8 (typical 15–16.8) | 0.91 | 120 | 72 | 30 – 70 (typical 34–65) |
+| Ash Revenant | 190 | 15 – 16.8 (typical 15–16.8) | 0.91 | 120 | 72 | 30 – 70 (typical 34–66) |
 | Sewer Rat | 20 | 4 – 4.6 (typical 4–4.6) | 1.43 | 4 | 74 – 89 (typical 74–89) | 2 – 4 (typical 2–4) |
 | Plague Rat | 55 | 8 – 9.2 (typical 8–9.2) | 1.25 | 5 | 70 – 84 (typical 70–84) | 4 – 8 (typical 4–8) |
 | Rat King | 200 | 15 – 17.3 (typical 15–17.3) | 1.11 | 7 | 60 – 72 (typical 60–72) | 24 – 56 (typical 27–53) |
@@ -767,7 +895,7 @@ Sampled from 1500 freshly spawned level 1 monsters of each kind at the start of 
 | Bone Archer | 50 | 8 – 9 (typical 8–9) | 0.71 | 130 | 46 | 7 – 17 (typical 8–16) |
 | Grave Ghoul | 70 | 8 – 9 (typical 8–9) | 1.25 | 5 | 64 | 7 – 17 (typical 8–16) |
 | Bonewalker | 75 | 9 – 10.1 (typical 9–10.1) | 0.91 | 6 | 46 | 7 – 17 (typical 8–16) |
-| Grave Knight | 220 | 20 – 22.4 (typical 20–22.4) | 0.83 | 8 | 44 | 24 – 56 (typical 27–53) |
+| Grave Knight | 220 | 20 – 22.4 (typical 20–22.4) | 0.83 | 8 | 44 | 24 – 56 (typical 27–52) |
 
 ## Monster skills
 

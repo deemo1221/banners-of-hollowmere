@@ -31,7 +31,7 @@ Each monster is shown idle and mid-attack. Large monsters are drawn at a smaller
 
 ## Minions
 
-Summoned by Grovekeepers (wolves and treants) and Gravebinders (the risen dead).
+Summoned by Grovekeepers (wolves and treants) and Gravebinders (the risen dead), plus the Grovekeeper's beast forms.
 
 ![Minions](models/minions.png)
 

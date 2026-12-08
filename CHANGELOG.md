@@ -2,6 +2,17 @@
 
 All notable changes to Banners of Hollowmere, newest first. Each entry matches a published build.
 
+## 0.41 — Shapeshifters, necromancers and a class guide
+- Minions now last until their summoner dies, and each summoner has a minion limit that grows with level. While the summoner rests indoors, its minions wait outside its guild.
+- **Gravebinder** reworked around summoning and afflictions:
+  - It raises skeletons only from monster corpses, which now stay on the ground for 30 seconds.
+  - Its hits rot their targets, and its curses spread four afflictions: rot (damage over time), wither (weaker attacks), frailty (takes more damage) and grave chill (slower).
+  - New subclasses: **Bonecaller** (minions: +2 limit, and raises archers and bone knights depending on the corpse) and **Plaguebringer** (afflictions: stronger and longer, and rot spreads when a victim dies). Both have new skill pools.
+- **Grovekeeper** reworked into a shapeshifter. It turns into a bear when monsters close in and keeps a limited pack of spirit wolves.
+  - New subclasses: **Packcaller** (minions: +2 limit, dire wolves and treants) and **Wildshaper** (forms: panther while healthy, horned dire bear when hurt). Both have new skill pools.
+- README: new **Class guide** with a detailed description of every class and subclass, plus sections on minions, beast forms and afflictions.
+- MODELS.md: the minion sheet now includes the beast forms.
+
 ## 0.40 — Classic art only
 - Removed the Art menu and the Grim dark and Pixel art styles. The game uses the painted Classic style only.
 
