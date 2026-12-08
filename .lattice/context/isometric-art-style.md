@@ -18,6 +18,11 @@ created: 2026-12-08
 - Must stay a single HTML file with no external assets, and must run at the current frame cost (about 11–14 ms per draw in the test harness).
 - Regression sim, fuzz and one-screen layout tests must keep passing.
 
+## Key Files
+| Path | Role |
+|---|---|
+| index.html | Whole game. Iso view: `ISO_AFFINE`, `w2i`, `i2w`, `onGround`, `atIso`, `pickScreen`, `render`, `clampCam`, `centerOn`, `toWorld`, `zoomAt`, `MINI`, `miniToWorld`, `drawMini` |
+
 ## Decisions Log
 - [Entry] Start at Level 1 (Capabilities). Rationale: a new cross-cutting feature touching camera, input, ground, buildings, units and minimap.
 - [Level 1] Capabilities approved by the user (2026-12-08): five capabilities covering view and input, buildings, ground and shadows, units and depth, and props.
@@ -29,6 +34,7 @@ created: 2026-12-08
 - [Level 3] Interactions approved by the user (2026-12-08). Clicks test building screen shapes before converting to world, because tall iso sprites cover ground behind them. Rejected: world-only picking, where clicking a roof would select the ground behind it.
 - [Level 4] Contracts approved by the user (2026-12-08). Kept the existing camera and input function names with iso semantics, so other code that calls them keeps working. Rejected: new parallel camera APIs.
 - [Scope] Unit restyling (heroes, monsters, guards, peasants) is out of scope for this design; units keep their current drawings, placed via atIso. It is a separate follow-up (user's choice, 2026-12-08).
+- [Impl] Phase A built: w2i/i2w/ISO_AFFINE/isoBounds/depth, onGround, atIso, pickScreen (b._sb per frame), camera functions with iso semantics, diamond minimap with miniToWorld. Effects that span two points (lines, arrows) convert both ends; skill effects anchor on their target. Tests: projection round trip 0 error, zoom drift 0, roof pick correct, minimap round trip 0; regression sim, fuzz and layout pass; draw about 15 ms.
 - Design approved at Level 4. Status set to approved; ready for implementation.
 
 ## Constraints (from decisions)
