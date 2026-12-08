@@ -2,6 +2,15 @@
 
 All notable changes to Banners of Hollowmere, newest first. Each entry matches a published build.
 
+## 0.80 — True wandering monsters
+- Five new monsters belong to no lair and roam every region, on their own timer (a new band every 40 to 70 s while fewer than 2 bands are out, +1 per Keep tier). Like other wanderers they keep away from town and never attack buildings.
+- **Fetchling** (from 8 min): a shadow that copies the first hero it meets: its range, damage type, armor, speed and one active skill at 60%, scaled to that hero's level.
+- **Ossuary Crawler** (from 8 min): eats monster and hero corpses to heal and gain levels, follows fights it can sense, and evolves into a ranged **Ossuary Wyrm** at level 5. It only fights when attacked or when someone stands over its meal. Gravebinders no longer raise fallen heroes.
+- **Cairnback** (from 15 min, one at a time): a giant shelled beast that walks half circles around the Keep far outside town. It only fights back, slams the ground every 6 s to stun everyone near it, withdraws into its shell once at half health, and pays lair-sized spoils.
+- **Oathless Rider** (from 6 min): duels the highest-level hero it can see, ignores the leash while chasing it, shoves other heroes away, and grows angrier (+10% damage) each time its target escapes.
+- **Dirgehounds** (from 4 min, packs of 3 or 4): follow heroes' scent trails, howl to call every wanderer within 500 px into the fight, cause bleeding, and scatter when half the pack is dead.
+- In 22-minute headless games on all four maps, every kind spawned and used its abilities with no script errors.
+
 ## 0.79 — Isometric view
 - The whole game is now drawn in true 2:1 isometric. The map is turned 45° into a diamond. The ground, fog, roads and minimap all follow it, and camera, zoom, clicks and minimap clicks work in the new view. Game rules and positions are unchanged.
 - All 22 buildings are new hand-made isometric models: two visible walls (left lit, right shaded), gable, hip and cone roofs, domes and round towers, with wood, log, stone and shingle textures that follow each wall and roof slope, and soft shadows cast to the lower right.

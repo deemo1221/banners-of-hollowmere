@@ -1081,6 +1081,7 @@ Each family has its own AI, armor profile, skills and look. Monsters **level up 
 | Imps | Arson | Go for your **buildings** rather than your heroes and **set them on fire** (burning buildings lose health for 6 s). Scatter from heroes unless they outnumber them two to one. They gather in the Ember Rift until it **erupts**; later eruptions are led by a **Magma Fiend**. |
 | Spiders | Stalker / web | **Web Spinners** keep their distance and spit webs that badly slow heroes. Broodlings, Widow Hunters and Broodmothers **hunt the most isolated hero** and rush slowed heroes 50% faster. Broodlings lie still near the nest; the nest **spits broodlings** at heroes who come within 170 px and sends **hunting parties**. |
 | Undead | Relentless | Never retreat, march on buildings, and Bonewalkers may reassemble once when destroyed. Graveyards raise waves of dead. |
+| True wanderers | Mimic, scavenger, colossus, duelist, tracker | Belong to no lair and roam every region: Fetchlings, Ossuary Crawlers, the Cairnback, Oathless Riders and Dirgehounds. See [True wanderers](#true-wanderers). |
 
 ### Monster base stats
 
@@ -1117,6 +1118,12 @@ Each family has its own AI, armor profile, skills and look. Monsters **level up 
 | Widow Hunter | spider | 95 | 12 | 0.9 s | Melee | 82 | 15% | 5% | No | Broodmother (6) | 10% dodge |
 | Broodmother | spider | 270 | 15 | 1.2 s | Melee | 48 | 30% | 15% | No | — | +25% damage aura for its family |
 | Grave Knight | bone | 220 | 20 | 1.2 s | Melee | 44 | 55% | 15% | No | — | 50% chance to reassemble |
+| Fetchling | fetch | 90 | 8 | 1.1 s | Melee | 62 | 15% | 15% | No | — | copies the first hero it meets (see below) |
+| Ossuary Crawler | ossuary | 120 | 10 | 1.2 s | Melee | 45 | 35% | 10% | No | Ossuary Wyrm (5) | eats corpses to heal and level |
+| Ossuary Wyrm | ossuary | 320 | 18 | 1.3 s | 110 | 42 | 45% | 15% | No | — | eats corpses to heal and level |
+| Cairnback | colossus | 1200 | 40 | 2 s | Melee | 24 | 60% | 30% | No | — | ground slam, shell, pays spoils |
+| Oathless Rider | rider | 220 | 15 | 1.2 s | Melee | 78 | 40% | 10% | No | — | duels the highest-level hero |
+| Dirgehound | hound | 50 | 6 | 0.9 s | Melee | 88 | 10% | 0% | No | — | bites bleed; packs of 3 or 4 |
 
 ## Monster stat ranges
 
@@ -1418,6 +1425,20 @@ Monsters learn a skill at levels **1, 3, 5 and 7** (one of three options per lev
 - **Unholy Bulwark** · *Active, every 30 s* · Below 40% health, takes 50% less damage for 5 s.
 - **Necrotic Wave** · *Active, every 14 s* · Blasts the target area for 128% damage; weakens (−25% damage) for 5 s.
 
+### True wanderers (skills)
+
+Each true wanderer kind has its own pool. A Fetchling also gets one copied active skill from the hero it imitates, at 60% power.
+
+**Fetchling.** Level 1: Borrowed Skin (+15% health), Mirror Sheen (+10% dodge), Echo (10% faster attacks). Level 3: Shadow Step (hops away from melee, every 10 s), Stolen Edge (+20% damage), Mock Strike (200% hit, every 9 s). Level 5: Reflection (below 40% health, takes 50% less damage for 4 s, every 25 s), Doppel Fury (20% faster attacks), Hollow Grin (30% damage and a 1.2 s stun around it, every 14 s). Level 7: Perfect Copy (+30% damage, +20% health), Shatter Mirror (180% blast at the target, every 18 s), Usurp (300% hit, every 14 s).
+
+**Ossuary Crawler and Wyrm.** Level 1: Bone Plating (+10% armor), Marrow Hunger (10% life steal), Long Spine (+15% health). Level 3: Rib Snap (180% hit, every 9 s), Grave Gorge (heals 30% below 40% health, every 25 s), Many Legs (+20% speed). Level 5: Shard Spray (3 shards at 90%, every 10 s), Ossify (below 40% health, takes 50% less damage for 4 s, every 28 s), Tail Sweep (120% around it, every 12 s). Level 7: Charnel Maw (340% hit, every 14 s), Ossuary Bulk (+30% health, +10% armor), Grave Dust (40% damage and a 1.5 s stun around it, every 18 s).
+
+**Cairnback.** Level 1: Ancient Moss (regenerates 0.5%/s), Stone Shell (+5% armor), Deep Roots (+10% health). Level 3: Tremor (60% around it, every 14 s), Shell Bash (180% hit, every 10 s), Weathered (+10% magic resist). Level 5: Rockfall (120% at the target, every 16 s), Slow Fury (+20% damage), Cairn Ward (below 30% health, takes 50% less damage for 4 s, every 40 s). Level 7: Mountain Step (150% and a 1 s stun around it, every 20 s), Old as Stone (+30% health), Rubble Hail (4 stones at 80%, every 12 s).
+
+**Oathless Rider.** Level 1: Rusted Plate (+10% armor), Grim Seat (+15% health), Spurred (+15% speed). Level 3: Lance Charge (200% hit with knockback, every 9 s), Broken Oath (+20% damage), Iron Will (below 40% health, takes 40% less damage for 4 s, every 25 s). Level 5: Trample (110% and a 1 s stun around it, every 12 s), Duelist's Eye (+15% crit), Grave Steed (regenerates 1%/s). Level 7: Oathbreaker (340% hit, +100% against heroes below 30% health, every 14 s), Dread Herald (30% damage around it and terrifies for 2 s, every 18 s), Undying Vow (+30% health, +10% armor).
+
+**Dirgehound.** Level 1: Keen Nose (+10% speed), Gaunt (+10% dodge), Sharp Fangs (+15% damage). Level 3: Hamstring (140% hit that slows by 35%, every 9 s), Pack Hunger (10% life steal), Thick Ruff (+20% health). Level 5: Rend (160% hit with a heavy bleed, every 10 s), Dirge (pack +25% damage for 6 s, every 16 s), Lope (15% faster attacks). Level 7: Throat Bite (280% hit, +100% against heroes below 30% health, every 12 s), Grey Pack (+25% health, +10% damage), Mournful Howl (30% damage around it and terrifies for 1.5 s, every 18 s).
+
 ## Spawners and lairs
 
 **Guards and roamers.** Every lair keeps at least 2 of its monsters close as **guards**. Most of the rest become **roamers**: they range 250 to 950 px into the wilds, heading for the emptiest spots (furthest from lairs and other monsters) and staying more than 420 px from your buildings. If a lair loses all its guards, a roamer within 500 px returns to guard it. Gnarling packs roam together behind a roaming leader. Roaming trolls and bog hulks don't hold back from fights far from their lair.
@@ -1425,6 +1446,18 @@ Monsters learn a skill at levels **1, 3, 5 and 7** (one of three options per lev
 **Leash.** Monsters don't chase forever. When a monster picks a foe it remembers where the chase began; once it gets further than its leash from that spot, it gives up, walks back, and ignores that foe for 4 to 7 seconds. Each kind of monster has its own base leash, and every monster rolls its own leash at 65% to 135% of that base: ambushers (bog lurkers) 220 px, web spinners 200, stalkers 260, trolls 300, wisps 340, kiters 380, swarms 420, packs (gnarlings) 480, arsonists (imps) 520, and relentless monsters 750. Raiders marching on the town, monsters hunting a set target, and haunting spirits ignore the leash.
 
 **Wandering monsters.** Some monsters belong to no lair at all. Every 35 to 55 seconds, a band of 1 to 3 monsters appears in the wilds if fewer than 8 are alive (+2 per Keep tier above 1). Bands appear 800 to 1600 px from the Keep, at least 650 px from your buildings and well clear of lairs and heroes, and two bands appear early in the game. Each band uses one monster kind from this map's lairs; for the first 15 minutes only the two weakest kinds of a lair wander, and bosses never do. A band drifts 150 to 400 px at a time behind its leader, staying 600 px from your buildings. Wanderers never attack buildings, won't chase more than about 300 px from their band's ground, and give up a chase beyond 420 px. They exist to give exploring heroes something to find.
+
+### True wanderers
+
+Five kinds of monster belong to no lair and can turn up in **every region**. They keep their own clock, separate from the lair kinds above: every 40 to 70 seconds a new band appears if fewer than 2 bands are out (+1 per Keep tier). They use the same spawn spots and the same rule about keeping away from your town, and none of them ever attacks a building.
+
+| Monster | Appears from | Band | What it does |
+|---|---|---|---|
+| **Fetchling** | 8 min | 1 | A shadow with no shape of its own. It **copies the first hero it meets** (within 220 px, or whoever hits it first): that hero's range, magic or weapon damage, armor, magic resist and speed, and one of its active skills at 60% power. Its health, damage, threat and rewards scale with that hero's level. It keeps the form after that hero leaves. |
+| **Ossuary Crawler** | 8 min | 1–2 | A long beast of bone that **eats corpses** (monster or hero) within 400 px, never inside town. Eating takes 2 s, heals 30% and gives a level, up to 8. With no meal nearby it drifts toward heroes fighting within 700 px. It never starts a fight, but bites anyone who attacks it or stands over its meal. At level 5 it evolves into an **Ossuary Wyrm** that spits bone from range. Gravebinders can't raise a corpse the crawler has eaten, and they never raise fallen heroes. |
+| **Cairnback** | 15 min | 1 (only one at a time) | A huge stone-shelled beast with a ruin on its back. It **walks half circles around the Keep** well outside the town (at least 700 px past your furthest building) and never stops or chases. Other monsters are pushed out of its path. It only fights if attacked: it strikes heroes in reach and every 6 s **slams the ground** (80% damage and a 1.5 s stun to everyone within 60 px of its edge). The first time it drops below half health it **pulls into its shell** for 5 s and takes 80% less damage. Killing it pays **spoils like a lair**, split the same way. The first arrives 15 to 17 minutes in; the next comes 4 to 7 minutes after one dies. |
+| **Oathless Rider** | 6 min | 1 (two at most) | A rider on a skeletal horse that **challenges the highest-level hero it can see** (within 500 px, outside town) and rides it down, ignoring the wanderer leash. Every 8 s it **shoves away** other heroes within reach (50% damage and a knockback). If its target escapes (gets 850 px away, goes indoors, vanishes or reaches town) it gains +10% damage (up to 3 times) and prefers that hero next time. After winning a duel it rests for 30 s. Worth 150 experience. |
+| **Dirgehounds** | 4 min | 3–4 | Heroes leave a **scent trail** outside town (a mark every second, lasting 60 s). The pack leader follows any trail it crosses to the hero at a run, even out of sight. When the pack reaches a hero, a hound **howls** (once every 20 s) and every other wandering monster within 500 px joins the fight. Bites cause bleeding. When half the pack is dead, the rest scatter. |
 
 
 Every spawner releases monsters on a **semi-random timer**: usually 70–170% of its base interval, sometimes (20%) a quick follow-up at 30–60%, and occasionally (15%) a pair at once. Intervals shrink as the game goes on (÷(1 + minutes ÷ 7)). Each spawner keeps at most its cap of monsters at home.
