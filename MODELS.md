@@ -11,19 +11,7 @@ Every hero, monster, building and lair in Banners of Hollowmere. The pictures ar
 
 ## In game
 
-The game has three art styles, picked from the **Art** menu in the top bar. Every model below is shared by all three; the styles change how the world is lit and rendered.
-
-**Grim dark** (default)
-
-![Grim dark](models/town-grim.png)
-
-**Pixel art**
-
-![Pixel art](models/town-pixel.png)
-
-**Classic** (painted)
-
-![Classic](models/town-classic.png)
+![Town](models/town-classic.png)
 
 **A goblin settlement at size 4**, with the Warchief's Stronghold, huts, a watchtower and a war totem
 

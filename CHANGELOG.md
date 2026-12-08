@@ -2,6 +2,9 @@
 
 All notable changes to Banners of Hollowmere, newest first. Each entry matches a published build.
 
+## 0.40 — Classic art only
+- Removed the Art menu and the Grim dark and Pixel art styles. The game uses the painted Classic style only.
+
 ## 0.39 — Art styles, growing goblin towns, summoners
 - New **Art** menu in the top bar with three styles, and your choice is remembered:
   - **Grim dark** (new default): desaturated, vignetted, drifting ash and embers, and torchlight glows around buildings, heroes and lairs.

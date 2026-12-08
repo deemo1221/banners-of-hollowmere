@@ -22,8 +22,7 @@ body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 "Alegreya San
 h1{font:700 clamp(22px,3vw,32px)/1.05 Cinzel,serif;margin:0;color:var(--gold);text-shadow:0 2px 0 #000}
 .res{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:16px;color:var(--dim)}
 .res b{color:var(--ink);font-variant-numeric:tabular-nums}.res .g b{color:var(--gold);font-size:19px}
-.spd{display:flex;flex-wrap:wrap;gap:4px;align-items:center}.vol select{background:var(--wood);color:inherit;border:1px solid var(--gold);border-radius:6px;min-height:34px;padding:0 6px;font:inherit}
-.vol{display:flex;align-items:center;gap:6px;color:var(--dim);font-size:14px;padding:0 4px}.vol input{width:96px;accent-color:var(--gold);min-height:40px}
+.spd{display:flex;flex-wrap:wrap;gap:4px;align-items:center}.vol{display:flex;align-items:center;gap:6px;color:var(--dim);font-size:14px;padding:0 4px}.vol input{width:96px;accent-color:var(--gold);min-height:40px}
 button{font:500 15px "Alegreya Sans",sans-serif;color:var(--ink);background:var(--wood2);border:1px solid var(--line);border-radius:7px;min-height:40px;padding:4px 12px;cursor:pointer}
 button:hover:not(:disabled){border-color:var(--gold)}button:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
 button.on{background:#6b4b22;border-color:var(--gold);color:#fff}button:disabled{opacity:.45;cursor:not-allowed}
@@ -78,7 +77,7 @@ button.on{background:#6b4b22;border-color:var(--gold);color:#fff}button:disabled
     </div>
     <div class="spd" id="spd">
       <button data-s="0">Pause</button><button data-s="1" class="on">1x</button><button data-s="2">2x</button><button data-s="3">3x</button>
-      <button id="snd" class="on" title="Turn sound effects on or off">Sound on</button><label class="vol" title="Art style"><span>Art</span><select id="art" aria-label="Art style"><option value="grim">Grim dark</option><option value="pixel">Pixel art</option><option value="classic">Classic</option></select></label><label class="vol" title="Volume"><span>Volume</span><input id="vol" type="range" min="0" max="100" value="60" aria-label="Volume"></label>
+      <button id="snd" class="on" title="Turn sound effects on or off">Sound on</button><label class="vol" title="Volume"><span>Volume</span><input id="vol" type="range" min="0" max="100" value="60" aria-label="Volume"></label>
     </div>
   </header>
   <div class="main">
@@ -1323,37 +1322,9 @@ let VW=0,VH=0,dpr=1;
 function resize(){dpr=Math.min(2,window.devicePixelRatio||1);VW=stage.clientWidth;VH=stage.clientHeight;cv.width=Math.round(VW*dpr);cv.height=Math.round(VH*dpr)}
 function clampCam(){const c=S.cam,zmin=Math.max(VW/WW,VH/WH,.45);c.z=clamp(c.z,zmin,2);const vw=VW/c.z,vh=VH/c.z;c.x=clamp(c.x,0,WW-vw);c.y=clamp(c.y,0,WH-vh)}
 function centerOn(x,y){S.cam.x=x-VW/S.cam.z/2;S.cam.y=y-VH/S.cam.z/2;clampCam()}
-/* ---------- art styles: grim dark (default), pixel art, classic painted ---------- */
-let ART='grim',LOWRES=0;try{const a=localStorage.getItem('hm_art');if(['grim','pixel','classic'].includes(a))ART=a}catch(e){}
-const LC=document.createElement('canvas'),LX=LC.getContext('2d');
-const LITE={keep:'#ffb050',house:'#ffa040',tower:'#ffa040',warren:'#ff6a1a',cairn:'#a070ff',mire:'#7aff6a',grave:'#7affa0',hgrave:'#a0ffc0',grate:'#9aff5a',gtower:'#ff7a2a',gtotem:'#ff3a2a',ghut:'#ff8a3a',voidspire:'#b070ff',drowned:'#5affd0',ossuary:'#7aff9a',pallid:'#ffe060',observatory:'#c8d8ff',tidetemple:'#8ad8ff',friary:'#ffd060',spire:'#b080ff',magic:'#6ad8ff',shrine:'#9aff9a',smithy:'#ff7a2a'};
-const EMB=[];
-function glow(x,y,r,col,a){const gr=g.createRadialGradient(x,y,0,x,y,r);gr.addColorStop(0,col);gr.addColorStop(1,'#00000000');g.globalAlpha=a;g.fillStyle=gr;g.beginPath();g.arc(x,y,r,0,7);g.fill()}
-function grimPass(c){const W=cv.width,H=cv.height,z=c.z,K=dpr*z,t=S.t;g.save();g.setTransform(1,0,0,1,0,0);g.globalAlpha=1;
- g.globalCompositeOperation='saturation';g.fillStyle='hsl(0,0%,50%)';g.globalAlpha=.6;g.fillRect(0,0,W,H);
- g.globalCompositeOperation='multiply';g.globalAlpha=1;g.fillStyle='#a49eb0';g.fillRect(0,0,W,H);g.fillStyle='#e0d4c0';g.fillRect(0,0,W,H);
- g.globalCompositeOperation='screen';g.setTransform(K,0,0,K,-c.x*K,-c.y*K);const vw=VW/z,vh=VH/z,inV=o=>o.x>c.x-120&&o.x<c.x+vw+120&&o.y>c.y-120&&o.y<c.y+vh+160;
- for(const b of S.bld)if(b.done&&inV(b)&&seen(b.x,b.y)){const col=LITE[b.type]||'#ffa040',fl=.85+.15*Math.sin(t*7+b.id)*Math.sin(t*3.1+b.id*2);glow(b.x,b.y-b.r*.5,b.r*(b.type==='house'?1.6:2.3),col,.5*fl)}
- for(const l of S.lairs)if(inV(l)&&seen(l.x,l.y)){const col=LITE[l.type]||'#ff6a1a',fl=.8+.2*Math.sin(t*5+l.id);glow(l.x,l.y-l.r*.3,l.r*2.6,col,.55*fl)}
- for(const h of S.her)if(!h.inside&&!h.dead&&inV(h))glow(h.x,h.y-8,28,h.C.look?h.C.look.orb:h.cls==='hex'?'#b080ff':h.cls==='friar'?'#ffd060':'#ffc080',.28);
- for(const m of S.mon)if(!m.dead&&inV(m)&&seen(m.x,m.y)&&(m.T.fam==='wraith'||m.T.aura||m.T.magic))glow(m.x,m.y-m.r,m.r*3,m.T.fam==='wraith'?'#ff7a3a':'#9aff6a',.35);
- for(const p of S.proj)if(p.k!=='arrow'&&p.k!=='stone')glow(p.x,p.y,16,'#ffd8a0',.5);
- for(const f of S.fx)if(f.k==='sk'||f.k==='boom')glow(f.x,f.y,50,f.c||'#ffd080',.35*Math.min(1,f.t*2));
- g.globalCompositeOperation='source-over';g.globalAlpha=1;g.setTransform(1,0,0,1,0,0);
- const vg=g.createRadialGradient(W/2,H/2,Math.min(W,H)*.3,W/2,H/2,Math.hypot(W,H)*.55);vg.addColorStop(0,'#00000000');vg.addColorStop(1,'#000000b0');g.fillStyle=vg;g.fillRect(0,0,W,H);
- /* drifting ash and embers */
- while(EMB.length<70)EMB.push({x:Math.random()*W,y:Math.random()*H,v:R(8,24),s:R(.6,1.8),e:Math.random()<.25,p:R(0,6)});
- for(const e of EMB){e.y+=(e.e?-1:1)*e.v*.016*dpr;e.x+=Math.sin(t*.7+e.p)*.3*dpr;if(e.y>H+5)e.y=-5;if(e.y<-5)e.y=H+5;if(e.x<0)e.x=W;if(e.x>W)e.x=0;
-  g.globalAlpha=e.e?.55+.35*Math.sin(t*6+e.p):.35;g.fillStyle=e.e?'#ff8a3a':'#b8b0a8';g.fillRect(e.x,e.y,e.s*dpr,e.s*dpr)}
- g.restore();g.globalAlpha=1}
-function textPass(c){const z=c.z,K=dpr*z;g.setTransform(K,0,0,K,-c.x*K,-c.y*K);g.font='bold 11px "Alegreya Sans",sans-serif';g.textAlign='center';for(const f of S.fl){g.globalAlpha=Math.min(1,f.t*1.5);g.lineWidth=3;g.strokeStyle='#000a';g.strokeText(f.s,f.x,f.y);g.fillStyle=f.c;g.fillText(f.s,f.x,f.y)}g.globalAlpha=1;
- if(z>.7)for(const h of S.her)if(h.thT>0&&!h.inside&&!h.dead)bubble(h)}
-function draw(){g=G0;if(stage.clientWidth!==VW||stage.clientHeight!==VH){resize();clampCam()}
- if(ART==='pixel'){const PX=Math.max(2,Math.round(2.5*dpr)),w=Math.ceil(cv.width/PX),h=Math.ceil(cv.height/PX);if(LC.width!==w||LC.height!==h){LC.width=w;LC.height=h}
-  g=LX;LOWRES=PX;render(S.cam,VW,VH,true);LOWRES=0;g=G0;g.setTransform(1,0,0,1,0,0);g.imageSmoothingEnabled=false;g.drawImage(LC,0,0,w*PX,h*PX);g.imageSmoothingEnabled=true;textPass(S.cam)}
- else{render(S.cam,VW,VH,true);if(ART==='grim')grimPass(S.cam)}
- drawPips()}
-function render(c,VW,VH,main){const z=c.z,K=dpr*z/(LOWRES||1);g.setTransform(K,0,0,K,-c.x*K,-c.y*K);g.imageSmoothingEnabled=true;g.imageSmoothingQuality='high';g.lineCap='round';g.lineJoin='round';STYLE=ART!=='pixel'&&z*dpr>.9?1:0;
+let LOWRES=0;
+function draw(){g=G0;if(stage.clientWidth!==VW||stage.clientHeight!==VH){resize();clampCam()}render(S.cam,VW,VH,true);drawPips()}
+function render(c,VW,VH,main){const z=c.z,K=dpr*z/(LOWRES||1);g.setTransform(K,0,0,K,-c.x*K,-c.y*K);g.imageSmoothingEnabled=true;g.imageSmoothingQuality='high';g.lineCap='round';g.lineJoin='round';STYLE=z*dpr>.9?1:0;
  const vw=VW/z,vh=VH/z,sx=Math.max(0,c.x|0),sy=Math.max(0,c.y|0),sw=Math.min(WW-sx,Math.ceil(vw)+2),sh=Math.min(WH-sy,Math.ceil(vh)+2);
  g.drawImage(groundC,sx*GS,sy*GS,sw*GS,sh*GS,sx,sy,sw,sh);
  const inV=(o,m)=>o.x>c.x-m&&o.x<c.x+vw+m&&o.y>c.y-m&&o.y<c.y+vh+m+40;
@@ -1467,7 +1438,6 @@ addEventListener('keydown',e=>{if(e.target.closest&&e.target.closest('input,text
  if(e.key===' '){e.preventDefault();if(!S.paused&&!S.over)setSpeed(S.speed?0:1)}if(e.key==='Escape'){S.tool=null;S.sel=null;syncTools();renderInfo()}if(e.key.toLowerCase()==='b'){S.tool=S.tool==='bounty'?null:'bounty';syncTools()}});
 addEventListener('keyup',e=>{keys[e.key.toLowerCase()]=false});
 $('faithL').addEventListener('click',e=>{const b=e.target.closest('[data-f]');if(b)pickFaith(b.dataset.f)});
-$('art').value=ART;$('art').addEventListener('change',e=>{ART=e.target.value;try{localStorage.setItem('hm_art',ART)}catch(_){}});
 $('start').onclick=()=>{$('intro').hidden=true;S.paused=false;setSpeed(1)};
 $('again').onclick=()=>{newGame();$('intro').hidden=true;S.paused=false;setSpeed(1)};
 
