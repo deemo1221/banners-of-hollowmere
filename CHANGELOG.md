@@ -2,6 +2,14 @@
 
 All notable changes to Banners of Hollowmere, newest first. Each entry matches a published build.
 
+## 0.79 — Isometric view
+- The whole game is now drawn in true 2:1 isometric. The map is turned 45° into a diamond. The ground, fog, roads and minimap all follow it, and camera, zoom, clicks and minimap clicks work in the new view. Game rules and positions are unchanged.
+- All 22 buildings are new hand-made isometric models: two visible walls (left lit, right shaded), gable, hip and cone roofs, domes and round towers, with wood, log, stone and shingle textures that follow each wall and roof slope, and soft shadows cast to the lower right.
+- Keep upgrades now build a real curtain wall with corner towers and a gatehouse (tier 2) and a central donjon (tier 3). Shop upgrades add side stalls, chimneys, annexes and gold trim in iso.
+- Houses get iso yard props: fences, crates and sacks, hay bales, barrels and small corn plots.
+- Faith ornaments were redesigned for the models: Star cloth banners, painted suns and moons and gold finials; Earth moss on roofs, ivy down walls, flower boxes, trees, mushrooms and standing stones; Old Ones painted eyes, eye banners, rune rings and faceted teal tentacles rising from stone-ringed holes.
+- Clicking picks the building whose drawn shape is under the cursor, front-most first.
+
 ## 0.78 — Hero relationships and parties
 - Every hero now keeps a hidden score from −100 to 100 for each other hero it has met, shown in words as Friends and Rivals on its Overview tab. Scores start from a first impression (personality fit, guildmates, class, the other hero's CHA) and move with what happens: fighting side by side, being rescued or healed, sharing lair spoils, losing a bounty to someone, being abandoned mid-fight, and idle talk in town, which slowly pulls clashing personalities apart.
 - Only allies a hero likes count fully toward its courage. Disliked heroes count for nothing, and a bitter enemy nearby makes it less brave.

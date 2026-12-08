@@ -1,6 +1,6 @@
 ---
 feature: isometric-art-style
-status: approved
+status: complete
 summary: Render Banners of Hollowmere in a true 2:1 isometric view with semi-realistic materials, in the spirit of the reference farm/western pack. Game logic stays in world coordinates; isometry is a rendering concern.
 requirement_doc:
 created: 2026-12-08
@@ -39,6 +39,7 @@ created: 2026-12-08
 - [Impl] Phase B built: iso kit (`IO`/`IP`/`at`, `M` materials, `face` with face-aligned texture via pattern DOMMatrix, `isoBox`, `isoGable`, `isoHip`, `isoCyl`, `isoCone`, `isoDome`, `isoShadow` as a convex hull cast to the lower right, `onFace` for drawing doors and windows in wall coordinates) and `ISO_BLD` with 21 hand-made models plus a fallback. Added a `log` texture for the lodge. Iso textures use their own pattern objects so the old `txOver` patterns keep their transform.
 - [Impl] Tier ornaments were redrawn in iso (`drawTierDeco`); the keep's curtain wall and donjon moved into the keep model (`keepWall(back)`) so the back wall draws before the keep. Faith ornaments keep their old screen offsets; they land on or near the new models and were left for a later pass. Yard props are `isoYard(id)`.
 - [Impl] Faith ornaments redesigned for iso at the user's request (2026-12-08): painted wall emblems and swallow-tailed cloth banners drawn in wall coordinates (`fPaint`, `fCloth`), roof finials (`fFin`), moss on roof slopes (`fMoss`), ivy hanging on walls (`fIvyF`), iso rune rings and lantern strings (`fRunesI`, `fLantI`), and ground props placed only in front of buildings so draw order stays right. Rejected: keeping the old screen offsets, which floated off the new models.
+- [Impl] Guild Hall (added in 0.78) got its own model: stone hall with hip roof, a crest tower and a columned porch. Tentacles became faceted flat-shaded teal tubes at the user's request. Shipped as 0.79 on 2026-12-08.
 - [Impl] Tests after phase B: regression sim, fuzz (3 maps) and layout pass; iso tests unchanged (round trip 0, roof pick correct, minimap 0); draw about 18 ms (15 ms after phase A).
 - Design approved at Level 4. Status set to approved; ready for implementation.
 
