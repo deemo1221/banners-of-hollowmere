@@ -14,18 +14,20 @@ See [CHANGELOG.md](CHANGELOG.md) for the full history of changes.
 8. [Faiths](#faiths)
 9. [Hero AI](#hero-ai)
 10. [Hidden personalities](#hidden-personalities)
-11. [Hero stat ranges](#hero-stat-ranges)
-12. [Hero skills](#hero-skills)
-13. [Subclass skills](#subclass-skills)
-14. [Shops, research and items](#shops-research-and-items)
-15. [Combat](#combat)
-16. [Monsters](#monsters)
-17. [Monster stat ranges](#monster-stat-ranges)
-18. [Monster skills](#monster-skills)
-19. [Spawners and lairs](#spawners-and-lairs)
-20. [The town grows](#the-town-grows)
-21. [Death and the Heroes' Graveyard](#death-and-the-heroes-graveyard)
-22. [Interface](#interface)
+11. [Hero relationships](#hero-relationships)
+12. [Parties and the Guild Hall](#parties-and-the-guild-hall)
+13. [Hero stat ranges](#hero-stat-ranges)
+14. [Hero skills](#hero-skills)
+15. [Subclass skills](#subclass-skills)
+16. [Shops, research and items](#shops-research-and-items)
+17. [Combat](#combat)
+18. [Monsters](#monsters)
+19. [Monster stat ranges](#monster-stat-ranges)
+20. [Monster skills](#monster-skills)
+21. [Spawners and lairs](#spawners-and-lairs)
+22. [The town grows](#the-town-grows)
+23. [Death and the Heroes' Graveyard](#death-and-the-heroes-graveyard)
+24. [Interface](#interface)
 
 Pictures of every hero, monster, building and lair are in [MODELS.md](MODELS.md).
 ## Controls
@@ -101,6 +103,7 @@ All buildings are placed near your town and then **built by peasants**: a new bu
 | Marketplace | 180 | 500 | 1 | Sells consumables: tonics, rations, throwing knives and more. Research new goods and upgrade its tier to unlock better ones. |
 | Blacksmith | 260 | 600 | 1 | Forges weapons, armor and shields for heroes. Research new gear and upgrade its tier to unlock better pieces. |
 | Magic Store | 300 | 450 | 2 | Sells enchanted rings: magic resistance, stat boosts and rings with spells. Heroes wear up to two. |
+| Guild Hall | 300 | 800 | 2 | Where heroes band together into parties of up to 4 that meet here, set out under a leader and split up again in town. See [Parties and the Guild Hall](#parties-and-the-guild-hall). |
 | Shrine of Renewal | 350 | 500 | 3 | Heroes and townsfolk near the shrine heal 3% of their health every second. |
 | Watchtower | 150 | 450 | 1 | Houses 2 guards who patrol around it. It only shoots at monsters once you pay to post archers in it. Each watchtower you own makes the next one 50% dearer. |
 | House | — | 220 | — | Townsfolk move in as the realm grows. Houses pay most of your taxes. |
@@ -427,7 +430,7 @@ You never give heroes orders. Each hero re-thinks every 1.2–2 seconds (so it c
 
 ### Strength in numbers
 
-Heroes count the allies around them: every other hero within 160 px counts as 1 and every Keep or tower guard as 0.5, up to 4. Each ally makes the hero feel 25% stronger (up to double) when it decides whether to flee from a monster, whether a lair or a monster is worth attacking, and whether a monster bounty is worth taking. With allies within 120 px it also holds its ground longer before retreating (4% less health needed per ally, up to 3), and when it weighs a potion it counts allies within 140 px as helping it kill (+60% damage per ally). A lone hero is cautious; a group of four will charge things none of them would face alone.
+Heroes count the allies around them: every other hero within 160 px counts as 1 (more or less, depending on how much they like each other; see [Hero relationships](#hero-relationships)) and every Keep or tower guard as 0.5, up to 4. Each ally makes the hero feel 25% stronger (up to double) when it decides whether to flee from a monster, whether a lair or a monster is worth attacking, and whether a monster bounty is worth taking. With allies within 120 px it also holds its ground longer before retreating (4% less health needed per ally, up to 3), and when it weighs a potion it counts allies within 140 px as helping it kill (+60% damage per ally). A lone hero is cautious; a group of four will charge things none of them would face alone.
 
 They count enemy numbers the same way. When a hero sizes up a monster (to fight or flee, take its bounty, or hunt it), it adds the threat of every other visible monster within 150 px of that monster at 85% each, all scaled by their remaining health. A lone gnarling looks easy; the same gnarling with four friends behind it does not. When judging a lair, a hero counts every monster within 200 px of it: the lair's own guards in full and other monsters (roamers from elsewhere, wanderers) at 85%. In a fight, monsters within 110 px that haven't joined in yet count at half weight towards the damage the hero expects to take.
 
@@ -541,8 +544,92 @@ The numbers it can change:
 | **Wanderer** | 20% extra chance to explore unseen land each time it is idle (any class), 20% more likely to patrol out of town, values scouting bounties 30% more, hunts 10% more often. |
 | **Spendthrift** | Carries up to 3 of each potion instead of 2, values bounties 10% more. |
 | **Prudent** | Drinks potions early (as soon as its odds drop below 1.3), retreats 4% of health earlier, flee score +0.04, values monster bounties 10% less. |
-| **Companion** | Joins any fight a hero within 280 px is in (unless it would flee from that monster), wanders near other heroes 60% of the time, flee score -0.04. |
+| **Companion** | Joins any fight a hero within 280 px is in, unless it rates that hero below −20 or would flee from that monster, wanders near other heroes 60% of the time, flee score -0.04. |
 | **Idler** | Thinks 25% more slowly, only takes bounties worth 40% more than usual, values bounties 10% less, hunts 30% less often, patrols out of town 20% less, and keeps its walks closer (60% of the usual distance). |
+
+
+## Hero relationships
+
+Every hero keeps a hidden score from **−100 to 100** for each other hero it has met. Scores are one-sided: Hale can like Wren while Wren can't stand Hale. You can see where a hero stands on its Overview tab, which lists its closest **Friends** and worst **Rivals** in words (close friend, friend, on good terms, neutral, dislikes, rival, bitter enemy).
+
+### First impressions
+
+The first time two heroes are near each other, each forms an opinion: a random roll from −40 to +30, plus 10 if they belong to the same guild hall, plus 5 if they share a class, plus 1.5 per point of the other hero's CHA above 10, plus a nudge for how their personalities fit (below).
+
+### What changes a score
+
+| Event | Change |
+|---|---|
+| Idle talk: two heroes within 160 px, out of combat, chat about 12% of seconds | Each side: personality fit × 2, plus a random −2.5 to +2.5 |
+| Fighting the same monster when one of them kills it | +2 both ways (a Greedy or Glory-seeker who lost the kill instead feels −3 towards the killer) |
+| A hero kills the monster that was attacking you | +5 towards your rescuer |
+| Sharing the spoils of a destroyed lair | +4 both ways |
+| Being healed by a Friar, Tidecaller or Grovekeeper | +1.5 towards the healer per heal (the healer gains +0.3) |
+| Someone else claims a bounty you had taken | −5 towards them (−10 if you are Greedy or a Glory-seeker) |
+| An ally runs away from a monster you were both fighting | −4 towards the deserter (−7 if you are a Companion or Dutiful) |
+| Watching someone start a brawl within 160 px | −2 towards the hothead |
+| A brawl ends with one side yielding | Winner +15 towards the loser; the loser either gains grudging respect (+25) or sulks (−5), 50/50 |
+| A brawl fizzles out | +15 both ways: they got it out of their system |
+| A hero kills someone you counted as a friend (30+) in a feud | −40 towards the killer |
+
+**Personality fit.** Some personalities warm to each other over time and some grate. Companions get on with everyone (+2). Clashes (−2 to −3 per chat): Craven and Reckless, two Glory-seekers, two Greedy heroes, Dutiful and Idler, Prudent and Reckless or Spendthrift. Good matches (+1 to +2): two Dutiful, two Wanderers, two Idlers, Craven and Prudent. Most other pairs are neutral and drift at random.
+
+### What a score does
+
+- **Courage.** In the strength-in-numbers count, a nearby hero now counts by how much this hero likes it: **1.25** for a close friend (60+), **1** if liked (15+), **0.6** if neutral, **0** if disliked (−15 or lower), and **−0.25** for a bitter enemy (−50 or lower), who is a worry rather than a help. Guards still count 0.5. This feeds the flee test, the retreat point, potion decisions and how big a fight a hero will take on.
+- **Helping in a fight.** A hero with nothing else to do joins a fight another hero is in within 220 px only if its score for that hero is at least **25**, with a 40% chance plus 1% per point above that, and only if it wouldn't flee from that monster itself. Companions help anyone they rate −20 or better, from 280 px, every time.
+- **Healing.** Healers won't heal a hero they rate −50 or lower.
+- **Following to hunt.** When a hero takes a monster bounty, marches on a lair or goes hunting, each idle, healthy hero within 240 px that rates it **40+** (Companions: 15+) may tag along: a 35% chance plus about 1% per point above that. A follower sticks with its friend for 25 to 45 seconds, fights whatever the friend fights (unless it would flee from it) and stops following if its opinion drops below 0.
+- **Brawls.** A hero out of combat, above 60% health, with no bounty and no monster within 220 px, may pick a fist fight with a hero it rates **−50 or lower** standing within 140 px: a 4% chance per think, plus 0.3% per point below −50. Brawlers trade blows at half damage (armor counts half). A brawl ends when one side **yields** below 35% health, after 8 to 14 seconds, or as soon as a monster comes within 160 px or hits either of them. Each brawler then won't start another for 90 to 150 seconds.
+- **Feuds to the death (rare).** Only when the instigator rates the other −75 or lower and the other rates back −50 or lower is there a 12% chance the fight is to the death. A feud lasts up to 25 to 40 seconds and nobody yields. The loser is buried in the Heroes' Graveyard as "Killed by … in a feud" (an Elixir of Life still saves them).
+
+In 64 headless test games (15 minutes each, 10 heroes, all four regions, with no player input), heroes started 44 brawls: 31 ended with someone yielding, 9 were broken up by monsters, 3 fizzled out, and 1 was a feud to the death, which ended in a killing.
+
+## Parties and the Guild Hall
+
+The **Guild Hall** (300 gold, Keep tier 2, 800 health) lets heroes band together into parties of up to **4**. It hires nobody itself; its panel lists every party, its members and leader, and what it is doing. If it is destroyed or demolished, every party breaks up.
+
+### Joining
+
+Every 4 seconds, each hero without a party, out of combat and within 650 px of the Keep, has a chance to look for one: 12% times its **party appetite** (personality × class).
+
+| Personality | Appetite | | Class | Appetite |
+|---|---|---|---|---|
+| Companion | ×1.6 | | Sun Friar | ×1.3 |
+| Dutiful | ×1.25 | | Stonewarden, Tidecaller | ×1.2 |
+| Craven | ×1.2 | | Sellsword | ×1.15 |
+| Prudent | ×1.1 | | Grovekeeper | ×1.1 |
+| Glory-seeker, Spendthrift | ×1 | | Pathfinder, Hexwright, Starseer, Deepcaller | ×0.9 |
+| Reckless | ×0.9 | | Gravebinder | ×0.8 |
+| Wanderer | ×0.7 | | Voidseer, Pallid Mask | ×0.7 |
+| Greedy | ×0.6 | | Thief | ×0.6 |
+| Idler | ×0.55 | | | |
+
+It joins the open party (fewer than 4, not out adventuring) it likes best, scored as its average opinion of the members plus half its opinion of the leader, minus 8 per level it is more than 2 above the leader. The score must be over 10, and no member may rate the newcomer below −15. If no party fits, it starts a new one with the hero within 400 px it gets on with best, provided both rate each other above 15 (the other also has to pass its own appetite roll).
+
+### The leader
+
+The leader is picked at random, weighted by **1.18 to the power of (CHA − 10)**, so a CHA 16 hero is about 2.7 times as likely as a CHA 10 one. The weight is also scaled by how much the other members like the candidate (from ×0.25 to ×2), and Glory-seekers get ×1.3. At each re-check the sitting leader's weight is multiplied by **5**, so leadership rarely changes hands unless the leader is disliked or dies.
+
+### A party's day
+
+1. **Split up in town** for 40 to 90 seconds (20 to 40 for a new party). Members shop, rest and wander on their own.
+2. **Gather** at the Guild Hall. The party sets out once everyone who will follow is within reach of the hall, or after 30 seconds.
+3. **Out adventuring** for 100 to 200 seconds. The leader always patrols out past the town edge and makes every call: which bounty, lair or monster to go for, and when to run. Members stay close, fight whatever the leader fights (and anything that attacks them), and **flee when the leader flees**, without running their own flee test. They still retreat home on their own when badly hurt.
+4. **Home.** When the outing timer runs out the leader leads everyone back to the Keep. The outing also ends early if the leader retreats to heal. Back in town, the party **re-evaluates** (below) and starts again at step 1.
+
+### Staying together
+
+- A member that rates the leader below **−10** won't follow: it ignores the party's plans and does its own thing.
+- Out in the wilds, a member that rates the leader below **−35** may walk out at any time (about a 2% chance per second for the party).
+- On each return to town every member, the leader included, rolls to leave: 5% base, plus 1.25% per point of dislike for the leader, plus 0.8% per point of average dislike for the rest of the party, plus **12% for each level it is above the leader beyond the first 2** (a much stronger hero sees the leader as weak), plus up to 25% for heroes with a low party appetite, minus a little for liking the group. Capped at 90%. Then the leader is re-picked.
+- A party of one breaks up. When the leader dies or leaves, a new one is picked at once.
+
+### What parties change
+
+Party members spend a lot of time together, so they build friendships (and occasionally feuds) faster, and they count each other in every strength-in-numbers check. A member still judges for itself any fight the leader didn't pick.
+
+In 32 headless test games with a Guild Hall standing from the start, heroes averaged 26.5 deaths and 1.7 lairs destroyed per 15-minute game, against 27.4 deaths and 1.9 lairs in 64 games on the previous build (0.77). Both differences are within the run-to-run noise, so parties change how heroes behave more than how strong they are.
 
 
 ## Hero stat ranges

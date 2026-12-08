@@ -148,6 +148,7 @@ const BT={
  voidspire:{kt:2,rel:'old',n:'Spire of the Outer Dark',cost:320,r:22,hp:550,roof:'#2a1a3a',wall:'#4a4a5a',tax:0,hero:'void',desc:'Shrine to what waits beyond the stars. Hires Voidseers: casters of madness and rifts.'},
  pallid:{kt:3,rel:'old',n:'Court of the Pallid King',cost:340,r:26,hp:600,roof:'#c8b440',wall:'#d8d0b0',tax:0,hero:'pallid',desc:'Tattered court of a masked king. Hires Pallid Masks: fast, cruel duelists.'},
  friary:{kt:2,rel:'star',n:'Temple of the Sun',cost:280,r:28,hp:650,roof:'#c48a24',wall:'#d6c7a4',tax:0,hero:'friar',desc:'Sun temple. Hires Sun Friars: healers who mend heroes around them with sunlight.'},
+ guildhall:{kt:2,n:'Guild Hall',cost:300,r:28,hp:800,roof:'#7a2a3a',wall:'#cbb994',tax:0,desc:'Where heroes band together. While it stands, heroes can form parties of up to 4 that meet here, set out into the wilds together under a leader, and split up again back in town.'},
  market:{n:'Marketplace',cost:180,r:28,hp:500,roof:'#b9472f',wall:'#c8b48c',tax:.4,shop:1,desc:'Sells consumables: tonics, rations, throwing knives and more. Research new goods and upgrade its tier to unlock better ones.'},
  smithy:{n:'Blacksmith',cost:260,r:26,hp:600,roof:'#3e3a38',wall:'#8d8378',tax:.2,shop:1,desc:'Forges weapons, armor and shields for heroes. Research new gear and upgrade its tier to unlock better pieces.'},
  magic:{kt:2,n:'Magic Store',cost:300,r:24,hp:450,roof:'#2a6f7a',wall:'#b8c4c8',tax:.2,shop:1,desc:'Sells enchanted rings: magic resistance, stat boosts and rings with spells. Heroes wear up to two.'},
@@ -156,7 +157,7 @@ const BT={
  tower:{n:'Watchtower',cost:150,r:16,hp:450,roof:'#2f4f86',wall:'#b8aa8c',tax:.1,desc:'Houses 2 guards who patrol around it. It only shoots at monsters once you pay to post archers in it. Each watchtower you own makes the next one 50% dearer.'},
  house:{n:'House',cost:0,r:14,hp:220,roof:'#8a5a3a',wall:'#d8c8a6',tax:.35,desc:'Townsfolk move in as the realm grows. Houses pay most of your taxes.'},
 };
-const BUILD=['hall','lodge','thief','smithy','market','tower','spire','friary','tidetemple','observatory','earthhall','grove','ossuary','drowned','voidspire','pallid','magic','shrine'];
+const BUILD=['hall','lodge','thief','smithy','market','tower','spire','friary','tidetemple','observatory','earthhall','grove','ossuary','drowned','voidspire','pallid','magic','guildhall','shrine'];
 /* faiths: chosen once the Keep reaches tier 2. Each unlocks two temples at Keep tier 2 and a third at Keep tier 3. */
 const FAITH={star:{n:'The Star Gods',col:'#ffe28a',d:'Sun, Moon and Stars. Healing light, tidal magic and long-range starfire.',t:['friary','tidetemple','observatory']},
  earth:{n:'The Earth Gods',col:'#8fd06a',d:'Stone, Forest and Death. Unbreakable wardens, druids and necromancers.',t:['earthhall','grove','ossuary']},
@@ -380,13 +381,133 @@ function temper(h){const b=brave(h);return b>.85?'Fearless':b>.6?'Bold':b>.4?'St
 /* would this hero run from that foe? smarter heroes read danger better; braver ones ignore it */
 /* strength in numbers: heroes count the allies around them (other heroes count fully, Keep and tower guards half) and feel
    that much stronger when deciding to flee, retreat, drink a potion or take on a lair or bounty */
-function allies(h,r=160){let n=0;for(const o of S.her)if(o!==h&&!o.dead&&!o.inside&&dist(o,h)<r)n++;for(const u of S.town)if(u.kind==='guard'&&!u.dead&&dist(u,h)<r)n+=.5;return Math.min(n,4)}
+function allies(h,r=160){let n=0;for(const o of S.her)if(o!==h&&!o.dead&&!o.inside&&dist(o,h)<r)n+=allyW(h,o);for(const u of S.town)if(u.kind==='guard'&&!u.dead&&dist(u,h)<r)n+=.5;return clamp(n,0,4)}
 const allyX=h=>1+.25*allies(h);
 /* strength of the enemy group: a monster's threat plus that of the other visible monsters within 150 px of it (each at 85%, all scaled by their health),
    so a lone gnarling looks easy but the same gnarling with four friends behind it does not */
 function grpThr(m,r=150){let s=0;for(const o of S.mon){if(o.dead)continue;if(o===m){s+=o.thr*(o.hp/o.maxhp);continue}if(dist(o,m)<r&&seen(o.x,o.y))s+=.85*o.thr*(o.hp/o.maxhp)}return s}
 function wantsFlee(h,m){const d=(m.kind==='mon'?grpThr(m):m.thr*(m.hp/m.maxhp))/(power(h)*allyX(h)),hurt=1-h.hp/h.maxhp,sc=d*smart(h)*.9+hurt*.7-brave(h)+pz(h,'flee',0);return sc>.15&&Math.random()<Math.min(.9,sc)}
-function startFear(h,m){if(h.bag&&h.bag.draught>0){h.bag.draught--;h.buffT=10;h.buffAtk=.2;h.foe=m;say(h,'Liquid courage! I stand!');floatT(h.x,h.y-30,'Bravery Draught','#ffe28a');return}h.fear={x:m.x,y:m.y,t:R(4,7)};h.foe=null;h.goal=null;h.bounty=null;say(h,pick(m.thr/power(h)>1.3?['That thing will kill me!','Not worth dying for!','Run!']:['I would rather not, thank you.','Better safe than sorry.','I know when to leave.']))}
+function startFear(h,m){if(h.bag&&h.bag.draught>0){h.bag.draught--;h.buffT=10;h.buffAtk=.2;h.foe=m;say(h,'Liquid courage! I stand!');floatT(h.x,h.y-30,'Bravery Draught','#ffe28a');return}for(const o of S.her)if(o!==h&&!o.dead&&o.foe===m&&dist(o,h)<180)relAdd(o,h,pz(o,'pack',0)||o.pers==='dutiful'?-7:-4);h.fear={x:m.x,y:m.y,t:R(4,7)};h.foe=null;h.goal=null;h.bounty=null;h.follow=null;say(h,pick(m.thr/power(h)>1.3?['That thing will kill me!','Not worth dying for!','Run!']:['I would rather not, thank you.','Better safe than sorry.','I know when to leave.']))}
+/* ---------- relationships: every hero keeps a score from -100 to 100 for each other hero it has met ----------
+   Scores are one-sided (A can like B while B can't stand A). They start from a first impression (personality fit, guildmates,
+   the other hero's CHA) and then move with what happens: fighting side by side, being saved or healed, being abandoned
+   mid-fight, losing a bounty to someone, and idle talk in town (which slowly pulls clashing personalities apart).
+   They change how much an ally counts toward courage, whether a hero helps another in a fight, whether it follows another
+   on a hunt, and, when a score sinks low enough, whether it picks a fist fight (rarely to the death). */
+const PREL={ /* how a personality tends to get on with others: + warms over time, - sours over time; _ is everyone else */
+ companion:{_:2,craven:1},
+ craven:{reckless:-3,glory:-2,dutiful:1,prudent:2},
+ reckless:{craven:-3,prudent:-2,idler:-1,reckless:1,glory:1},
+ greedy:{greedy:-3,glory:-1,spendthrift:1,dutiful:-1},
+ glory:{glory:-3,idler:-2,craven:-1,reckless:1},
+ dutiful:{idler:-3,greedy:-2,dutiful:2,companion:1},
+ idler:{dutiful:-2,glory:-1,idler:2,spendthrift:1},
+ prudent:{reckless:-2,spendthrift:-2,prudent:1,craven:1},
+ spendthrift:{prudent:-1,greedy:1,idler:1},
+ wanderer:{wanderer:2,idler:-1,dutiful:-1}};
+const prel=(a,b)=>{const t=PREL[a.pers];return t?(t[b.pers]??t._??0):0};
+const first=h=>h.name.split(' ')[0];
+function rel(a,b){const R0=a.rel||(a.rel={});let v=R0[b.id];if(v===undefined){v=R0[b.id]=clamp(R(-40,30)+(a.home&&a.home===b.home?10:0)+(a.cls===b.cls?5:0)+bon(b,'cha')*1.5+4*prel(a,b),-100,100)}return v}
+function relAdd(a,b,d){if(!a||!b||a===b||a.kind!=='hero'||b.kind!=='hero'||a.dead)return;const v=rel(a,b);a.rel[b.id]=clamp(v+d,-100,100)}
+const relWord=v=>v>=60?'close friend':v>=30?'friend':v>=10?'on good terms':v>-10?'neutral':v>-30?'dislikes':v>-60?'rival':'bitter enemy';
+/* how much a nearby hero counts as an ally: friends a little more than one, the merely tolerated less, disliked heroes not at all,
+   and a bitter enemy at your side is a worry, not a help */
+function allyW(h,o){const v=rel(h,o);return v>=60?1.25:v>=15?1:v>-15?.6:v>-50?0:-.25}
+/* idle talk: heroes standing near each other chat now and then; clashing personalities slowly sour, matching ones warm */
+function relTick(dt){S.relT=(S.relT||0)-dt;if(S.relT>0)return;S.relT=1;const hs=S.her.filter(h=>!h.dead&&!h.inside&&!h.foe&&!h.brawl);
+ for(let i=0;i<hs.length;i++)for(let j=i+1;j<hs.length;j++){const a=hs[i],b=hs[j];if(dist(a,b)>160||Math.random()>.12)continue;
+  relAdd(a,b,prel(a,b)*2+R(-2.5,2.5));relAdd(b,a,prel(b,a)*2+R(-2.5,2.5));const sp=Math.random()<.5?a:b,ot=sp===a?b:a,v=rel(sp,ot);
+  if(Math.random()<.35)say(sp,v>=40?pick([`Good to see you, ${first(ot)}.`,`Drinks later, ${first(ot)}?`,`${first(ot)}! Still in one piece?`]):v<=-40?pick([`Keep walking, ${first(ot)}.`,`What are you looking at, ${first(ot)}?`,`I don't trust ${first(ot)}.`]):v<=-15?pick([`Hmph. ${first(ot)}.`,`${first(ot)} again.`]):pick(IDLE))}}
+/* a hero who likes someone heading off to hunt may tag along */
+function rally(h){for(const o of S.her){if(o===h||o.dead||o.inside||o.fear||o.brawl||o.follow||o.party||o.foe||o.bounty||o.st==='flee'||dist(o,h)>240||o.hp<o.maxhp*.6)continue;
+ const v=rel(o,h),need=pz(o,'pack',0)?15:40;if(v<need||Math.random()>.35+(v-need)/120)continue;o.follow={o:h,t:R(25,45)};o.goal=null;say(o,pick([`Right behind you, ${first(h)}.`,`Wait for me, ${first(h)}!`,`I've got your back, ${first(h)}.`]))}}
+/* who a monster kill or a fallen lair endears to whom */
+function relOnKill(hero,f){for(const o of S.her){if(o===hero||o.dead)continue;
+  if(o.foe===f&&dist(o,f)<220){relAdd(o,hero,(o.pers==='greedy'||o.pers==='glory')?-3:2);relAdd(hero,o,2)}
+  if(o.bounty&&o.bounty.target===f&&S.bty.includes(o.bounty)){relAdd(o,hero,(o.pers==='greedy'||o.pers==='glory')?-10:-5);if(Math.random()<.5)say(o,`That was my bounty, ${first(hero)}!`)}}
+ if(f.foe&&f.foe.kind==='hero'&&f.foe!==hero&&!f.foe.dead){relAdd(f.foe,hero,5);if(Math.random()<.3)say(f.foe,`Thanks, ${first(hero)}. I owe you one.`)}}
+/* ---------- parties: with a Guild Hall standing, heroes band together in parties of up to 4 ----------
+   A party has a leader, picked at random but weighted towards high CHA (and heavily towards the old leader at each re-check).
+   Out in the wilds the leader makes the calls: where to go, what to fight and when to run. Members fight what the leader
+   fights and fall back when the leader does. In town the party splits up for a while (shopping, resting), then meets again
+   at the Guild Hall and sets out. Each time it comes home, every member decides whether to stay and the leader is re-picked.
+   Members who dislike the leader won't follow, and may quit; members far above the leader's level see them as weak and drift off. */
+const PJOIN={companion:1.6,dutiful:1.25,craven:1.2,prudent:1.1,glory:1,reckless:.9,spendthrift:1,wanderer:.7,greedy:.6,idler:.55},
+ CJOIN={sword:1.15,stone:1.2,friar:1.3,tide:1.2,grove:1.1,path:.9,hex:.9,star:.9,grave:.8,deep:.9,void:.7,pallid:.7,thief:.6};
+const pjoin=h=>(PJOIN[h.pers]||1)*(CJOIN[h.cls]||1);
+const PADJ=['Iron','Silver','Crimson','Wandering','Lucky','Grey','Ember','Oaken','Lantern','Broken','Golden','Howling'],PNOUN=['Blades','Banners','Hounds','Company','Lanterns','Crows','Shields','Oath','Wolves','Brothers','Spears','Ravens'];
+const ghall=()=>S.bld.find(b=>b.type==='guildhall'&&b.done&&!b.dead);
+const pmem=P=>P.mem.filter(m=>!m.dead);
+function avgRel(h,list){const o=list.filter(x=>x!==h&&!x.dead);return o.length?o.reduce((a,x)=>a+rel(h,x),0)/o.length:0}
+function pickLead(P,prev){const ms=pmem(P);let tot=0;const w=ms.map(m=>{const liked=ms.reduce((a,o)=>a+(o===m?0:rel(o,m)),0)/Math.max(1,ms.length-1),x=Math.pow(1.18,bon(m,'cha'))*clamp(1+liked/100,.25,2)*(m.pers==='glory'?1.3:1)*(m===prev?5:1);tot+=x;return x});
+ let r=Math.random()*tot;for(let i=0;i<ms.length;i++){r-=w[i];if(r<=0)return ms[i]}return ms[0]}
+function setLead(P,L,quiet){const old=P.lead;P.lead=L;if(!quiet&&old!==L&&seen(L.x,L.y))logMsg(`<b>${esc(L.name)}</b> now leads ${P.name}.`)}
+function mkParty(a,b){const P={id:S.id++,name:'the '+pick(PADJ)+' '+pick(PNOUN),mem:[a,b],state:'town',t:R(20,40),trips:0};a.party=b.party=P;a.follow=b.follow=null;setLead(P,pickLead(P,null),true);(S.parties||(S.parties=[])).push(P);
+ say(a,`Let's band together, ${first(b)}.`);logMsg(`<b>${esc(a.name)}</b> and <b>${esc(b.name)}</b> form a party: ${P.name}, led by <b>${esc(P.lead.name)}</b>.`);return P}
+function joinParty(h,P){P.mem.push(h);h.party=P;h.follow=null;say(h,`Room for one more in ${P.name}?`);logMsg(`<b>${esc(h.name)}</b> joins ${P.name}.`)}
+function leaveParty(h,why){const P=h.party;if(!P)return;h.party=null;P.mem=P.mem.filter(m=>m!==h);if(!h.dead&&why){say(h,why);logMsg(`<b>${esc(h.name)}</b> leaves ${P.name}.`)}
+ const ms=pmem(P);if(ms.length<2){for(const m of ms)m.party=null;P.mem=[];S.parties=S.parties.filter(o=>o!==P);if(why!==null&&ms.length)logMsg(`${P.name[0].toUpperCase()+P.name.slice(1)} breaks up.`);return}
+ if(P.lead===h||P.lead.dead)setLead(P,pickLead(P,null))}
+/* does this member follow its leader right now? */
+const pFollows=h=>{const P=h.party;return P&&P.lead!==h&&!P.lead.dead&&(P.state==='out'||P.state==='gather')&&rel(h,P.lead)>=-10};
+/* how likely a member is to quit at a re-check */
+function leaveOdds(m,P){const L=P.lead,ms=pmem(P),rl=m===L?0:rel(m,L),ar=avgRel(m,ms),gap=m===L?0:m.lvl-L.lvl;
+ return clamp(.05+Math.max(0,-rl)/80+Math.max(0,-ar)/120+Math.max(0,gap-2)*.12+(1-Math.min(1,pjoin(m)))*.25-Math.max(0,ar)/400,0,.9)}
+/* back in town: everyone decides whether to stay, then the leader is re-checked (the old leader is heavily favoured) */
+function partyHome(P){P.state='town';P.t=R(40,90);P.trips++;const L=P.lead;
+ for(const m of pmem(P)){if(Math.random()<leaveOdds(m,P)){const gap=m===L?0:m.lvl-L.lvl;leaveParty(m,gap>=3?`I've outgrown ${P.name}.`:m!==L&&rel(m,L)<0?`I'm done taking orders from ${first(L)}.`:'Time I went my own way.');if(!P.mem.length)return}}
+ if(pmem(P).length>=2){const nl=pickLead(P,P.lead);if(nl!==P.lead){say(nl,'I will lead us now.');setLead(P,nl)}}}
+function partyTick(dt){const hall=ghall();S.parties=S.parties||[];
+ if(!hall){for(const P of S.parties.slice())for(const m of pmem(P))leaveParty(m,null);S.parties=[];return}
+ for(const P of S.parties.slice()){for(const m of P.mem.slice())if(m.dead)leaveParty(m,null);if(!S.parties.includes(P))continue;const L=P.lead,ms=pmem(P);P.t-=dt;
+  if(P.state==='town'){if(P.t<=0){P.state='gather';P.t=30;if(Math.random()<.5)say(L,`${P.name[0].toUpperCase()+P.name.slice(1)}, to the Guild Hall!`)}}
+  else if(P.state==='gather'){const ready=ms.filter(m=>!m.inside&&m.st!=='flee'&&(m===L||rel(m,L)>=-10));if(!L.inside&&(P.t<=0||ready.every(m=>dist(m,hall)<hall.r+90))){P.state='out';P.t=R(100,200);say(L,pick(['Move out!','Stay close, all of you.','To the wilds!']));if(seen(L.x,L.y))logMsg(`${P.name[0].toUpperCase()+P.name.slice(1)} set out, led by <b>${esc(L.name)}</b>.`)}}
+  else if(P.state==='out'){const k=keep();if(L.inside||L.st==='flee'||(P.t<=0&&k&&dist(L,k)<360))partyHome(P)}
+  /* during an outing, a member who has soured on the leader may walk out */
+  if(S.parties.includes(P)&&Math.random()<dt*.02)for(const m of pmem(P))if(m!==P.lead&&rel(m,P.lead)<-35){leaveParty(m,`I won't follow ${first(P.lead)} another step.`);break}}
+ /* forming and joining: heroes near town without a party look for one now and then */
+ S.partyT=(S.partyT||0)-dt;if(S.partyT>0)return;S.partyT=4;const k=keep();if(!k)return;
+ for(const h of S.her){if(h.dead||h.inside||h.party||h.foe||h.brawl||h.fear||dist(h,k)>650||Math.random()>.12*pjoin(h))continue;
+  let bp=null,bs=10;for(const P of S.parties){const ms=pmem(P);if(ms.length>=4||P.state==='out')continue;const sc=avgRel(h,ms)+rel(h,P.lead)*.5-Math.max(0,h.lvl-P.lead.lvl-2)*8;if(sc>bs&&ms.every(m=>rel(m,h)>-15)){bs=sc;bp=P}}
+  if(bp){joinParty(h,bp);continue}
+  let bo=null,bv=15;for(const o of S.her){if(o===h||o.dead||o.inside||o.party||o.brawl||dist(o,h)>400)continue;const v=Math.min(rel(h,o),rel(o,h));if(v>bv&&Math.random()<pjoin(o)){bv=v;bo=o}}
+  if(bo)mkParty(h,bo)}}
+/* a member's decisions out with the party: the leader's call stands. Returns true when it has decided */
+function memberThink(h){const P=h.party,L=P.lead,hall=ghall();
+ if(L.fear){h.fear={x:L.fear.x,y:L.fear.y,t:R(3,5)};h.foe=null;h.goal=null;h.bounty=null;say(h,pick(['Fall back!',`${first(L)} says run!`]));return true}
+ const lf=L.foe;if(lf&&!lf.dead&&lf.kind!=='hero'&&dist(h,lf)<480){h.foe=lf;return true}
+ if(h.foe&&!h.foe.dead)return true;
+ const th=nearest(S.mon,h,(90+110*brave(h))*pz(h,'aggro',1),m=>seen(m.x,m.y));if(th){if(wantsFlee(h,th)){startFear(h,th);return true}h.foe=th;return true} /* a fight the leader didn't pick: the member judges it alone */
+ h.bounty=null;
+ if(P.state==='gather'&&hall){h.goal={x:hall.x+R(-40,40),y:hall.y+hall.r+R(10,40),k:'party'};return true}
+ if(dist(h,L)>45||Math.random()<.3)h.goal={x:L.x+R(-40,40),y:L.y+R(-40,40),k:'party'};return true}
+/* fist fights: a hero who badly dislikes another nearby may start a brawl when no monsters are about. Brawls end when one side yields
+   (below 35% health), when time runs out or when a monster shows up. Only between bitter enemies, and only 1 time in 10, is it to the death. */
+function brawlCheck(h){if((h.brawlCd||0)>S.t||h.hp<h.maxhp*.6||h.bounty||S.mon.some(m=>!m.dead&&dist(m,h)<220))return false;
+ for(const o of S.her){if(o===h||o.dead||o.inside||o.fear||o.brawl||o.st==='flee'||(o.brawlCd||0)>S.t||o.hp<o.maxhp*.4||dist(o,h)>140)continue;
+  const v=rel(h,o);if(v>-50)continue;if(Math.random()<.04+(-50-v)*.003){startBrawl(h,o);return true}}return false}
+function startBrawl(a,b){const death=rel(a,b)<=-75&&rel(b,a)<=-50&&Math.random()<.12,t=death?R(25,40):R(8,14);
+ for(const [x,y] of [[a,b],[b,a]]){x.brawl={o:y,t,death};x.foe=null;x.goal=null;x.follow=null}
+ say(a,death?pick([`This ends now, ${first(b)}.`,`Only one of us walks away, ${first(b)}.`]):pick([`I've had enough of you, ${first(b)}!`,`Put up your fists, ${first(b)}!`,`You've been asking for this, ${first(b)}.`]));
+ say(b,death?'So be it.':pick(['Gladly!','You want some?','Your funeral.']));
+ for(const w of S.her)if(w!==a&&w!==b&&!w.dead&&!w.inside&&dist(w,a)<160)relAdd(w,a,-2);
+ if(seen(a.x,a.y))floatT((a.x+b.x)/2,Math.min(a.y,b.y)-34,death?'Feud!':'Brawl!','#ff9a5a');
+ logMsg(`<b>${esc(a.name)}</b> and <b>${esc(b.name)}</b> come to blows${death?'. This time one of them means to kill':''}.`)}
+function endBrawl(a,b,loser,why){a.brawl=b.brawl=null;const cd=why==='mon'?45:R(90,150);a.brawlCd=b.brawlCd=S.t+cd;
+ if(why==='mon'){say(a,'Later. Monsters!');return}
+ if(loser){const w=loser===a?b:a;say(loser,pick(['Enough! I yield.','Fine! You win.','Stop, stop!']));say(w,pick(['And stay down.','That settles it.','Remember this.']));relAdd(w,loser,15);relAdd(loser,w,Math.random()<.5?25:-5);
+  logMsg(`<b>${esc(loser.name)}</b> yields to <b>${esc(w.name)}</b>.`)}
+ else{say(a,'Bah. Not worth it.');say(b,'Hmph.');relAdd(a,b,15);relAdd(b,a,15)}}
+function brawlTick(h,dt){const B=h.brawl,o=B.o;B.t-=dt;
+ if(o.dead||o.inside||!o.brawl||o.brawl.o!==h){h.brawl=null;return false}
+ if(S.mon.some(m=>!m.dead&&dist(m,h)<160&&seen(m.x,m.y))){endBrawl(h,o,null,'mon');return false}
+ if(B.t<=0){endBrawl(h,o,null);return false}
+ if(!B.death&&h.hp<h.maxhp*.35){endBrawl(h,o,h);return false}
+ const d=dist(h,o)-h.r-o.r;if(d>6){step(h,o.x,o.y,h.spd,dt);return true}
+ h.face=o.x<h.x?-1:1;if(h.cd<=0){h.cd=h.cdMax*1.2;h.atkAt=S.t;const dd=dist(h,o)||1;h.atkDx=(o.x-h.x)/dd;h.atkDy=(o.y-h.y)/dd;
+  const dmg=atkOf(h)*.5*R(.8,1.2)*(1-resist(o).ar*.5);o.hp-=dmg;o.flash=.12;floatT(o.x+R(-4,4),o.y-(o.r||10)-8,Math.round(dmg),'#ffb86a');sfxAt('hit',o.x,o.y);
+  if(o.hp<=0){if(B.death){h.brawl=o.brawl=null;h.brawlCd=S.t+120;die(o,h);if(o.dead){for(const w of S.her)if(!w.dead&&w!==h&&rel(w,o)>=30)relAdd(w,h,-40);logMsg(`<b>${esc(h.name)}</b> killed <b>${esc(o.name)}</b> in a feud.`)}}else o.hp=1}}
+ return true}
 const keep=()=>S.bld.find(b=>b.type==='keep'&&!b.dead);
 const houses=()=>S.bld.filter(b=>b.type==='house');
 const MAXBUB=4,LAIR_GUARDS=2;
@@ -512,7 +633,7 @@ function townInfra(type){const hs=houses();if(!hs.length)return;for(let tries=0;
 function placeHG(){const k=keep();if(!k)return null;for(let i=0;i<300;i++){const a=R(0,6.283),d=R(240,260+i*1.5);const x=k.x+Math.cos(a)*d,y=k.y+Math.sin(a)*d*.8;
  if(x<80||y<80||x>WW-80||y>WH-80)continue;if(S.bld.some(b=>Math.hypot(b.x-x,b.y-y)<b.r+50)||S.lairs.some(l=>Math.hypot(l.x-x,l.y-y)<l.r+80))continue;
  const l=mkLair('hgrave',x,y);l.buried=[];reveal(x,y,3);logMsg("Too many heroes have died. A <b>Heroes' Graveyard</b> now stands at the edge of town, and the restless dead will rise from it.");toast("A Heroes' Graveyard has appeared. The dead will rise.");return l}return null}
-function bury(h,src){const cause=!src?'Died of their wounds':src.T?`Slain by ${/^[AEIOU]/.test(src.T.n)?'an':'a'} ${src.T.n}${src.lvl>1?' (level '+src.lvl+')':''}`:src.kind==='bld'?'Killed in a collapse':'Died in battle';
+function bury(h,src){const cause=!src?'Died of their wounds':src.T?`Slain by ${/^[AEIOU]/.test(src.T.n)?'an':'a'} ${src.T.n}${src.lvl>1?' (level '+src.lvl+')':''}`:src.kind==='bld'?'Killed in a collapse':src.kind==='hero'?`Killed by ${src.name} in a feud`:'Died in battle';
  const rec={name:h.name,cls:h.sub?h.sub.n:h.C.n,lvl:h.lvl,cause,day:Math.floor(S.t/60)+1};S.fallen.push(rec);
  let gy=S.lairs.find(l=>l.type==='hgrave'&&l.buried.length<20);
  if(!gy&&S.fallen.length>=5){gy=placeHG();if(gy&&S.fallen.length===5){gy.buried.push(...S.fallen.slice(0,4))}}
@@ -532,6 +653,7 @@ function hit(f,dmg,src){if(f.dead||f.ruin||(f.T&&f.T.inv))return;const dg=(f.kin
  if(f.kind==='hero'&&f.cls!=='stone'){const w=S.her.find(o=>o.cls==='stone'&&o!==f&&!o.dead&&!o.inside&&dist(o,f)<90);if(w){const sh=dmg*Math.min(.6,(w.bastT>0?.6:.25)+sp(w,'guard'));dmg-=sh;w.hp-=sh*(w.shT>0?1-w.shDr:1);if(w.hp<=0)die(w,src)}}
  f.hp-=dmg;if(src&&src.kind==='hero'&&!src.dead)sigHit(src,f,dmg);if(src&&src.kind==='hero'&&src.cls==='grave'&&!src.dead)graveHit(src,f,dmg);if(f.kind==='bld'){sfxAt('thud',f.x,f.y);if(src&&src.kind==='mon')sfx('alarm')}else sfxAt(mg?'zap':resist(f).ar>.3?'clang':'hit',f.x,f.y);if(src&&src.P&&src.P.ls&&!src.dead)src.hp=Math.min(src.maxhp,src.hp+dmg*src.P.ls);f.flash=.12;floatT(f.x+R(-4,4),f.y-(f.r||10)-8,Math.round(dmg),f.kind==='hero'||f.kind==='bld'?'#ff8f7a':mg?'#d7b8ff':'#fff');
  if(f.kind==='mon'){f.calm=0;if(!f.foe&&src&&!src.dead&&src.kind!=='bld')f.foe=src}
+ if(f.kind==='hero'&&f.brawl&&src&&src.kind==='mon')endBrawl(f,f.brawl.o,null,'mon');
  if(f.kind==='hero'&&!f.foe&&!f.fear&&src&&src.kind==='mon'&&f.st!=='flee'){if(wantsFlee(f,src))startFear(f,src);else f.foe=src}
  if(f.hp<=0)die(f,src)}
 function payB(t,src){for(const b of S.bty.filter(b=>b.target===t)){if(src&&src.kind==='hero'){earn(src,b.reward);floatT(src.x,src.y-28,'+'+b.reward+' bounty','#e8b94a');logMsg(`<b>${esc(src.name)}</b> claimed a ${b.reward} gold bounty.`)}else{S.gold+=b.reward;logMsg(`Bounty of ${b.reward} returned to the treasury.`)}}S.bty=S.bty.filter(b=>b.target!==t)}
@@ -552,13 +674,13 @@ function die(f,src){if(f.dead)return;
  if(src&&src.kind==='mon'&&!src.dead&&(f.kind==='hero'||f.kind==='bld'||f.kind==='col'))monXp(src,f.kind==='hero'?40+f.lvl*10:20);f.dead=true;S.fx.push({k:'puff',x:f.x,y:f.y,t:.6,r:f.r});
  const hero=src&&src.kind==='hero'&&!src.dead?src:src&&src.kind==='pet'&&src.owner&&!src.owner.dead?src.owner:null;if(hero&&f.kind==='mon')sigKill(hero,f);
  if(f.kind==='mon'&&f.T.ai==='wisp'){S.fx.push({k:'ring',x:f.x,y:f.y,r:60,t:.6,c:'#bfe6ff'});for(const h of S.her)if(!h.dead&&!h.inside&&dist(h,f)<60){afflict(h,'chill',.4,3,f);hit(h,atkOf(f)*.6,f)}}
- if(f.kind==='mon'){(S.corpses||(S.corpses=[])).push({x:f.x,y:f.y,T:f.T,t:30,id:f.id});const rt=f.aff&&f.aff.rot;if(rt&&rt.src&&rt.src.sub&&rt.src.sub.n==='Plaguebringer')for(const o of S.mon)if(o!==f&&!o.dead&&dist(o,f)<90)afflict(o,'rot',rt.v,5,rt.src);if(hero){const lv=1+.25*(f.lvl-1);gainXp(hero,f.T.xp*lv);const gd=Math.max(1,Math.round(f.T.loot*lv*f.mult*R(.6,1.4)));earn(hero,gd);if(seen(f.x,f.y))floatT(f.x,f.y-f.r-4,'+'+gd+'g','#ffe28a');hero.kills++}payB(f,src)}
- else if(f.kind==='lair'){if(hero){const tot=lairLoot(f),xp=f.T.town||f.T.sat?60:220,crew=S.her.filter(h=>!h.dead&&!h.inside&&h!==hero&&dist(h,f)<220),share=Math.round(tot*.5/(crew.length+1));gainXp(hero,xp);earn(hero,tot-share*crew.length);for(const h of crew){earn(h,share);gainXp(h,xp*.5)}if(seen(f.x,f.y))floatT(f.x,f.y-f.r-10,'+'+tot+'g spoils','#ffe28a')}payB(f,src);logMsg(`The <b>${f.name||f.T.n}</b> has been destroyed${hero?' by '+esc(hero.name):''}!`);if(!f.T.sat)toast((f.name||f.T.n)+' destroyed!');if(f.out)for(const o of f.out)if(!o.dead){o.dead=true;S.fx.push({k:'puff',x:o.x,y:o.y,t:.8,r:o.r})}if(f.out&&f.out.length)logMsg('With the Warchief\'s seat fallen, the goblins abandon their huts, towers and totems.');
+ if(f.kind==='mon'){(S.corpses||(S.corpses=[])).push({x:f.x,y:f.y,T:f.T,t:30,id:f.id});const rt=f.aff&&f.aff.rot;if(rt&&rt.src&&rt.src.sub&&rt.src.sub.n==='Plaguebringer')for(const o of S.mon)if(o!==f&&!o.dead&&dist(o,f)<90)afflict(o,'rot',rt.v,5,rt.src);if(hero){relOnKill(hero,f);const lv=1+.25*(f.lvl-1);gainXp(hero,f.T.xp*lv);const gd=Math.max(1,Math.round(f.T.loot*lv*f.mult*R(.6,1.4)));earn(hero,gd);if(seen(f.x,f.y))floatT(f.x,f.y-f.r-4,'+'+gd+'g','#ffe28a');hero.kills++}payB(f,src)}
+ else if(f.kind==='lair'){if(hero){const tot=lairLoot(f),xp=f.T.town||f.T.sat?60:220,crew=S.her.filter(h=>!h.dead&&!h.inside&&h!==hero&&dist(h,f)<220),share=Math.round(tot*.5/(crew.length+1));gainXp(hero,xp);earn(hero,tot-share*crew.length);for(const h of crew){earn(h,share);gainXp(h,xp*.5);relAdd(h,hero,4);relAdd(hero,h,4)}if(seen(f.x,f.y))floatT(f.x,f.y-f.r-10,'+'+tot+'g spoils','#ffe28a')}payB(f,src);logMsg(`The <b>${f.name||f.T.n}</b> has been destroyed${hero?' by '+esc(hero.name):''}!`);if(!f.T.sat)toast((f.name||f.T.n)+' destroyed!');if(f.out)for(const o of f.out)if(!o.dead){o.dead=true;S.fx.push({k:'puff',x:o.x,y:o.y,t:.8,r:o.r})}if(f.out&&f.out.length)logMsg('With the Warchief\'s seat fallen, the goblins abandon their huts, towers and totems.');
   S.mon.forEach(m=>{if(m.home===f)m.home=null});
   if(!f.T.town&&!f.T.sat&&!S.lairs.some(l=>!l.dead&&!l.T.town&&!l.T.sat))endGame(true)}
  else if(f.kind==='guard'||f.kind==='peas'){const w=RESPAWN[f.kind];S.townWait.push({k:f.kind,t:w,post:f.post&&!f.post.dead?f.post:null});logMsg(`${f.kind==='guard'?'Town guard':'Peasant'} ${esc(f.name)} was killed. A replacement comes in ${w}s.`)}
  else if(f.kind==='col'){logMsg(`Tax collector ${esc(f.name)} was slain${f.carry?', and '+f.carry+' gold was lost':''}.`);toast('A tax collector was killed! A replacement arrives in 75s.');S.colWait.push(75)}
- else if(f.kind==='hero'){bury(f,src);logMsg(`<b>${esc(f.name)}</b> the ${f.C.n} has fallen.`);toast(f.name+' has fallen');}
+ else if(f.kind==='hero'){for(const o of S.her)if(!o.dead&&o!==f&&o!==src&&!o.inside&&dist(o,f)<400&&o.rel&&o.rel[f.id]>=50)say(o,`${first(f)}! No!`);bury(f,src);logMsg(`<b>${esc(f.name)}</b> the ${f.C.n} has fallen.`);toast(f.name+' has fallen');}
  else if(f.kind==='bld'){logMsg(`A ${f.T.n} was destroyed.`);if(f.type==='keep')endGame(false);S.her.forEach(h=>{if(h.home===f)h.home=keep()})}
  if(S.sel===f)S.sel=null}
 function fight(e,f,dt,spd){const d=dist(e,f)-(f.r||0)-e.r;if(d>e.rng){step(e,f.x,f.y,spd,dt);return}e.face=f.x<e.x?-1:1;if(e.cd<=0){e.cd=e.cdMax*(e.hasteT>0?.65:1)*(e.mom?1-.04*e.mom:1);attack(e,f)}}
@@ -571,25 +693,35 @@ const nearBld=(m,r)=>S.bld.some(b=>!b.dead&&dist(b,m)<b.r+r);
 function think(h){const C=h.C,pow=power(h)*allyX(h);
  if(h.bounty&&!S.bty.includes(h.bounty))h.bounty=null;
  const aggro=(90+110*brave(h))*pz(h,'aggro',1);
+ if(pFollows(h)){if(memberThink(h))return}
+ if(h.party&&h.party.lead===h&&h.party.state==='gather'&&!h.foe){const hall=ghall();if(hall){if(dist(h,hall)>hall.r+50)h.goal={x:hall.x,y:hall.y+hall.r+20,k:'party'};else h.goal=null;const th0=nearest(S.mon,h,(90+110*brave(h))*pz(h,'aggro',1),m=>seen(m.x,m.y));if(th0&&!wantsFlee(h,th0))h.foe=th0;return}}
  if(h.foe&&h.foe.kind==='mon'&&Math.random()<.12&&wantsFlee(h,h.foe)){startFear(h,h.foe);return}
  let th=nearest(S.mon,h,aggro,m=>seen(m.x,m.y));
  if(!th)th=nearest(S.mon,h,(420+300*brave(h))*pz(h,'duty',1),m=>(m.raid||m.town)&&nearBld(m,220)&&seen(m.x,m.y));
  if(th){if(h.foe!==th){if(wantsFlee(h,th)){startFear(h,th);return}h.foe=th;if(Math.random()<.5)say(h,pick(FIGHT))}return}
- if(pz(h,'pack',0)){const al=S.her.find(o=>o!==h&&!o.dead&&!o.inside&&o.foe&&!o.foe.dead&&o.foe.kind==='mon'&&dist(o,h)<280);if(al&&!wantsFlee(h,al.foe)){h.foe=al.foe;return}}
+ /* helping: a hero joins a fight another hero is in only if it likes them enough (Companions help almost anyone) */
+ {const pk=pz(h,'pack',0);let al=null,bv=-1e9;for(const o of S.her){if(o===h||o.dead||o.inside||!o.foe||o.foe.dead||o.foe.kind!=='mon'||dist(o,h)>(pk?280:220))continue;const v=rel(h,o);if(v>bv){bv=v;al=o}}
+  if(al){const need=pk?-20:25;if(bv>=need&&Math.random()<(pk?1:.4+(bv-need)/100)&&!wantsFlee(h,al.foe)){h.foe=al.foe;if(bv>=50&&Math.random()<.5)say(h,`Hold on, ${first(al)}!`);return}}}
+ /* following a friend on a hunt */
+ if(h.follow&&h.party)h.follow=null;
+ if(h.follow){const F=h.follow,L=F.o;if(L.dead||L.inside||L.fear||L.st==='flee'||L.brawl||F.t<=0||rel(h,L)<0){h.follow=null}else{const lf=L.foe;if(lf&&!lf.dead&&lf.kind!=='hero'&&(lf.kind!=='mon'||!wantsFlee(h,lf))){h.foe=lf;return}h.goal={x:L.x+R(-35,35),y:L.y+R(-35,35),k:'follow'};return}}
+ if(brawlCheck(h))return;
  if(h.bounty){const b=h.bounty;if(b.target){if(dist(h,b.target)<aggro+60)h.foe=b.target;else h.goal={x:b.target.x,y:b.target.y,k:'bounty'}}else h.goal={x:b.x,y:b.y,k:'bounty'};return}
  let best=null,bs=26*pz(h,'bar',1);for(const b of S.bty){const s=scoreB(h,b);if(s>bs){bs=s;best=b}}
- if(best){h.bounty=best;h.goal=null;say(h,best.target?`${best.reward} gold for that ${best.target.T.n}? Done.`:`${best.reward} gold to scout? Easy money.`);return}
+ if(best){h.bounty=best;h.goal=null;if(best.target)rally(h);say(h,best.target?`${best.reward} gold for that ${best.target.T.n}? Done.`:`${best.reward} gold to scout? Easy money.`);return}
  if(h.goal)return;
  {const id=wants(h);if(id){const b=nearest(S.bld,h,1e9,o=>o.type===IT[id].sh&&o.done);if(b){h.goal={x:b.x,y:b.y+b.r,k:'buy',b,id};say(h,`Off to the ${b.T.n} for a ${IT[id].n}.`);return}}}
  /* lairs: heroes size up a known lair by its own strength plus the monsters guarding it, and go for the weakly guarded ones */
  if(Math.random()<.5*pz(h,'hunt',1)){let lb=null,ls=0;const reach=450+h.lvl*120,nerve=.8+brave(h)*.4;
   for(const l of S.lairs){if(l.dead||l.T.inv||!seen(l.x,l.y))continue;const d=dist(h,l);if(d>reach)continue;let def=0;for(const m of S.mon)if(!m.dead&&dist(m,l)<l.r+200)def+=m.thr*(m.home===l?1:.85); /* its own guards plus any other monsters loitering near it */
    const need=l.thr*.5*(l.hp/l.maxhp+.3)+def;if(pow*nerve<need)continue;const sc=(1+pow/need)/(1+d/400);if(sc>ls){ls=sc;lb=l}}
-  if(lb){if(dist(h,lb)<380){h.foe=lb;h.goal=null}else{const a=Math.atan2(h.y-lb.y,h.x-lb.x);h.goal={x:lb.x+Math.cos(a)*(lb.r+20),y:lb.y+Math.sin(a)*(lb.r+20),k:'lair'}}say(h,pick([`That ${lb.T.n} looks poorly guarded. Let's tear it down.`,`Time to burn out that ${lb.T.n}.`,'A lair, barely guarded. Now is the time.']));return}}
- if(Math.random()<.35*pz(h,'hunt',1)){const prey=nearest(S.mon,h,260+h.lvl*90,m=>seen(m.x,m.y)&&grpThr(m)<=pow*1.1);if(prey){h.foe=prey;say(h,'Spotted something worth hunting.');return}}
+  if(lb){if(dist(h,lb)<380){h.foe=lb;h.goal=null}else{const a=Math.atan2(h.y-lb.y,h.x-lb.x);h.goal={x:lb.x+Math.cos(a)*(lb.r+20),y:lb.y+Math.sin(a)*(lb.r+20),k:'lair'}}rally(h);say(h,pick([`That ${lb.T.n} looks poorly guarded. Let's tear it down.`,`Time to burn out that ${lb.T.n}.`,'A lair, barely guarded. Now is the time.']));return}}
+ if(Math.random()<.35*pz(h,'hunt',1)){const prey=nearest(S.mon,h,260+h.lvl*90,m=>seen(m.x,m.y)&&grpThr(m)<=pow*1.1);if(prey){h.foe=prey;rally(h);say(h,'Spotted something worth hunting.');return}}
  if(Math.random()<(h.cls==='path'?.7:0)+pz(h,'roam',0)){const p=frontier(h);if(p){h.goal={x:p.x,y:p.y,k:'wander'};say(h,'What lies past those trees?');return}}
+ /* party leaders: once the outing has run its course, lead everyone home */
+ {const P=h.party,kp=keep();if(P&&P.lead===h&&P.state==='out'&&P.t<=0&&kp){h.goal={x:kp.x+R(-60,60),y:kp.y+kp.r+R(30,80),k:'party'};if(Math.random()<.3)say(h,'Back to town, everyone.');return}}
  /* patrols: heroes often head out past the town edge instead of idling among the houses (braver and higher level ones go further) */
- {const kp=keep();if(kp&&Math.random()<.4+brave(h)*.25+pz(h,'roam',0)-(pz(h,'slow',1)>1?.2:0)){for(let i=0;i<8;i++){const a=R(0,6.283),r=R(320,520+h.lvl*90+brave(h)*200),x=clamp(kp.x+Math.cos(a)*r,40,WW-40),y=clamp(kp.y+Math.sin(a)*r,40,WH-40);
+ {const kp=keep();if(kp&&Math.random()<(h.party&&h.party.lead===h&&h.party.state==='out'?1:0)+.4+brave(h)*.25+pz(h,'roam',0)-(pz(h,'slow',1)>1?.2:0)){for(let i=0;i<8;i++){const a=R(0,6.283),r=R(320,520+h.lvl*90+brave(h)*200),x=clamp(kp.x+Math.cos(a)*r,40,WW-40),y=clamp(kp.y+Math.sin(a)*r,40,WH-40);
   if(S.lairs.some(l=>!l.dead&&!l.T.town&&Math.hypot(l.x-x,l.y-y)<(power(h)>=l.thr?120:260)))continue;h.goal={x,y,k:'wander'};if(Math.random()<.2)say(h,pick(['Going on patrol.','Let us see what lurks out there.','A walk past the walls.']));return}}}
  const pal=pz(h,'pack',0)?S.her.filter(o=>o!==h&&!o.dead&&!o.inside):[];const base=pal.length&&Math.random()<.6?pick(pal):S.bld.length?pick(S.bld):h,a=R(0,6.283),rad=(170+h.lvl*60)*(pz(h,'slow',1)>1?.6:1);
  h.goal={x:clamp(base.x+Math.cos(a)*R(50,rad),40,WW-40),y:clamp(base.y+Math.sin(a)*R(50,rad),40,WH-40),k:'wander'};if(Math.random()<.25)say(h,pick(IDLE))}
@@ -598,16 +730,17 @@ function arrive(h){const gl=h.goal;h.goal=null;if(!gl)return;
 function upHero(h,dt){if(h.tmut&&h.tmut.length)tmutTick(h,dt);h.cd-=dt;h.think-=dt;h.thT-=dt;h.flash-=dt;if(h.aff&&!h.inside){affTick(h,dt);if(h.dead)return}if(h.inside&&h.aff)h.aff=null;
  if(!h.inside&&tick(h,dt))return;
  if(h.inside){h.hp=Math.min(h.maxhp,h.hp+h.maxhp*.12*dt);if(h.hp>=h.maxhp){h.inside=false;h.st='';say(h,'Patched up. Back out there.')}return}
- useItems(h,dt);summonTick(h,dt);sigTick(h,dt);
+ useItems(h,dt);summonTick(h,dt);sigTick(h,dt);if(h.follow)h.follow.t-=dt;
+ if(h.brawl&&brawlTick(h,dt))return;
  if(h.fear){const f=h.fear,home=keep()||h;f.t-=dt;const dx=h.x-f.x,dy=h.y-f.y,d=Math.hypot(dx,dy)||1;
   if(f.t<=0||d>300){h.fear=null;say(h,'Phew. That was close.')}else{const hx=home.x-h.x,hy=home.y-h.y,hd=Math.hypot(hx,hy)||1;step(h,h.x+dx/d*40+hx/hd*30,h.y+dy/d*40+hy/hd*30,h.spd*1.15,dt)}return}
  if(h.hp<h.maxhp*(.45-brave(h)*.25+pz(h,'ret',0)-.04*Math.min(3,allies(h,120)))){const home=h.home&&!h.home.dead&&h.home.done?h.home:keep();if(!home)return;h.foe=null;h.goal=null;
   if(h.st!=='flee'){h.st='flee';say(h,'Too hurt! Falling back.')}
   if(dist(h,home)<home.r+6){h.inside=true;h.x=home.x;h.y=home.y+home.r+4;if(h.gold>=5){h.gold-=5;home.coffer=(home.coffer||0)+5}}else step(h,home.x,home.y,h.spd*1.1,dt);return}
  h.st='';
- if(h.C.heal&&!h.form){h.healT-=dt;if(h.healT<=0){h.healT=2.2;let tgt=null,lo=.92;for(const o of S.her){if(o.dead||o.inside||dist(o,h)>140)continue;const f=o.hp/o.maxhp;if(f<lo){lo=f;tgt=o}}
-  const tg=h.sub&&h.sub.aoe?S.her.filter(o=>!o.dead&&!o.inside&&dist(o,h)<140&&o.hp<o.maxhp):tgt?[tgt]:[];
-  for(const o of tg){const amt=healOf(h);o.hp=Math.min(o.maxhp,o.hp+amt);floatT(o.x,o.y-22,'+'+amt,'#8fd06a');S.fx.push({k:'heal',x:h.x,y:h.y-14,x2:o.x,y2:o.y-8,t:.5})}if(tg.length)gainXp(h,3)}}
+ if(h.C.heal&&!h.form){h.healT-=dt;if(h.healT<=0){h.healT=2.2;let tgt=null,lo=.92;for(const o of S.her){if(o.dead||o.inside||dist(o,h)>140||o!==h&&rel(h,o)<=-50)continue;const f=o.hp/o.maxhp;if(f<lo){lo=f;tgt=o}}
+  const tg=h.sub&&h.sub.aoe?S.her.filter(o=>!o.dead&&!o.inside&&dist(o,h)<140&&o.hp<o.maxhp&&(o===h||rel(h,o)>-50)):tgt?[tgt]:[];
+  for(const o of tg){relAdd(o,h,1.5);relAdd(h,o,.3);const amt=healOf(h);o.hp=Math.min(o.maxhp,o.hp+amt);floatT(o.x,o.y-22,'+'+amt,'#8fd06a');S.fx.push({k:'heal',x:h.x,y:h.y-14,x2:o.x,y2:o.y-8,t:.5})}if(tg.length)gainXp(h,3)}}
  if(h.foe&&(h.foe.dead||dist(h,h.foe)>420))h.foe=null;
  if(h.think<=0){h.think=R(1.2,2)*pz(h,'slow',1);think(h)}
  useSkills(h,dt);
@@ -1215,6 +1348,7 @@ function update(dt){S.t+=dt;S.inc=0;
  SAFE(townGrowth,dt);
  if(S.corpses){for(const c of S.corpses)c.t-=dt;S.corpses=S.corpses.filter(c=>c.t>0)}for(const l of S.lairs)SAFE(upLair,l,dt);
  for(const h of S.her)if(!h.dead)SAFE(upHero,h,dt);
+ SAFE(relTick,dt);SAFE(partyTick,dt);
  for(const m of S.mon)if(!m.dead)SAFE(upMon,m,dt);
  for(const p of S.proj)SAFE(upProj,p,dt);
  for(const b of S.bty)if(!b.target)for(const h of S.her)if(!h.dead&&!h.inside&&Math.hypot(h.x-b.x,h.y-b.y)<34){earn(h,b.reward);floatT(h.x,h.y-28,'+'+b.reward+' bounty','#e8b94a');logMsg(`<b>${esc(h.name)}</b> scouted the marked land for ${b.reward} gold.`);reveal(b.x,b.y,6);b.done=1;break}
@@ -2143,7 +2277,7 @@ function syncTools(){document.querySelectorAll('#bar [data-b]').forEach(e=>e.cla
 $('bar').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;sfx('click');if(b.dataset.r){S.reward=+b.dataset.r;syncTools();return}const k=b.dataset.b;S.tool=S.tool===k?null:k;syncTools();if(S.tool==='bounty')toast('Click a monster, a lair, or unexplored land.');else if(S.tool)toast('Click near your town to place the '+BT[k].n+'.')});
 $('spd').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;setSpeed(+b.dataset.s)});
 function setSpeed(s){S.speed=s;document.querySelectorAll('#spd button').forEach(e=>e.classList.toggle('on',+e.dataset.s===s))}
-function status(h){if(h.inside)return'Resting and healing at home';if(h.fear)return'Running away';if(h.st==='flee')return'Retreating to heal';if(h.foe)return'Fighting the '+(h.foe.T?h.foe.T.n:'foe');if(h.bounty)return`Chasing a ${h.bounty.reward} gold bounty`;
+function status(h){if(h.inside)return'Resting and healing at home';if(h.fear)return'Running away';if(h.brawl)return(h.brawl.death?'Fighting to the death with ':'Brawling with ')+h.brawl.o.name;if(h.st==='flee')return'Retreating to heal';if(h.foe)return'Fighting the '+(h.foe.T?h.foe.T.n:'foe');if(h.bounty)return`Chasing a ${h.bounty.reward} gold bounty`;if(h.follow&&!h.follow.o.dead)return'Following '+h.follow.o.name;if(h.party&&h.party.state==='gather')return'Meeting '+h.party.name+' at the Guild Hall';if(pFollows(h))return'Adventuring with '+h.party.name;if(h.party&&h.party.lead===h&&h.party.state==='out')return'Leading '+h.party.name;
  if(h.goal&&h.goal.k==='buy')return`Shopping for a ${IT[h.goal.id].n}`;return h.cls==='path'?'Scouting':'Patrolling'}
 function shopPanel(t){const tr=S.tier[t],busy=S.bld.some(o=>o.type===t&&o.upg),rb=S.rsch[t];return`<p class="th" data-k="rsp" hidden></p><p><b>Tier ${tr} of 3</b>${tr<3?busy?' <span class="sub">(peasants are upgrading it)</span>':(S.keepTier>tr?` <button data-a="upg" data-t="${t}">Upgrade to tier ${tr+1} (${TIERCOST[tr+1]})</button>`:` <span class="sub">(tier ${tr+1} needs Keep tier ${tr+1})</span>`):''}</p><div class="shop">${Object.entries(IT).filter(([,it])=>it.sh===t).map(([id,it])=>`<div class="it${it.tier>tr?' lock':''}"><b>${it.n}</b> <span class="sub">tier ${it.tier}, sells for ${it.cost}</span><br>${it.d}<br>${S.res.has(id)?'<span class="ok">On sale</span>':it.tier>tr?`<span class="sub">Needs tier ${it.tier}</span>`:rb&&rb.id===id?'<span class="ok">Researching...</span>':`<button data-a="res" data-i="${id}"${rb?' disabled':''}>Research (${it.res}, ${RES_TIME(it)}s)</button>`}</div>`).join('')}</div>`}
 
@@ -2162,8 +2296,8 @@ function renderInfo(){const s=S.sel,el=$('info');const key=(S.faith||'-')+S.keep
  if(key!==infoKey){infoKey=key;
   if(!s)el.innerHTML=`<h2>Your realm</h2><p>Select a hero, building, monster or bounty to see more. Heroes act on their own, so post bounties to steer them.</p><p class="sub">Tip: guild halls must finish building before they can recruit.</p>`;
   else if(s.kind==='hero'&&heroTab==='gear')el.innerHTML=`<h2>${esc(s.name)}</h2><div class="sub">Level <span data-k="lvl"></span> <span data-k="cls"></span></div>${tabsHtml()}<div class="hb"><i data-k="hpb"></i></div>${gearTab(s)}`;
-  else if(s.kind==='hero')el.innerHTML=`<h2>${esc(s.name)}</h2><div class="sub">Level <span data-k="lvl"></span> <span data-k="cls"></span>, <span data-k="tmp"></span></div>${tabsHtml()}<div class="hb"><i data-k="hpb"></i></div><div class="kv"><span>Health</span><span data-k="hp"></span><span>Experience</span><span data-k="xp"></span><span>Purse</span><span data-k="gold"></span><span>Kills</span><span data-k="kills"></span><span>Doing</span><span data-k="st"></span></div><p class="th" data-k="th"></p><div class="skl">${s.sk.map(k=>`<p><b>${k.n}</b> <span class="sub">(${k.mut?'mutation':'level '+HTIER[k.tier]})</span><br>${skDesc(k.d)}</p>`).join('')}</div><p class="sub" data-k="subd"></p><div class="acts"><button data-a="follow">Follow</button><button data-a="pin">Pin camera</button></div>`;
-  else if(s.kind==='bld'){const t=s.T;el.innerHTML=`<h2>${t.n}</h2><div class="sub" data-k="state"></div><div class="hb"><i data-k="hpb"></i></div><div class="kv"><span>Health</span><span data-k="hp"></span><span>Coffer</span><span data-k="cof"></span>${t.hero?'<span>Heroes</span><span data-k="hn"></span>':''}</div><p>${t.desc}</p><p class="th" data-k="upgp" hidden></p>${t.shop?shopPanel(s.type):''}${s.type==='tower'?`<p><b>Archers:</b> ${s.armed?'posted. This tower shoots at monsters that come near.':'none. This tower will not shoot until you post archers.'}${s.armed||s.upg?'':` <button data-a="arm"${s.done&&S.gold>=TOWER_ARM?'':' disabled'}>Post archers (${TOWER_ARM} gold)</button>`}</p>`:''}${s.type!=='keep'?`<div class="acts"><button data-a="demo">Demolish</button></div>`:''}${s.type==='keep'?`<p><b>Keep tier <span data-k="ktier"></span> of 3</b> <button data-a="kup">Upgrade</button></p><p><b>Faith:</b> ${S.faith?FAITH[S.faith].n:S.keepTier>=2?'none yet <button data-a="faith">Choose a faith</button>':'chosen when the Keep reaches tier 2'}</p><div class="kv"><span>Guards</span><span data-k="kg"></span><span>Peasants</span><span data-k="kp"></span></div>`:''}${t.hero?`<div class="acts"><button data-a="recruit">Recruit ${HC[t.hero].n} (${HC[t.hero].cost})</button></div><p class="sub" data-k="roster"></p>`:''}`}
+  else if(s.kind==='hero')el.innerHTML=`<h2>${esc(s.name)}</h2><div class="sub">Level <span data-k="lvl"></span> <span data-k="cls"></span>, <span data-k="tmp"></span></div>${tabsHtml()}<div class="hb"><i data-k="hpb"></i></div><div class="kv"><span>Health</span><span data-k="hp"></span><span>Experience</span><span data-k="xp"></span><span>Purse</span><span data-k="gold"></span><span>Kills</span><span data-k="kills"></span><span>Doing</span><span data-k="st"></span><span>Party</span><span data-k="pty"></span><span>Friends</span><span data-k="frs"></span><span>Rivals</span><span data-k="rvs"></span></div><p class="th" data-k="th"></p><div class="skl">${s.sk.map(k=>`<p><b>${k.n}</b> <span class="sub">(${k.mut?'mutation':'level '+HTIER[k.tier]})</span><br>${skDesc(k.d)}</p>`).join('')}</div><p class="sub" data-k="subd"></p><div class="acts"><button data-a="follow">Follow</button><button data-a="pin">Pin camera</button></div>`;
+  else if(s.kind==='bld'){const t=s.T;el.innerHTML=`<h2>${t.n}</h2><div class="sub" data-k="state"></div><div class="hb"><i data-k="hpb"></i></div><div class="kv"><span>Health</span><span data-k="hp"></span><span>Coffer</span><span data-k="cof"></span>${t.hero?'<span>Heroes</span><span data-k="hn"></span>':''}</div><p>${t.desc}</p>${s.type==='guildhall'?'<p class="sub" data-k="ptys"></p>':''}<p class="th" data-k="upgp" hidden></p>${t.shop?shopPanel(s.type):''}${s.type==='tower'?`<p><b>Archers:</b> ${s.armed?'posted. This tower shoots at monsters that come near.':'none. This tower will not shoot until you post archers.'}${s.armed||s.upg?'':` <button data-a="arm"${s.done&&S.gold>=TOWER_ARM?'':' disabled'}>Post archers (${TOWER_ARM} gold)</button>`}</p>`:''}${s.type!=='keep'?`<div class="acts"><button data-a="demo">Demolish</button></div>`:''}${s.type==='keep'?`<p><b>Keep tier <span data-k="ktier"></span> of 3</b> <button data-a="kup">Upgrade</button></p><p><b>Faith:</b> ${S.faith?FAITH[S.faith].n:S.keepTier>=2?'none yet <button data-a="faith">Choose a faith</button>':'chosen when the Keep reaches tier 2'}</p><div class="kv"><span>Guards</span><span data-k="kg"></span><span>Peasants</span><span data-k="kp"></span></div>`:''}${t.hero?`<div class="acts"><button data-a="recruit">Recruit ${HC[t.hero].n} (${HC[t.hero].cost})</button></div><p class="sub" data-k="roster"></p>`:''}`}
   else if(s.kind==='lair'&&s.T.inv&&s.buried)el.innerHTML=`<h2>${s.T.n}</h2><div class="sub">${s.buried.length} of 20 graves filled.</div><p class="sub">${MACRO.bone} The more heroes rest here, the more undead it keeps.</p><div class="shop">${s.buried.slice().reverse().map(r=>`<div class="it"><b>${esc(r.name)}</b> <span class="sub">level ${r.lvl} ${esc(r.cls)}, day ${r.day}</span><br>${esc(r.cause)}</div>`).join('')}</div>`;
   else if(s.kind==='mon'||s.kind==='lair')el.innerHTML=`<h2>${s.name||s.T.n}</h2><div class="sub">${s.kind==='lair'?(s.size?`Heart of the ${s.town} (settlement size ${s.size} of 5). It grows over time, upgrading itself and raising new huts, watchtowers and war totems. Destroy it and the rest is abandoned.`:s.T.sat?({ghut:'Goblin outbuilding: houses more goblins and sends one out every so often.',gtower:'Goblin outbuilding: shoots arrows at heroes who come close.',gtotem:'Goblin outbuilding: heals nearby gnarlings and makes them fight harder.'})[s.type]+` Part of the ${s.par&&s.par.town||'goblin settlement'}; rebuilt if destroyed while the Warchief's seat stands.`:s.T.town?(s.T.inv?'Town blight: cannot be destroyed, keeps spawning vermin':'Town blight: keeps spawning vermin'):'Monster lair: destroy it to win'):s.band&&s.band!==s&&!s.band.dead?'Marching in a warband':s.band===s?'Leading a warband':s.hunt?'Hunting your houses':s.haunt>0?'Hunting your heroes':s.town?'Town vermin':s.raid?'Raider heading for your town':'Wandering monster'}</div><div class="hb"><i data-k="hpb" style="background:#e0553e"></i></div><div class="kv"><span>Health</span><span data-k="hp"></span>${s.kind==='mon'?'<span>Level</span><span data-k="mlv"></span>':''}<span>Danger</span><span data-k="dng"></span><span>Armor</span><span>${pct(resist(s).ar)}</span><span>Magic resist</span><span>${pct(resist(s).mr)}</span><span>Attacks with</span><span>${s.kind==='lair'?'Its spawn':isMagic(s)?'Magic':'Weapons'}</span><span>Bounty</span><span data-k="bty"></span></div><p class="sub">${weakTo(s)}</p>${s.kind==='lair'?`<p class="sub">${(MACRO[s.type]||MACRO[famOfLair(s)])}</p>`:''}${s.kind==='mon'?`<div class="skl">${s.sk.map(k=>`<p><b>${k.n}</b> <span class="sub">(level ${MTIER[k.tier]})</span><br>${skDesc(k.d)}</p>`).join('')}</div><p>${AIDESC[s.T.ai]}</p><p class="sub">${MACRO[s.T.fam]}</p><p class="sub">${s.T.evo?`Evolves into a ${MT[s.T.evo].n} at level ${s.T.elv}, once it leaves combat.`:'Final form.'}</p>`:''}<div class="acts"><button data-a="bounty">Post ${S.reward} gold bounty</button></div>`;
   else if(s.kind==='pet')el.innerHTML=`<h2>${s.name}</h2><div class="sub">Summoned by ${esc(s.owner?s.owner.name:'a hero')}</div><div class="hb"><i data-k="hpb"></i></div><div class="kv"><span>Health</span><span data-k="hp"></span><span>Damage</span><span>${Math.round(s.dmg)}</span><span>Serves</span><span>until its summoner falls</span></div><p>${s.owner&&s.owner.cls==='grove'?'A beast of the wood called by a Grovekeeper. It fights beside its summoner until the druid falls.':'A corpse raised by a Gravebinder. It fights beside its master and crumbles when the Gravebinder falls.'}</p>`;
@@ -2171,8 +2305,8 @@ function renderInfo(){const s=S.sel,el=$('info');const key=(S.faith||'-')+S.keep
   else if(s.kind==='col')el.innerHTML=`<h2>${esc(s.name)}</h2><div class="sub">Tax collector</div><div class="hb"><i data-k="hpb"></i></div><div class="kv"><span>Health</span><span data-k="hp"></span><span>Carrying</span><span data-k="car"></span><span>Doing</span><span data-k="st"></span></div><p>Walks to the fullest coffers and carries the gold back to the Keep. Collectors appear on their own as the town grows (up to 6). They ignore monsters and keep working, so keep the streets clear to protect them.</p>`;
   else if(s.kind==='bounty')el.innerHTML=`<h2>Bounty</h2><div class="sub">${s.target?'On the '+s.target.T.n:'Scout this land'}</div><div class="kv"><span>Reward</span><span data-k="rw"></span><span>Takers</span><span data-k="tk"></span></div><p>Heroes weigh the reward against danger and distance. Raise it to tempt braver souls.</p><div class="acts"><button data-a="raise">Raise by 50</button><button data-a="cancel">Cancel and refund</button></div>`}
  if(!s)return;const set=(k,v)=>{const e=el.querySelector(`[data-k="${k}"]`);if(e)e.textContent=v};const bar=f=>{const e=el.querySelector('[data-k="hpb"]');if(e)e.style.width=(clamp(f,0,1)*100)+'%'};
- if(s.kind==='hero'){const pb=el.querySelector('[data-a="pin"]');if(pb){const tx=pins().includes(s)?'Unpin camera':'Pin camera';if(pb.textContent!==tx)pb.textContent=tx}set('lvl',s.lvl);bar(s.hp/s.maxhp);set('hp',`${Math.ceil(s.hp)} / ${s.maxhp}`);set('xp',`${Math.floor(s.xp)} / ${xpNeed(s)}`);set('cls',s.sub?s.sub.n+' ('+s.C.n+')':s.C.n);set('tmp',temper(s).toLowerCase());set('stats',STATS.map(k=>(k===s.C.prim?'★':'')+k.toUpperCase()+' '+(s.s[k]+(s.sx&&s.sx[k]||0))).join(', '));const sd=el.querySelector('[data-k="subd"]');if(sd)sd.innerHTML=(SIG[s.cls]?'<b>'+SIG[s.cls][0]+':</b> '+SIG[s.cls][1]:'')+(s.sub?'<br>'+s.sub.d:'');set('gold',s.gold+' gold');set('har',pct(resist(s).ar));set('hmr',pct(resist(s).mr));set('gear',['wpn','arm','off'].map(k=>s.eq[k]?IT[s.eq[k]].n:'').filter(Boolean).join(', ')||'Basic kit');set('rings',s.eq.rings.map(r=>IT[r].n).join(', ')||'None');set('bag',Object.entries(s.bag).filter(e=>e[1]>0).map(([k,v])=>IT[k].n+' x'+v).join(', ')||'Empty');set('kills',s.kills);set('st',status(s));set('th','“'+s.thought+'”');const f=el.querySelector('[data-a="follow"]');if(f)f.classList.toggle('on',S.follow)}
- else if(s.kind==='bld'){bar(s.hp/s.maxhp);set('hp',`${Math.ceil(s.hp)} / ${s.maxhp}`);set('state',s.done?'Standing':(s.ruin?'Ruined, peasants rebuilding: ':'Under construction, ')+Math.floor(s.prog*100)+'%');set('cof',Math.floor(s.coffer||0)+' gold waiting');{const up=el.querySelector('[data-k="upgp"]');if(up){const cr=s.upg?Math.min(3,S.town.filter(u=>u.working===s).length):0,tx=s.upg?`Under upgrade: ${s.upg.n}, ${Math.floor(s.upg.prog*100)}% done. ${cr?cr+' peasant'+(cr>1?'s':'')+' at work.':'Waiting for peasants.'}`:'';up.hidden=!tx;if(up.textContent!==tx)up.textContent=tx}const rs=el.querySelector('[data-k="rsp"]');if(rs){const r=S.rsch[s.type],tx=r?`Researching ${IT[r.id].n}: ${Math.floor(r.t/r.d*100)}%, about ${Math.ceil(r.d-r.t)}s left.`:'';rs.hidden=!tx;if(rs.textContent!==tx)rs.textContent=tx}}if(s.type==='keep'){set('ktier',S.keepTier);{const kb=el.querySelector('[data-a="kup"]');if(kb){kb.disabled=!!s.upg||S.keepTier>=3;const tx=S.keepTier>=3?'Fully upgraded':s.upg?'Upgrading...':`Upgrade (${KEEPUP[S.keepTier+1]})`;if(kb.textContent!==tx)kb.textContent=tx}}const cnt=k=>S.town.filter(u=>u.kind===k).length,wt=k=>S.townWait.filter(w=>w.k===k).length;set('kg',`${cnt('guard')} of ${GUARDS[S.keepTier]}${wt('guard')?`, ${wt('guard')} on the way`:''}`);set('kp',`${cnt('peas')} of ${PEAS[S.keepTier]}${wt('peas')?`, ${wt('peas')} on the way`:''}`);const ub=el.querySelector('[data-a="kup"]');if(ub){ub.hidden=S.keepTier>=3;ub.textContent=`Upgrade to tier ${S.keepTier+1} (${KEEPUP[S.keepTier+1]||''})`;ub.disabled=S.gold<(KEEPUP[S.keepTier+1]||1e9)}}set('sales',Math.floor(s.sales||0)+' gold');set('taxd',Math.floor(s.taxed||0)+' gold');
+ if(s.kind==='hero'){const pb=el.querySelector('[data-a="pin"]');if(pb){const tx=pins().includes(s)?'Unpin camera':'Pin camera';if(pb.textContent!==tx)pb.textContent=tx}set('lvl',s.lvl);bar(s.hp/s.maxhp);set('hp',`${Math.ceil(s.hp)} / ${s.maxhp}`);set('xp',`${Math.floor(s.xp)} / ${xpNeed(s)}`);set('cls',s.sub?s.sub.n+' ('+s.C.n+')':s.C.n);set('tmp',temper(s).toLowerCase());set('stats',STATS.map(k=>(k===s.C.prim?'★':'')+k.toUpperCase()+' '+(s.s[k]+(s.sx&&s.sx[k]||0))).join(', '));const sd=el.querySelector('[data-k="subd"]');if(sd)sd.innerHTML=(SIG[s.cls]?'<b>'+SIG[s.cls][0]+':</b> '+SIG[s.cls][1]:'')+(s.sub?'<br>'+s.sub.d:'');set('gold',s.gold+' gold');set('har',pct(resist(s).ar));set('hmr',pct(resist(s).mr));set('gear',['wpn','arm','off'].map(k=>s.eq[k]?IT[s.eq[k]].n:'').filter(Boolean).join(', ')||'Basic kit');set('rings',s.eq.rings.map(r=>IT[r].n).join(', ')||'None');set('bag',Object.entries(s.bag).filter(e=>e[1]>0).map(([k,v])=>IT[k].n+' x'+v).join(', ')||'Empty');set('kills',s.kills);set('st',status(s));set('pty',s.party?`${s.party.name[0].toUpperCase()+s.party.name.slice(1)}, ${s.party.lead===s?'leader':'led by '+s.party.lead.name} (${pmem(s.party).length} of 4)`:'None');{const met=S.her.filter(o=>o!==s&&!o.dead&&s.rel&&s.rel[o.id]!==undefined).map(o=>[o,s.rel[o.id]]),fm=([o,v])=>`${o.name} (${relWord(v)})`;set('frs',met.filter(e=>e[1]>=10).sort((a,b)=>b[1]-a[1]).slice(0,3).map(fm).join(', ')||'None yet');set('rvs',met.filter(e=>e[1]<=-10).sort((a,b)=>a[1]-b[1]).slice(0,3).map(fm).join(', ')||'None')}set('th','“'+s.thought+'”');const f=el.querySelector('[data-a="follow"]');if(f)f.classList.toggle('on',S.follow)}
+ else if(s.kind==='bld'){bar(s.hp/s.maxhp);set('hp',`${Math.ceil(s.hp)} / ${s.maxhp}`);set('state',s.done?'Standing':(s.ruin?'Ruined, peasants rebuilding: ':'Under construction, ')+Math.floor(s.prog*100)+'%');set('cof',Math.floor(s.coffer||0)+' gold waiting');if(s.type==='guildhall'){const ps=S.parties||[];set('ptys',ps.length?ps.map(P=>`${P.name[0].toUpperCase()+P.name.slice(1)}: ${pmem(P).map(m=>m.name+(m===P.lead?' (leader)':'')).join(', ')}. ${P.state==='out'?'Out adventuring':P.state==='gather'?'Gathering here':'Split up in town'}.`).join(' '):'No parties yet. Heroes in town who get on well will band together here.')}{const up=el.querySelector('[data-k="upgp"]');if(up){const cr=s.upg?Math.min(3,S.town.filter(u=>u.working===s).length):0,tx=s.upg?`Under upgrade: ${s.upg.n}, ${Math.floor(s.upg.prog*100)}% done. ${cr?cr+' peasant'+(cr>1?'s':'')+' at work.':'Waiting for peasants.'}`:'';up.hidden=!tx;if(up.textContent!==tx)up.textContent=tx}const rs=el.querySelector('[data-k="rsp"]');if(rs){const r=S.rsch[s.type],tx=r?`Researching ${IT[r.id].n}: ${Math.floor(r.t/r.d*100)}%, about ${Math.ceil(r.d-r.t)}s left.`:'';rs.hidden=!tx;if(rs.textContent!==tx)rs.textContent=tx}}if(s.type==='keep'){set('ktier',S.keepTier);{const kb=el.querySelector('[data-a="kup"]');if(kb){kb.disabled=!!s.upg||S.keepTier>=3;const tx=S.keepTier>=3?'Fully upgraded':s.upg?'Upgrading...':`Upgrade (${KEEPUP[S.keepTier+1]})`;if(kb.textContent!==tx)kb.textContent=tx}}const cnt=k=>S.town.filter(u=>u.kind===k).length,wt=k=>S.townWait.filter(w=>w.k===k).length;set('kg',`${cnt('guard')} of ${GUARDS[S.keepTier]}${wt('guard')?`, ${wt('guard')} on the way`:''}`);set('kp',`${cnt('peas')} of ${PEAS[S.keepTier]}${wt('peas')?`, ${wt('peas')} on the way`:''}`);const ub=el.querySelector('[data-a="kup"]');if(ub){ub.hidden=S.keepTier>=3;ub.textContent=`Upgrade to tier ${S.keepTier+1} (${KEEPUP[S.keepTier+1]||''})`;ub.disabled=S.gold<(KEEPUP[S.keepTier+1]||1e9)}}set('sales',Math.floor(s.sales||0)+' gold');set('taxd',Math.floor(s.taxed||0)+' gold');
   if(s.T.hero){const hs=S.her.filter(h=>h.home===s);set('hn',hs.length+' / 4'+(s.q?`, ${s.q} training (next in ${Math.ceil(s.qt)}s)`:''));set('roster',hs.map(h=>`${h.name} (lv ${h.lvl})`).join(', ')||'No heroes yet.');const r=el.querySelector('[data-a="recruit"]');if(r)r.disabled=!s.done||hs.length+(s.q||0)>=4||S.gold<HC[s.T.hero].cost}}
  else if(s.kind==='mon'||s.kind==='lair'){bar(s.hp/s.maxhp);set('dng',s.thr<1?'Low':s.thr<2?'Moderate':s.thr<3.2?'High':'Deadly');if(s.kind==='mon')set('mlv',`${s.lvl} (${Math.floor(s.xp)} / ${MXP(s)} xp)`);set('hp',`${Math.ceil(s.hp)} / ${Math.round(s.maxhp)}`);const b=S.bty.find(o=>o.target===s);set('bty',b?b.reward+' gold':'None');const btn=el.querySelector('[data-a="bounty"]');if(btn){btn.textContent=`Post ${S.reward} gold bounty`;btn.disabled=S.gold<S.reward}}
  else if(s.kind==='pet'){bar(s.hp/s.maxhp);set('hp',`${Math.ceil(s.hp)} / ${s.maxhp}`);}

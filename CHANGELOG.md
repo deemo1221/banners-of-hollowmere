@@ -2,6 +2,15 @@
 
 All notable changes to Banners of Hollowmere, newest first. Each entry matches a published build.
 
+## 0.78 — Hero relationships and parties
+- Every hero now keeps a hidden score from −100 to 100 for each other hero it has met, shown in words as Friends and Rivals on its Overview tab. Scores start from a first impression (personality fit, guildmates, class, the other hero's CHA) and move with what happens: fighting side by side, being rescued or healed, sharing lair spoils, losing a bounty to someone, being abandoned mid-fight, and idle talk in town, which slowly pulls clashing personalities apart.
+- Only allies a hero likes count fully toward its courage. Disliked heroes count for nothing, and a bitter enemy nearby makes it less brave.
+- Heroes join fights other heroes are in only if they like them (score 25+; Companions help anyone rated −20 or better). Healers won't heal heroes they rate −50 or lower.
+- When a hero goes hunting, marches on a lair or takes a monster bounty, nearby friends (40+) may follow it for 25 to 45 seconds and fight what it fights.
+- Heroes who rate another −50 or lower may start a fist fight when no monsters are about. Brawls end when one side yields, after a few seconds, or when a monster shows up. Between bitter enemies, 12% of fights are to the death.
+- New building: the **Guild Hall** (300 gold, Keep tier 2). Heroes form parties of up to 4 there. The leader is picked at random, weighted towards high CHA and heavily towards the old leader at each re-check, and makes every call out in the wilds; members fight what the leader fights and run when the leader runs. Parties split up in town, meet at the hall, set out, and re-evaluate each time they come home: members who dislike the leader won't follow and may quit, and members far above the leader's level are more likely to leave. Companions, Friars and Stonewardens join parties most readily; Thieves, Greedy heroes and Idlers least.
+- In 64 headless test games per build, hero deaths and lairs destroyed were unchanged within noise. Heroes started 44 brawls, and 1 ended in a killing.
+
 ## 0.77 — Farmland look
 - Hollowmere Vale now has sandy, packed-earth ground around the town: warm grit at several scales, pebbles with lit tops and shadows, dry twigs and broad light and dark patches. Meadow grass takes over further out, with soft ragged edges. Grass tufts and flowers grow only on the grass.
 - Buildings use flat, rendered shading instead of glossy gradients and outlines, so the wood and stone textures read as real materials.
