@@ -23,7 +23,10 @@ created: 2026-12-08
 - [Level 1] Capabilities approved by the user (2026-12-08): five capabilities covering view and input, buildings, ground and shadows, units and depth, and props.
 - [Level 1] Chose a true isometric projection with the map rotated 45° into a diamond, because only that gives two-faced buildings and diamond ground like the reference (the user picked it on 2026-12-08). Rejected: an isometric look on the unrotated map, which is smaller but less faithful.
 
+- [Level 2] Chose to hand-model all 21 building types in isometric (each gets its own shape), as the user picked on 2026-12-08. Rejected: a generic iso block plus existing ornaments, which is faster but less faithful.
+
 ## Constraints (from decisions)
+- Every building type gets its own hand-modelled isometric shape. A shared block primitive may be used as a building part, but not as the whole model.
 - The projection is true 2:1 isometric with the world rotated 45°. Mouse picking, camera clamping, fog and minimap must all convert between screen and world space.
 
 ## Design: Level 1 -- Capabilities
@@ -34,5 +37,5 @@ created: 2026-12-08
 5. Towns show isometric farm props: fences, crop plots, crates, barrels and hay.
 
 ## Open questions
-- (Level 2) Buildings: model all 21 building types as iso boxes, or a generic iso box per type plus the existing ornaments?
+- (Level 2) Component table awaiting the user's approval.
 - (Level 2) Minimap: rotate it to the diamond view or keep it world-aligned?
