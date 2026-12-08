@@ -12,7 +12,7 @@ The reference games are Baldur's Gate 1 and 2 (Infinity Engine) and Fallout 1 an
 ## What Hollowmere now does (0.65)
 - **Roads:** a soft brush mask along each street, eroded by world-space value noise and filled with a gritty dirt texture (with pebbles) made from the map's path colours. Each road has a faint trampled halo and blurred wheel ruts on main streets. Grass leans in over the edges.
 - **Ground:** a finishing pass adds broad light and shade patches, a medium mottle and fine grit over the base art.
-- **Grade:** the world canvas is muted and warmed (saturation 0.74, sepia 0.18, contrast 1.08). It also gets a soft vignette, a warm light from the upper left, and a faint film grain.
+- **Grade:** tried in 0.65 (muted, warmed, vignette and grain) and removed in 0.66 because it made everything look hazy.
 - **Shadows:** buildings cast soft, long shadows to the lower right, with a tight contact shadow underneath.
 
 ## Possible next steps

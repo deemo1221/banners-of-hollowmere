@@ -2,6 +2,9 @@
 
 All notable changes to Banners of Hollowmere, newest first. Each entry matches a published build.
 
+## 0.66 — Clear view
+- Removed the screen-wide haze: no more colour tint, vignette or film grain over the map. Ground shading is lighter. Painted roads and soft building shadows stay.
+
 ## 0.65 — Classic isometric look
 - Roads are painted as worn earth: a soft, noise-eroded mask filled with gritty dirt and pebbles, with ragged edges, grassy islands, a trampled halo and soft ruts. Nothing is outlined.
 - Ground gets broad light and shade patches, mottle and grit.
