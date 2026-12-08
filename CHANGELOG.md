@@ -2,6 +2,9 @@
 
 All notable changes to Banners of Hollowmere, newest first. Each entry matches a published build.
 
+## Docs — Readable monster skills
+- README's Monster skills section rewritten: a quick-look table of each family's fighting style and threats, then each level as a short list showing whether a skill is passive or active, its cooldown, and its effect. No game changes.
+
 ## 0.42 — Signature mechanics
 - Every class now has a signature mechanic that no other class shares, shown in the hero's panel:
   - **Sellsword, Momentum:** kills stack bonus damage and attack speed.

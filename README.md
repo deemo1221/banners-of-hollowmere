@@ -927,7 +927,169 @@ Monsters learn a skill at levels **1, 3, 5 and 7** (one of three options per lev
 
 **How monsters use skills:** monsters fire an active skill as soon as its cooldown is ready and its condition is met (a foe in reach for attacks, low health for self-heals and shields, allies nearby for buffs). Stuns do not work on buildings.
 
-\n### Gnarlings\n\nUsed by: Gnarling Cutter, Gnarling Slinger, Gnarling Hexer, Gnarling Brute, Gnarling Sharpeye, Gnarling Elder Hexer, Gnarling Warchief.\n\n| Level | Option A | Option B | Option C |\n|---|---|---|---|\n| 1 | **Dirty Fighter**: Passive: +12% critical hit chance | **Twitchy**: Passive: +10% attack speed | **Scavenger**: Passive: +15% health |\n| 3 | **Pack Tactics**: Allies nearby get +20% damage for 6s (every 15s) | **Sneaky**: Passive: +15% dodge | **Gnarl Grit**: Passive: +10% armor |\n| 5 | **War Drum**: Allies nearby get +30% damage for 8s (every 20s) | **Smoke Bomb**: Strikes everything around it for 20% damage, stunning for 1.5s (every 16s) | **Frenzy**: Passive: +20% attack speed |\n| 7 | **Warlord's Shout**: Allies nearby get +40% damage and 20% less damage taken for 8s (every 25s) | **Bloodfury**: Passive: +20% life steal | **Gang Up**: Blasts the target area for 150% damage (every 10s) |\n\n### Bog Hulks\n\nUsed by: Bog Hulk, Mire Titan.\n\n| Level | Option A | Option B | Option C |\n|---|---|---|---|\n| 1 | **Crushing Weight**: Passive: +15% damage | **Mud Hide**: Passive: +10% armor | **Bog Regrowth**: Passive: +1% health regen per second |\n| 3 | **Swamp Grasp**: Strikes everything around it for 40% damage, stunning for 2s (every 14s) | **Thick Moss**: Passive: +15% magic resist | **Belly Flop**: Strikes everything around it for 140% damage (every 10s) |\n| 5 | **Quagmire**: Blasts the target area for 30% damage, stunning for 2.5s (every 18s) | **Bog Rage**: Passive: +25% damage | **Rotting Spores**: Strikes everything around it for 80% damage (every 8s) |\n| 7 | **Earthquake**: Strikes everything around it for 200% damage, stunning for 1.5s (every 20s) | **Primordial**: Passive: +30% health, +1% health regen per second | **Swallow**: Hits for 400% damage (every 16s) |\n\n### Ash Wraiths\n\nUsed by: Ash Wraith, Ash Revenant.\n\n| Level | Option A | Option B | Option C |\n|---|---|---|---|\n| 1 | **Ashen Heart**: Passive: +12% damage | **Fade**: Passive: +10% dodge | **Chill Aura**: Passive: +10% magic resist, +5% life steal |\n| 3 | **Wail**: Strikes everything around it for 50% damage, stunning for 1.2s (every 15s) | **Ember Volley**: Fires 3 shots at different foes for 80% each (every 9s) | **Drain**: Passive: +20% life steal |\n| 5 | **Cinder Storm**: Blasts the target area for 130% damage (every 12s) | **Phase Shift**: Leaps away when an enemy gets close (every 10s) | **Haunting**: Passive: +20% damage |\n| 7 | **Pyre**: Blasts the target area for 200% damage (every 18s) | **Soul Rend**: Hits for 350% damage (every 14s) | **Wraithform**: Below 40% health, takes 50% less damage for 4s (every 30s) |\n\n### Sewer vermin (rats, roaches, ooze)\n\nUsed by: Sewer Rat, Plague Rat, Rat King, Gutter Roach, Sewer Ooze.\n\n| Level | Option A | Option B | Option C |\n|---|---|---|---|\n| 1 | **Sharp Teeth**: Passive: +15% damage | **Scurry**: Passive: +20% speed | **Diseased Bite**: Passive: +8% life steal |\n| 3 | **Plague Cloud**: Strikes everything around it for 60% damage (every 9s) | **Swarm Call**: Allies nearby get +25% damage for 6s (every 14s) | **Tough Hide**: Passive: +25% health |\n| 5 | **Frenzied Bite**: Passive: +25% attack speed | **Rabid**: Passive: +15% life steal | **Burrow**: Leaps away when an enemy gets close (every 12s) |\n| 7 | **King's Decree**: Allies nearby get +40% damage and 20% less damage taken for 8s (every 22s) | **Pestilence**: Strikes everything around it for 120% damage (every 14s) | **Gnawing Horde**: Fires 4 shots at different foes for 100% each (every 10s) |\n\n### Undead (bonewalkers, archers, ghouls, knights)\n\nUsed by: Bone Archer, Grave Ghoul, Bonewalker, Grave Knight.\n\n| Level | Option A | Option B | Option C |\n|---|---|---|---|\n| 1 | **Heavy Bones**: Passive: +12% damage | **Brittle Armor**: Passive: +10% armor | **Grave Chill**: Passive: +10% magic resist |\n| 3 | **Rattle**: Strikes everything around it for 90% damage (every 9s) | **Marrow Mend**: Below 40% health, heals 30% of max health (every 25s) | **Hollow**: Passive: +15% magic resist |\n| 5 | **Bone Spear**: Fires 2 shots at different foes for 140% each (every 9s) | **Death March**: Passive: +20% speed, +10% damage | **Dread Aura**: Strikes everything around it for 20% damage, stunning for 1.5s (every 16s) |\n| 7 | **Soul Reap**: Hits for 350% damage (every 12s) | **Unholy Bulwark**: Below 40% health, takes 50% less damage for 5s (every 30s) | **Necrotic Wave**: Blasts the target area for 160% damage (every 14s) |\n
+
+**Quick look at each family:**
+
+| Family | Fights like | Watch out for |
+|---|---|---|
+| Gnarlings | Cowardly pack fighters that buff each other and gang up. | Pack buffs (War Drum, Warlord's Shout) make a big gnarling mob hit far harder. Break the pack and the buffs go with it. |
+| Bog Hulks | Slow, tanky brutes that stun and crush everything around them. | Area stuns (Swamp Grasp, Quagmire, Earthquake) and one huge single hit (Swallow). Keep fragile heroes out of melee range. |
+| Ash Wraiths | Fragile, slippery casters that burn from a distance. | Ranged area blasts (Cinder Storm, Pyre) and Phase Shift, which hops away from melee. Fast heroes and archers catch them best. |
+| Sewer vermin | Fast swarms that grow dangerous in numbers. | Speed and attack speed passives, plus King's Decree, which turns a whole swarm into a real threat. |
+| Undead | Sturdy undead that heal, wall up and hit hard late. | Self-saves (Marrow Mend, Unholy Bulwark) make them hard to finish, and Soul Reap hits like a truck. |
+
+**How to read the lists:** each level shows the three skills a monster can roll there; it gets exactly one. *Passive* skills are always on. *Active* skills show how often they can fire. Damage is a percentage of the monster's normal hit.
+
+### Gnarlings
+
+*Cowardly pack fighters that buff each other and gang up.*
+
+**Used by:** Gnarling Cutter, Gnarling Slinger, Gnarling Hexer, Gnarling Brute, Gnarling Sharpeye, Gnarling Elder Hexer, Gnarling Warchief.
+
+**Level 1** (learns one):
+
+- **Dirty Fighter** · *Passive* · +12% critical hit chance.
+- **Twitchy** · *Passive* · +10% attack speed.
+- **Scavenger** · *Passive* · +15% health.
+
+**Level 3** (learns one):
+
+- **Pack Tactics** · *Active, every 15 s* · Allies nearby get +20% damage for 6 s.
+- **Sneaky** · *Passive* · +15% dodge.
+- **Gnarl Grit** · *Passive* · +10% armor.
+
+**Level 5** (learns one):
+
+- **War Drum** · *Active, every 20 s* · Allies nearby get +30% damage for 8 s.
+- **Smoke Bomb** · *Active, every 16 s* · Strikes everything around it for 20% damage, stunning for 1.5 s.
+- **Frenzy** · *Passive* · +20% attack speed.
+
+**Level 7** (learns one):
+
+- **Warlord's Shout** · *Active, every 25 s* · Allies nearby get +40% damage and 20% less damage taken for 8 s.
+- **Bloodfury** · *Passive* · +20% life steal.
+- **Gang Up** · *Active, every 10 s* · Blasts the target area for 150% damage.
+
+### Bog Hulks
+
+*Slow, tanky brutes that stun and crush everything around them.*
+
+**Used by:** Bog Hulk, Mire Titan.
+
+**Level 1** (learns one):
+
+- **Crushing Weight** · *Passive* · +15% damage.
+- **Mud Hide** · *Passive* · +10% armor.
+- **Bog Regrowth** · *Passive* · +1% health regen per second.
+
+**Level 3** (learns one):
+
+- **Swamp Grasp** · *Active, every 14 s* · Strikes everything around it for 40% damage, stunning for 2 s.
+- **Thick Moss** · *Passive* · +15% magic resist.
+- **Belly Flop** · *Active, every 10 s* · Strikes everything around it for 140% damage.
+
+**Level 5** (learns one):
+
+- **Quagmire** · *Active, every 18 s* · Blasts the target area for 30% damage, stunning for 2.5 s.
+- **Bog Rage** · *Passive* · +25% damage.
+- **Rotting Spores** · *Active, every 8 s* · Strikes everything around it for 80% damage.
+
+**Level 7** (learns one):
+
+- **Earthquake** · *Active, every 20 s* · Strikes everything around it for 200% damage, stunning for 1.5 s.
+- **Primordial** · *Passive* · +30% health, +1% health regen per second.
+- **Swallow** · *Active, every 16 s* · Hits for 400% damage.
+
+### Ash Wraiths
+
+*Fragile, slippery casters that burn from a distance.*
+
+**Used by:** Ash Wraith, Ash Revenant.
+
+**Level 1** (learns one):
+
+- **Ashen Heart** · *Passive* · +12% damage.
+- **Fade** · *Passive* · +10% dodge.
+- **Chill Aura** · *Passive* · +10% magic resist, +5% life steal.
+
+**Level 3** (learns one):
+
+- **Wail** · *Active, every 15 s* · Strikes everything around it for 50% damage, stunning for 1.2 s.
+- **Ember Volley** · *Active, every 9 s* · Fires 3 shots at different foes for 80% each.
+- **Drain** · *Passive* · +20% life steal.
+
+**Level 5** (learns one):
+
+- **Cinder Storm** · *Active, every 12 s* · Blasts the target area for 130% damage.
+- **Phase Shift** · *Active, every 10 s* · Leaps away when an enemy gets close.
+- **Haunting** · *Passive* · +20% damage.
+
+**Level 7** (learns one):
+
+- **Pyre** · *Active, every 18 s* · Blasts the target area for 200% damage.
+- **Soul Rend** · *Active, every 14 s* · Hits for 350% damage.
+- **Wraithform** · *Active, every 30 s* · Below 40% health, takes 50% less damage for 4 s.
+
+### Sewer vermin (rats, roaches, ooze)
+
+*Fast swarms that grow dangerous in numbers.*
+
+**Used by:** Sewer Rat, Plague Rat, Rat King, Gutter Roach, Sewer Ooze.
+
+**Level 1** (learns one):
+
+- **Sharp Teeth** · *Passive* · +15% damage.
+- **Scurry** · *Passive* · +20% speed.
+- **Diseased Bite** · *Passive* · +8% life steal.
+
+**Level 3** (learns one):
+
+- **Plague Cloud** · *Active, every 9 s* · Strikes everything around it for 60% damage.
+- **Swarm Call** · *Active, every 14 s* · Allies nearby get +25% damage for 6 s.
+- **Tough Hide** · *Passive* · +25% health.
+
+**Level 5** (learns one):
+
+- **Frenzied Bite** · *Passive* · +25% attack speed.
+- **Rabid** · *Passive* · +15% life steal.
+- **Burrow** · *Active, every 12 s* · Leaps away when an enemy gets close.
+
+**Level 7** (learns one):
+
+- **King's Decree** · *Active, every 22 s* · Allies nearby get +40% damage and 20% less damage taken for 8 s.
+- **Pestilence** · *Active, every 14 s* · Strikes everything around it for 120% damage.
+- **Gnawing Horde** · *Active, every 10 s* · Fires 4 shots at different foes for 100% each.
+
+### Undead (bonewalkers, archers, ghouls, knights)
+
+*Sturdy undead that heal, wall up and hit hard late.*
+
+**Used by:** Bone Archer, Grave Ghoul, Bonewalker, Grave Knight.
+
+**Level 1** (learns one):
+
+- **Heavy Bones** · *Passive* · +12% damage.
+- **Brittle Armor** · *Passive* · +10% armor.
+- **Grave Chill** · *Passive* · +10% magic resist.
+
+**Level 3** (learns one):
+
+- **Rattle** · *Active, every 9 s* · Strikes everything around it for 90% damage.
+- **Marrow Mend** · *Active, every 25 s* · Below 40% health, heals 30% of max health.
+- **Hollow** · *Passive* · +15% magic resist.
+
+**Level 5** (learns one):
+
+- **Bone Spear** · *Active, every 9 s* · Fires 2 shots at different foes for 140% each.
+- **Death March** · *Passive* · +20% speed, +10% damage.
+- **Dread Aura** · *Active, every 16 s* · Strikes everything around it for 20% damage, stunning for 1.5 s.
+
+**Level 7** (learns one):
+
+- **Soul Reap** · *Active, every 12 s* · Hits for 350% damage.
+- **Unholy Bulwark** · *Active, every 30 s* · Below 40% health, takes 50% less damage for 5 s.
+- **Necrotic Wave** · *Active, every 14 s* · Blasts the target area for 160% damage.
+
 ## Spawners and lairs
 
 Every spawner releases monsters on a **semi-random timer**: usually 70–170% of its base interval, sometimes (20%) a quick follow-up at 30–60%, and occasionally (15%) a pair at once. Intervals shrink as the game goes on (÷(1 + minutes ÷ 7)). Each spawner keeps at most its cap of monsters at home.
