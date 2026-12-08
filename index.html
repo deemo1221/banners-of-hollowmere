@@ -289,7 +289,7 @@ function newGame(){
  LV=window.FORCE_LV?LEVELS.find(v=>v.k===window.FORCE_LV):pick(LEVELS);S.lv=LV.k;
  LV.lairs.forEach(t=>{const rg=LRANGE[t];for(let tries=0;tries<1600;tries++){const sh=1-Math.floor(tries/400)*.12,a=R(0,6.283),d=R(rg[0]*sh,rg[1]*sh);const x=WW/2+Math.cos(a)*d,y=WH/2+Math.sin(a)*d;
   if(x<120||y<120||x>WW-120||y>WH-120)continue;if(S.lairs.some(l=>Math.hypot(l.x-x,l.y-y)<420*sh))continue;mkLair(t,x,y);break}});
- buildGround();
+ S.streets=mkStreets(k);buildGround();
  fogC=document.createElement('canvas');fogC.width=MW;fogC.height=MH;fogX=fogC.getContext('2d');fogD=fogX.createImageData(MW,MH);
  const fc=LV.g.fog;for(let i=0;i<MW*MH;i++){fogD.data[i*4]=fc[0];fogD.data[i*4+1]=fc[1];fogD.data[i*4+2]=fc[2];fogD.data[i*4+3]=255}
  reveal(k.x,k.y,12);fogDirty=true;
@@ -436,7 +436,31 @@ function step(e,tx,ty,spd,dt){if(e.kind!=='mon'&&e.aff&&e.aff.chill)spd*=1-e.aff
 /* houses fill a loose street grid around the Keep: lots are 62 x 54 px, filled roughly from the centre outward,
    preferring lots next to existing houses so the town grows in tidy blocks and rows instead of being scattered */
 const LOT_W=72,LOT_H=62;
+/* streets: a few main roads leave the Keep and sweep outward in long, gentle curves (heading drifts slowly with distance,
+   so no bend is tighter than a ~300 px radius); side lanes branch off them and stop where they meet another road.
+   Roads are only painted as far as the town has grown along them. */
+function mkStreets(k){const out=[],ST=10,clear=(x,y)=>x>70&&y>70&&x<WW-70&&y<WH-70&&!S.lairs.some(l=>Math.hypot(l.x-x,l.y-y)<l.r+150);
+ const grow=(x,y,a,len,par,ri)=>{const P=[{x,y,s:0}],p1=R(0,99),p2=R(0,99),q=Math.random()<.5?-1:1;
+  for(let s=ST;s<=len;s+=ST){const h=a+q*(.35*Math.sin(s/240+p1)+.14*Math.sin(s/95+p2)-.35*Math.sin(p1)-.14*Math.sin(p2));x+=Math.cos(h)*ST;y+=Math.sin(h)*ST;
+   if(!clear(x,y))break;
+   if(par!=null&&s>40){let hit=null;for(const o of out)for(const p of o.P)if(Math.hypot(p.x-x,p.y-y)<14){hit=p;break}if(hit){P.push({x:hit.x,y:hit.y,s});break}
+    if(out.some(o=>o.P.some(p=>Math.hypot(p.x-x,p.y-y)<70)))if(s>len*.5)break}
+   P.push({x,y,s})}
+  const ph=R(0,99);P.forEach((p,i)=>{const A=P[Math.max(0,i-1)],B=P[Math.min(P.length-1,i+1)],dx=B.x-A.x,dy=B.y-A.y,dl=Math.hypot(dx,dy)||1;p.nx=-dy/dl;p.ny=dx/dl;p.w=8+1.6*Math.sin(p.s/23+ph)+1*Math.sin(p.s/9+ph*2)+R(-.4,.4)});
+  const st={P,drawn:0,reach:par==null?14:0,par,ri,base:par==null?0:out[par].P[ri].s};out.push(st);return st};
+ const n=5,a0=R(0,6.283);
+ for(let i=0;i<n;i++){const a=a0+i*6.283/n+R(-.25,.25);grow(k.x+Math.cos(a)*k.r*.6,k.y+Math.sin(a)*k.r*.6,a,R(850,1100),null,0)}
+ for(let i=0;i<n;i++){const sp=out[i];for(let b=0;b<2;b++){const ri=Math.floor(R(26,62)/(b?1:1.4));if(ri>=sp.P.length-2)continue;const p=sp.P[ri],q=sp.P[ri+1],h=Math.atan2(q.y-p.y,q.x-p.x)+(b?1:-1)*R(.95,1.25);
+  grow(p.x,p.y,h,R(380,620),i,ri)}}
+ return out}
+function streetSpot(){const k=keep(),hs=houses(),hr=BT.house.r*BSC,SS=S.streets;let best=null,bs=1e9;
+ for(const st of SS)for(let i=3;i<st.P.length;i+=2){const p=st.P[i];for(const sd of [-1,1]){const off=sd*(p.w+hr+7),x=p.x+p.nx*off+R(-2,2),y=p.y+p.ny*off+R(-2,2);
+  let ok=true;for(const o of SS){for(const q of o.P)if(Math.abs(q.x-x)<hr+q.w+5&&Math.hypot(q.x-x,q.y-y)<hr+q.w+5){ok=false;break}if(!ok)break}if(!ok)continue;
+  let nb=0;for(const h of hs)if(Math.hypot(h.x-x,h.y-y)<95)nb++;const sc=(st.base+p.s)*(1-.12*Math.min(nb,4))+R(0,70);if(sc>=bs)continue;
+  if(placeErr('house',x,y,true))continue;bs=sc;best={x,y}}}
+ return best}
 function spawnHouse(){const k=keep();if(!k)return null;const hs=houses();let best=null,bs=1e9;
+ if(S.streets){const p=streetSpot();if(p){const h=mkBld('house',p.x,p.y,true);S.newH=(S.newH||0)+1;return h}}
  for(let gx=-14;gx<=14;gx++)for(let gy=-16;gy<=16;gy++){const x=k.x+gx*LOT_W+(gy%2?LOT_W/2:0),y=k.y+gy*LOT_H;const d=Math.hypot((x-k.x)/1.15,y-k.y);if(d<110||d>1000)continue;
   let nb=0;for(const h of hs)if(Math.abs(h.x-x)<LOT_W*1.6&&Math.abs(h.y-y)<LOT_H*1.6)nb++;const sc=d*(1-.12*Math.min(nb,4))+R(0,60);if(sc>=bs)continue;
   const jx=x+R(-3,3),jy=y+R(-3,3);if(placeErr('house',jx,jy,true))continue;bs=sc;best={x:jx,y:jy}}
@@ -1175,24 +1199,32 @@ const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'
 const GS=1.5;/* ground is painted at 1.5x so grass and flowers stay crisp when zoomed */
 /* town roads: decoration only. Each finished building gets a dirt lane painted onto the ground, linking it to the nearest
    finished building that sits closer to the Keep, so the road network grows outward with the town. */
-function townRoads(){if(!groundC)return;const k=keep();if(!k)return;for(const b of S.bld){if(b.road||!b.done||b.dead||b===k)continue;b.road=true;
-  const dk=dist(b,k);let t=k,bd=dist(b,k);for(const o of S.bld)if(o!==b&&o.done&&!o.dead&&dist(o,k)<dk-10){const d=dist(o,b);if(d<bd){bd=d;t=o}}
-  const c=groundC.getContext('2d'),G=LV.g;c.save();c.setTransform(GS,0,0,GS,0,0);c.lineCap='round';c.lineJoin='round';
-  const x0=b.x,y0=b.y+b.r*.55,x1=t.x,y1=t.y+t.r*.55,mx=(x0+x1)/2+R(-1,1)*Math.min(30,bd*.15),my=(y0+y1)/2+R(-1,1)*Math.min(30,bd*.15);
-  /* a worn medieval track: a ribbon with ragged, wandering edges, a darker trodden margin, two wheel ruts,
-     loose stones and grass tufts creeping in at the sides, and a scuffed patch at each doorway */
-  const L=bd,N=Math.max(6,Math.ceil(L/6)),P2=[],ph=R(0,99);
-  for(let i=0;i<=N;i++){const f=i/N,q=1-f,px=q*q*x0+2*q*f*mx+f*f*x1,py=q*q*y0+2*q*f*my+f*f*y1,dx=2*q*(mx-x0)+2*f*(x1-mx),dy=2*q*(my-y0)+2*f*(y1-my),dl=Math.hypot(dx,dy)||1;
-   P2.push({x:px,y:py,nx:-dy/dl,ny:dx/dl,w:7+2.2*Math.sin(f*L/23+ph)+1.4*Math.sin(f*L/9+ph*2)+R(-.6,.6)})}
-  const rib=(k,jit,col,al)=>{c.globalAlpha=al;c.fillStyle=col;c.beginPath();P2.forEach((p,i)=>{const w=p.w*k+R(-jit,jit);i?c.lineTo(p.x+p.nx*w,p.y+p.ny*w):c.moveTo(p.x+p.nx*w,p.y+p.ny*w)});for(let i=P2.length-1;i>=0;i--){const p=P2[i],w=p.w*k+R(-jit,jit);c.lineTo(p.x-p.nx*w,p.y-p.ny*w)}c.closePath();c.fill()};
-  rib(1.35,1.6,'#4a4236',.18);rib(1.12,1.2,'#6e6252',.45);rib(.95,.9,'#8c806c',.8);rib(.6,.6,'#9a8e78',.5);
-  for(const sd of [-1,1]){c.globalAlpha=.4;c.strokeStyle='#5c5244';c.lineWidth=1.3;c.beginPath();P2.forEach((p,i)=>{const o=sd*(p.w*.42)+R(-.3,.3);i?c.lineTo(p.x+p.nx*o,p.y+p.ny*o):c.moveTo(p.x+p.nx*o,p.y+p.ny*o)});c.stroke()}
-  for(const p of [{x:x0,y:y0},{x:x1,y:y1}]){c.globalAlpha=.55;c.fillStyle='#8c806c';c.beginPath();c.ellipse(p.x,p.y+2,R(10,13),R(5,7),R(-.3,.3),0,7);c.fill()}
+/* paints a worn track along points P[i0..i1] (each with x,y,nx,ny,w): ragged layered edges, wheel ruts, gravel, stones and grass */
+function drawTrack(c,P,i0,i1,wk,caps,taper){const G=LV.g,Q=P.slice(i0,i1+1).map(p=>({...p}));if(taper&&Q.length>4)[.4,.65,.85].forEach((m,j)=>{Q[Q.length-1-j].w*=m});if(Q.length<2)return;let L=0;for(let i=1;i<Q.length;i++)L+=Math.hypot(Q[i].x-Q[i-1].x,Q[i].y-Q[i-1].y);
+  const rib=(k,jit,col,al)=>{c.globalAlpha=al;c.fillStyle=col;c.beginPath();Q.forEach((p,i)=>{const w=p.w*wk*k+R(-jit,jit);i?c.lineTo(p.x+p.nx*w,p.y+p.ny*w):c.moveTo(p.x+p.nx*w,p.y+p.ny*w)});for(let i=Q.length-1;i>=0;i--){const p=Q[i],w=p.w*wk*k+R(-jit,jit);c.lineTo(p.x-p.nx*w,p.y-p.ny*w)}c.closePath();c.fill()};
+  rib(1.35,1.4,'#4a4236',.18);rib(1.12,1,'#6e6252',.45);rib(.95,.8,'#8c806c',.8);rib(.6,.5,'#9a8e78',.5);
+  if(wk>.8)for(const sd of [-1,1]){c.globalAlpha=.4;c.strokeStyle='#5c5244';c.lineWidth=1.3;c.beginPath();Q.forEach((p,i)=>{const o=sd*(p.w*.42)+R(-.3,.3);i?c.lineTo(p.x+p.nx*o,p.y+p.ny*o):c.moveTo(p.x+p.nx*o,p.y+p.ny*o)});c.stroke()}
+  for(const p of caps||[]){c.globalAlpha=.55;c.fillStyle='#8c806c';c.beginPath();c.ellipse(p.x,p.y+2,R(10,13),R(5,7),R(-.3,.3),0,7);c.fill()}
   const GV=['#6e665a','#7e7668','#9c9484','#b0a998','#5a544a'];
-  for(let i=0;i<Math.floor(L*.9);i++){const p=pick(P2),o=R(-1,1)*p.w*.9;c.globalAlpha=R(.5,.9);c.fillStyle=pick(GV);c.beginPath();c.ellipse(p.x+p.nx*o+R(-2,2),p.y+p.ny*o+R(-2,2),R(.5,1.4),R(.4,1),R(0,3),0,7);c.fill()}
-  for(let i=0;i<Math.floor(L/22);i++){const p=pick(P2),o=R(-.7,.7)*p.w;c.globalAlpha=.9;c.fillStyle='#a8a090';c.beginPath();c.ellipse(p.x+p.nx*o,p.y+p.ny*o,R(1.5,2.6),R(1,1.8),R(0,3),0,7);c.fill();c.globalAlpha=.4;c.fillStyle='#3a342c';c.beginPath();c.ellipse(p.x+p.nx*o+.6,p.y+p.ny*o+.8,R(1.3,2.2),R(.6,1),0,0,7);c.fill()}
-  if(G.blades){c.lineCap='round';for(let i=0;i<Math.floor(L/5);i++){const p=pick(P2),sd=Math.random()<.5?-1:1,o=sd*p.w*R(.8,1.15),bx=p.x+p.nx*o,by=p.y+p.ny*o;c.globalAlpha=R(.45,.75);c.strokeStyle=pick(G.blades);c.lineWidth=.8;c.beginPath();for(let q=0;q<3;q++){const a=-Math.PI/2+R(-.6,.6),l=R(2.5,5);c.moveTo(bx+q*1.3,by);c.lineTo(bx+q*1.3+Math.cos(a)*l,by+Math.sin(a)*l)}c.stroke()}}
-  c.restore()}}
+  for(let i=0;i<Math.floor(L*.9*wk);i++){const p=pick(Q),o=R(-1,1)*p.w*wk*.9;c.globalAlpha=R(.5,.9);c.fillStyle=pick(GV);c.beginPath();c.ellipse(p.x+p.nx*o+R(-2,2),p.y+p.ny*o+R(-2,2),R(.5,1.4),R(.4,1),R(0,3),0,7);c.fill()}
+  for(let i=0;i<Math.floor(L/22);i++){const p=pick(Q),o=R(-.7,.7)*p.w*wk;c.globalAlpha=.9;c.fillStyle='#a8a090';c.beginPath();c.ellipse(p.x+p.nx*o,p.y+p.ny*o,R(1.5,2.6),R(1,1.8),R(0,3),0,7);c.fill();c.globalAlpha=.4;c.fillStyle='#3a342c';c.beginPath();c.ellipse(p.x+p.nx*o+.6,p.y+p.ny*o+.8,R(1.3,2.2),R(.6,1),0,0,7);c.fill()}
+  if(G.blades){c.lineCap='round';for(let i=0;i<Math.floor(L/5);i++){const p=pick(Q),sd=Math.random()<.5?-1:1,o=sd*p.w*wk*R(.8,1.15),bx=p.x+p.nx*o,by=p.y+p.ny*o;c.globalAlpha=R(.45,.75);c.strokeStyle=pick(G.blades);c.lineWidth=.8;c.beginPath();for(let q=0;q<3;q++){const a=-Math.PI/2+R(-.6,.6),l=R(2.5,5);c.moveTo(bx+q*1.3,by);c.lineTo(bx+q*1.3+Math.cos(a)*l,by+Math.sin(a)*l)}c.stroke()}}
+  c.globalAlpha=1}
+function townRoads(){if(!groundC||!S.streets)return;const k=keep();if(!k)return;const SS=S.streets,lanes=[];
+ for(const b of S.bld){if(b.road||!b.done||b.dead||b===k)continue;b.road=true;
+  let bi=null,bd=1e9;SS.forEach((st,si)=>st.P.forEach((p,i)=>{const d=Math.hypot(p.x-b.x,p.y-b.y);if(d<bd){bd=d;bi=[si,i]}}));if(!bi)continue;
+  let st=SS[bi[0]];st.reach=Math.max(st.reach,Math.min(st.P.length-1,bi[1]+3));lanes.push([b,st.P[bi[1]]])}
+ for(const st of SS)if(st.reach>0&&st.par!=null){const pa=SS[st.par];pa.reach=Math.max(pa.reach,st.ri+1)}
+ const c=groundC.getContext('2d');c.save();c.setTransform(GS,0,0,GS,0,0);c.lineCap='round';c.lineJoin='round';
+ for(const st of SS)if(st.reach>st.drawn){drawTrack(c,st.P,Math.max(0,st.drawn-1),st.reach,1,null,st.reach<st.P.length-1);st.drawn=st.reach}
+ /* a short lane from the building to its street, bending to meet the street at a slant rather than a hard corner */
+ for(const [b,p] of lanes){const d=Math.hypot(p.x-b.x,p.y-b.y);if(d<p.w+b.r*.8)continue;
+  const tx=p.ny,ty=-p.nx,along=(b.x-p.x)*tx+(b.y-p.y)*ty,cx=p.x+tx*along*.55+(b.x-p.x)*.35,cy=p.y+ty*along*.55+(b.y-p.y)*.35;
+  const N=Math.max(4,Math.ceil(d/6)),Q=[],ph=R(0,99);
+  for(let i=0;i<=N;i++){const f=i/N,q=1-f,x=q*q*b.x+2*q*f*cx+f*f*p.x,y=q*q*b.y+2*q*f*cy+f*f*p.y,dx=2*q*(cx-b.x)+2*f*(p.x-cx),dy=2*q*(cy-b.y)+2*f*(p.y-cy),dl=Math.hypot(dx,dy)||1;
+   Q.push({x,y,nx:-dy/dl,ny:dx/dl,w:7+1.2*Math.sin(f*d/15+ph)})}
+  drawTrack(c,Q,0,Q.length-1,.62,[{x:b.x,y:b.y+b.r*.55}])}
+ c.restore()}
 function buildGround(){const G=LV.g;groundC=document.createElement('canvas');groundC.width=WW*GS;groundC.height=WH*GS;const c=groundC.getContext('2d');c.scale(GS,GS);
  c.fillStyle=G.base;c.fillRect(0,0,WW,WH);
  for(let i=0;i<1100;i++){c.globalAlpha=.22;c.fillStyle=pick(G.blot);c.beginPath();c.ellipse(R(0,WW),R(0,WH),R(20,100),R(15,70),R(0,3),0,7);c.fill()}

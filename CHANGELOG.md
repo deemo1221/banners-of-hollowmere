@@ -2,6 +2,10 @@
 
 All notable changes to Banners of Hollowmere, newest first. Each entry matches a published build.
 
+## 0.64 — Curving streets
+- The town now grows along five main streets that sweep out from the Keep in long, gentle curves, with side lanes branching off them. Streets are laid only as far as the town has reached.
+- New houses line the streets on both sides instead of filling a grid, and each building gets a short lane that bends into its street. The old building-to-building links, with their tight zigzag bends, are gone.
+
 ## 0.63 — Leaner building panels
 - Removed the rules text from building panels: the guild "Holds up to 4 heroes… raises the price…" line, the Keep's tier explanation (the Upgrade button still shows the cost), and "Cannot be destroyed" on the graveyard.
 

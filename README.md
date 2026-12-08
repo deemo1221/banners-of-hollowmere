@@ -1372,8 +1372,9 @@ Destroying a spawner pays **spoils** to the heroes who destroyed it, scaling wit
 
 ## The town grows
 
-- **Where houses go:** new houses fill a loose street grid around the Keep (lots 72 × 62 px, alternate rows offset), from the centre outward, preferring lots next to other houses.
-- **Roads** are decoration: every finished building gets a worn dirt track (ragged edges, wheel ruts, loose stones, grass creeping in) to the nearest building closer to the Keep, so the network grows outward with the town.
+- **Streets:** each game starts with five main streets leaving the Keep in long, gentle curves (no bend tighter than about a 300 px radius), each with up to two side lanes that branch off and stop where they meet another road. A street is only laid as far as the town has grown along it, so the road network spreads outward with the town.
+- **Where houses go:** new houses line the streets on either side, from the Keep outward, preferring spots next to other houses. If no street-side spot is free they fall back to a loose grid (lots 72 × 62 px).
+- **Roads** are decoration: worn dirt tracks with ragged edges, wheel ruts, loose stones and grass creeping in. Every building also gets a short lane that bends to meet its nearest street.
 - **Houses**: the town starts with **6**. New ones appear on their own every 22–32 seconds, slowed further as the town grows (+5% per house), while the town is below its target of 6 + 0.9 × heroes + 0.7 × other finished buildings. Houses are the main source of tax, so income grows slowly late in the game.
 - **Destroyed houses become ruins.** A ruin pays no tax and monsters ignore it. Peasants rebuild it like a new building (16 peasant-seconds of work); the town will not replace it with a new house elsewhere.
 - **Sewer grates** open as the town grows: one for every 6 new houses built since the start (the starting houses don't count, so the first grate usually opens a few minutes in). They are **indestructible** town spawners for rats, roaches and ooze, so the only answer is to kill what comes out.
