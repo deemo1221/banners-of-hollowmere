@@ -2,6 +2,11 @@
 
 All notable changes to Banners of Hollowmere, newest first. Each entry matches a published build.
 
+## 0.77 — Farmland look
+- Hollowmere Vale now has sandy, packed-earth ground around the town: warm grit at several scales, pebbles with lit tops and shadows, dry twigs and broad light and dark patches. Meadow grass takes over further out, with soft ragged edges. Grass tufts and flowers grow only on the grass.
+- Buildings use flat, rendered shading instead of glossy gradients and outlines, so the wood and stone textures read as real materials.
+- More farm props: some houses get a fenced corn plot of three rows, and fence runs are longer and on both sides.
+
 ## 0.76 — Timber and stone look
 - Buildings now have material textures, in the style of pre-rendered isometric farm and western art (original, nothing copied): wooden boards with gaps, grain, butt joints and knots on walls; plank roofs; dressed stone on light-walled buildings such as the Keep, towers and the Friary. The textures keep each building's own colours and shading, and the dark cartoon outlines on buildings are much fainter.
 - Houses are now timber cottages: board walls in reds and weathered browns, plank roofs, dark corner posts, a framed window, a plank door, and a stone chimney on some.
