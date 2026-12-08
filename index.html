@@ -380,7 +380,10 @@ function temper(h){const b=brave(h);return b>.85?'Fearless':b>.6?'Bold':b>.4?'St
    that much stronger when deciding to flee, retreat, drink a potion or take on a lair or bounty */
 function allies(h,r=160){let n=0;for(const o of S.her)if(o!==h&&!o.dead&&!o.inside&&dist(o,h)<r)n++;for(const u of S.town)if(u.kind==='guard'&&!u.dead&&dist(u,h)<r)n+=.5;return Math.min(n,4)}
 const allyX=h=>1+.25*allies(h);
-function wantsFlee(h,m){const d=m.thr*(m.hp/m.maxhp)/(power(h)*allyX(h)),hurt=1-h.hp/h.maxhp,sc=d*smart(h)*.9+hurt*.7-brave(h)+pz(h,'flee',0);return sc>.15&&Math.random()<Math.min(.9,sc)}
+/* strength of the enemy group: a monster's threat plus that of the other visible monsters within 150 px of it (each at 85%, all scaled by their health),
+   so a lone gnarling looks easy but the same gnarling with four friends behind it does not */
+function grpThr(m,r=150){let s=0;for(const o of S.mon){if(o.dead)continue;if(o===m){s+=o.thr*(o.hp/o.maxhp);continue}if(dist(o,m)<r&&seen(o.x,o.y))s+=.85*o.thr*(o.hp/o.maxhp)}return s}
+function wantsFlee(h,m){const d=(m.kind==='mon'?grpThr(m):m.thr*(m.hp/m.maxhp))/(power(h)*allyX(h)),hurt=1-h.hp/h.maxhp,sc=d*smart(h)*.9+hurt*.7-brave(h)+pz(h,'flee',0);return sc>.15&&Math.random()<Math.min(.9,sc)}
 function startFear(h,m){if(h.bag&&h.bag.draught>0){h.bag.draught--;h.buffT=10;h.buffAtk=.2;h.foe=m;say(h,'Liquid courage! I stand!');floatT(h.x,h.y-30,'Bravery Draught','#ffe28a');return}h.fear={x:m.x,y:m.y,t:R(4,7)};h.foe=null;h.goal=null;h.bounty=null;say(h,pick(m.thr/power(h)>1.3?['That thing will kill me!','Not worth dying for!','Run!']:['I would rather not, thank you.','Better safe than sorry.','I know when to leave.']))}
 const keep=()=>S.bld.find(b=>b.type==='keep'&&!b.dead);
 const houses=()=>S.bld.filter(b=>b.type==='house');
@@ -555,7 +558,7 @@ function fight(e,f,dt,spd){const d=dist(e,f)-(f.r||0)-e.r;if(d>e.rng){step(e,f.x
 
 /* ---------- heroes ---------- */
 function scoreB(h,b){const tx=b.target?b.target.x:b.x,ty=b.target?b.target.y:b.y;const d=Math.hypot(tx-h.x,ty-h.y);let s=b.reward*h.C.greed*pz(h,'greed',1)*(b.target?pz(h,'big',1):pz(h,'scout',1))/(1+d/500);
- if(b.target){const need=b.target.thr,pow=power(h)*allyX(h);if(pow<need*(1.25-brave(h)*.7)*(.6+smart(h)*.4))return 0;const rs=resist(b.target);s*=Math.min(1,pow/need)*(.7+brave(h)*.4)*(.5+(1-(h.C.magic?rs.mr:rs.ar)))}else if(h.cls==='path')s*=1.6;return s}
+ if(b.target){const need=b.target.kind==='mon'?grpThr(b.target):b.target.thr,pow=power(h)*allyX(h);if(pow<need*(1.25-brave(h)*.7)*(.6+smart(h)*.4))return 0;const rs=resist(b.target);s*=Math.min(1,pow/need)*(.7+brave(h)*.4)*(.5+(1-(h.C.magic?rs.mr:rs.ar)))}else if(h.cls==='path')s*=1.6;return s}
 function frontier(h){for(let i=0;i<40;i++){const x=clamp(h.x+R(-700,700),40,WW-40),y=clamp(h.y+R(-700,700),40,WH-40);if(!seen(x,y))return{x,y}}return null}
 const nearBld=(m,r)=>S.bld.some(b=>!b.dead&&dist(b,m)<b.r+r);
 function think(h){const C=h.C,pow=power(h)*allyX(h);
@@ -573,10 +576,10 @@ function think(h){const C=h.C,pow=power(h)*allyX(h);
  {const id=wants(h);if(id){const b=nearest(S.bld,h,1e9,o=>o.type===IT[id].sh&&o.done);if(b){h.goal={x:b.x,y:b.y+b.r,k:'buy',b,id};say(h,`Off to the ${b.T.n} for a ${IT[id].n}.`);return}}}
  /* lairs: heroes size up a known lair by its own strength plus the monsters guarding it, and go for the weakly guarded ones */
  if(Math.random()<.5*pz(h,'hunt',1)){let lb=null,ls=0;const reach=450+h.lvl*120,nerve=.8+brave(h)*.4;
-  for(const l of S.lairs){if(l.dead||l.T.inv||!seen(l.x,l.y))continue;const d=dist(h,l);if(d>reach)continue;let def=0;for(const m of S.mon)if(!m.dead&&m.home===l&&dist(m,l)<220)def+=m.thr;
+  for(const l of S.lairs){if(l.dead||l.T.inv||!seen(l.x,l.y))continue;const d=dist(h,l);if(d>reach)continue;let def=0;for(const m of S.mon)if(!m.dead&&dist(m,l)<l.r+200)def+=m.thr*(m.home===l?1:.85); /* its own guards plus any other monsters loitering near it */
    const need=l.thr*.5*(l.hp/l.maxhp+.3)+def;if(pow*nerve<need)continue;const sc=(1+pow/need)/(1+d/400);if(sc>ls){ls=sc;lb=l}}
   if(lb){if(dist(h,lb)<380){h.foe=lb;h.goal=null}else{const a=Math.atan2(h.y-lb.y,h.x-lb.x);h.goal={x:lb.x+Math.cos(a)*(lb.r+20),y:lb.y+Math.sin(a)*(lb.r+20),k:'lair'}}say(h,pick([`That ${lb.T.n} looks poorly guarded. Let's tear it down.`,`Time to burn out that ${lb.T.n}.`,'A lair, barely guarded. Now is the time.']));return}}
- if(Math.random()<.35*pz(h,'hunt',1)){const prey=nearest(S.mon,h,260+h.lvl*90,m=>seen(m.x,m.y)&&m.thr<=pow*1.1);if(prey){h.foe=prey;say(h,'Spotted something worth hunting.');return}}
+ if(Math.random()<.35*pz(h,'hunt',1)){const prey=nearest(S.mon,h,260+h.lvl*90,m=>seen(m.x,m.y)&&grpThr(m)<=pow*1.1);if(prey){h.foe=prey;say(h,'Spotted something worth hunting.');return}}
  if(Math.random()<(h.cls==='path'?.7:0)+pz(h,'roam',0)){const p=frontier(h);if(p){h.goal={x:p.x,y:p.y,k:'wander'};say(h,'What lies past those trees?');return}}
  /* patrols: heroes often head out past the town edge instead of idling among the houses (braver and higher level ones go further) */
  {const kp=keep();if(kp&&Math.random()<.4+brave(h)*.25+pz(h,'roam',0)-(pz(h,'slow',1)>1?.2:0)){for(let i=0;i<8;i++){const a=R(0,6.283),r=R(320,520+h.lvl*90+brave(h)*200),x=clamp(kp.x+Math.cos(a)*r,40,WW-40),y=clamp(kp.y+Math.sin(a)*r,40,WH-40);
@@ -663,6 +666,8 @@ function buy(h,b,id){const it=IT[id],c=price(h,it.cost);if(b.dead||h.gold<c||!S.
    error, but even the sharpest mind can misjudge. Win without it: keep the potion. Win only with it: drink. Lose even with
    it: don't waste it. */
 function judge(h){let inc=0,ehp=0,n=0;const f=h.foe;for(const m of S.mon)if(!m.dead&&(m.foe===h&&dist(m,h)<m.rng+m.r+h.r+40||m===f)){inc+=atkOf(m)/m.cdMax*(1-(resist(h).ar||0));ehp+=m.hp;n++}
+ /* monsters close by that haven't joined in yet still count, at half weight: they may at any moment */
+ for(const m of S.mon)if(!m.dead&&m.foe!==h&&m!==f&&dist(m,h)<110&&seen(m.x,m.y)){inc+=.5*atkOf(m)/m.cdMax*(1-(resist(h).ar||0));ehp+=.5*m.hp}
  if(f&&!f.dead&&f.kind!=='mon')ehp+=f.hp;
  if(h.jFoe!==f){h.jFoe=f;const sig=clamp(.55-bon(h,'int')*.06,.12,.8);h.jErr=Math.exp((Math.random()+Math.random()+Math.random()-1.5)*sig*2)}
  const out=Math.max(1,atkOf(h)/h.cdMax)*(1+.6*allies(h,140));return {inc,n,ehp,out,err:h.jErr||1}}

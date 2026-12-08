@@ -427,6 +427,8 @@ You never give heroes orders. Each hero re-thinks every 1.2–2 seconds (so it c
 
 Heroes count the allies around them: every other hero within 160 px counts as 1 and every Keep or tower guard as 0.5, up to 4. Each ally makes the hero feel 25% stronger (up to double) when it decides whether to flee from a monster, whether a lair or a monster is worth attacking, and whether a monster bounty is worth taking. With allies within 120 px it also holds its ground longer before retreating (4% less health needed per ally, up to 3), and when it weighs a potion it counts allies within 140 px as helping it kill (+60% damage per ally). A lone hero is cautious; a group of four will charge things none of them would face alone.
 
+They count enemy numbers the same way. When a hero sizes up a monster (to fight or flee, take its bounty, or hunt it), it adds the threat of every other visible monster within 150 px of that monster at 85% each, all scaled by their remaining health. A lone gnarling looks easy; the same gnarling with four friends behind it does not. When judging a lair, a hero counts every monster within 200 px of it: the lair's own guards in full and other monsters (roamers from elsewhere, wanderers) at 85%. In a fight, monsters within 110 px that haven't joined in yet count at half weight towards the damage the hero expects to take.
+
 Each hero also has a hidden personality; see [Hidden personalities](#hidden-personalities).
 
 ### Key numbers behind every decision
