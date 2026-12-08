@@ -20,6 +20,10 @@ created: 2026-12-08
 
 ## Decisions Log
 - [Entry] Start at Level 1 (Capabilities). Rationale: a new cross-cutting feature touching camera, input, ground, buildings, units and minimap.
+- [Level 1] Chose a true isometric projection with the map rotated 45° into a diamond, because only that gives two-faced buildings and diamond ground like the reference (the user picked it on 2026-12-08). Rejected: an isometric look on the unrotated map, which is smaller but less faithful.
+
+## Constraints (from decisions)
+- The projection is true 2:1 isometric with the world rotated 45°. Mouse picking, camera clamping, fog and minimap must all convert between screen and world space.
 
 ## Open questions
-- Projection: a true 45°-rotated isometric world (diamond map, affects mouse picking, camera clamping, fog and minimap) or a stylised isometric look on the existing grid orientation (only objects and ground are drawn in isometric style)?
+- Level 1 capability list is awaiting the user's confirmation.
