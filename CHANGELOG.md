@@ -3,8 +3,8 @@
 All notable changes to Banners of Hollowmere, newest first. Each entry matches a published build.
 
 ## 0.36 — Heroes judge when to drink
-- Heroes size up a fight before drinking a tonic. They estimate how long they would survive against every monster on them and how long the fight will take, and only drink when they expect to lose the race (or drop below 15% health). Wise heroes judge well; foolish ones misjudge, and greedy heroes hold out longer. They pick the cheaper tonic when it's enough and say what they're thinking.
-- Haste Potions and Giant's Brew are saved for long, hard fights.
+- Heroes run a win-odds check before drinking tonics, Haste Potions or Giant's Brew. If they think they can win without it, they keep it. If they can win only with it, they drink. If they'll lose even with it, they don't waste it.
+- The check is a gut read with random error that shrinks with INT, so even the smartest hero can misjudge. Heroes try the cheaper tonic first and say what they're thinking.
 
 ## 0.35 — Gnarling morale, slower evolution
 - Monsters now need 20 seconds out of combat to evolve (was 3). Taking damage resets the timer.

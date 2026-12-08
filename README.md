@@ -223,11 +223,19 @@ The hero picks the single most valuable thing it can afford from researched item
 
 | Item | When it is used |
 |---|---|
-| Healing Tonic / Greater Tonic | Sizes up the fight every half second: adds up the damage per second from every monster on it to guess how long it would last, and compares that with how long it needs to kill its foe. Drinks when it is missing over 35% health, expects to fall within 3 to 5 seconds and can't win first; or below 15% health no matter what. Wise heroes (WIS, then INT) judge accurately; foolish ones misread the fight by up to ±40% and drink too early or too late. Greedy heroes wait longer. Picks the cheaper tonic when it covers the gap, the Greater Tonic against 3+ foes or near death. |
+| Healing Tonic / Greater Tonic | In a fight and missing over 25% health. The hero runs the potion check below, trying the cheaper tonic first. |
 | Trail Rations | Out of combat and below 70% health |
 | Throwing Knives / Fire Flask | In a fight, about 60% chance per second when the foe is in reach |
-| Giant's Brew | Against a lair or a foe with threat above 70% of the hero's power, when the fight will last more than 5 seconds |
-| Haste Potion | When it expects the fight to take more than 6 seconds and thinks it could fall before then |
+| Giant's Brew | Potion check with +50% damage; against a lair, when smashing it would take over 8 seconds |
+| Haste Potion | Potion check with attacks 35% faster |
+
+**Potion check.** Twice a second in a fight, a hero estimates its odds: how long it would last (its health against the damage per second of every monster on it) divided by how long it needs to kill them (their health against its damage per second). It then asks three questions:
+
+- **Can I win without the potion?** If yes, it keeps the potion.
+- **Can I win only with it?** If yes, it drinks.
+- **Will I lose even with it?** Then it doesn't waste the potion.
+
+At the start of each fight the hero forms one gut read, which is off by a random factor. The higher its INT, the smaller the error (about ±55% at average INT, down to ±12% at best). Even the smartest hero can misjudge.
 | Bravery Draught | Instead of fleeing |
 | Elixir of Life | On death: revives once at 50% health |
 
