@@ -4,7 +4,7 @@ All notable changes to Banners of Hollowmere, newest first. Each entry matches a
 
 ## 0.56 — Leaner hero panel
 - Removed the Earned gold line from heroes, and trimmed extra text from the hero panel: no more "At level 10 this hero will evolve" note, signature blurb, "next skill at level" line, main-ability footnote, Marketplace hint or duplicate kill count. Subclass heroes still show their one-line subclass description.
-- The minimap and log take a little less room so the hero panel has more space.
+- The log takes a little less room so the hero panel has more space. The minimap keeps its original full-width size.
 
 ## 0.55 — Fits on one screen
 - On desktop the whole game now fits in the window with no page scrolling: the map grows or shrinks to fill the space left by the header, side panel and build bar. The side panel and hero details scroll inside themselves, the build bar wraps onto a second row when needed, and the header and buttons are a little more compact. Tested at 1100×650, 1280×720, 1366×768, 1536×864 and 1920×1080. Phones and narrow windows keep the stacked layout.
