@@ -26,6 +26,7 @@ created: 2026-12-08
 - [Level 2] Chose to hand-model all 21 building types in isometric (each gets its own shape), as the user picked on 2026-12-08. Rejected: a generic iso block plus existing ornaments, which is faster but less faithful.
 - [Level 2] Components approved by the user (2026-12-08). Minimap rotates to the diamond to match the view. Rejected: a world-aligned minimap, which would disagree with the main view's orientation.
 - [Level 2] The ground and fog images are reused through one affine transform instead of being regenerated in iso, because a flat plane under 2:1 isometric is an affine map. Rejected: re-rendering the ground in iso (slow and duplicative).
+- [Level 3] Interactions approved by the user (2026-12-08). Clicks test building screen shapes before converting to world, because tall iso sprites cover ground behind them. Rejected: world-only picking, where clicking a roof would select the ground behind it.
 
 ## Constraints (from decisions)
 - Every building type gets its own hand-modelled isometric shape. A shared block primitive may be used as a building part, but not as the whole model.
@@ -64,5 +65,26 @@ graph TD
 ```
 Layering: everything is presentation. All components read world state and nothing writes to it, except input, which only calls the existing `click(x,y)` with world coordinates.
 
+## Design: Level 3 -- Interactions
+```mermaid
+sequenceDiagram
+  participant F as frame()
+  participant R as render(cam)
+  participant G as Iso ground/fog
+  participant SP as Sprites (depth sorted)
+  participant B as Iso building models
+  F->>R: render(S.cam, VW, VH)
+  R->>G: draw groundC + fogC through iso affine; ground overlays (rings, ghost) in the same plane
+  R->>SP: collect visible entities, sort by x+y
+  loop front-to-back order
+    SP->>B: building: shadow, model by type, ornaments, record screen bbox
+    SP->>SP: unit/lair/fx: translate to iso position, existing upright drawing
+  end
+  R->>R: floaters and bubbles at iso positions
+```
+- Click: pointer goes to `pickScreen` (building screen boxes, front to back). On a hit, select that building; on a miss, `toWorld` (screen to iso to world) then the existing `click(x,y)`.
+- Pan, zoom and follow: drag and zoom in iso space with the point under the cursor fixed; `clampCam` keeps the view on the diamond; `centerOn(worldX,worldY)` and follow convert through w2i; pinned windows reuse `render`.
+- Minimap: draw the ground and fog diamond plus a view outline (screen corners to world to minimap); a click goes from minimap to world to `centerOn`.
+
 ## Open questions
-- (Level 3) Interactions awaiting the user's approval.
+- (Level 4) Contracts awaiting the user's approval.
