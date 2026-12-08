@@ -2,6 +2,10 @@
 
 All notable changes to Banners of Hollowmere, newest first. Each entry matches a published build.
 
+## 0.32 — Upgrade visuals and subclass looks
+- Buildings change as they are upgraded: the Keep gains a curtain wall and corner towers at tier 2, and gold spires and a central tower at tier 3. Blacksmiths, Marketplaces and Magic Stores gain extra structures at tier 2 and showpiece details at tier 3. Armed Watchtowers fly a banner and burn a brazier.
+- Each of the eight subclasses has its own look, for example the Blademaster's greatsword, the Bulwark's tower shield, the Stormcaller's storm cloud and the Dawnkeeper's halo.
+
 ## 0.31 — Indestructible sewer grates
 - Sewer grates can no longer be damaged or destroyed, and bounties can't be posted on them. Kill the vermin they release instead.
 

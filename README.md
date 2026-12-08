@@ -82,6 +82,8 @@ All buildings are placed near your town and then **built by peasants**: a new bu
 
 **Shrine of Renewal** heals heroes, guards, peasants and collectors within 150 px for 3% of their health per second.
 
+**Upgrades show on the map.** The Keep, shops and armed Watchtowers change appearance at each tier.
+
 **Upgrades are work orders.** Shop tiers, Keep tiers and tower archers are paid up front, then peasants build them on site. Up to 3 peasants work at once; the building shows scaffolding and a progress bar, and its panel shows progress and whether peasants are at work. If the building is destroyed mid-upgrade, the gold is lost.
 
 | Upgrade | Cost | Work (crew-seconds) |
@@ -144,7 +146,7 @@ Heroes patrol, shop, rest at home to heal (paying a 5 gold fee to their guild), 
 
 ### Subclasses
 
-At **level 10** every hero evolves into one of two subclasses. The choice is random, weighted by the square of the two relevant stats. **The game does not tell you the options in advance.**
+At **level 10** every hero evolves into one of two subclasses, and gets a new look to match. The choice is random, weighted by the square of the two relevant stats. **The game does not tell you the options in advance.**
 
 | Class | Subclass | Leans on | Effect |
 |---|---|---|---|
