@@ -2,6 +2,13 @@
 
 All notable changes to Banners of Hollowmere, newest first. Each entry matches a published build.
 
+## 0.65 — Classic isometric look
+- Roads are painted as worn earth: a soft, noise-eroded mask filled with gritty dirt and pebbles, with ragged edges, grassy islands, a trampled halo and soft ruts. Nothing is outlined.
+- Ground gets broad light and shade patches, mottle and grit.
+- The whole world view is muted and warmed, with a soft vignette, warm upper-left light and faint film grain.
+- Buildings cast soft, long shadows to the lower right.
+- See notes/art-direction.md for the research behind this.
+
 ## 0.64 — Curving streets
 - The town now grows along five main streets that sweep out from the Keep in long, gentle curves, with side lanes branching off them. Streets are laid only as far as the town has reached.
 - New houses line the streets on both sides instead of filling a grid, and each building gets a short lane that bends into its street. The old building-to-building links, with their tight zigzag bends, are gone.
