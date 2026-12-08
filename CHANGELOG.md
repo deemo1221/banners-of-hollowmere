@@ -2,6 +2,21 @@
 
 All notable changes to Banners of Hollowmere, newest first. Each entry matches a published build.
 
+## 0.42 — Signature mechanics
+- Every class now has a signature mechanic that no other class shares, shown in the hero's panel:
+  - **Sellsword, Momentum:** kills stack bonus damage and attack speed.
+  - **Hexwright, Hex stacks:** every third hex on a target detonates.
+  - **Pathfinder, Hunter's Mark:** marked monsters take more damage from everyone.
+  - **Sun Friar, Radiance:** burns nearby undead and wraiths.
+  - **Tidecaller, Tides:** alternates between healing (high tide) and slowing (low tide).
+  - **Starseer, Starfall:** every fifth attack calls down a falling star.
+  - **Stonewarden, Guardian:** takes part of the damage dealt to nearby heroes.
+  - **Deepcaller, Devour:** kills heal it and permanently grow its health, and it drags ranged monsters to itself.
+  - **Voidseer, Madness:** turns monsters against each other.
+  - **Pallid Mask, Execution:** instantly kills monsters at low health.
+- Each of those classes gets four new level-up skills built on its signature: three passives that strengthen it and one active (War Cry, Unravel, Hunting Party, Solar Flare, Turn the Tide, Comet, Stone Bastion, Many Arms, Mass Hysteria, Unmasking).
+- README: the class guide lists every signature.
+
 ## 0.41 — Shapeshifters, necromancers and a class guide
 - Minions now last until their summoner dies, and each summoner has a minion limit that grows with level. While the summoner rests indoors, its minions wait outside its guild.
 - **Gravebinder** reworked around summoning and afflictions:

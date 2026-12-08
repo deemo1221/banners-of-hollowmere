@@ -223,13 +223,15 @@ At **level 10** every hero evolves into one of two subclasses, and gets a new lo
 
 ## Class guide
 
-What each class and subclass is like to own. Every hero picks its subclass at level 10, weighted by the two subclasses' key stats, and the game doesn't tell you which one in advance.
+What each class and subclass is like to own. Every class has a **signature mechanic** no other class shares, and its level-up skills build on it (for example, Sellswords learn skills that raise their Momentum cap, and Starseers learn skills that strengthen their falling stars). The signature is also shown in each hero's panel. Every hero picks its subclass at level 10, weighted by the two subclasses' key stats, and the game doesn't tell you which one in advance.
 
 ### Sellsword
 
 *Sellsword Hall · Open to every faith*
 
 A hired blade in plate and a plumed helm, with a broadsword and a round shield. The Sellsword is the backbone of any early town: sturdy, brave and simple. It walks straight up to monsters and trades blows, holds its ground longer than anyone else of its tier, and rarely runs. It is a melee fighter with no tricks, so it suffers against swarms and ranged foes it can't reach, but it is the most reliable bounty hunter for anything with a body to hit. Its main stat is STR.
+
+**Signature: Momentum.** Each kill adds a Momentum stack: +6% damage and 4% faster attacks per stack (up to 5). Stacks fade 8 seconds after the fight.
 
 - **Blademaster:** Swaps the round shield for a two-handed greatsword and fights with reckless speed. Hits much harder and faster, and its skill pool is all about cleaving crowds and finishing blows (Bladestorm, Thousand Cuts, Deathblow). Best for clearing packs and killing big targets fast.
 - **Bulwark:** Carries a tower shield and a closed great-helm. Takes much less damage and pulls monsters onto itself (Challenge, Shield Wall, Rally the Line), protecting the heroes around it. Best as the front line that keeps casters alive.
@@ -240,6 +242,8 @@ A hired blade in plate and a plumed helm, with a broadsword and a round shield. 
 
 A robed spellcaster in a crooked wide-brimmed hat, with an orb staff and runes orbiting its body. It stays at range and lobs slow hex bolts that splash on impact. Its damage is magical, so it cuts through armored foes, but it is fragile and cowardly: it flees early and dies fast if anything reaches it. It is also the greediest hero and spends a lot in shops. Its main stat is INT.
 
+**Signature: Hex stacks.** Each hex bolt marks its target. The third mark detonates for 120% bonus magic damage to everything within 45 px.
+
 - **Stormcaller:** Calls a storm cloud overhead and channels lightning. Deals more damage over a wider splash, and its skill pool is chain lightning, thunderclaps and storms that hit whole groups.
 - **Runeward:** Wraps itself in protective runes. Becomes much tougher and braver, and its skill pool shields and buffs allies (Rune of Warding, Grand Ward) and locks enemies down with rune prisons.
 
@@ -248,6 +252,8 @@ A robed spellcaster in a crooked wide-brimmed hat, with an orb staff and runes o
 *Pathfinder Lodge · Open to every faith*
 
 A lean archer in a green hooded cloak, with a longbow and a quiver. It is fast, shoots from long range and is the best scout in the game: when idle it explores the fog, finds lairs and reveals the map. It is fragile up close but kites well. Its main stat is DEX.
+
+**Signature: Hunter's Mark.** Marks whatever it is fighting. Marked monsters take +20% damage from every hero and minion for 6 seconds.
 
 - **Deadeye:** A sniper with a red headband and a huge bow. Gets more range and much bigger hits, and its skill pool is headshots, explosive arrows and the Killshot finisher. Best at killing single dangerous targets from safety.
 - **Thornwarden:** A woodland ranger crowned with leaves and wrapped in vines. Tougher, braver and fires a second arrow at a nearby foe. Its skill pool mixes thorn volleys, snares and protective thickets.
@@ -258,6 +264,8 @@ A lean archer in a green hooded cloak, with a longbow and a quiver. It is fast, 
 
 A tonsured friar in a cream habit with a sun disc behind its head and a sun lantern on a pole. It is the Star Gods' healer: every 2.2 seconds it heals the most injured hero within 140 px, and it fights in melee with its lantern when it has to. It has good magic resist and stays near the other heroes. Its main stat is WIS.
 
+**Signature: Radiance.** Burns undead and ash wraiths within 90 px every second, on top of its healing.
+
 - **Dawnkeeper:** Crowned with a halo and radiating light. Heals every hurt hero nearby at once, and its skill pool is big group heals (Sunrise, Eternal Day) and Resurrection, which saves an ally about to fall.
 - **Battle Friar:** Puts on a helm and pauldrons and takes up a flanged mace. Hits much harder and is far tougher. Its skill pool is holy smites, solar flares and zeal buffs for the heroes around it.
 
@@ -266,6 +274,8 @@ A tonsured friar in a cream habit with a sun disc behind its head and a sun lant
 *Temple of the Tides · The Star Gods (Keep tier 2)*
 
 A hooded water mage of the Moon, with a trident, dripping robes and a crescent emblem. It throws bolts of water that splash on impact and quietly heals nearby heroes as it fights. It is a flexible mid-range support caster: some damage, some healing, and crowd control (Undertow, Whirlpool). Its main stat is WIS.
+
+**Signature: Tides.** Its power ebbs and flows every 10 seconds. At high tide its hits heal nearby heroes for 25% of the damage; at low tide they chill and slow the target.
 
 - **Stormtide:** Wears a crown of seafoam and leans into destruction. Its waves hit harder and splash wider, and its skill pool is tsunamis, hailstorms and the Drowning Deep.
 - **Moonwell:** Crowned with a silver halo. Heals every hero nearby at once, and its skill pool is moonlight heals, lunar wards and Eclipse Rite, which saves a falling ally.
@@ -276,6 +286,8 @@ A hooded water mage of the Moon, with a trident, dripping robes and a crescent e
 
 A star-robed astrologer in a tall pointed hat, with a staff of starlight and tiny stars circling it. It has the longest range of any hero and calls down comets and falling stars on distant groups. It is very fragile and timid, so it needs a front line. Its main stat is INT.
 
+**Signature: Starfall.** Every 5th attack calls down a falling star that hits everything within 70 px of the target for 200% damage.
+
 - **Astromancer:** Watched over by a floating star-eye. Gets even more range and damage, and its skill pool is meteors, gravity wells and the Big Bang, the biggest area attack in the game.
 - **Starward:** Grows wings of starlight. Becomes much tougher and braver, and its skill pool shields and protects allies (Starlight Ward, Polaris, Celestial Aegis).
 
@@ -284,6 +296,8 @@ A star-robed astrologer in a tall pointed hat, with a staff of starlight and tin
 *Hall of the Mountain · The Earth Gods (Keep tier 2)*
 
 A slow, heavily armored warden in a crested helm, swinging a great stone hammer. It has the most health and armor of any base class and is very brave. It hits hard but slowly and is easy to outrun. It is the Earth Gods' tank. Its main stat is STR.
+
+**Signature: Guardian.** Takes 25% of the damage dealt to any hero within 90 px onto itself.
 
 - **Mountainheart:** Grows stone horns and becomes nearly unbreakable: huge health and 35% less damage taken. Its skill pool is stoneskin, taunts and walls that protect the whole party.
 - **Quakefist:** Wreathed in an aura of dust. Attacks faster and much harder, and its skill pool is earth-shaking blows: shockwaves, landslides and Cataclysm.
@@ -294,6 +308,8 @@ A slow, heavily armored warden in a crested helm, swinging a great stone hammer.
 
 An antlered druid with a living staff, trailing falling leaves. It is a shapeshifter. At range it throws thorny leaves and heals nearby heroes. When a monster comes within reach it turns into a bear (tougher, takes 30% less damage, fights in melee) and changes back a few seconds after the fight. In combat it also calls Spirit Wolves to its side, up to a small limit; they stay until the druid falls. Its main stat is WIS.
 
+**Signature: Shapeshifting.** Turns into a bear when monsters close in, and keeps a small pack of spirit wolves.
+
 - **Packcaller:** Crowned with green leaves, the leader of a pack. It can keep 2 extra beasts and calls Dire Wolves and Treants instead of Spirit Wolves. Its skill pool buffs and heals the pack (Pack Howl, Hunt Together, Lord of Beasts). Best if you want an army of animals.
 - **Wildshaper:** Grows horns and lives in beast form. It shifts sooner and fights as a swift panther (faster attacks and movement, +50% damage) while healthy, and as a horned dire bear when hurt. Its skill pool strengthens its forms and adds savage melee attacks (Rend, Pounce, Rampage). Best as a self-healing melee brawler.
 
@@ -302,6 +318,8 @@ An antlered druid with a living staff, trailing falling leaves. It is a shapeshi
 *Ossuary of the Last Rite · The Earth Gods (Keep tier 3)*
 
 A skull-masked necromancer with a scythe, circled by souls. It raises skeletons only from corpses: when a monster dies within about 230 px it can turn the body into a minion, up to a limit that grows with level. Its minions serve until it falls. Every hit it lands also afflicts the target with rot (damage over time), and sometimes with wither (weaker attacks). Its curses spread rot, wither, frailty and grave chill over whole groups. Its main stat is INT.
+
+**Signature: Necromancy.** Raises skeletons from corpses and rots, withers, weakens and slows foes with afflictions.
 
 - **Bonecaller:** Wears a bone crown and commands the largest army of the dead: +2 minions, and it raises Skeleton Archers from ranged monsters and Bone Knights from big ones. Its skill pool buffs and grows the army (Command the Dead, Army of the Dead).
 - **Plaguebringer:** Surrounded by a green plague aura. Its afflictions are about 30% stronger and last longer. Its hits can also cause frailty and grave chill, and rot jumps to nearby monsters when a victim dies. Its skill pool is all curses (Blight, Pestilence, Black Death).
@@ -312,6 +330,8 @@ A skull-masked necromancer with a scythe, circled by souls. It raises skeletons 
 
 A barnacled, grey-skinned brute with a tentacled face and glowing eyes, raking with claws. It serves the Sleeper below. It is a tough, fearless melee fighter that regenerates and grapples crowds (Grasp of the Deep, Maelstrom). Its main stat is STR.
 
+**Signature: Devour.** Each kill heals it for 15% of its health and permanently grows its maximum health by 2% (up to +40%). Every 8 seconds it drags a ranged monster to itself with a tentacle.
+
 - **Leviathan Spawn:** Grows great horns and becomes a sea monster: huge health and 30% less damage taken. Its skill pool is coils, regrowth and Kraken Form.
 - **Abyssal Maw:** Grows a third eye and a hunger. Attacks faster and much harder, and its skill pool is rending bites, feeding frenzies and Swallow Whole.
 
@@ -321,6 +341,8 @@ A barnacled, grey-skinned brute with a tentacled face and glowing eyes, raking w
 
 A shadow-robed seer whose hood hides many violet eyes, holding a floating orb of the void. It hurls rifts that splash widely and drives monsters mad (Madness stuns). It is fragile and cowardly but deals some of the highest area damage in the game. Its main stat is INT.
 
+**Signature: Madness.** Its hits have a 12% chance to drive a monster mad for 4 seconds, making it attack other monsters.
+
 - **Outer Herald:** A great eye opens above it. Its rifts hit harder and swallow bigger crowds, and its skill pool is star rifts, void tendrils and The Stars Are Right.
 - **Mindwarden:** Crowned with a violet halo. Becomes much tougher and braver, and its skill pool shields allies' minds (Mind Shield, Thoughtwall) and calms the wounded.
 
@@ -329,6 +351,8 @@ A shadow-robed seer whose hood hides many violet eyes, holding a floating orb of
 *Court of the Pallid King · The Forgotten Ones (Keep tier 3)*
 
 A swift duelist in tattered yellow robes and a pale expressionless mask, with a slender blade. It serves the Pallid King. It is the fastest melee hero, with quick attacks, dodges and cruel critical hits, but it is the greediest of all. Its main stat is DEX.
+
+**Signature: Execution.** Instantly kills any monster it hits below 12% health, and each execution gives it a burst of speed.
 
 - **Masked Duelist:** Wears a golden crown. Attacks faster and harder, and its skill pool is lunges, feints, perfect form and Coup de Grace.
 - **Tattered Saint:** Grows wings of pale cloth. Becomes tougher and braver, and its skill pool heals and shelters allies (Rag Blessing, Pallid Sanctuary, Last Rites).
@@ -438,33 +462,33 @@ Sampled from 3000 freshly hired level 1 heroes of each class using the game's ow
 
 | Class | STR | DEX | CON | INT | WIS | CHA |
 |---|---|---|---|---|---|---|
-| Sellsword | 9–18 (13–17) | 6–18 (11–15) | 7–18 (12–16) | 3–15 (6–11) | 3–17 (9–14) | 3–16 (8–13) |
-| Hexwright | 3–16 (6–11) | 5–18 (12–16) | 6–18 (11–15) | 9–18 (13–17) | 4–17 (10–14) | 3–17 (8–13) |
-| Pathfinder | 4–17 (9–14) | 7–18 (13–17) | 5–18 (11–15) | 3–16 (8–13) | 6–18 (12–16) | 3–15 (6–11) |
-| Tidecaller | 3–15 (6–11) | 4–17 (9–14) | 3–18 (11–15) | 6–18 (12–16) | 8–18 (13–17) | 3–16 (8–13) |
-| Starseer | 3–15 (6–11) | 5–18 (11–15) | 3–16 (8–13) | 6–18 (14–17) | 6–18 (12–16) | 3–16 (9–14) |
-| Stonewarden | 6–18 (13–17) | 3–17 (10–14) | 6–18 (12–16) | 3–14 (6–11) | 6–18 (11–15) | 3–16 (8–13) |
-| Grovekeeper | 3–15 (6–11) | 4–18 (11–15) | 8–18 (12–16) | 3–17 (9–14) | 9–18 (14–17) | 3–16 (8–13) |
-| Gravebinder | 3–15 (6–11) | 4–16 (9–14) | 5–18 (12–16) | 7–18 (13–17) | 5–18 (11–15) | 3–16 (8–13) |
-| Deepcaller | 9–18 (13–17) | 3–16 (8–13) | 7–18 (12–16) | 4–17 (9–14) | 6–18 (11–15) | 3–15 (6–12) |
-| Voidseer | 3–15 (6–11) | 5–17 (9–14) | 4–16 (8–13) | 5–18 (13–17) | 6–18 (12–16) | 5–18 (11–15) |
-| Pallid Mask | 4–18 (11–15) | 9–18 (13–17) | 4–17 (9–14) | 3–16 (8–13) | 3–15 (6–12) | 7–18 (12–16) |
-| Sun Friar | 3–18 (11–15) | 3–15 (6–11) | 7–18 (12–16) | 3–16 (8–13) | 8–18 (13–17) | 4–17 (9–14) |
+| Sellsword | 9–18 (13–17) | 4–18 (11–15) | 7–18 (12–16) | 3–15 (6–11) | 4–17 (9–14) | 4–16 (8–13) |
+| Hexwright | 3–14 (6–11) | 7–18 (12–16) | 3–18 (11–15) | 8–18 (13–17) | 4–16 (9–14) | 3–16 (8–13) |
+| Pathfinder | 4–17 (9–14) | 9–18 (13–17) | 5–18 (11–15) | 3–15 (8–13) | 6–18 (12–16) | 3–15 (6–11) |
+| Tidecaller | 3–15 (6–11) | 4–17 (9–14) | 4–18 (11–15) | 6–18 (12–16) | 9–18 (13–17) | 3–16 (8–13) |
+| Starseer | 3–15 (6–11) | 4–18 (11–15) | 4–17 (8–13) | 9–18 (13–17) | 7–18 (12–16) | 3–17 (9–14) |
+| Stonewarden | 9–18 (13–17) | 4–17 (9–14) | 4–18 (12–16) | 3–15 (6–11) | 4–18 (11–15) | 3–16 (8–13) |
+| Grovekeeper | 3–15 (6–11) | 6–18 (11–15) | 6–18 (12–16) | 3–17 (9–14) | 5–18 (13–17) | 3–17 (8–13) |
+| Gravebinder | 3–15 (6–11) | 4–17 (9–14) | 8–18 (12–16) | 8–18 (13–17) | 3–18 (11–15) | 3–16 (8–13) |
+| Deepcaller | 7–18 (13–17) | 3–16 (8–13) | 7–18 (12–16) | 4–17 (9–14) | 5–18 (11–15) | 3–15 (6–11) |
+| Voidseer | 3–15 (6–11) | 3–17 (9–14) | 3–16 (8–13) | 10–18 (13–17) | 6–18 (12–16) | 5–18 (11–15) |
+| Pallid Mask | 6–18 (11–15) | 9–18 (13–17) | 3–17 (10–14) | 3–16 (8–13) | 3–16 (6–11) | 7–18 (12–16) |
+| Sun Friar | 5–18 (11–15) | 3–15 (6–11) | 7–18 (12–16) | 3–16 (8–13) | 5–18 (13–17) | 4–17 (9–14) |
 
 | Class | Health | Damage per hit | Attacks per second | Range | Move speed | Nerve |
 |---|---|---|---|---|---|---|
-| Sellsword | 132 – 218 (typical 162–198) | 11.4 – 19.3 (typical 14.4–17.9) | 1.05 – 1.26 (typical 1.13–1.2) | 6 | 60 – 67 (typical 63–65) | 0.84 – 1.07 (typical 0.92–1.02) |
-| Hexwright | 60 – 95 (typical 75–86) | 20 – 32.2 (typical 25–30.8) | 0.62 – 0.76 (typical 0.69–0.73) | 150 | 51 – 58 (typical 55–57) | 0.17 – 0.41 (typical 0.25–0.35) |
-| Pathfinder | 76 – 125 (typical 99–114) | 8.5 – 15.1 (typical 12–14) | 1.13 – 1.34 (typical 1.23–1.31) | 170 – 190 (typical 170–190) | 78 – 99 (typical 83–98) | 0.39 – 0.64 (typical 0.46–0.56) |
-| Tidecaller | 68 – 125 (typical 99–114) | 11.7 – 18.2 (typical 14.9–17.6) | 0.71 – 0.95 (typical 0.77–0.89) | 140 | 56 – 64 (typical 59–62) | 0.32 – 0.58 (typical 0.44–0.53) |
-| Starseer | 50 – 87 (typical 64–78) | 14.4 – 29 (typical 21.6–26.9) | 0.58 – 0.71 (typical 0.63–0.68) | 190 – 220 (typical 190–220) | 53 – 60 (typical 57–59) | 0.21 – 0.48 (typical 0.3–0.4) |
-| Stonewarden | 160 – 288 (typical 205–262) | 8.8 – 17.7 (typical 13.2–16.4) | 0.75 – 0.93 (typical 0.83–0.89) | 7 | 47 – 54 (typical 50–52) | 0.93 – 1.3 (typical 1.04–1.3) |
-| Grovekeeper | 92 – 132 (typical 108–124) | 10.4 – 15.4 (typical 13.2–14.9) | 0.76 – 0.95 (typical 0.85–0.9) | 130 | 60 – 69 (typical 65–67) | 0.46 – 0.71 (typical 0.55–0.64) |
-| Gravebinder | 64 – 106 (typical 86–99) | 13.6 – 22.4 (typical 18.4–21.6) | 0.66 – 0.78 (typical 0.7–0.76) | 140 | 53 – 59 (typical 55–58) | 0.3 – 0.54 (typical 0.38–0.47) |
-| Deepcaller | 156 – 236 (typical 184–218) | 12.3 – 20.9 (typical 15.6–19.4) | 0.82 – 1 (typical 0.88–0.95) | 8 | 51 – 58 (typical 54–57) | 1.01 – 1.3 (typical 1.13–1.3) |
-| Voidseer | 57 – 93 (typical 69–84) | 14.3 – 29.8 (typical 22.8–27.7) | 0.62 – 0.74 (typical 0.66–0.71) | 160 | 51 – 58 (typical 53–56) | 0.13 – 0.38 (typical 0.21–0.31) |
-| Pallid Mask | 80 – 134 (typical 101–122) | 13.3 – 19.6 (typical 16.1–18.9) | 1.31 – 1.52 (typical 1.4–1.49) | 6 | 71 – 87 (typical 75–85) | 0.49 – 0.78 (typical 0.6–0.69) |
-| Sun Friar | 101 – 152 (typical 124–143) | 6.6 – 11.3 (typical 8.4–10.5) | 0.9 – 1.08 (typical 0.94–1.02) | 6 | 54 – 61 (typical 56–59) | 0.53 – 0.77 (typical 0.61–0.7) |
+| Sellsword | 132 – 198 (typical 162–186) | 11.4 – 19.3 (typical 14.4–17.9) | 1.02 – 1.26 (typical 1.13–1.2) | 6 | 58 – 67 (typical 63–65) | 0.84 – 1.09 (typical 0.92–1.01) |
+| Hexwright | 52 – 95 (typical 75–86) | 19.8 – 30.8 (typical 24–28.6) | 0.64 – 0.76 (typical 0.69–0.73) | 150 | 52 – 58 (typical 55–57) | 0.16 – 0.42 (typical 0.25–0.35) |
+| Pathfinder | 76 – 125 (typical 99–114) | 9.5 – 15.1 (typical 12–14) | 1.16 – 1.34 (typical 1.23–1.31) | 170 – 190 (typical 170–190) | 79 – 99 (typical 83–98) | 0.33 – 0.64 (typical 0.46–0.55) |
+| Tidecaller | 72 – 125 (typical 99–114) | 12.3 – 18.2 (typical 14.9–17.6) | 0.72 – 0.95 (typical 0.77–0.89) | 140 | 56 – 64 (typical 59–62) | 0.36 – 0.59 (typical 0.44–0.53) |
+| Starseer | 53 – 90 (typical 64–78) | 17.1 – 25.2 (typical 20.7–24.3) | 0.57 – 0.71 (typical 0.63–0.68) | 190 – 220 (typical 190–220) | 53 – 60 (typical 57–59) | 0.22 – 0.47 (typical 0.3–0.4) |
+| Stonewarden | 144 – 288 (typical 205–262) | 10.4 – 15.4 (typical 12.6–14.9) | 0.76 – 0.93 (typical 0.82–0.89) | 7 | 47 – 54 (typical 50–52) | 0.95 – 1.3 (typical 1.04–1.3) |
+| Grovekeeper | 84 – 132 (typical 108–124) | 8.3 – 15.4 (typical 12.6–14.9) | 0.79 – 0.95 (typical 0.85–0.9) | 130 | 61 – 69 (typical 65–67) | 0.47 – 0.7 (typical 0.55–0.64) |
+| Gravebinder | 74 – 106 (typical 86–99) | 14.4 – 22.4 (typical 18.4–21.6) | 0.66 – 0.8 (typical 0.7–0.76) | 140 | 53 – 60 (typical 55–58) | 0.27 – 0.55 (typical 0.38–0.47) |
+| Deepcaller | 150 – 236 (typical 184–214) | 11.7 – 20.9 (typical 15.6–19.4) | 0.82 – 1 (typical 0.88–0.95) | 8 | 51 – 58 (typical 54–57) | 1.04 – 1.28 (typical 1.12–1.21) |
+| Voidseer | 54 – 93 (typical 69–84) | 19 – 29.8 (typical 22.8–27.7) | 0.6 – 0.74 (typical 0.66–0.71) | 160 | 50 – 58 (typical 53–56) | 0.1 – 0.38 (typical 0.21–0.31) |
+| Pallid Mask | 76 – 134 (typical 105–122) | 13.3 – 19.6 (typical 16.1–18.9) | 1.31 – 1.52 (typical 1.4–1.49) | 6 | 71 – 87 (typical 75–85) | 0.52 – 0.77 (typical 0.6–0.69) |
+| Sun Friar | 101 – 152 (typical 124–143) | 6 – 11.3 (typical 8.4–10.5) | 0.9 – 1.08 (typical 0.94–1.02) | 6 | 54 – 61 (typical 56–59) | 0.51 – 0.75 (typical 0.61–0.7) |
 
 ## Hero skills
 
@@ -474,71 +498,71 @@ Heroes learn a skill at levels **1, 5, 10, 15 and 20**. Each time, one of three 
 
 | Level | Option A | Option B | Option C |
 |---|---|---|---|
-| 1 | **Heavy Arm**: Passive: +15% damage | **Shield Training**: Passive: +8% armor, +5% dodge | **Battle Hardened**: Passive: +10% armor, +10% health |
+| 1 | **Heavy Arm**: Passive: +15% damage | **Shield Training**: Passive: +8% armor, +5% dodge | **Battle Rhythm**: Passive: +2 max Momentum stacks |
 | 5 | **Cleave**: Strikes everything around it for 120% damage (every 7s) | **Second Wind**: Below 40% health, heals 35% of max health (every 30s) | **Taunting Roar**: Pulls nearby monsters onto itself (every 12s) |
-| 10 | **Whirlwind**: Strikes everything around it for 180% damage (every 10s) | **Iron Skin**: Passive: +15% armor, +10% magic resist | **Bloodthirst**: Passive: +15% life steal |
-| 15 | **Executioner**: Hits for 350% damage (every 10s) | **Rallying Banner**: Allies nearby get +30% damage for 8s (every 25s) | **Unbreakable**: Below 30% health, takes 50% less damage for 5s (every 40s) |
-| 20 | **Titan's Grip**: Passive: +35% damage | **Earthshaker**: Strikes everything around it for 250% damage, stunning for 2s (every 18s) | **Last Stand**: Passive: +courage, +2% health regen per second |
+| 10 | **Whirlwind**: Strikes everything around it for 180% damage (every 10s) | **Iron Skin**: Passive: +15% armor, +10% magic resist | **Bloodlust**: Passive: +2 max Momentum stacks, +10% damage |
+| 15 | **Executioner**: Hits for 350% damage (every 10s) | **Rallying Banner**: Allies nearby get +30% damage for 8s (every 25s) | **War Cry**: Gains 3 Momentum at once (every 20s) |
+| 20 | **Titan's Grip**: Passive: +35% damage | **Earthshaker**: Strikes everything around it for 250% damage, stunning for 2s (every 18s) | **Unstoppable**: Passive: +4 max Momentum stacks, +15% health |
 
 ### Hexwright
 
 | Level | Option A | Option B | Option C |
 |---|---|---|---|
-| 1 | **Searing Mind**: Passive: +10% damage, +8% critical hit chance | **Frost Skin**: Passive: +12% magic resist, +5% armor | **Arcane Focus**: Passive: +15% damage |
+| 1 | **Searing Mind**: Passive: +10% damage, +8% critical hit chance | **Frost Skin**: Passive: +12% magic resist, +5% armor | **Volatile Hexes**: Passive: +40% hex detonation damage |
 | 5 | **Fireburst**: Blasts the target area for 130% damage (every 8s) | **Blink**: Leaps away when an enemy gets close (every 12s) | **Mana Ward**: Passive: +25% magic resist |
-| 10 | **Chain Lightning**: Fires 4 shots at different foes for 100% each (every 9s) | **Hexed Ground**: Blasts the target area for 30% damage, stunning for 3s (every 14s) | **Glass Cannon**: Passive: +35% damage, -15% health |
-| 15 | **Meteor**: Blasts the target area for 300% damage (every 18s) | **Mirror Image**: Passive: +25% dodge | **Soul Siphon**: Passive: +20% life steal |
-| 20 | **Arcane Storm**: Fires 8 shots at different foes for 150% each (every 16s) | **Time Stop**: Blasts the target area for 20% damage, stunning for 3s (every 30s) | **Archmage**: Passive: +40% damage, +20% attack speed |
+| 10 | **Chain Lightning**: Fires 4 shots at different foes for 100% each (every 9s) | **Hexed Ground**: Blasts the target area for 30% damage, stunning for 3s (every 14s) | **Hex Mastery**: Passive: +60% hex detonation damage, +10% damage |
+| 15 | **Meteor**: Blasts the target area for 300% damage (every 18s) | **Mirror Image**: Passive: +25% dodge | **Unravel**: Detonates every hex mark within 150 px (every 16s) |
+| 20 | **Arcane Storm**: Fires 8 shots at different foes for 150% each (every 16s) | **Time Stop**: Blasts the target area for 20% damage, stunning for 3s (every 30s) | **Cataclysmic Hex**: Passive: +120% hex detonation damage |
 
 ### Pathfinder
 
 | Level | Option A | Option B | Option C |
 |---|---|---|---|
-| 1 | **Steady Aim**: Passive: +20 range, +8% damage | **Quick Feet**: Passive: +15% speed, +10% dodge | **Hunter's Mark**: Passive: +15% critical hit chance |
+| 1 | **Steady Aim**: Passive: +20 range, +8% damage | **Quick Feet**: Passive: +15% speed, +10% dodge | **Hunter's Eye**: Passive: +10% mark damage bonus |
 | 5 | **Multishot**: Fires 3 shots at different foes for 80% each (every 7s) | **Pinning Arrow**: Hits for 100% damage, stunning for 1.5s (every 8s) | **Eagle Eye**: Passive: +40 range, +3 sight |
-| 10 | **Rain of Arrows**: Blasts the target area for 120% damage (every 12s) | **Evasive Roll**: Leaps away when an enemy gets close (every 10s) | **Barbed Tips**: Passive: +20% critical hit chance, +10% damage |
-| 15 | **Piercing Shot**: Hits for 350% damage (every 9s) | **Camouflage**: Passive: +25% dodge | **Hawk Strike**: Fires 2 shots at different foes for 150% each (every 6s) |
-| 20 | **Arrowstorm**: Fires 10 shots at different foes for 120% each (every 15s) | **Deadly Precision**: Passive: +40% critical hit chance | **Windrunner**: Passive: +30% speed, +20% attack speed |
+| 10 | **Rain of Arrows**: Blasts the target area for 120% damage (every 12s) | **Evasive Roll**: Leaps away when an enemy gets close (every 10s) | **Predator**: Passive: +15% mark damage bonus, +10% critical hit chance |
+| 15 | **Piercing Shot**: Hits for 350% damage (every 9s) | **Camouflage**: Passive: +25% dodge | **Hunting Party**: Marks every monster within 200 px (every 18s) |
+| 20 | **Arrowstorm**: Fires 10 shots at different foes for 120% each (every 15s) | **Deadly Precision**: Passive: +40% critical hit chance | **Apex Hunter**: Passive: +25% mark damage bonus, +20 range |
 
 ### Sun Friar
 
 | Level | Option A | Option B | Option C |
 |---|---|---|---|
-| 1 | **Gentle Light**: Passive: +20% healing | **Righteous Arm**: Passive: +15% damage | **Blessed Robes**: Passive: +15% magic resist, +10% armor |
+| 1 | **Gentle Light**: Passive: +20% healing | **Righteous Arm**: Passive: +15% damage | **Searing Light**: Passive: +50% Radiance damage |
 | 5 | **Sanctuary**: Allies nearby get 30% less damage taken for 5s (every 20s) | **Lantern Flash**: Strikes everything around it for 30% damage, stunning for 2s (every 14s) | **Prayer of Vigor**: Allies nearby get +25% damage for 8s (every 22s) |
-| 10 | **Holy Nova**: Strikes everything around it for 150% damage, healing allies 20 (every 12s) | **Renewal**: Passive: +40% healing | **Consecrate**: Blasts the target area for 60% damage, stunning for 3s (every 15s) |
-| 15 | **Divine Intervention**: Fully heals an ally about to fall (every 45s) | **Radiant Shield**: Passive: +20% armor, +20% magic resist | **Beacon of Hope**: Heals hurt allies nearby for 50 (every 15s) |
-| 20 | **Miracle**: Heals hurt allies nearby for 140 (every 40s) | **Avatar of Dawn**: Passive: +40% damage, +30% healing, +20% health | **Judgment**: Hits for 500% damage (every 15s) |
+| 10 | **Holy Nova**: Strikes everything around it for 150% damage, healing allies 20 (every 12s) | **Renewal**: Passive: +40% healing | **Dawn Aura**: Passive: +60% Radiance damage, +10% healing |
+| 15 | **Divine Intervention**: Fully heals an ally about to fall (every 45s) | **Radiant Shield**: Passive: +20% armor, +20% magic resist | **Solar Flare**: A burst of sunlight burns every monster within 120 px (triple against the undead) and heals nearby heroes (every 18s) |
+| 20 | **Miracle**: Heals hurt allies nearby for 140 (every 40s) | **Avatar of Dawn**: Passive: +40% damage, +30% healing, +20% health | **Sunburst Aura**: Passive: +120% Radiance damage |
 
 ### Tidecaller
 
 | Level | Option A | Option B | Option C |
 |---|---|---|---|
-| 1 | **Tidal Grace**: Passive: +15% healing, +5% magic resist | **Ebb and Flow**: Passive: +10% attack speed | **Moonlit Skin**: Passive: +12% magic resist |
+| 1 | **Tidal Grace**: Passive: +15% healing, +5% magic resist | **Ebb and Flow**: Passive: +10% attack speed | **Moon Phases**: Passive: +40% tide power |
 | 5 | **Riptide**: Hits for 180% damage, stunning for 1s (every 7s) | **Healing Rain**: Heals hurt allies nearby for 30 (every 12s) | **Undertow**: Blasts the target area for 60% damage, stunning for 1.5s (every 12s) |
-| 10 | **Tidal Wave**: Strikes everything around it for 160% damage (every 14s) | **Moonwell Spring**: Passive: +30% healing, +1% health regen per second | **Whirlpool**: Blasts the target area for 50% damage, stunning for 2.5s (every 16s) |
-| 15 | **Crashing Surf**: Fires 4 shots at different foes for 110% each (every 10s) | **Lunar Ward**: Allies nearby get 30% less damage taken for 6s (every 22s) | **Deep Current**: Passive: +25% damage, +10% speed |
-| 20 | **Moonfall**: Blasts the target area for 300% damage (every 24s) | **High Tide**: Heals hurt allies nearby for 120 (every 30s) | **Ocean's Heart**: Passive: +30% health, +20% magic resist |
+| 10 | **Tidal Wave**: Strikes everything around it for 160% damage (every 14s) | **Moonwell Spring**: Passive: +30% healing, +1% health regen per second | **Spring Tide**: Passive: +50% tide power, +10% healing |
+| 15 | **Crashing Surf**: Fires 4 shots at different foes for 110% each (every 10s) | **Lunar Ward**: Allies nearby get 30% less damage taken for 6s (every 22s) | **Turn the Tide**: Flips the tide at once and sends out a wave that hits foes within 90 px (every 16s) |
+| 20 | **Moonfall**: Blasts the target area for 300% damage (every 24s) | **High Tide**: Heals hurt allies nearby for 120 (every 30s) | **Ocean's Rhythm**: Passive: +100% tide power |
 
 ### Starseer
 
 | Level | Option A | Option B | Option C |
 |---|---|---|---|
-| 1 | **Starlit Eye**: Passive: +12% critical hit chance | **Far Sight**: Passive: +30 range, +3 sight | **Astral Focus**: Passive: +15% damage |
+| 1 | **Starlit Eye**: Passive: +12% critical hit chance | **Far Sight**: Passive: +30 range, +3 sight | **Shooting Stars**: Passive: +60% falling star damage |
 | 5 | **Falling Star**: Blasts the target area for 160% damage (every 10s) | **Star Lance**: Hits for 240% damage (every 7s) | **Twinkle**: Leaps away when an enemy gets close (every 12s) |
-| 10 | **Constellation**: Fires 5 shots at different foes for 100% each (every 10s) | **Nova Burst**: Strikes everything around it for 140% damage, stunning for 1s (every 14s) | **Celestial Guidance**: Passive: +20% critical hit chance, +10% damage |
-| 15 | **Comet**: Blasts the target area for 260% damage (every 16s) | **Starshield**: Below 40% health, takes 50% less damage for 5s (every 30s) | **Zodiac**: Passive: +20% attack speed |
-| 20 | **Supernova**: Blasts the target area for 350% damage (every 28s) | **Galaxy**: Fires 10 shots at different foes for 140% each (every 18s) | **Heaven's Reach**: Passive: +40% damage, +40 range |
+| 10 | **Constellation**: Fires 5 shots at different foes for 100% each (every 10s) | **Nova Burst**: Strikes everything around it for 140% damage, stunning for 1s (every 14s) | **Starfall**: Passive: +80% falling star damage, +20 range |
+| 15 | **Comet**: Blasts the target area for 260% damage (every 16s) | **Starshield**: Below 40% health, takes 50% less damage for 5s (every 30s) | **Comet**: Calls a falling star on its target right away (every 14s) |
+| 20 | **Supernova**: Blasts the target area for 350% damage (every 28s) | **Galaxy**: Fires 10 shots at different foes for 140% each (every 18s) | **Rain of Heaven**: Passive: +150% falling star damage |
 
 ### Stonewarden
 
 | Level | Option A | Option B | Option C |
 |---|---|---|---|
-| 1 | **Granite Skin**: Passive: +12% armor | **Rooted**: Passive: +15% health, +courage | **Heavy Hands**: Passive: +15% damage |
+| 1 | **Granite Skin**: Passive: +12% armor | **Rooted**: Passive: +15% health, +courage | **Shieldbearer**: Passive: +10% Guardian share |
 | 5 | **Boulder Toss**: Hits for 200% damage, stunning for 1s (every 8s) | **Stone Wall**: Below 50% health, takes 50% less damage for 5s (every 25s) | **Tremor**: Strikes everything around it for 90% damage, stunning for 1s (every 10s) |
-| 10 | **Avalanche**: Strikes everything around it for 160% damage, stunning for 1s (every 14s) | **Mountain's Roar**: Pulls nearby monsters onto itself (every 12s) | **Bedrock**: Passive: +15% armor, +10% magic resist |
-| 15 | **Earthsplitter**: Blasts the target area for 220% damage, stunning for 1.5s (every 16s) | **Living Stone**: Passive: +2% health regen per second, +15% health | **Pillar Guard**: Allies nearby get 30% less damage taken for 6s (every 22s) |
-| 20 | **Titan's Fist**: Hits for 500% damage, stunning for 2s (every 14s) | **Mountain Heart**: Passive: +40% health, +15% armor | **Worldquake**: Strikes everything around it for 250% damage, stunning for 2s (every 26s) |
+| 10 | **Avalanche**: Strikes everything around it for 160% damage, stunning for 1s (every 14s) | **Mountain's Roar**: Pulls nearby monsters onto itself (every 12s) | **Living Wall**: Passive: +15% Guardian share, +10% armor |
+| 15 | **Earthsplitter**: Blasts the target area for 220% damage, stunning for 1.5s (every 16s) | **Living Stone**: Passive: +2% health regen per second, +15% health | **Stone Bastion**: For 6 s takes 60% of the damage dealt to nearby heroes, with 50% damage reduction, and pulls monsters onto itself (every 24s) |
+| 20 | **Titan's Fist**: Hits for 500% damage, stunning for 2s (every 14s) | **Mountain Heart**: Passive: +40% health, +15% armor | **Unbreakable Oath**: Passive: +20% Guardian share, +20% health |
 
 ### Grovekeeper
 
@@ -564,31 +588,31 @@ Heroes learn a skill at levels **1, 5, 10, 15 and 20**. Each time, one of three 
 
 | Level | Option A | Option B | Option C |
 |---|---|---|---|
-| 1 | **Brine Hide**: Passive: +10% armor, +5% health | **Pressure of the Deep**: Passive: +15% damage | **Sleepless**: Passive: +courage, +1% health regen per second |
+| 1 | **Brine Hide**: Passive: +10% armor, +5% health | **Pressure of the Deep**: Passive: +15% damage | **Insatiable**: Passive: +50% Devour power |
 | 5 | **Tentacle Lash**: Hits for 190% damage, stunning for 0.8s (every 7s) | **Grasp of the Deep**: Strikes everything around it for 60% damage, stunning for 1.5s (every 12s) | **Ink Cloud**: Leaps away when an enemy gets close (every 12s) |
-| 10 | **Crushing Depths**: Strikes everything around it for 150% damage (every 14s) | **Regrowth**: Below 40% health, heals 40% of max health (every 25s) | **Chant of the Drowned**: Pulls nearby monsters onto itself (every 12s) |
-| 15 | **Maelstrom**: Blasts the target area for 180% damage, stunning for 1.5s (every 18s) | **Scaled Flesh**: Passive: +15% armor, +10% magic resist | **Hunger Below**: Passive: +15% life steal |
-| 20 | **Call of the Sleeper**: Strikes everything around it for 280% damage, stunning for 2s (every 26s) | **Abyssal Form**: Passive: +40% health, +20% damage | **Endless Tide**: Below 35% health, takes 60% less damage for 6s (every 35s) |
+| 10 | **Crushing Depths**: Strikes everything around it for 150% damage (every 14s) | **Regrowth**: Below 40% health, heals 40% of max health (every 25s) | **Abyssal Feast**: Passive: +50% Devour power, +8% life steal |
+| 15 | **Maelstrom**: Blasts the target area for 180% damage, stunning for 1.5s (every 18s) | **Scaled Flesh**: Passive: +15% armor, +10% magic resist | **Many Arms**: Drags up to 3 ranged monsters within 200 px to itself and stuns them (every 16s) |
+| 20 | **Call of the Sleeper**: Strikes everything around it for 280% damage, stunning for 2s (every 26s) | **Abyssal Form**: Passive: +40% health, +20% damage | **Endless Hunger**: Passive: +100% Devour power |
 
 ### Voidseer
 
 | Level | Option A | Option B | Option C |
 |---|---|---|---|
-| 1 | **Whispers**: Passive: +12% damage | **Unseen Ward**: Passive: +15% magic resist | **Mad Insight**: Passive: +10% critical hit chance |
+| 1 | **Whispers**: Passive: +12% damage | **Unseen Ward**: Passive: +15% magic resist | **Whispering Madness**: Passive: +8% madness chance |
 | 5 | **Void Bolt**: Hits for 220% damage (every 6s) | **Madness**: Blasts the target area for 40% damage, stunning for 2s (every 14s) | **Fold Space**: Leaps away when an enemy gets close (every 10s) |
-| 10 | **Eldritch Blast**: Fires 4 shots at different foes for 110% each (every 10s) | **Gaze of the Outer Dark**: Hits for 280% damage, stunning for 1s (every 10s) | **Unravel**: Passive: +20% damage |
-| 15 | **Rift**: Blasts the target area for 220% damage (every 16s) | **Shroud of Night**: Below 40% health, takes 50% less damage for 5s (every 30s) | **Forbidden Lore**: Passive: +20% attack speed, +10% damage |
-| 20 | **Open the Gate**: Blasts the target area for 350% damage, stunning for 2s (every 30s) | **Thousand Eyes**: Fires 10 shots at different foes for 130% each (every 18s) | **Ascended Madness**: Passive: +40% damage, +15% critical hit chance |
+| 10 | **Eldritch Blast**: Fires 4 shots at different foes for 110% each (every 10s) | **Gaze of the Outer Dark**: Hits for 280% damage, stunning for 1s (every 10s) | **Fractured Minds**: Passive: +10% madness chance, +10% damage |
+| 15 | **Rift**: Blasts the target area for 220% damage (every 16s) | **Shroud of Night**: Below 40% health, takes 50% less damage for 5s (every 30s) | **Mass Hysteria**: Drives every monster within 120 px mad for 5 s (every 20s) |
+| 20 | **Open the Gate**: Blasts the target area for 350% damage, stunning for 2s (every 30s) | **Thousand Eyes**: Fires 10 shots at different foes for 130% each (every 18s) | **Total Insanity**: Passive: +20% madness chance |
 
 ### Pallid Mask
 
 | Level | Option A | Option B | Option C |
 |---|---|---|---|
-| 1 | **Pale Mask**: Passive: +10% dodge | **Tattered Silk**: Passive: +12% speed | **Cruel Grace**: Passive: +12% critical hit chance |
+| 1 | **Pale Mask**: Passive: +10% dodge | **Tattered Silk**: Passive: +12% speed | **Cruel Mercy**: Passive: +5% execute threshold |
 | 5 | **Yellow Sign**: Hits for 160% damage, stunning for 1.5s (every 8s) | **Flurry**: Hits for 170% damage (every 5s) | **Fade Away**: Leaps away when an enemy gets close (every 10s) |
-| 10 | **Masque of Blades**: Strikes everything around it for 140% damage (every 12s) | **Dreaming City**: Allies nearby get +25% damage for 8s (every 20s) | **Blood Price**: Passive: +12% life steal |
-| 15 | **Final Act**: Hits for 400% damage (every 12s) | **Pallid Veil**: Passive: +20% dodge | **Royal Decree**: Pulls nearby monsters onto itself (every 14s) |
-| 20 | **The King Arrives**: Strikes everything around it for 280% damage, stunning for 2s (every 24s) | **Unmasking**: Hits for 600% damage (every 16s) | **Endless Revel**: Passive: +25% attack speed, +20% critical hit chance |
+| 10 | **Masque of Blades**: Strikes everything around it for 140% damage (every 12s) | **Dreaming City**: Allies nearby get +25% damage for 8s (every 20s) | **Final Curtain**: Passive: +6% execute threshold, +8% critical hit chance |
+| 15 | **Final Act**: Hits for 400% damage (every 12s) | **Pallid Veil**: Passive: +20% dodge | **Unmasking**: Executes its target outright if it is below 35% health, otherwise strikes for 250% (every 14s) |
+| 20 | **The King Arrives**: Strikes everything around it for 280% damage, stunning for 2s (every 24s) | **Unmasking**: Hits for 600% damage (every 16s) | **The King in Tatters**: Passive: +10% execute threshold, +10% speed |
 
 ## Subclass skills
 
@@ -895,7 +919,7 @@ Sampled from 1500 freshly spawned level 1 monsters of each kind at the start of 
 | Bone Archer | 50 | 8 – 9 (typical 8–9) | 0.71 | 130 | 46 | 7 – 17 (typical 8–16) |
 | Grave Ghoul | 70 | 8 – 9 (typical 8–9) | 1.25 | 5 | 64 | 7 – 17 (typical 8–16) |
 | Bonewalker | 75 | 9 – 10.1 (typical 9–10.1) | 0.91 | 6 | 46 | 7 – 17 (typical 8–16) |
-| Grave Knight | 220 | 20 – 22.4 (typical 20–22.4) | 0.83 | 8 | 44 | 24 – 56 (typical 27–52) |
+| Grave Knight | 220 | 20 – 22.4 (typical 20–22.4) | 0.83 | 8 | 44 | 24 – 56 (typical 27–53) |
 
 ## Monster skills
 
