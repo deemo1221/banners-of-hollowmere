@@ -2,6 +2,9 @@
 
 All notable changes to Banners of Hollowmere, newest first. Each entry matches a published build.
 
+## 0.68 — Russet Pathfinders
+- Pathfinder heroes wore green and vanished into grassy maps. They now wear a tawny tunic with a deep russet cloak and hood, and their class colour in the UI is amber.
+
 ## 0.67 — Lodge roof
 - The Pathfinder Lodge's mossy green roof blended into the grass. It now has cedar-brown shingles with a small moss patch.
 
