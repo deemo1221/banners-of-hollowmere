@@ -341,6 +341,7 @@ function wantsFlee(h,m){const d=m.thr*(m.hp/m.maxhp)/power(h),hurt=1-h.hp/h.maxh
 function startFear(h,m){if(h.bag&&h.bag.draught>0){h.bag.draught--;h.buffT=10;h.buffAtk=.2;h.foe=m;say(h,'Liquid courage! I stand!');floatT(h.x,h.y-30,'Bravery Draught','#ffe28a');return}h.fear={x:m.x,y:m.y,t:R(4,7)};h.foe=null;h.goal=null;h.bounty=null;say(h,pick(m.thr/power(h)>1.3?['That thing will kill me!','Not worth dying for!','Run!']:['I would rather not, thank you.','Better safe than sorry.','I know when to leave.']))}
 const keep=()=>S.bld.find(b=>b.type==='keep'&&!b.dead);
 const houses=()=>S.bld.filter(b=>b.type==='house');
+const MAXBUB=4;
 function say(h,s){h.thought=s;h.thT=2.8}
 function logMsg(s){S.log.unshift({d:Math.floor(S.t/60)+1,s});S.log.length=Math.min(S.log.length,30);renderLog()}
 let toastT;
@@ -1000,6 +1001,8 @@ function upMon(m,dt){const T=m.T;affTick(m,dt);if(m.dead)return;if(m.markT>0)m.m
  if(m.foe&&T.ai==='stalker'&&m.foe.aff&&m.foe.aff.chill&&dist(m,m.foe)>m.rng+12){step(m,m.foe.x,m.foe.y,spd*1.5,dt);return}
  if(m.foe){const f=m.foe;if((T.ai==='kite'||T.ai==='web')&&f.kind==='hero'&&f.rng<40&&dist(m,f)<50){const dx=m.x-f.x,dy=m.y-f.y,d=Math.hypot(dx,dy)||1;step(m,m.x+dx/d*30,m.y+dy/d*30,spd*.7,dt);if(m.cd<=0){m.cd=m.cdMax;attack(m,f)}return}
   fight(m,f,dt,spd);return}
+ /* keep wander goals inside the map, and give up on a goal that can't be reached (stops monsters pinned against the map edge) */
+ if(m.goal){m.goal.x=clamp(m.goal.x,40,WW-40);m.goal.y=clamp(m.goal.y,40,WH-40);if(m.gObj!==m.goal){m.gObj=m.goal;m.gT=0}else if((m.gT+=dt)>12&&!m.raid){m.goal=null;m.gObj=null}}
  if(m.goal&&Math.hypot(m.goal.x-m.x,m.goal.y-m.y)>6)step(m,m.goal.x,m.goal.y,spd*(m.raid?1:.55),dt)}
 const diff=()=>1+S.t/420;
 /* fighting strength: health x damage per second. Used by gnarlings to size up your defenders. */
@@ -1805,7 +1808,9 @@ function render(c,VW,VH,main){const z=c.z,K=dpr*z/(LOWRES||1);g.setTransform(K,0
  function floaters(){g.font='bold 11px "Alegreya Sans",sans-serif';g.textAlign='center';for(const f of S.fl){g.globalAlpha=Math.min(1,f.t*1.5);g.lineWidth=3;g.strokeStyle='#000a';g.strokeText(f.s,f.x,f.y);g.fillStyle=f.c;g.fillText(f.s,f.x,f.y)}g.globalAlpha=1;}
  if(fogDirty){fogX.putImageData(fogD,0,0);fogDirty=false}g.drawImage(fogC,0,0,MW,MH,-T/2,-T/2,WW+T,WH+T);
  if(main){for(const b of S.bty)drawFlag(b);
- if(!LOWRES)for(const h of S.her)if(h.thT>0&&!h.inside&&inV(h,80)&&z>.7)bubble(h);
+ /* at most MAXBUB speech bubbles at once: the selected hero first, then the newest lines, skipping any that would overlap one already shown */
+ if(!LOWRES&&z>.7){const cand=S.her.filter(h=>h.thT>0&&!h.inside&&inV(h,80)).sort((a,b)=>(b===S.sel)-(a===S.sel)||b.thT-a.thT),shown=[];
+  for(const h of cand){if(shown.length>=MAXBUB)break;if(shown.some(o=>Math.abs(o.x-h.x)<110&&Math.abs(o.y-h.y)<26))continue;shown.push(h);bubble(h)}}
  if(S.tool&&S.tool!=='bounty'){const t=BT[S.tool],bad=placeErr(S.tool,mouse.x,mouse.y);g.globalAlpha=.6;drawBld({x:mouse.x,y:mouse.y,r:t.r,T:t,type:S.tool,done:true,hp:1,maxhp:1,flash:0,roofC:'#8a5a3a'});g.globalAlpha=1;g.strokeStyle=bad?'#e0553e':'#8fd06a';g.lineWidth=2;g.beginPath();g.ellipse(mouse.x,mouse.y+2,t.r*1.1,t.r*.45,0,0,7);g.stroke()}
  if(S.tool==='bounty'){g.strokeStyle='#e8b94a';g.lineWidth=2;g.beginPath();g.arc(mouse.x,mouse.y,12,0,7);g.moveTo(mouse.x-16,mouse.y);g.lineTo(mouse.x+16,mouse.y);g.moveTo(mouse.x,mouse.y-16);g.lineTo(mouse.x,mouse.y+16);g.stroke()}
 }

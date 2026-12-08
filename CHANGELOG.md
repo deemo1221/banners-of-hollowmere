@@ -2,6 +2,10 @@
 
 All notable changes to Banners of Hollowmere, newest first. Each entry matches a published build.
 
+## 0.50 — Monsters off the map edge, fewer speech bubbles
+- Fixed monsters running to the edge of the map and standing there. Monsters whose lair sits near the edge could pick a wander spot outside the map, press against the border and never reach it. Wander spots now stay inside the map, and a monster gives up on any spot it can't reach within 12 seconds.
+- At most 4 speech bubbles show at once. The selected hero's bubble always shows first, then the newest lines, and bubbles that would overlap another are skipped.
+
 ## 0.49 — Freeze guard
 - Fixed the game sometimes freezing (units stop moving while the speed buttons still work). An error in any single unit, building, lair or projectile, or in drawing the map or panels, no longer stops the game loop. The faulty piece is reset (or removed after repeated errors) and play continues. The first time each error happens, a red "Error caught" line appears in the log; please send it over if you see one so the cause can be fixed for good.
 
