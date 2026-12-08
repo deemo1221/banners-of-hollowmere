@@ -2,6 +2,9 @@
 
 All notable changes to Banners of Hollowmere, newest first. Each entry matches a published build.
 
+## 0.63 — Leaner building panels
+- Removed the rules text from building panels: the guild "Holds up to 4 heroes… raises the price…" line, the Keep's tier explanation (the Upgrade button still shows the cost), and "Cannot be destroyed" on the graveyard.
+
 ## 0.62 — Medieval roads
 - Town roads are now worn dirt tracks instead of drawn lines: ragged, wandering edges with a darker trodden margin, two faint wheel ruts, loose stones, grass tufts creeping in at the sides, and a scuffed patch at each doorway.
 
