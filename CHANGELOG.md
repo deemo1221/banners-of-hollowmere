@@ -2,6 +2,9 @@
 
 All notable changes to Banners of Hollowmere, newest first. Each entry matches a published build.
 
+## 0.70 — Pine-green Pathfinders
+- Pathfinders are green again, but in a deep pine shade that is darker and bluer than any grass, with pale leather trim at the belt and hem so they still stand out on green maps.
+
 ## 0.69 — Wandering monsters
 - Small bands of 1 to 3 monsters that belong to no lair now appear out in the wilds, away from the town, lairs and heroes. Up to 8 are alive at once, plus 2 per Keep tier.
 - They drift slowly across the map behind a leader, never attack buildings, and don't chase far, so they're encounters for exploring heroes rather than raids. Early on only the weaker kinds wander.
