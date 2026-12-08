@@ -385,7 +385,7 @@ Destroying a spawner pays **spoils** to the heroes who destroyed it, scaling wit
 | Gnarling Warren | 450 | 20% | 0% | Gnarling Cutter (5), Gnarling Slinger (4), Gnarling Hexer (2) | 8 | 18 s | 100–136 |
 | Bog Hulk Mire | 900 | 30% | 10% | Bog Hulk (1) | 3 | 38 s | 211–285 |
 | Ash Cairn | 800 | 50% | 20% | Ash Wraith (1) | 3 | 30 s | 184–248 |
-| Sewer Grate | 160 | 60% | 30% | Sewer Rat (5), Gutter Roach (3), Sewer Ooze (2) | 3 | 28 s | 44–59 |
+| Sewer Grate | Indestructible | 60% | 30% | Sewer Rat (5), Gutter Roach (3), Sewer Ooze (2) | 3 | 28 s | — |
 | Heroes' Graveyard | Indestructible | 0% | 0% | Bonewalker (4), Bone Archer (3), Grave Ghoul (3), Grave Knight (1) | 2 + 1 per 5 graves | 65 s | — |
 | Old Graveyard | 420 | 30% | 40% | Bonewalker (3), Bone Archer (2), Grave Ghoul (2) | 2 | 50 s | 104–141 |
 
