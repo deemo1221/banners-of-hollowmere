@@ -345,6 +345,8 @@ function wildThink(m){const lead=S.mon.find(o=>o.wild&&!o.dead&&o.home===m.home)
  for(let i=0;i<10;i++){const a=R(0,6.283),d=R(150,400),x=clamp(m.x+Math.cos(a)*d,60,WW-60),y=clamp(m.y+Math.sin(a)*d,60,WH-60);
   if(S.bld.some(b=>!b.dead&&Math.hypot(b.x-x,b.y-y)<600))continue;if(S.lairs.some(l=>!l.dead&&Math.hypot(l.x-x,l.y-y)<l.r+200))continue;m.goal={x,y};m.home.x=x;m.home.y=y;return}
  m.goal={x:m.x+R(-60,60),y:m.y+R(-60,60)}}
+/* how far (px) each kind of monster will chase before giving up, before the per-monster random roll */
+const LEASH={ambush:220,web:200,stalker:260,troll:300,wisp:340,kite:380,swarm:420,pack:480,arson:520,relentless:750};
 const MXP=m=>30*m.lvl,GRAVE_MULT=.6,EVO_CALM=20;
 function monXp(m,n){if(m.dead||m.lvl>=8)return;m.xp+=n;while(m.xp>=MXP(m)){m.xp-=MXP(m);m.lvl++;const f=m.hp/m.maxhp;const ti=MTIER.indexOf(m.lvl);if(ti>0)learn(m,ti);monStats(m);m.hp=Math.min(m.maxhp,m.maxhp*f+m.maxhp*.25);if(seen(m.x,m.y))floatT(m.x,m.y-m.r-18,'Lv '+m.lvl,'#ff9a7a')}}
 /* evolve only when calm (out of combat for 20 seconds: no foe and no damage taken) */
@@ -1085,11 +1087,12 @@ function monThink(m){if(m.foe&&m.foe.vanT>0)m.foe=null;if(m.mad>0){if(!m.foe||m.
  if(m.wild&&m.foe&&!m.raid&&(m.foe.kind==='bld'||dist(m,m.home)>420)){m.foe=null;m.goal={x:m.home.x,y:m.home.y}}
  if(m.foe)return;
  let t=monTarget(m,ag);
+ if(t&&t===m.ignore&&m.ignT>0)t=null;
  if(t&&m.wild&&!m.raid&&(t.kind==='bld'||dist(t,m.home)>300&&dist(t,m)>60))t=null; /* wanderers don't chase far from their band's ground */
  if(t&&(ai==='ambush'||ai==='troll')&&m.role!=='roam'&&m.home&&!m.home.dead&&!m.raid&&!m.hunt&&dist(t,m.home)>(ai==='troll'?380:280))t=null;
  if(t&&ai==='pack'){const pack=S.mon.filter(o=>!o.dead&&o.T.fam==='gnar'&&dist(o,m)<220);
   if(pack.length<3&&!m.raid&&t.kind==='hero'&&!pack.some(o=>o.T.aura)&&m.home&&!m.home.dead){m.flee=2.5;return}
-  for(const o of pack)if(!o.foe&&!o.flee)o.foe=t}
+  for(const o of pack)if(!o.foe&&!o.flee&&!(o.ignore===t&&o.ignT>0))o.foe=t}
  if(t){m.foe=t;return}
  if(m.raid&&m.band&&!m.band.dead&&m.band!==m){m.goal={x:m.band.x+Math.cos(m.id)*26,y:m.band.y+Math.sin(m.id)*26};return}
  if(m.wild&&!m.raid){wildThink(m);return}
@@ -1106,6 +1109,12 @@ function monThink(m){if(m.foe&&m.foe.vanT>0)m.foe=null;if(m.mad>0){if(!m.foe||m.
  if(!m.goal||Math.hypot(m.goal.x-m.x,m.goal.y-m.y)<8){const a=R(0,6.283),rr=m.town?R(20,90):ai==='ambush'||ai==='troll'?R(10,110):R(30,200);m.goal={x:m.home.x+Math.cos(a)*rr,y:m.home.y+Math.sin(a)*rr}}}
 function upMon(m,dt){const T=m.T;affTick(m,dt);if(m.dead)return;if(m.markT>0)m.markT-=dt;if(m.mad>0){m.mad-=dt;if(m.mad<=0)m.foe=null}m.cd-=dt*(T.ai==='troll'&&m.hp<m.maxhp*.5?1.4:1);m.think-=dt;m.flash-=dt;if(m.chT>0)m.chT-=dt;if(m.chargeT>0)m.chargeT-=dt;if(m.blinkT>0)m.blinkT-=dt;m.calm=m.foe?0:m.calm+dt;if(tick(m,dt))return;
  if(m.haunt>0)m.haunt-=dt;if(m.foe&&(m.foe.dead||m.foe.ruin||m.foe.inside||dist(m,m.foe)>(m.haunt>0?850:380)))m.foe=null;
+ /* leash: a monster that has chased too far from where the chase began gives up, walks back, and ignores that foe for a few seconds.
+    The distance depends on the kind of monster and is rolled per monster (x0.65-1.35). Raiders, hunters and haunting spirits never give up. */
+ if(m.foe&&!m.raid&&!m.hunt&&!(m.haunt>0)&&m.foe.kind!=='bld'&&m.foe.kind!=='lair'){if(!m.chA)m.chA={x:m.x,y:m.y};if(!m.leash)m.leash=(LEASH[T.ai]||400)*R(.65,1.35);
+  if(Math.hypot(m.x-m.chA.x,m.y-m.chA.y)>m.leash){m.ignore=m.foe;m.ignT=R(4,7);m.foe=null;m.goal={x:m.chA.x,y:m.chA.y};m.chA=null;if(seen(m.x,m.y)&&Math.random()<.3)floatT(m.x,m.y-m.r-12,'...','#d8d2c4')}}
+ else if(!m.foe)m.chA=null;
+ if(m.ignT>0&&(m.ignT-=dt)<=0)m.ignore=null;
  if(T.regen&&!m.foe)m.hp=Math.min(m.maxhp,m.hp+m.maxhp*T.regen*dt*(m.flee>0?3:1));
  if(T.evo&&m.lvl>=T.elv&&!m.foe&&m.calm>EVO_CALM)monEvolve(m);
  if(T.heal){m.healT-=dt;if(m.healT<=0){m.healT=2.5;let tg=null,lo=.85;for(const o of S.mon){if(o.dead||o.T.fam!==T.fam||dist(o,m)>130)continue;const f=o.hp/o.maxhp;if(f<lo){lo=f;tg=o}}

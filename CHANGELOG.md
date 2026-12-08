@@ -2,6 +2,10 @@
 
 All notable changes to Banners of Hollowmere, newest first. Each entry matches a published build.
 
+## 0.73 — Monster leash
+- Monsters no longer chase forever. Each one has a leash measured from where its chase began. Past it, the monster gives up, walks back, and ignores that foe for 4 to 7 seconds.
+- Base leash by kind: web 200, ambush 220, stalker 260, troll 300, wisp 340, kite 380, swarm 420, pack 480, arson 520, relentless 750 px. Each monster rolls its own at 65% to 135% of its kind's base. Raiders, hunters and haunting spirits are exempt.
+
 ## 0.72 — Grey roads on Emberscar
 - Emberscar roads were dark brown on dark brown ground and disappeared. They are now ash-grey gravel, which stands out clearly against the scorched earth.
 
