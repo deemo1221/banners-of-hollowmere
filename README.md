@@ -1372,6 +1372,7 @@ Destroying a spawner pays **spoils** to the heroes who destroyed it, scaling wit
 
 ## The town grows
 
+- **Roads** are decoration: every finished building gets a dirt lane to the nearest building closer to the Keep, so the network grows outward with the town.
 - **Houses**: the town starts with **6**. New ones appear on their own every 22–32 seconds, slowed further as the town grows (+5% per house), while the town is below its target of 6 + 0.9 × heroes + 0.7 × other finished buildings. Houses are the main source of tax, so income grows slowly late in the game.
 - **Destroyed houses become ruins.** A ruin pays no tax and monsters ignore it. Peasants rebuild it like a new building (16 peasant-seconds of work); the town will not replace it with a new house elsewhere.
 - **Sewer grates** open as the town grows: one for every 6 new houses built since the start (the starting houses don't count, so the first grate usually opens a few minutes in). They are **indestructible** town spawners for rats, roaches and ooze, so the only answer is to kill what comes out.

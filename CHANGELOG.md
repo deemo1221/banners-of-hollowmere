@@ -2,6 +2,9 @@
 
 All notable changes to Banners of Hollowmere, newest first. Each entry matches a published build.
 
+## 0.59 — Town roads
+- Dirt lanes now grow with the town. Each finished building gets a lane linking it to the nearest building closer to the Keep, so the road network spreads outward as houses and guilds go up. Roads are decoration only.
+
 ## 0.58b
 - Removed the tan town-square patch painted on the ground around the Keep.
 - Removed the gold pop-ups when collectors pick up tax, when they bank it at the Keep, and when a sale is paid into the market.
