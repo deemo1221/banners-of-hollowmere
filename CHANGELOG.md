@@ -2,6 +2,9 @@
 
 All notable changes to Banners of Hollowmere, newest first. Each entry matches a published build.
 
+## 0.49 — Freeze guard
+- Fixed the game sometimes freezing (units stop moving while the speed buttons still work). An error in any single unit, building, lair or projectile, or in drawing the map or panels, no longer stops the game loop. The faulty piece is reset (or removed after repeated errors) and play continues. The first time each error happens, a red "Error caught" line appears in the log; please send it over if you see one so the cause can be fixed for good.
+
 ## 0.48 — Hidden personalities, Deepcaller mutation limit
 - **Hidden hero personalities.** Every hero is hired with one of ten personalities: Reckless, Craven, Greedy, Dutiful, Glory-seeker, Wanderer, Spendthrift, Prudent, Companion or Idler. It is never shown in the game; it only nudges how the hero flees, retreats, picks bounties, hunts, shops, drinks potions, roams and helps other heroes. Class still drives most decisions. The list is in the README under Hero AI.
 - **Deepcaller ally limit.** A Deepcaller can keep at most 2 lasting mutations on allies in total (both on one ally, or one each on two). A slot frees up when that ally dies. Its own limit is unchanged, and skills that add mutation slots now add to its own.

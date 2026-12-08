@@ -1054,17 +1054,23 @@ function upProj(p,dt){if(p.t.dead){p.dead=1;return}const ty=p.t.y-(p.t.kind==='b
  if(d<=mv+3){hit(p.t,p.dmg,p.src);if(p.rid&&p.src){rider(p.src,p.t,p.rid);if(p.rid.chain&&!p.src.dead)chainHit(p.src,p.t,p.rid,p.dmg)}if(p.splash){for(const m of S.mon)if(m!==p.t&&!m.dead&&dist(m,p.t)<p.splash)hit(m,p.dmg*.5,p.src);S.fx.push({k:'boom',x:p.t.x,y:p.t.y,t:.35})}p.dead=1}
  else{p.x+=dx/d*mv;p.y+=dy/d*mv;p.a=Math.atan2(dy,dx)}}
 
+/* safety net: an error in one unit, building or the renderer must never stop the whole game. The faulty piece is reset
+   (or removed after repeated errors) and the first time each error happens it is written to the log so it can be reported. */
+const ERRSEEN=new Set();
+function oops(err,e){try{const k=(err&&err.message)||String(err);if(!ERRSEEN.has(k)){ERRSEEN.add(k);console.error(err);const at=((err&&err.stack)||'').split('\n')[1]||'';logMsg(`<span style="color:#ff9a8a">Error caught, the game kept going: ${esc(k)} ${esc(at.trim().replace(/^at /,'').replace(/\(.*\//,'(').slice(0,60))}</span>`)}
+ if(e&&typeof e==='object'){e.errN=(e.errN||0)+1;if(e.kind==='hero'||e.kind==='peas'||e.kind==='guard'||e.kind==='pet'){e.foe=null;e.goal=null;e.fear=null;if(e.kind==='hero')e.bounty=null}if(e.errN>40&&e.type!=='keep'&&e.kind!=='hero')e.dead=true}}catch(_){}}
+const SAFE=(f,e,dt)=>{try{f(e,dt)}catch(x){oops(x,e)}};
 function update(dt){S.t+=dt;S.inc=0;
- for(const b of S.bld)upBld(b,dt);colGrowth(dt);for(const c of S.cols)if(!c.dead)upCol(c,dt);townCrew(dt);researchTick(dt);for(const u of S.town)if(!u.dead)(u.kind==='pet'?upPet:u.kind==='guard'?upGuard:upPeas)(u,dt);
- townGrowth(dt);
- if(S.corpses){for(const c of S.corpses)c.t-=dt;S.corpses=S.corpses.filter(c=>c.t>0)}for(const l of S.lairs)upLair(l,dt);
- for(const h of S.her)if(!h.dead)upHero(h,dt);
- for(const m of S.mon)if(!m.dead)upMon(m,dt);
- for(const p of S.proj)upProj(p,dt);
+ for(const b of S.bld)SAFE(upBld,b,dt);SAFE(colGrowth,dt);for(const c of S.cols)if(!c.dead)SAFE(upCol,c,dt);SAFE(townCrew,dt);SAFE(researchTick,dt);for(const u of S.town)if(!u.dead)SAFE(u.kind==='pet'?upPet:u.kind==='guard'?upGuard:upPeas,u,dt);
+ SAFE(townGrowth,dt);
+ if(S.corpses){for(const c of S.corpses)c.t-=dt;S.corpses=S.corpses.filter(c=>c.t>0)}for(const l of S.lairs)SAFE(upLair,l,dt);
+ for(const h of S.her)if(!h.dead)SAFE(upHero,h,dt);
+ for(const m of S.mon)if(!m.dead)SAFE(upMon,m,dt);
+ for(const p of S.proj)SAFE(upProj,p,dt);
  for(const b of S.bty)if(!b.target)for(const h of S.her)if(!h.dead&&!h.inside&&Math.hypot(h.x-b.x,h.y-b.y)<34){earn(h,b.reward);floatT(h.x,h.y-28,'+'+b.reward+' bounty','#e8b94a');logMsg(`<b>${esc(h.name)}</b> scouted the marked land for ${b.reward} gold.`);reveal(b.x,b.y,6);b.done=1;break}
  S.bty=S.bty.filter(b=>!b.done);
  S.revT-=dt;if(S.revT<=0){S.revT=.3;for(const h of S.her)if(!h.dead&&!h.inside)reveal(h.x,h.y,h.C.vis+(h.P?h.P.vis:0));for(const b of S.bld)reveal(b.x,b.y,b.type==='keep'?12:b.type==='tower'?8:4)}
- separate(dt);
+ SAFE(separate,dt);
  for(const f of S.fl){f.t-=dt*.9;f.y-=22*dt}for(const f of S.fx)f.t-=dt;
  S.her=S.her.filter(e=>!e.dead);S.cols=S.cols.filter(e=>!e.dead);S.town=S.town.filter(e=>!e.dead);S.mon=S.mon.filter(e=>!e.dead);S.bld=S.bld.filter(e=>!e.dead);S.lairs=S.lairs.filter(e=>!e.dead);S.proj=S.proj.filter(e=>!e.dead);S.fl=S.fl.filter(f=>f.t>0);S.fx=S.fx.filter(f=>f.t>0)}
 
@@ -1905,13 +1911,12 @@ function separate(dt){const us=[];for(const e of S.her)if(!e.dead&&!e.inside)us.
    const we=e.kind==='mon'&&(e.T.fam==='hulk'||e.T.ai==='ambush'||e.T.ai==='troll')?.25:1,wo=o.kind==='mon'&&(o.T.fam==='hulk'||o.T.ai==='ambush'||o.T.ai==='troll')?.25:1,tot=we+wo;
    e.x-=nx*push*2*we/tot;e.y-=ny*push*2*we/tot;o.x+=nx*push*2*wo/tot;o.y+=ny*push*2*wo/tot}}}
  for(const e of us){e.x=clamp(e.x,10,WW-10);e.y=clamp(e.y,10,WH-10)}}
-function frame(now){const dt=Math.min(.05,(now-last)/1000);last=now;
- if(!S.paused&&!S.over)for(let i=0;i<S.speed;i++)update(dt);
+function frame(now){requestAnimationFrame(frame);const dt=Math.min(.05,Math.max(0,(now-last)/1000)||0);last=now;
+ if(!S.paused&&!S.over)for(let i=0;i<S.speed;i++){try{update(dt)}catch(x){oops(x)}}
  const pan=600*dt/S.cam.z;let px=0,py=0;if(keys.a||keys.arrowleft)px-=pan;if(keys.d||keys.arrowright)px+=pan;if(keys.w||keys.arrowup)py-=pan;if(keys.s||keys.arrowdown)py+=pan;if(px||py){S.follow=false;S.cam.x+=px;S.cam.y+=py;clampCam()}
  if(S.follow&&S.sel&&S.sel.kind==='hero'&&!S.sel.dead)centerOn(S.sel.x,S.sel.y);
- draw();
- if(now-lastUi>200){lastUi=now;renderTop();renderInfo()}if(now-lastMini>400){lastMini=now;drawMini()}
- requestAnimationFrame(frame)}
+ try{draw()}catch(x){oops(x);try{g=G0;for(let i=0;i<64;i++)G0.restore();G0.setTransform(1,0,0,1,0,0);G0.globalAlpha=1}catch(_){}}
+ if(now-lastUi>200){lastUi=now;try{renderTop();renderInfo()}catch(x){oops(x);infoKey=''}}if(now-lastMini>400){lastMini=now;try{drawMini()}catch(x){oops(x)}}}
 /* fewer plain-damage skills: most attacks carry a rider (slow, bleed, knockback, chain, execute ...) and trade some raw damage for it */
 const SKRIDE={"Cleave": {"bleed": 0.25}, "Whirlwind": {"kb": 30, "mm": 0.8}, "Executioner": {"exec": 1, "mm": 0.75}, "Fireburst": {"bleed": 0.3}, "Chain Lightning": {"chain": 3, "mm": 0.7}, "Meteor": {"kb": 35, "st": 1, "mm": 0.8}, "Arcane Storm": {"weak": 0.25, "expose": 0.15}, "Multishot": {"slow": 0.25}, "Rain of Arrows": {"slow": 0.3, "sd": 3}, "Piercing Shot": {"expose": 0.25}, "Arrowstorm": {"daze": 0.8}, "Gang Up": {"expose": 0.2}, "Belly Flop": {"kb": 30}, "Rotting Spores": {"bleed": 0.3, "weak": 0.15}, "Swallow": {"drain": 0.5, "mm": 0.8}, "Ember Volley": {"bleed": 0.2}, "Cinder Storm": {"weak": 0.2}, "Pyre": {"bleed": 0.35, "mm": 0.75}, "Soul Rend": {"drain": 0.4, "mm": 0.8}, "Frost Breath": {"slow": 0.35}, "Ice Shards": {"slow": 0.2}, "Shatter": {"exec": 0.8, "mm": 0.8}, "Fire Spit": {"bleed": 0.25}, "Firebomb": {"kb": 25}, "Eruption": {"kb": 35, "bleed": 0.2, "mm": 0.8}, "Pounce": {"pull": 0, "daze": 1}, "Venom Spray": {"bleed": 0.3, "weak": 0.15}, "Neurotoxin": {"slow": 0.45, "sd": 5}, "Plague Cloud": {"bleed": 0.3}, "Pestilence": {"weak": 0.25}, "Gnawing Horde": {"bleed": 0.15}, "Rattle": {"daze": 0.7}, "Bone Spear": {"expose": 0.2}, "Soul Reap": {"drain": 0.4, "mm": 0.8}, "Necrotic Wave": {"weak": 0.25, "mm": 0.8}, "Tidal Wave": {"kb": 40}, "Crashing Surf": {"slow": 0.35, "kb": 20}, "Moonfall": {"shAlly": 3, "mm": 0.8}, "Falling Star": {"daze": 0.8}, "Star Lance": {"expose": 0.25}, "Constellation": {"chain": 2, "mm": 0.7}, "Comet": {"kb": 35}, "Supernova": {"fear": 3, "mm": 0.8}, "Galaxy": {"slow": 0.3, "pull": 0.5}, "Thornburst": {"bleed": 0.35}, "Maul": {"daze": 1, "bleed": 0.2}, "Wrath of the Wild": {"pull": 0.6, "mm": 0.85}, "Soul Bolt": {"drain": 0.4}, "Corpse Explosion": {"kb": 30, "weak": 0.2}, "Reaper's Harvest": {"exec": 1, "drain": 0.25, "mm": 0.75}, "Crushing Depths": {"slow": 0.35, "pull": 0.5}, "Void Bolt": {"expose": 0.2}, "Eldritch Blast": {"daze": 0.6}, "Rift": {"pull": 0.7}, "Thousand Eyes": {"fear": 2, "mm": 0.85}, "Flurry": {"cdr": 2}, "Masque of Blades": {"bleed": 0.3}, "Final Act": {"exec": 1.2, "mm": 0.75}, "Unmasking": {"expose": 0.3}, "Riposte": {"haste": 4, "mm": 0.85}, "Blade Dance": {"cdr": 2}, "Bladestorm": {"kb": 25, "bleed": 0.2, "mm": 0.8}, "Thousand Cuts": {"bleed": 0.5, "mm": 0.7}, "Deathblow": {"exec": 1.2, "mm": 0.75}, "Ball Lightning": {"chain": 2, "mm": 0.75}, "Lightning Storm": {"daze": 0.8}, "Sky Bolt": {"chain": 3, "mm": 0.7}, "Chain Storm": {"chain": 4, "mm": 0.65}, "Glyph Bolt": {"weak": 0.3}, "Headshot": {"exec": 1, "mm": 0.8}, "Ricochet": {"chain": 3, "mm": 0.7}, "Explosive Arrow": {"kb": 30}, "Killshot": {"exec": 1.5, "mm": 0.7}, "Thorn Volley": {"bleed": 0.25}, "Splinter Shot": {"slow": 0.3}, "Forest Wrath": {"pull": 0.5, "bleed": 0.2, "mm": 0.8}, "Solar Flare": {"fear": 2.5, "mm": 0.85}, "Wrath of the Sun": {"weak": 0.3}, "Blazing Smite": {"shAlly": 3, "mm": 0.85}, "Breaker": {"kb": 35}, "Tsunami": {"kb": 50, "mm": 0.8}, "Hailstorm": {"slow": 0.4}, "Typhoon": {"pull": 0.7, "slow": 0.25, "mm": 0.8}, "Moonbeam": {"shAlly": 3}, "Meteor Shard": {"daze": 0.6}, "Comet Rain": {"slow": 0.25}, "Star Collapse": {"pull": 0.8, "mm": 0.8}, "Meteor Storm": {"kb": 30, "mm": 0.85}, "Fault Line": {"slow": 0.4}, "Boulder Smash": {"kb": 40, "daze": 1}, "Rend": {"bleed": 0.4, "mm": 0.8}, "Devour": {"drain": 0.5, "mm": 0.8}, "Feeding Frenzy": {"drain": 0.2}, "Thrashing Horror": {"fear": 2.5, "mm": 0.8}, "Star Rift": {"pull": 0.6}, "Unmaking": {"expose": 0.35, "mm": 0.8}, "Void Tendrils": {"slow": 0.3}, "Gate of a Thousand Eyes": {"fear": 3, "mm": 0.85}, "Lunge": {"haste": 4}, "Whirling Silk": {"daze": 0.8}, "Riposte of Masks": {"drain": 0.3}, "Death of a Thousand Masks": {"bleed": 0.5, "mm": 0.75}, "Coup de Grace": {"exec": 1.5, "mm": 0.7}, "Requiem": {"fear": 2.5, "mm": 0.85}, "Rotting Nova": {"weak": 0.3}, "Spirit Swarm": {"slow": 0.25}, "Rampage": {"kb": 30, "haste": 4, "mm": 0.85}};
 (()=>{const seen=new Set();const go=pool=>{for(const row of pool)for(const [n,d] of row){const r=SKRIDE[n],a=d.a;if(!r||!a||seen.has(a))continue;seen.add(a);const {mm,...rest}=r;Object.assign(a,rest);if(a.m)a.m=Math.round(a.m*(mm||.85)*100)/100}};for(const k in SK)go(SK[k]);for(const k in SUBSK)go(SUBSK[k])})();
