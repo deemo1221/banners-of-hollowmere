@@ -5,12 +5,29 @@ Every hero, monster, building and lair in Banners of Hollowmere. The pictures ar
 - [In game](#in-game)
 - [Heroes](#heroes)
 - [Monsters](#monsters)
+- [Minions](#minions)
 - [Buildings](#buildings)
 - [Lairs and settlements](#lairs-and-settlements)
 
 ## In game
 
-![Town](models/town.png)
+The game has three art styles, picked from the **Art** menu in the top bar. Every model below is shared by all three; the styles change how the world is lit and rendered.
+
+**Grim dark** (default)
+
+![Grim dark](models/town-grim.png)
+
+**Pixel art**
+
+![Pixel art](models/town-pixel.png)
+
+**Classic** (painted)
+
+![Classic](models/town-classic.png)
+
+**A goblin settlement at size 4**, with the Warchief's Stronghold, huts, a watchtower and a war totem
+
+![Goblin settlement](models/goblin-settlement.png)
 
 ## Heroes
 
@@ -24,6 +41,12 @@ Each monster is shown idle and mid-attack. Large monsters are drawn at a smaller
 
 ![Monsters](models/monsters.png)
 
+## Minions
+
+Summoned by Grovekeepers (wolves and treants) and Gravebinders (the risen dead).
+
+![Minions](models/minions.png)
+
 ## Buildings
 
 This sheet shows the Keep and the three shops at tiers 1 to 3, the Watchtower with and without archers, every guild and every faith temple.
@@ -32,6 +55,6 @@ This sheet shows the Keep and the three shops at tiers 1 to 3, the Watchtower wi
 
 ## Lairs and settlements
 
-The goblin settlement grows through five sizes during a game. The other lairs have one look each. Sewer grates and the Heroes' Graveyard can't be destroyed.
+The Warchief's seat at the heart of each goblin settlement is upgraded through five sizes, and the settlement raises huts, watchtowers and war totems around it. The other lairs have one look each. Sewer grates and the Heroes' Graveyard can't be destroyed.
 
 ![Lairs](models/lairs.png)

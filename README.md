@@ -75,8 +75,8 @@ All buildings are placed near your town and then **built by peasants**: a new bu
 | Temple of the Tides | 280 | 600 | 2 | Moon temple. Hires Tidecallers: water mages whose waves splash and who heal a little. |
 | Star Observatory | 340 | 550 | 3 | Star temple. Hires Starseers: long-range star mages who call down comets. |
 | Hall of the Mountain | 260 | 900 | 2 | Earth temple. Hires Stonewardens: slow, armored hammer-wielders who hold the line. |
-| Sacred Grove | 260 | 600 | 2 | Forest temple. Hires Grovekeepers: druids who sling thorns and mend allies. |
-| Ossuary of the Last Rite | 320 | 650 | 3 | Death temple. Hires Gravebinders: necromancers with soul bolts and life-draining magic. |
+| Sacred Grove | 260 | 600 | 2 | Forest temple. Hires Grovekeepers: druids who sling thorns, mend allies and call spirit wolves (dire wolves or treants later) to fight beside them. |
+| Ossuary of the Last Rite | 320 | 650 | 3 | Death temple. Hires Gravebinders: necromancers who raise skeletons from the ground and from monsters that fall nearby. |
 | Drowned Chapel | 280 | 700 | 2 | Shrine to the Sleeper below. Hires Deepcallers: tentacled brutes who regenerate and grapple. |
 | Spire of the Outer Dark | 320 | 550 | 2 | Shrine to what waits beyond the stars. Hires Voidseers: casters of madness and rifts. |
 | Court of the Pallid King | 340 | 600 | 3 | Tattered court of a masked king. Hires Pallid Masks: fast, cruel duelists. |
@@ -161,6 +161,19 @@ You cannot command heroes. Recruit them from a finished guild hall (select the h
 ### Behaviour
 
 Heroes act entirely on their own. See [Hero AI](#hero-ai) for exactly how they decide what to do.
+
+### Minions
+
+**Grovekeepers** and **Gravebinders** summon minions that follow them, attack their foe (or the nearest monster within 150 px), and fade after a while or when their summoner dies or goes indoors. Kills by minions count for their summoner. Each can keep 1 + 1 per 6 levels minions at once (+1 for Wildheart and Lichborn, at most 4).
+
+| Summoner | How | Minion | Health | Damage | Lasts |
+|---|---|---|---|---|---|
+| Grovekeeper | Calls one every 22 s in combat | Spirit Wolf (base) | 40 + 7/level | 4 + 1.1/level | 45 s |
+| Wildheart | same | Dire Wolf | 70 + 10/level | 6 + 1.6/level | 55 s |
+| Elder Bloom | same | Treant (35% armor, slow) | 140 + 16/level | 5 + 1.2/level | 60 s |
+| Gravebinder | Raises one every 28 s in combat, and has a 35% chance to raise any monster that dies within 170 px | Raised Skeleton (base) | 35 + 6/level | 4 + 1.1/level | 40 s |
+| Lichborn | same | Skeleton Archer (ranged) | 28 + 5/level | 4 + 1.2/level | 40 s |
+| Soulreaver | same | Bone Knight (45% armor) | 80 + 11/level | 5 + 1.3/level | 50 s |
 
 ### Subclasses
 
@@ -297,33 +310,33 @@ Sampled from 3000 freshly hired level 1 heroes of each class using the game's ow
 
 | Class | STR | DEX | CON | INT | WIS | CHA |
 |---|---|---|---|---|---|---|
-| Sellsword | 5–18 (13–17) | 4–18 (11–15) | 5–18 (12–16) | 3–15 (6–11) | 4–18 (9–14) | 3–17 (8–13) |
-| Hexwright | 3–15 (6–11) | 7–18 (12–16) | 3–18 (11–15) | 8–18 (13–17) | 4–17 (9–14) | 3–16 (8–13) |
-| Pathfinder | 4–17 (9–14) | 7–18 (13–17) | 5–18 (11–15) | 3–16 (8–13) | 6–18 (12–16) | 3–15 (6–11) |
-| Tidecaller | 3–16 (6–11) | 5–17 (9–14) | 5–18 (11–15) | 5–18 (12–16) | 9–18 (13–17) | 3–16 (8–13) |
-| Starseer | 3–15 (6–11) | 5–18 (11–15) | 3–16 (8–13) | 7–18 (14–17) | 7–18 (12–16) | 3–17 (9–14) |
-| Stonewarden | 8–18 (13–17) | 3–17 (10–14) | 6–18 (12–16) | 3–15 (6–12) | 5–18 (11–15) | 4–17 (8–13) |
-| Grovekeeper | 3–15 (6–12) | 6–18 (11–15) | 6–18 (12–16) | 5–17 (9–14) | 8–18 (13–17) | 4–16 (8–13) |
-| Gravebinder | 3–15 (6–12) | 4–17 (9–14) | 6–18 (12–16) | 7–18 (13–17) | 4–18 (11–15) | 3–16 (8–13) |
-| Deepcaller | 9–18 (13–17) | 3–16 (8–13) | 6–18 (12–16) | 4–17 (9–14) | 4–18 (11–15) | 3–16 (6–11) |
-| Voidseer | 3–15 (6–11) | 3–17 (9–14) | 3–16 (8–13) | 7–18 (13–17) | 5–18 (12–16) | 4–18 (11–15) |
-| Pallid Mask | 5–18 (11–15) | 9–18 (13–17) | 3–18 (9–14) | 3–16 (8–13) | 3–15 (6–11) | 6–18 (12–16) |
-| Sun Friar | 6–18 (11–15) | 3–16 (6–11) | 6–18 (12–16) | 3–16 (8–13) | 5–18 (13–17) | 4–17 (9–14) |
+| Sellsword | 8–18 (13–17) | 5–18 (11–15) | 7–18 (12–16) | 3–15 (6–11) | 4–17 (9–14) | 3–16 (8–13) |
+| Hexwright | 3–15 (6–11) | 7–18 (12–16) | 4–18 (11–15) | 9–18 (13–17) | 5–17 (9–14) | 4–16 (8–13) |
+| Pathfinder | 4–18 (10–14) | 8–18 (13–17) | 4–18 (11–15) | 3–15 (8–13) | 6–18 (12–16) | 3–14 (6–11) |
+| Tidecaller | 3–15 (6–11) | 4–17 (9–14) | 5–18 (11–15) | 8–18 (12–16) | 8–18 (13–17) | 3–16 (8–13) |
+| Starseer | 3–15 (6–11) | 4–18 (11–15) | 3–17 (8–13) | 7–18 (13–17) | 7–18 (12–16) | 3–17 (9–14) |
+| Stonewarden | 9–18 (13–17) | 4–17 (9–14) | 6–18 (12–16) | 3–15 (6–11) | 6–18 (11–15) | 3–15 (8–13) |
+| Grovekeeper | 3–15 (6–11) | 5–18 (11–15) | 7–18 (12–16) | 5–17 (9–14) | 9–18 (14–17) | 4–15 (8–13) |
+| Gravebinder | 3–15 (6–11) | 3–18 (9–14) | 5–18 (12–16) | 8–18 (14–17) | 4–18 (11–15) | 3–16 (8–13) |
+| Deepcaller | 7–18 (14–17) | 3–16 (8–13) | 6–18 (12–16) | 5–17 (10–14) | 4–18 (11–15) | 3–14 (6–11) |
+| Voidseer | 3–15 (6–11) | 4–17 (10–14) | 3–16 (8–13) | 4–18 (14–17) | 8–18 (12–16) | 6–18 (11–15) |
+| Pallid Mask | 4–18 (11–15) | 7–18 (13–17) | 3–17 (9–14) | 3–16 (8–13) | 3–16 (6–11) | 6–18 (12–16) |
+| Sun Friar | 5–18 (11–15) | 3–15 (6–11) | 7–18 (12–16) | 3–16 (8–13) | 8–18 (13–17) | 4–17 (9–14) |
 
 | Class | Health | Damage per hit | Attacks per second | Range | Move speed | Nerve |
 |---|---|---|---|---|---|---|
-| Sellsword | 132 – 218 (typical 162–198) | 9 – 19.3 (typical 14.4–17.9) | 1.02 – 1.26 (typical 1.13–1.2) | 6 | 58 – 67 (typical 63–65) | 0.84 – 1.08 (typical 0.92–1.02) |
-| Hexwright | 52 – 95 (typical 75–86) | 18 – 32.2 (typical 25–30.8) | 0.64 – 0.76 (typical 0.69–0.73) | 150 | 52 – 58 (typical 55–57) | 0.16 – 0.43 (typical 0.25–0.35) |
-| Pathfinder | 76 – 125 (typical 99–114) | 8.5 – 15.1 (typical 12–14) | 1.13 – 1.34 (typical 1.23–1.31) | 170 – 190 (typical 170–190) | 78 – 99 (typical 83–98) | 0.39 – 0.62 (typical 0.46–0.56) |
-| Tidecaller | 76 – 125 (typical 99–114) | 12.3 – 18.2 (typical 14.9–17.6) | 0.72 – 0.95 (typical 0.77–0.89) | 140 | 57 – 64 (typical 59–62) | 0.34 – 0.6 (typical 0.44–0.53) |
-| Starseer | 50 – 87 (typical 64–78) | 15.3 – 29 (typical 21.6–26.9) | 0.58 – 0.71 (typical 0.63–0.68) | 190 – 220 (typical 190–220) | 53 – 60 (typical 57–59) | 0.21 – 0.46 (typical 0.3–0.4) |
-| Stonewarden | 175 – 288 (typical 205–262) | 9.9 – 17.7 (typical 13.2–16.4) | 0.75 – 0.93 (typical 0.83–0.89) | 7 | 47 – 54 (typical 50–52) | 0.94 – 1.3 (typical 1.04–1.29) |
-| Grovekeeper | 84 – 132 (typical 108–124) | 9.9 – 17.2 (typical 13.2–16) | 0.79 – 0.95 (typical 0.85–0.9) | 130 | 61 – 69 (typical 65–67) | 0.46 – 0.7 (typical 0.55–0.64) |
-| Gravebinder | 67 – 106 (typical 86–99) | 14.4 – 25.1 (typical 19.2–23.3) | 0.66 – 0.8 (typical 0.7–0.76) | 140 | 53 – 60 (typical 55–58) | 0.29 – 0.54 (typical 0.38–0.47) |
-| Deepcaller | 143 – 236 (typical 184–214) | 12.3 – 20.9 (typical 15.6–19.4) | 0.82 – 1 (typical 0.88–0.95) | 8 | 51 – 58 (typical 54–57) | 1.02 – 1.3 (typical 1.12–1.3) |
-| Voidseer | 54 – 93 (typical 69–84) | 16.1 – 29.8 (typical 22.8–27.7) | 0.6 – 0.74 (typical 0.66–0.71) | 160 | 50 – 58 (typical 53–56) | 0.1 – 0.38 (typical 0.21–0.3) |
-| Pallid Mask | 76 – 139 (typical 101–122) | 13.3 – 19.6 (typical 16.1–18.9) | 1.31 – 1.52 (typical 1.4–1.49) | 6 | 71 – 87 (typical 75–85) | 0.52 – 0.77 (typical 0.6–0.69) |
-| Sun Friar | 97 – 152 (typical 124–143) | 5.6 – 11.3 (typical 8.4–10.5) | 0.9 – 1.1 (typical 0.94–1.02) | 6 | 54 – 61 (typical 56–59) | 0.51 – 0.76 (typical 0.61–0.7) |
+| Sellsword | 132 – 218 (typical 162–198) | 12 – 19.3 (typical 14.4–17.9) | 1.03 – 1.26 (typical 1.13–1.2) | 6 | 59 – 67 (typical 63–65) | 0.83 – 1.09 (typical 0.92–1.01) |
+| Hexwright | 55 – 95 (typical 75–86) | 19 – 32.2 (typical 25–30.8) | 0.64 – 0.76 (typical 0.69–0.73) | 150 | 52 – 58 (typical 55–57) | 0.17 – 0.43 (typical 0.25–0.35) |
+| Pathfinder | 72 – 125 (typical 99–114) | 9 – 15.1 (typical 12–14) | 1.14 – 1.34 (typical 1.23–1.31) | 170 – 190 (typical 170–190) | 78 – 99 (typical 83–98) | 0.38 – 0.63 (typical 0.46–0.55) |
+| Tidecaller | 76 – 125 (typical 99–114) | 11.7 – 18.2 (typical 14.9–17.6) | 0.71 – 0.94 (typical 0.77–0.89) | 140 | 56 – 64 (typical 59–62) | 0.36 – 0.58 (typical 0.44–0.53) |
+| Starseer | 50 – 90 (typical 64–78) | 15.3 – 29 (typical 21.6–26.9) | 0.57 – 0.71 (typical 0.63–0.68) | 190 – 220 (typical 190–220) | 53 – 60 (typical 57–59) | 0.21 – 0.46 (typical 0.3–0.4) |
+| Stonewarden | 160 – 288 (typical 205–262) | 10.4 – 17.7 (typical 13.2–16.4) | 0.76 – 0.93 (typical 0.82–0.89) | 7 | 47 – 54 (typical 50–52) | 0.96 – 1.3 (typical 1.04–1.29) |
+| Grovekeeper | 88 – 132 (typical 108–124) | 10.4 – 17.2 (typical 13.2–16) | 0.78 – 0.95 (typical 0.85–0.9) | 130 | 61 – 69 (typical 65–67) | 0.47 – 0.69 (typical 0.55–0.64) |
+| Gravebinder | 64 – 106 (typical 86–99) | 14.4 – 25.1 (typical 19.2–23.3) | 0.65 – 0.81 (typical 0.7–0.76) | 140 | 52 – 60 (typical 55–58) | 0.3 – 0.55 (typical 0.38–0.47) |
+| Deepcaller | 150 – 236 (typical 184–214) | 11 – 20.9 (typical 15.6–19.4) | 0.82 – 1 (typical 0.88–0.95) | 8 | 51 – 58 (typical 54–57) | 1.04 – 1.3 (typical 1.13–1.3) |
+| Voidseer | 54 – 93 (typical 69–84) | 13.3 – 29.8 (typical 22.8–27.7) | 0.61 – 0.74 (typical 0.67–0.71) | 160 | 51 – 58 (typical 54–56) | 0.14 – 0.38 (typical 0.21–0.31) |
+| Pallid Mask | 76 – 134 (typical 101–122) | 11.9 – 19.6 (typical 16.1–18.9) | 1.28 – 1.52 (typical 1.4–1.49) | 6 | 71 – 87 (typical 75–85) | 0.5 – 0.78 (typical 0.59–0.69) |
+| Sun Friar | 101 – 152 (typical 124–143) | 6.3 – 11.3 (typical 8.4–10.5) | 0.9 – 1.08 (typical 0.94–1.02) | 6 | 54 – 61 (typical 56–59) | 0.51 – 0.76 (typical 0.61–0.7) |
 
 ## Hero skills
 
@@ -735,17 +748,17 @@ Sampled from 1500 freshly spawned level 1 monsters of each kind at the start of 
 
 | Monster | Health | Damage per hit | Attacks per second | Range | Move speed | Gold dropped |
 |---|---|---|---|---|---|---|
-| Gnarling Cutter | 42 – 48 (typical 42–48) | 6 | 1 – 1.11 (typical 1–1.11) | 6 | 58 | 5 – 11 (typical 6–11) |
+| Gnarling Cutter | 42 – 48 (typical 42–48) | 6 | 1 – 1.11 (typical 1–1.11) | 6 | 58 | 5 – 11 (typical 5–11) |
 | Gnarling Slinger | 30 – 35 (typical 30–35) | 5 | 0.71 – 0.79 (typical 0.71–0.79) | 110 | 60 | 4 – 10 (typical 5–9) |
 | Gnarling Hexer | 36 – 41 (typical 36–41) | 4 | 0.63 – 0.69 (typical 0.63–0.69) | 90 | 52 | 6 – 14 (typical 7–13) |
 | Gnarling Brute | 110 – 126 (typical 110–126) | 13 | 0.91 – 1.01 (typical 0.91–1.01) | 7 | 55 | 11 – 25 (typical 12–24) |
 | Gnarling Sharpeye | 60 – 69 (typical 60–69) | 11 | 0.91 – 1.01 (typical 0.91–1.01) | 150 | 60 | 10 – 22 (typical 11–21) |
-| Gnarling Elder Hexer | 80 – 92 (typical 80–92) | 8 | 0.71 – 0.79 (typical 0.71–0.79) | 100 | 52 | 12 – 28 (typical 14–27) |
-| Gnarling Warchief | 260 – 299 (typical 260–299) | 15 | 0.91 – 1.01 (typical 0.91–1.01) | 8 | 56 | 36 – 84 (typical 40–79) |
-| Bog Hulk | 190 | 17 – 19.5 (typical 17–19.5) | 0.71 | 8 | 34 | 18 – 42 (typical 20–39) |
+| Gnarling Elder Hexer | 80 – 92 (typical 80–92) | 8 | 0.71 – 0.79 (typical 0.71–0.79) | 100 | 52 | 12 – 28 (typical 14–26) |
+| Gnarling Warchief | 260 – 299 (typical 260–299) | 15 | 0.91 – 1.01 (typical 0.91–1.01) | 8 | 56 | 36 – 84 (typical 41–79) |
+| Bog Hulk | 190 | 17 – 19.5 (typical 17–19.5) | 0.71 | 8 | 34 | 18 – 42 (typical 21–39) |
 | Mire Titan | 480 | 32 – 36.8 (typical 32–36.8) | 0.63 | 10 | 30 | 54 – 126 (typical 61–119) |
 | Ash Wraith | 85 | 8 – 9 (typical 8–9) | 0.77 | 90 | 66 | 13 – 31 (typical 15–29) |
-| Ash Revenant | 190 | 15 – 16.8 (typical 15–16.8) | 0.91 | 120 | 72 | 30 – 70 (typical 34–66) |
+| Ash Revenant | 190 | 15 – 16.8 (typical 15–16.8) | 0.91 | 120 | 72 | 30 – 70 (typical 34–65) |
 | Sewer Rat | 20 | 4 – 4.6 (typical 4–4.6) | 1.43 | 4 | 74 – 89 (typical 74–89) | 2 – 4 (typical 2–4) |
 | Plague Rat | 55 | 8 – 9.2 (typical 8–9.2) | 1.25 | 5 | 70 – 84 (typical 70–84) | 4 – 8 (typical 4–8) |
 | Rat King | 200 | 15 – 17.3 (typical 15–17.3) | 1.11 | 7 | 60 – 72 (typical 60–72) | 24 – 56 (typical 27–53) |
@@ -778,15 +791,23 @@ Destroying a spawner pays **spoils** to the heroes who destroyed it, scaling wit
 | Heroes' Graveyard | Indestructible | 0% | 0% | Bonewalker (4), Bone Archer (3), Grave Ghoul (3), Grave Knight (1) | 2 + 1 per 5 graves | 65 s | — |
 | Old Graveyard | 420 | 30% | 40% | Bonewalker (3), Bone Archer (2), Grave Ghoul (2) | 2 | 50 s | 104–141 |
 
-- **Gnarling settlements grow.** Each of the two goblin settlements starts as a small camp and grows on its own through five sizes, faster as the game goes on (roughly every 5 minutes early, every 2 minutes late). Each size adds huts, health, a larger home garrison, faster spawns and tougher goblin types, so destroy them early:
+- **Gnarling settlements grow.** Each of the two goblin settlements is built around the **Warchief's seat**, the lair you must destroy. It starts as a **Warchief's Hut** and grows on its own through five sizes, faster as the game goes on (roughly every 5 minutes early, every 2 minutes late). Each size upgrades and renames the seat, adds health, a larger home garrison, faster spawns and tougher goblin types, and raises **new outbuildings** around it:
 
-| Size | Name | Health | Home cap | Spawn speed | Spawns |
-|---|---|---|---|---|---|
-| 1 | Gnarling Camp | 450 | 6 | ×1 | Cutters, Slingers, Hexers |
-| 2 | Gnarling Village | 700 | 9 | ×1.3 | + Brutes |
-| 3 | Gnarling Town | 1000 | 12 | ×1.6 | + Sharpeyes; palisade wall |
-| 4 | Gnarling Stronghold | 1400 | 15 | ×2 | + Elder Hexers; watchtowers |
-| 5 | Gnarling Warcity | 1900 | 18 | ×2.5 | Mostly Brutes, Sharpeyes and Elders |
+| Size | Settlement | Warchief's seat | Health | Home cap | Spawn speed | Spawns | New outbuildings |
+|---|---|---|---|---|---|---|---|
+| 1 | Gnarling Camp | Warchief's Hut | 450 | 6 | ×1 | Cutters, Slingers, Hexers | Goblin Hut |
+| 2 | Gnarling Village | Warchief's Longhouse (side wings) | 700 | 9 | ×1.3 | + Brutes | Goblin Hut, War Totem |
+| 3 | Gnarling Town | Warchief's Hall (stone base, skull; palisade) | 1000 | 12 | ×1.6 | + Sharpeyes | Goblin Hut, Goblin Watchtower |
+| 4 | Gnarling Stronghold | Warchief's Stronghold (watch loft) | 1400 | 15 | ×2 | + Elder Hexers | Goblin Hut, Goblin Watchtower |
+| 5 | Gnarling Warcity | Warchief's Throne Hall (war banners) | 1900 | 18 | ×2.5 | Mostly Brutes, Sharpeyes and Elders | 2 Goblin Huts, War Totem |
+
+**Outbuildings** are separate structures that heroes can attack and bounties can target. They don't count toward winning. The settlement rebuilds a missing one every 80–110 seconds while the Warchief's seat stands, and destroying the seat makes all of them collapse.
+
+| Outbuilding | Health | Armor | What it does |
+|---|---|---|---|
+| Goblin Hut | 220 | 15% | Each hut raises the garrison by 2 and sends out a goblin every 40–60 seconds (faster later) |
+| Goblin Watchtower | 300 | 25% | Shoots arrows at heroes within 175 px every 1.7 s for 8 + 3 × settlement size damage |
+| War Totem | 180 | 10% | Every second, gnarlings within 130 px heal 2% of their health and get +15% damage |
 
 - **Wilderness lairs** (goblin settlements, Mires, Cairn) also run their family's plan: warbands, hunts and ash storms, starting a few minutes in.
 - **Graveyards** raise a wave every 3.5–4.5 minutes (faster later), of 1 to 3 undead depending on game time.
@@ -805,6 +826,7 @@ Destroying a spawner pays **spoils** to the heroes who destroyed it, scaling wit
 
 ## Interface
 
+- **Art style:** pick from the **Art** menu in the top bar; your choice is remembered. **Grim dark** (the default) desaturates the world, adds a vignette, drifting ash and embers, and warm torchlight glows around buildings, heroes and lairs. **Pixel art** draws the world at low resolution and scales it up crisp for a retro 16-bit look (text stays sharp). **Classic** is the painted style with soft shading and ink outlines. Screenshots are in [MODELS.md](MODELS.md).
 - **Side panel:** select anything to see its details. Heroes have two tabs: **Overview** (health, experience, purse, earnings, kills, current task, thoughts, skills) and **Inventory & stats** (equipment, rings, pack, ability scores with item bonuses, and full combat numbers).
 - **Follow-cams:** select a hero and click **Pin camera** to open a small live view of them in the corner of the map (up to 3). Click a view to jump to that hero; click × to close it.
 - **Follow:** keeps the main camera centered on the selected hero.

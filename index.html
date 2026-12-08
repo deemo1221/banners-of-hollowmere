@@ -22,7 +22,8 @@ body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 "Alegreya San
 h1{font:700 clamp(22px,3vw,32px)/1.05 Cinzel,serif;margin:0;color:var(--gold);text-shadow:0 2px 0 #000}
 .res{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:16px;color:var(--dim)}
 .res b{color:var(--ink);font-variant-numeric:tabular-nums}.res .g b{color:var(--gold);font-size:19px}
-.spd{display:flex;flex-wrap:wrap;gap:4px;align-items:center}.vol{display:flex;align-items:center;gap:6px;color:var(--dim);font-size:14px;padding:0 4px}.vol input{width:96px;accent-color:var(--gold);min-height:40px}
+.spd{display:flex;flex-wrap:wrap;gap:4px;align-items:center}.vol select{background:var(--wood);color:inherit;border:1px solid var(--gold);border-radius:6px;min-height:34px;padding:0 6px;font:inherit}
+.vol{display:flex;align-items:center;gap:6px;color:var(--dim);font-size:14px;padding:0 4px}.vol input{width:96px;accent-color:var(--gold);min-height:40px}
 button{font:500 15px "Alegreya Sans",sans-serif;color:var(--ink);background:var(--wood2);border:1px solid var(--line);border-radius:7px;min-height:40px;padding:4px 12px;cursor:pointer}
 button:hover:not(:disabled){border-color:var(--gold)}button:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
 button.on{background:#6b4b22;border-color:var(--gold);color:#fff}button:disabled{opacity:.45;cursor:not-allowed}
@@ -77,7 +78,7 @@ button.on{background:#6b4b22;border-color:var(--gold);color:#fff}button:disabled
     </div>
     <div class="spd" id="spd">
       <button data-s="0">Pause</button><button data-s="1" class="on">1x</button><button data-s="2">2x</button><button data-s="3">3x</button>
-      <button id="snd" class="on" title="Turn sound effects on or off">Sound on</button><label class="vol" title="Volume"><span>Volume</span><input id="vol" type="range" min="0" max="100" value="60" aria-label="Volume"></label>
+      <button id="snd" class="on" title="Turn sound effects on or off">Sound on</button><label class="vol" title="Art style"><span>Art</span><select id="art" aria-label="Art style"><option value="grim">Grim dark</option><option value="pixel">Pixel art</option><option value="classic">Classic</option></select></label><label class="vol" title="Volume"><span>Volume</span><input id="vol" type="range" min="0" max="100" value="60" aria-label="Volume"></label>
     </div>
   </header>
   <div class="main">
@@ -127,8 +128,8 @@ const BT={
  tidetemple:{kt:2,rel:'star',n:'Temple of the Tides',cost:280,r:26,hp:600,roof:'#3a6a9a',wall:'#c8d4dc',tax:0,hero:'tide',desc:'Moon temple. Hires Tidecallers: water mages whose waves splash and who heal a little.'},
  observatory:{kt:3,rel:'star',n:'Star Observatory',cost:340,r:24,hp:550,roof:'#2a2a5a',wall:'#b8b8d0',tax:0,hero:'star',desc:'Star temple. Hires Starseers: long-range star mages who call down comets.'},
  earthhall:{kt:2,rel:'earth',n:'Hall of the Mountain',cost:260,r:28,hp:900,roof:'#6a5a3a',wall:'#9a8f7a',tax:0,hero:'stone',desc:'Earth temple. Hires Stonewardens: slow, armored hammer-wielders who hold the line.'},
- grove:{kt:2,rel:'earth',n:'Sacred Grove',cost:260,r:28,hp:600,roof:'#3f7a2a',wall:'#8a6a40',tax:0,hero:'grove',desc:'Forest temple. Hires Grovekeepers: druids who sling thorns and mend allies.'},
- ossuary:{kt:3,rel:'earth',n:'Ossuary of the Last Rite',cost:320,r:24,hp:650,roof:'#3a3a3a',wall:'#a8a294',tax:0,hero:'grave',desc:'Death temple. Hires Gravebinders: necromancers with soul bolts and life-draining magic.'},
+ grove:{kt:2,rel:'earth',n:'Sacred Grove',cost:260,r:28,hp:600,roof:'#3f7a2a',wall:'#8a6a40',tax:0,hero:'grove',desc:'Forest temple. Hires Grovekeepers: druids who sling thorns, mend allies and call spirit wolves (dire wolves or treants later) to fight beside them.'},
+ ossuary:{kt:3,rel:'earth',n:'Ossuary of the Last Rite',cost:320,r:24,hp:650,roof:'#3a3a3a',wall:'#a8a294',tax:0,hero:'grave',desc:'Death temple. Hires Gravebinders: necromancers who raise skeletons from the ground and from monsters that fall nearby.'},
  drowned:{kt:2,rel:'old',n:'Drowned Chapel',cost:280,r:26,hp:700,roof:'#2a4a4a',wall:'#7a8a7a',tax:0,hero:'deep',desc:'Shrine to the Sleeper below. Hires Deepcallers: tentacled brutes who regenerate and grapple.'},
  voidspire:{kt:2,rel:'old',n:'Spire of the Outer Dark',cost:320,r:22,hp:550,roof:'#2a1a3a',wall:'#4a4a5a',tax:0,hero:'void',desc:'Shrine to what waits beyond the stars. Hires Voidseers: casters of madness and rifts.'},
  pallid:{kt:3,rel:'old',n:'Court of the Pallid King',cost:340,r:26,hp:600,roof:'#c8b440',wall:'#d8d0b0',tax:0,hero:'pallid',desc:'Tattered court of a masked king. Hires Pallid Masks: fast, cruel duelists.'},
@@ -218,6 +219,9 @@ const MT={
 };
 const AIDESC={pack:'Fights in packs. Alone it regroups before facing heroes; a nearby Warchief makes the pack hit harder and Hexers heal it.',ambush:'Lurks near its mire and will not stray far. Hits hard, regenerates, and sinks back to heal when badly hurt.',kite:'Strikes from range, backs away from anyone who closes in, and hunts the weakest hero. Hard to hit.',swarm:'Swarms in numbers and scatters when its friends fall. A Rat King rallies the swarm.',relentless:'Never retreats. Marches on buildings, and may pull itself back together when destroyed.'};
 const LT={
+ ghut:{ar:0.15,mr:0,n:'Goblin Hut',hp:220,m:[['cutter',1]],cap:0,every:999,thr:.6,r:13,sat:1},
+ gtower:{ar:0.25,mr:0,n:'Goblin Watchtower',hp:300,m:[['cutter',1]],cap:0,every:999,thr:1,r:12,sat:1},
+ gtotem:{ar:0.1,mr:0.2,n:'War Totem',hp:180,m:[['cutter',1]],cap:0,every:999,thr:.8,r:10,sat:1},
  warren:{ar:0.2,mr:0,n:'Gnarling Town',hp:450,m:[['cutter',5],['slinger',4],['hexer',2]],cap:8,every:18,thr:1.6,r:26},
  mire:{ar:0.3,mr:0.1,n:'Bog Hulk Mire',hp:900,m:[['hulk',1]],cap:3,every:38,thr:3.5,r:30},
  cairn:{ar:0.5,mr:0.2,n:'Ash Cairn',hp:800,m:[['wraith',1]],cap:3,every:30,thr:3,r:28},
@@ -256,12 +260,19 @@ const spawnGap=T=>T.every*(Math.random()<.2?R(.3,.6):R(.7,1.7));
 /* spoils for razing a spawner: scales with its toughness and threat, grows as the game goes on */
 const lairLoot=l=>Math.round((l.maxhp*.12+l.thr*40)*(1+S.t/1800)*R(.85,1.15));
 /* gnarling towns grow through 5 sizes: more huts, more health, more and tougher goblins, faster spawns */
+const GHALL=[null,"Warchief's Hut","Warchief's Longhouse","Warchief's Hall","Warchief's Stronghold","Warchief's Throne Hall"];
+/* outbuildings added at each size: huts raise the garrison and spawn goblins, watchtowers shoot heroes, war totems heal and embolden goblins */
+const GOUT=[null,['ghut'],['ghut','gtotem'],['ghut','gtower'],['ghut','gtower'],['ghut','ghut','gtotem']];
 const GTOWN=[null,{n:'Gnarling Camp',cap:6,sp:1,hp:450,m:[['cutter',5],['slinger',4],['hexer',2]]},{n:'Gnarling Village',cap:9,sp:1.3,hp:700,m:[['cutter',5],['slinger',4],['hexer',2],['brute',1]]},
  {n:'Gnarling Town',cap:12,sp:1.6,hp:1000,m:[['cutter',4],['slinger',3],['hexer',2],['brute',2],['sharpeye',1]]},{n:'Gnarling Stronghold',cap:15,sp:2,hp:1400,m:[['cutter',4],['slinger',3],['hexer',2],['brute',3],['sharpeye',2],['elder',1]]},
  {n:'Gnarling Warcity',cap:18,sp:2.5,hp:1900,m:[['cutter',3],['slinger',3],['hexer',2],['brute',3],['sharpeye',3],['elder',2]]}];
-function gtownSet(l,sz){const d=GTOWN[sz],f=l.maxhp?l.hp/l.maxhp:1;l.size=sz;l.name=d.n;l.m=d.m;l.cap=d.cap;l.spMul=d.sp;l.maxhp=d.hp;l.hp=Math.min(l.maxhp,l.maxhp*f+(sz>1?200:0));l.r=26+sz*4;l.thr=1.6+.5*(sz-1)}
-function gtownGrow(l,dt){if(l.size>=5)return;l.growT=(l.growT??R(150,200))-dt*diff()*.5;if(l.growT>0)return;l.growT=R(150,200);gtownSet(l,l.size+1);
- const nm=seen(l.x,l.y)?`The goblin settlement has grown into a <b>${l.name}</b>.`:'Drums echo from the wilds: a goblin settlement has grown larger.';logMsg(nm);if(seen(l.x,l.y))toast(`It is now a ${l.name}!`);for(let i=0;i<2;i++)spawnMon(l);if(S.sel===l)infoKey=''}
+function gtownSet(l,sz){const d=GTOWN[sz],f=l.maxhp?l.hp/l.maxhp:1;l.size=sz;l.name=GHALL[sz];l.town=d.n;l.m=d.m;l.cap=d.cap;l.spMul=d.sp;l.maxhp=d.hp;l.hp=Math.min(l.maxhp,l.maxhp*f+(sz>1?200:0));l.r=26+sz*4;l.thr=1.6+.5*(sz-1)}
+const GSPOT=[[-1,-.55],[1,-.5],[-1.15,.55],[1.1,.6],[0,-1.05],[-.45,1.05],[.5,1.1],[-1.6,0],[1.6,-.05],[0,1.35]];
+function gtownOut(l,type){l.out=l.out||[];const used=l.out.filter(o=>!o.dead).map(o=>o.slot);let slot=GSPOT.findIndex((q,i)=>!used.includes(i));if(slot<0)return null;const q=GSPOT[slot],rr=60+(l.size||1)*9;
+ const o=mkLair(type,l.x+q[0]*rr,l.y+q[1]*rr*.75);o.par=l;o.slot=slot;o.ktype=type;l.out.push(o);return o}
+function gtownBuild(l,sz){for(const t of GOUT[sz])gtownOut(l,t)}
+function gtownGrow(l,dt){if(l.size>=5)return;l.growT=(l.growT??R(150,200))-dt*diff()*.5;if(l.growT>0)return;l.growT=R(150,200);const old=l.name;gtownSet(l,l.size+1);gtownBuild(l,l.size);
+ const nm=seen(l.x,l.y)?`The ${old} is rebuilt as a <b>${l.name}</b> and the goblins raise new buildings. The camp is now a <b>${l.town}</b>.`:'Drums echo from the wilds: a goblin settlement has grown larger.';logMsg(nm);if(seen(l.x,l.y))toast(`The ${old} is now a ${l.name}!`);for(let i=0;i<2;i++)spawnMon(l);if(S.sel===l)infoKey=''}
 function spawnMon(l){const t=MT[wpick(l.m||l.T.m)],mult=(1+S.t/1200)*(l.type==='grave'||l.type==='hgrave'?GRAVE_MULT:1);const a=R(0,6.283);
  const m={id:S.id++,kind:'mon',born:S.t,T:t,x:l.x+Math.cos(a)*(l.r+8),y:l.y+Math.sin(a)*(l.r+8),r:t.r,lvl:1,xp:0,maxhp:1,hp:1,mult,thr:t.thr,rng:t.rng,cdMax:t.cd,cd:0,home:l,raid:false,foe:null,goal:null,think:0,walk:0,face:1,flash:0,calm:0,flee:0,healT:2,town:!!l.T.town,sk:[]};learn(m,0);monStats(m);m.hp=m.maxhp;S.mon.push(m);return m}
 function monStats(m){if(!m.P)aggr(m);const t=m.T,k=1+.15*(m.lvl-1),P=m.P;m.maxhp=t.hp*m.mult*k*P.hp;m.r=t.r;m.rng=t.rng+P.rng;m.cdMax=t.cd*P.cd;m.spd=t.spd*P.spd;m.thr=t.thr*k*(1+(m.mult-1)*.5)}
@@ -381,7 +392,7 @@ function attack(e,f){e.atkAt=S.t;{const dd=dist(e,f)||1;e.atkDx=(f.x-e.x)/dd;e.a
  else hit(f,dmg,e)}
 /* armor cuts physical damage, magic resistance cuts magic damage */
 const isMagic=e=>!!(e&&((e.kind==='hero'&&e.C.magic)||(e.kind==='mon'&&e.T.magic)));
-function resist(f){if(f.kind==='guard')return{ar:.2+.05*S.keepTier,mr:.05};const P=f.P||{ar:0,mr:0};if(f.kind==='hero')return{ar:Math.min(.85,f.C.ar+P.ar),mr:Math.min(.85,f.C.mr+P.mr)};if(f.kind==='mon')return{ar:Math.min(.85,(f.T.ar||0)+P.ar),mr:Math.min(.85,(f.T.mr||0)+P.mr)};if(f.kind==='lair')return{ar:f.T.ar||0,mr:f.T.mr||0};if(f.kind==='bld')return f.type==='keep'?{ar:.5,mr:.35}:{ar:.3,mr:.2};return{ar:0,mr:0}}
+function resist(f){if(f.kind==='pet')return{ar:f.ar,mr:f.mr};if(f.kind==='guard')return{ar:.2+.05*S.keepTier,mr:.05};const P=f.P||{ar:0,mr:0};if(f.kind==='hero')return{ar:Math.min(.85,f.C.ar+P.ar),mr:Math.min(.85,f.C.mr+P.mr)};if(f.kind==='mon')return{ar:Math.min(.85,(f.T.ar||0)+P.ar),mr:Math.min(.85,(f.T.mr||0)+P.mr)};if(f.kind==='lair')return{ar:f.T.ar||0,mr:f.T.mr||0};if(f.kind==='bld')return f.type==='keep'?{ar:.5,mr:.35}:{ar:.3,mr:.2};return{ar:0,mr:0}}
 const pct=v=>Math.round(v*100)+'%';
 function weakTo(f){const r=resist(f);return r.ar-r.mr>.15?'Weak to magic: Hexwrights and Friars do well.':r.mr-r.ar>.15?'Weak to weapons: Sellswords and Pathfinders do well.':'No clear weakness.'}
 function hit(f,dmg,src){if(f.dead||(f.T&&f.T.inv))return;const dg=(f.kind==='mon'&&f.T.dodge||0)+(f.P?f.P.dodge:0);if(dg&&Math.random()<dg){floatT(f.x,f.y-f.r-8,'miss','#cbbbe8');return}if(src&&src.kind==='mon'&&!src.dead)monXp(src,dmg*(f.kind==='bld'?.06:.35));const mg=isMagic(src),rs=resist(f);dmg*=1-(mg?rs.mr:rs.ar);if(f.kind==='hero'&&f.sub&&f.sub.dr)dmg*=1-f.sub.dr;if(f.buffT>0&&f.buffDr)dmg*=1-f.buffDr;if(f.shT>0)dmg*=1-f.shDr;f.hp-=dmg;if(f.kind==='bld'){sfxAt('thud',f.x,f.y);if(src&&src.kind==='mon')sfx('alarm')}else sfxAt(mg?'zap':resist(f).ar>.3?'clang':'hit',f.x,f.y);if(src&&src.P&&src.P.ls&&!src.dead)src.hp=Math.min(src.maxhp,src.hp+dmg*src.P.ls);f.flash=.12;floatT(f.x+R(-4,4),f.y-(f.r||10)-8,Math.round(dmg),f.kind==='hero'||f.kind==='bld'?'#ff8f7a':mg?'#d7b8ff':'#fff');
@@ -402,11 +413,11 @@ function die(f,src){if(f.dead)return;
  if((f.kind==='hero'||f.kind==='mon')&&seen(f.x,f.y))S.fx.push({k:'corpse',e:Object.assign({},f,{hp:1,maxhp:1,flash:0,shT:0,buffT:0,stun:0,lvl:1,atkAt:-9,born:-9}),t:.9,d:.9});
  if(f.kind==='hero')sfx('herodie');else sfxAt(f.kind==='bld'||f.kind==='lair'?'collapse':'die',f.x,f.y);
  if(src&&src.kind==='mon'&&!src.dead&&(f.kind==='hero'||f.kind==='bld'||f.kind==='col'))monXp(src,f.kind==='hero'?40+f.lvl*10:20);f.dead=true;S.fx.push({k:'puff',x:f.x,y:f.y,t:.6,r:f.r});
- const hero=src&&src.kind==='hero'&&!src.dead?src:null;
- if(f.kind==='mon'){if(hero){const lv=1+.25*(f.lvl-1);gainXp(hero,f.T.xp*lv);const gd=Math.max(1,Math.round(f.T.loot*lv*f.mult*R(.6,1.4)));earn(hero,gd);if(seen(f.x,f.y))floatT(f.x,f.y-f.r-4,'+'+gd+'g','#ffe28a');hero.kills++}payB(f,src)}
- else if(f.kind==='lair'){if(hero){const tot=lairLoot(f),xp=f.T.town?60:220,crew=S.her.filter(h=>!h.dead&&!h.inside&&h!==hero&&dist(h,f)<220),share=Math.round(tot*.5/(crew.length+1));gainXp(hero,xp);earn(hero,tot-share*crew.length);for(const h of crew){earn(h,share);gainXp(h,xp*.5)}if(seen(f.x,f.y))floatT(f.x,f.y-f.r-10,'+'+tot+'g spoils','#ffe28a')}payB(f,src);logMsg(`The <b>${f.T.n}</b> has been destroyed${hero?' by '+esc(hero.name):''}!`);toast(f.T.n+' destroyed!');
+ const hero=src&&src.kind==='hero'&&!src.dead?src:src&&src.kind==='pet'&&src.owner&&!src.owner.dead?src.owner:null;
+ if(f.kind==='mon'){graveRaise(f);if(hero){const lv=1+.25*(f.lvl-1);gainXp(hero,f.T.xp*lv);const gd=Math.max(1,Math.round(f.T.loot*lv*f.mult*R(.6,1.4)));earn(hero,gd);if(seen(f.x,f.y))floatT(f.x,f.y-f.r-4,'+'+gd+'g','#ffe28a');hero.kills++}payB(f,src)}
+ else if(f.kind==='lair'){if(hero){const tot=lairLoot(f),xp=f.T.town||f.T.sat?60:220,crew=S.her.filter(h=>!h.dead&&!h.inside&&h!==hero&&dist(h,f)<220),share=Math.round(tot*.5/(crew.length+1));gainXp(hero,xp);earn(hero,tot-share*crew.length);for(const h of crew){earn(h,share);gainXp(h,xp*.5)}if(seen(f.x,f.y))floatT(f.x,f.y-f.r-10,'+'+tot+'g spoils','#ffe28a')}payB(f,src);logMsg(`The <b>${f.name||f.T.n}</b> has been destroyed${hero?' by '+esc(hero.name):''}!`);if(!f.T.sat)toast((f.name||f.T.n)+' destroyed!');if(f.out)for(const o of f.out)if(!o.dead){o.dead=true;S.fx.push({k:'puff',x:o.x,y:o.y,t:.8,r:o.r})}if(f.out&&f.out.length)logMsg('With the Warchief\'s seat fallen, the goblins abandon their huts, towers and totems.');
   S.mon.forEach(m=>{if(m.home===f)m.home=null});
-  if(!f.T.town&&!S.lairs.some(l=>!l.dead&&!l.T.town))endGame(true)}
+  if(!f.T.town&&!f.T.sat&&!S.lairs.some(l=>!l.dead&&!l.T.town&&!l.T.sat))endGame(true)}
  else if(f.kind==='guard'||f.kind==='peas'){const w=RESPAWN[f.kind];S.townWait.push({k:f.kind,t:w,post:f.post&&!f.post.dead?f.post:null});logMsg(`${f.kind==='guard'?'Town guard':'Peasant'} ${esc(f.name)} was killed. A replacement comes in ${w}s.`)}
  else if(f.kind==='col'){logMsg(`Tax collector ${esc(f.name)} was slain${f.carry?', and '+f.carry+' gold was lost':''}.`);toast('A tax collector was killed! A replacement arrives in 75s.');S.colWait.push(75)}
  else if(f.kind==='hero'){bury(f,src);logMsg(`<b>${esc(f.name)}</b> the ${f.C.n} has fallen.`);toast(f.name+' has fallen');}
@@ -440,7 +451,7 @@ function arrive(h){const gl=h.goal;h.goal=null;if(!gl)return;
 function upHero(h,dt){h.cd-=dt;h.think-=dt;h.thT-=dt;h.flash-=dt;
  if(!h.inside&&tick(h,dt))return;
  if(h.inside){h.hp=Math.min(h.maxhp,h.hp+h.maxhp*.12*dt);if(h.hp>=h.maxhp){h.inside=false;h.st='';say(h,'Patched up. Back out there.')}return}
- useItems(h,dt);
+ useItems(h,dt);summonTick(h,dt);
  if(h.fear){const f=h.fear,home=keep()||h;f.t-=dt;const dx=h.x-f.x,dy=h.y-f.y,d=Math.hypot(dx,dy)||1;
   if(f.t<=0||d>300){h.fear=null;say(h,'Phew. That was close.')}else{const hx=home.x-h.x,hy=home.y-h.y,hd=Math.hypot(hx,hy)||1;step(h,h.x+dx/d*40+hx/hd*30,h.y+dy/d*40+hy/hd*30,h.spd*1.15,dt)}return}
  if(h.hp<h.maxhp*(.45-brave(h)*.25)){const home=h.home&&!h.home.dead&&h.home.done?h.home:keep();if(!home)return;h.foe=null;h.goal=null;
@@ -563,6 +574,38 @@ function finishUpg(b){const o=b.upg;b.upg=null;if(b===S.sel)infoKey='';sfxAt('do
  else if(o.k==='keep'){const nt=o.nt;S.keepTier=nt;b.maxhp+=800;b.hp+=800;for(const u of S.town)if(u.kind==='guard'){u.maxhp=80+30*(nt-1);u.hp=u.maxhp}logMsg(`The Crown Keep rises to tier ${nt}: more guards and peasants report for duty.`);toast(`Keep upgraded to tier ${nt}!`);if(nt>=2&&!S.faith)openFaith()}
  infoKey=''}
 function upKeepTier(){const nt=S.keepTier+1,k=keep();if(nt>3||!k)return;if(k.upg){toast('Peasants are already upgrading the Keep.');return}if(S.gold<KEEPUP[nt]){toast('Not enough gold to upgrade the Keep.');return}S.gold-=KEEPUP[nt];orderUpg(k,{k:'keep',nt,n:`Crown Keep tier ${nt}`,work:nt===2?80:120})}
+/* ---------- summoned minions: Grovekeepers call beasts of the wood, Gravebinders raise the dead ---------- */
+const PETS={
+ wolf:{n:'Spirit Wolf',hp:40,hpL:7,atk:4,atkL:1.1,cd:1,spd:84,rng:6,r:6,ar:.1,mr:.2,life:45},
+ direwolf:{n:'Dire Wolf',hp:70,hpL:10,atk:6,atkL:1.6,cd:.95,spd:88,rng:7,r:8,ar:.15,mr:.2,life:55},
+ treant:{n:'Treant',hp:140,hpL:16,atk:5,atkL:1.2,cd:1.4,spd:44,rng:8,r:9,ar:.35,mr:.1,life:60},
+ skel:{n:'Raised Skeleton',hp:35,hpL:6,atk:4,atkL:1.1,cd:1.1,spd:58,rng:7,r:6,ar:.2,mr:0,life:40},
+ skelarch:{n:'Skeleton Archer',hp:28,hpL:5,atk:4,atkL:1.2,cd:1.4,spd:56,rng:130,r:6,ar:.1,mr:0,life:40},
+ boneknight:{n:'Bone Knight',hp:80,hpL:11,atk:5,atkL:1.3,cd:1.2,spd:54,rng:8,r:8,ar:.45,mr:.1,life:50}};
+const petType=h=>h.cls==='grove'?(h.sub?(h.sub.n==='Wildheart'?'direwolf':'treant'):'wolf'):(h.sub?(h.sub.n==='Lichborn'?'skelarch':'boneknight'):'skel');
+const petMax=h=>Math.min(4,1+Math.floor(h.lvl/6)+(h.sub&&(h.sub.n==='Wildheart'||h.sub.n==='Lichborn')?1:0));
+const myPets=h=>S.town.filter(u=>u.kind==='pet'&&u.owner===h&&!u.dead);
+function mkPet(h,x,y,type){const P=PETS[type||petType(h)],L=h.lvl;const u={id:S.id++,kind:'pet',pt:type||petType(h),P,owner:h,name:P.n,x,y,r:P.r,maxhp:Math.round(P.hp+P.hpL*L),hp:0,dmg:P.atk+P.atkL*L,rng:P.rng,cdMax:P.cd,cd:.5,spd:P.spd,life:P.life,foe:null,goal:null,think:0,walk:0,face:1,flash:0,ar:P.ar,mr:P.mr,born:S.t};u.hp=u.maxhp;S.town.push(u);
+ S.fx.push({k:'puff',x,y,t:.7,r:12});if(seen(x,y))floatT(x,y-18,P.n+'!',h.cls==='grove'?'#9aff6a':'#9aff9a');return u}
+function summonTick(h,dt){if(h.cls!=='grove'&&h.cls!=='grave')return;h.sumT=(h.sumT??8)-dt;
+ if(h.foe&&!h.foe.dead&&h.sumT<=0&&myPets(h).length<petMax(h)){h.sumT=h.cls==='grove'?22:28;const a=R(0,6.283);mkPet(h,h.x+Math.cos(a)*18,h.y+Math.sin(a)*12);say(h,h.cls==='grove'?pick(['Come, friend of the wood!','The forest answers.']):pick(['Rise and serve.','Your bones are mine now.']));sfxAt('cast',h.x,h.y)}}
+/* a Gravebinder may raise a monster that falls near it */
+function graveRaise(f){if(f.kind!=='mon')return;for(const h of S.her){if(h.dead||h.inside||h.cls!=='grave'||dist(h,f)>170)continue;if(myPets(h).length<petMax(h)&&Math.random()<.35){mkPet(h,f.x,f.y);say(h,'Up. You fight for me now.');return}}}
+function upPet(u,dt){if(tick(u,dt))return;u.cd-=dt;u.think-=dt;u.flash-=dt;u.life-=dt;const o=u.owner;
+ if(u.life<=0||!o||o.dead||o.inside){u.dead=true;S.fx.push({k:'puff',x:u.x,y:u.y,t:.6,r:10});return}
+ if(u.foe&&(u.foe.dead||dist(u.foe,o)>260))u.foe=null;
+ if(u.think<=0){u.think=R(.4,.7);if(!u.foe)u.foe=o.foe&&!o.foe.dead&&o.foe.kind==='mon'?o.foe:nearest(S.mon,o,150,m=>seen(m.x,m.y))}
+ if(u.foe){const f=u.foe,d=dist(u,f)-(f.r||0)-u.r;if(d>u.rng){step(u,f.x,f.y,u.spd,dt);return}u.face=f.x<u.x?-1:1;if(u.cd<=0){u.cd=u.cdMax;u.atkAt=S.t;const dmg=u.dmg*R(.85,1.15);if(u.rng>40)S.proj.push({x:u.x,y:u.y-8,t:f,dmg,src:u,sp:340,k:'arrow'});else hit(f,dmg,u)}return}
+ const a=u.id*1.7,gx=o.x+Math.cos(a)*26,gy=o.y+Math.sin(a)*16;if(Math.hypot(gx-u.x,gy-u.y)>10)step(u,gx,gy,u.spd,dt)}
+function drawPet(u){const {x,y}=u,f=u.face,t=S.t,W=u.flash>0?'#fff':null,q=(S.t-(u.atkAt??-9))/.3,ap=q>=0&&q<1?q:0,run=Math.sin(u.walk*16)*1.5,fade=u.life<3?.4+.6*Math.abs(Math.sin(t*8)):1;g.globalAlpha=fade;
+ g.globalAlpha=.25*fade;ell(x,y+5,u.r+5,(u.r+5)*.4,u.owner&&u.owner.cls==='grove'?'#7aff4a':'#5aff8a');g.globalAlpha=fade;
+ if(u.pt==='wolf'||u.pt==='direwolf'){const s=u.pt==='direwolf'?1.35:1,c=W||(u.pt==='wolf'?'#9ad8b0':'#6a6a72'),lun=ap?Math.sin(ap*Math.PI)*4*f:0;ell(x,y+5,9*s,2.6*s,'#00000040');
+  line(c,2*s,x-5*s,y,x-6*s-run,y+5*s);line(c,2*s,x+4*s,y,x+5*s+run,y+5*s);ell(x+lun*.5,y-2*s,8*s,4.2*s,c);circ(x+7*s*f+lun,y-5*s,3.6*s,c);poly(c,x+5*s*f+lun,y-8*s,x+6*s*f+lun,y-12*s,x+8*s*f+lun,y-8*s);poly(c,x+9.5*s*f+lun,y-5*s,x+13*s*f+lun,y-3.6*s,x+9.5*s*f+lun,y-2.8*s);
+  line(c,2*s,x-7*s*f,y-3*s,x-12*s*f,y-7*s+Math.sin(t*9)*1.5);circ(x+8*s*f+lun,y-5.6*s,.9*s,u.pt==='wolf'?'#eaffea':'#ffcc40');if(u.pt==='wolf'){g.globalAlpha=.3*fade;circ(x,y-3,12,'#9affc0');g.globalAlpha=fade}}
+ else if(u.pt==='treant'){const sw=ap?Math.sin(ap*Math.PI):0;ell(x,y+6,10,3,'#00000040');line('#4a3020',3,x-3,y+6,x-4-run*.5,y);line('#4a3020',3,x+3,y+6,x+4+run*.5,y);g.fillStyle=W||'#5a3f26';fr(x-5,y-18,10,20);
+  line('#5a3f26',2.4,x-5,y-12,x-11-sw*2*f,y-20);line('#5a3f26',2.4,x+5,y-12,x+12*f*sw+8,y-20+sw*8);for(const [cx,cy,r] of [[0,-24,8],[-7,-21,6],[7,-21,6]])circ(x+cx,y+cy,r,W||'#4f8a3a');circ(x-2,y-12,1,'#d8ff6a');circ(x+2,y-12,1,'#d8ff6a')}
+ else{const T=u.pt==='skelarch'?MT.bonearcher:u.pt==='boneknight'?MT.knight:MT.bone;const m={kind:'mon',T,r:T.r,x,y,face:f,walk:u.walk,id:u.id,flash:u.flash,hp:1,maxhp:1,lvl:1,mult:1,foe:u.foe};drawMonBody(m,ap);g.globalAlpha=fade;circ(x-1.5,y-T.r*1.6,1,'#5aff8a');circ(x+1.5,y-T.r*1.6,1,'#5aff8a')}
+ g.globalAlpha=1;if(u.hp<u.maxhp)hpBar(x,y-u.r*2.6-6,14,u.hp/u.maxhp,'#8fd06a')}
 function upGuard(u,dt){if(tick(u,dt))return;u.cd-=dt;u.think-=dt;u.flash-=dt;const kp=keep();if(!kp)return;const k=u.post&&!u.post.dead?u.post:kp,tw=k!==kp,lead=tw?300:520;
  if(u.foe&&(u.foe.dead||dist(u.foe,k)>lead))u.foe=null;
  if(u.think<=0){u.think=R(.4,.7);if(!u.foe)u.foe=nearest(S.mon,u,tw?260:300,m=>seen(m.x,m.y)&&dist(m,k)<(tw?280:480));
@@ -782,11 +825,15 @@ function gnRout(l,why){const b=l.band;if(!b)return;for(const m of b.mem)if(!m.de
 /* each lair runs its family's own plan: warbands, hunger, ash storms, swarms, risings */
 const MACRO={gnar:'Gathers at its warren until a Warchief rises, then marches on your town as one warband behind the chief.',hulk:'Every so often a hungry hulk leaves the mire to smash the nearest house, then wanders home.',wraith:'During ash storms every wraith hunts your heroes across the map, ignoring buildings.',rat:'Rats pile up under the grate, then boil out all at once toward your houses.',bone:'The graveyard regularly raises a fresh wave of dead that march straight at your buildings.'};
 const famOfLair=l=>MT[l.T.m[0][0]].fam;
-function upLair(l,dt){l.flash-=dt;const T=l.T,mine=S.mon.filter(m=>m.home===l&&!m.dead),home=mine.filter(m=>!m.raid);
+function satTick(l,dt){const P=l.par;if(!P||P.dead){l.dead=true;S.fx.push({k:'puff',x:l.x,y:l.y,t:.8,r:l.r});return}const sz=P.size||1;l.t1=(l.t1??R(0,3))-dt;
+ if(l.type==='ghut'){if(l.t1<=0){l.t1=R(40,60)/diff();const n=S.mon.filter(m=>m.home===P&&!m.dead&&!m.raid).length;if(n<(P.cap||8)+2*P.out.filter(o=>!o.dead&&o.type==='ghut').length){const m=spawnMon(P);m.x=l.x+R(-8,8);m.y=l.y+l.r+4}}}
+ else if(l.type==='gtower'){if(l.t1<=0){const t=nearest(S.her,l,175,h=>!h.inside&&!h.dead);if(t){l.t1=1.7;S.proj.push({x:l.x,y:l.y-26,t,dmg:8+3*sz,src:l,sp:340,k:'arrow'});sfxAt('bow',l.x,l.y)}else l.t1=.5}}
+ else if(l.type==='gtotem'){if(l.t1<=0){l.t1=1;for(const m of S.mon)if(!m.dead&&m.T.fam==='gnar'&&dist(m,l)<130){m.hp=Math.min(m.maxhp,m.hp+m.maxhp*.02);if(!(m.buffT>.5)){m.buffT=1.2;m.buffAtk=.15}}}}}
+function upLair(l,dt){l.flash-=dt;if(l.T.sat){satTick(l,dt);return}const T=l.T,mine=S.mon.filter(m=>m.home===l&&!m.dead),home=mine.filter(m=>!m.raid);
  l.spawnT-=dt;if(l.spawnT<=0){l.spawnT=spawnGap(T)/diff()/(l.spMul||1);const cap=l.buried?2+Math.floor(l.buried.length/5):l.cap||T.cap;if(home.length<cap){spawnMon(l);if(Math.random()<.15&&home.length+1<cap)spawnMon(l)}}
  if(l.macroT===undefined)l.macroT=T.town?R(40,60):({warren:R(200,260),mire:R(240,300),cairn:R(260,320)})[l.type];l.macroT-=dt;const where=seen(l.x,l.y)?'the '+(l.name||T.n):'a hidden lair';
  switch(l.type){
- case'warren':{gtownGrow(l,dt);let chief=home.find(m=>m.T.aura);
+ case'warren':{gtownGrow(l,dt);if(!l.out){l.out=[];gtownBuild(l,l.size||1)}l.rbT=(l.rbT??90)-dt;if(l.rbT<=0){l.rbT=R(80,110);const want=[];for(let z=1;z<=(l.size||1);z++)want.push(...GOUT[z]);const have=l.out.filter(o=>!o.dead).map(o=>o.type);for(const t of want){const i=have.indexOf(t);if(i>=0)have.splice(i,1);else{gtownOut(l,t);if(seen(l.x,l.y))logMsg(`The goblins rebuild a ${LT[t].n}.`);break}}}let chief=home.find(m=>m.T.aura);
   if(!chief&&home.length>=4&&l.macroT<=0){chief=home.slice().sort((a,b)=>b.lvl-a.lvl)[0];const f=chief.hp/chief.maxhp;chief.T=MT.chief;monStats(chief);chief.hp=chief.maxhp*Math.max(f,.8);l.macroT=R(60,90)/diff();
    logMsg(`A <b>Gnarling Warchief</b> rises at ${where} and starts gathering a warband.`);if(seen(l.x,l.y))toast('A Gnarling Warchief is gathering a warband!')}
   if(l.regroupT>0)l.regroupT-=dt;
@@ -815,7 +862,7 @@ function upProj(p,dt){if(p.t.dead){p.dead=1;return}const ty=p.t.y-(p.t.kind==='b
  else{p.x+=dx/d*mv;p.y+=dy/d*mv;p.a=Math.atan2(dy,dx)}}
 
 function update(dt){S.t+=dt;S.inc=0;
- for(const b of S.bld)upBld(b,dt);colGrowth(dt);for(const c of S.cols)if(!c.dead)upCol(c,dt);townCrew(dt);researchTick(dt);for(const u of S.town)if(!u.dead)(u.kind==='guard'?upGuard:upPeas)(u,dt);
+ for(const b of S.bld)upBld(b,dt);colGrowth(dt);for(const c of S.cols)if(!c.dead)upCol(c,dt);townCrew(dt);researchTick(dt);for(const u of S.town)if(!u.dead)(u.kind==='pet'?upPet:u.kind==='guard'?upGuard:upPeas)(u,dt);
  townGrowth(dt);
  for(const l of S.lairs)upLair(l,dt);
  for(const h of S.her)if(!h.dead)upHero(h,dt);
@@ -871,7 +918,7 @@ function buildGround(){groundC=document.createElement('canvas');groundC.width=WW
  const fl=['#fff6d8','#f4d34a','#e98fb0','#cfe3ff','#ffffff'];for(let i=0;i<700;i++){const x=R(0,WW),y=R(0,WH),col=pick(fl),n=2+(Math.random()*5|0);for(let j=0;j<n;j++){const fx=x+R(-7,7),fy=y+R(-5,5);c.globalAlpha=.6;c.strokeStyle='#3f6f2a';c.lineWidth=.7;c.beginPath();c.moveTo(fx,fy+3);c.lineTo(fx,fy);c.stroke();c.globalAlpha=.95;c.fillStyle=col;for(let q=0;q<4;q++){c.beginPath();c.arc(fx+Math.cos(q*1.57)*1.1,fy+Math.sin(q*1.57)*1.1,.9,0,7);c.fill()}c.fillStyle='#f4d34a';c.beginPath();c.arc(fx,fy,.6,0,7);c.fill()}}c.globalAlpha=1;
  for(let i=0;i<140;i++){const x=R(0,WW),y=R(0,WH),s=R(4,11);c.fillStyle='#0003';c.beginPath();c.ellipse(x+2,y+3,s,s*.6,0,0,7);c.fill();{const gr=c.createRadialGradient(x-s*.4,y-s*.4,0,x,y,s*1.1);gr.addColorStop(0,'#bdbcb2');gr.addColorStop(.6,'#8b8a82');gr.addColorStop(1,'#5f5e58');c.fillStyle=gr}c.beginPath();c.ellipse(x,y,s,s*.7,0,0,7);c.fill();c.strokeStyle='#3a3934';c.lineWidth=.8;c.globalAlpha=.7;c.stroke();c.globalAlpha=1;c.strokeStyle='#6f6e66';c.lineWidth=.7;c.beginPath();c.moveTo(x-s*.2,y-s*.1);c.lineTo(x+s*.15,y+s*.25);c.stroke();
   c.fillStyle='#6f9e48';c.globalAlpha=.7;for(let q=0;q<3;q++){c.beginPath();c.arc(x+R(-s,s),y+s*.6,R(1,2),0,7);c.fill()}c.globalAlpha=1}
- const trees=[];for(let i=0;i<1500;i++){const x=R(0,WW),y=R(0,WH);if(Math.hypot(x-k.x,y-k.y)<480+R(0,200))continue;if(S.lairs.some(l=>Math.hypot(l.x-x,l.y-y)<95))continue;if(pts.some(q=>Math.hypot(q[0]-x,q[1]-y)<38))continue;trees.push({x,y,s:R(11,19),h:R(0,1)})}
+ const trees=[];for(let i=0;i<1500;i++){const x=R(0,WW),y=R(0,WH);if(Math.hypot(x-k.x,y-k.y)<480+R(0,200))continue;if(S.lairs.some(l=>Math.hypot(l.x-x,l.y-y)<(l.type==='warren'?175:95)))continue;if(pts.some(q=>Math.hypot(q[0]-x,q[1]-y)<38))continue;trees.push({x,y,s:R(11,19),h:R(0,1)})}
  trees.sort((a,b)=>a.y-b.y);for(const t of trees){c.fillStyle='#0000002e';c.beginPath();c.ellipse(t.x+5,t.y+t.s*.6,t.s*1.05,t.s*.45,0,0,7);c.fill();c.fillStyle='#5b3d24';c.fillRect(t.x-2.5,t.y-t.s*.2,5,t.s*.8);c.fillStyle='#3e2a18';c.fillRect(t.x+.5,t.y-t.s*.2,2,t.s*.8);
   const dk=t.h<.5?'#2f5a28':'#355f2a',md=t.h<.5?'#3f7333':'#4b7a35',lt=t.h<.5?'#5f9447':'#6c9a46';
   const cy=t.y-t.s*.45,lobes=[];for(let q=0;q<7;q++){const a=q/7*6.283+t.h*3;lobes.push([t.x+Math.cos(a)*t.s*.55,cy+Math.sin(a)*t.s*.45,t.s*R(.42,.55)])}lobes.push([t.x,cy-t.s*.15,t.s*.6]);
@@ -1010,12 +1057,20 @@ function drawBld(b){const {x,y,r}=b,t=b.T,tm=S.t;ell(x+5,y+3,r*1.05,r*.42,'#0000
 function drawLair(l){const {x,y,r}=l,tm=S.t;const fl=l.flash>0;
  if(l.type==='warren'){const sz=l.size||1,R0=30;ell(x,y+4,R0*(1.4+sz*.35),R0*(.8+sz*.2),'#6d5636');
   if(sz>=3){g.strokeStyle='#5a4028';g.lineWidth=2.5;const pr=R0*(1.25+sz*.3),pq=R0*(.72+sz*.17);for(let i=0;i<28;i++){const a=i/28*6.283;if(a>1.25&&a<1.9)continue;const px=x+Math.cos(a)*pr,py=y+4+Math.sin(a)*pq;g.beginPath();g.moveTo(px,py);g.lineTo(px,py-12);g.stroke();poly('#5a4028',px-1.5,py-12,px,py-15,px+1.5,py-12)}}
-  const huts=[[0,0,1.2]];const ring=[[-1,-.6],[1,-.5],[-1.2,.5],[1.1,.6],[0,-1],[-.4,1],[.5,1.05],[-1.6,0],[1.6,-.05],[0,1.3]];for(let i=0;i<Math.min(ring.length,sz*2);i++)huts.push([ring[i][0]*R0*(.6+sz*.12),ring[i][1]*R0*(.45+sz*.08),.75]);
+  const huts=[[0,0,1.45+sz*.22]];
   huts.sort((a,b)=>a[1]-b[1]);for(const [hx,hy,hs] of huts){const X=x+hx,Y=y+hy,w=12*hs;ell(X,Y+2,w*1.1,w*.4,'#00000030');g.fillStyle=fl?'#fff':'#7d6542';fr(X-w,Y-w*.9,w*2,w*.9);poly(fl?'#fff':'#8a7a4a',X-w*1.25,Y-w*.85,X,Y-w*2.1,X+w*1.25,Y-w*.85);line('#5a4a2a',1,X-w*.6,Y-w*1.5,X+w*.2,Y-w*1.9);g.fillStyle='#1c140c';fr(X-w*.25,Y-w*.6,w*.5,w*.6);
-   if(hs>1){poly('#e8e0cc',X-w*.9,Y-w*1.6,X-w*1.4,Y-w*2.5,X-w*.7,Y-w*1.8);poly('#e8e0cc',X+w*.9,Y-w*1.6,X+w*1.4,Y-w*2.5,X+w*.7,Y-w*1.8)}}
+   if(hs>1){poly('#e8e0cc',X-w*.9,Y-w*1.6,X-w*1.4,Y-w*2.5,X-w*.7,Y-w*1.8);poly('#e8e0cc',X+w*.9,Y-w*1.6,X+w*1.4,Y-w*2.5,X+w*.7,Y-w*1.8)}
+   /* the Warchief's seat grows with the town: side wings, a second storey, a stone base, a war banner and a skull throne-tower */
+   if(sz>=2){for(const s2 of [-1,1]){g.fillStyle=fl?'#fff':'#6d5638';fr(X+s2*w*1.05-w*.45,Y-w*.7,w*.9,w*.7);poly(fl?'#fff':'#7a6a40',X+s2*w*1.05-w*.6,Y-w*.68,X+s2*w*1.05,Y-w*1.15,X+s2*w*1.05+w*.6,Y-w*.68)}}
+   if(sz>=3){g.fillStyle='#8a8478';fr(X-w*1.1,Y-w*.18,w*2.2,w*.22);for(let i=0;i<5;i++)line('#5a5650',.6,X-w*1.1+i*w*.55,Y-w*.18,X-w*1.1+i*w*.55,Y+w*.04);circ(X,Y-w*1.25,w*.18,'#e8e0cc');circ(X-w*.06,Y-w*1.28,w*.05,'#111');circ(X+w*.06,Y-w*1.28,w*.05,'#111')}
+   if(sz>=4){g.fillStyle=fl?'#fff':'#5f4a30';fr(X-w*.35,Y-w*2.6,w*.7,w*.75);poly(fl?'#fff':'#8a7a4a',X-w*.55,Y-w*2.55,X,Y-w*3.2,X+w*.55,Y-w*2.55);g.fillStyle='#ffb03a';fr(X-w*.1,Y-w*2.35,w*.2,w*.25)}
+   if(sz>=5){for(const s2 of [-1,1]){line('#3a2a1a',1.4,X+s2*w*1.5,Y,X+s2*w*1.5,Y-w*2.4);poly('#b83a2a',X+s2*w*1.5,Y-w*2.4,X+s2*w*(1.5+.6)+Math.sin(tm*4+s2)*1.5,Y-w*2.2,X+s2*w*1.5,Y-w*1.9)}circ(X,Y-w*3.35,w*.16,'#e8b94a')}}
   for(let i=0;i<Math.min(3,sz);i++){const fx=x+(i-1)*R0*.9,fy=y+R0*.55+(i%2)*6;ell(fx,fy+2,5,2,'#3a2a1a');g.globalAlpha=.7+.3*Math.sin(tm*12+i);poly('#ff8a3a',fx-3,fy,fx,fy-7-Math.sin(tm*9+i)*2,fx+3,fy);poly('#ffe28a',fx-1.5,fy,fx,fy-4,fx+1.5,fy);g.globalAlpha=1}
   if(sz>=2){line('#4a3520',1.6,x+R0*.2,y-R0*.95,x+R0*.2,y-R0*1.9);poly('#b83a2a',x+R0*.2,y-R0*1.9,x+R0*.2+14+Math.sin(tm*4)*2,y-R0*1.75,x+R0*.2,y-R0*1.55);circ(x+R0*.2+5,y-R0*1.75,2,'#e8e0cc')}
-  if(sz>=4){for(const sx of [-1,1]){const tx=x+sx*R0*(1.3+sz*.25),ty=y-6;g.fillStyle='#6a5030';fr(tx-5,ty-26,10,26);poly('#8a7a4a',tx-8,ty-24,tx,ty-34,tx+8,ty-24);line('#4a3520',1.2,tx-5,ty,tx+5,ty-26)}}}
+  }
+ else if(l.type==='ghut'){const X=x,Y=y,w=13;ell(X,Y+2,w*1.2,w*.45,'#00000030');g.fillStyle=fl?'#fff':'#7d6542';fr(X-w,Y-w*.9,w*2,w*.9);poly(fl?'#fff':'#8a7a4a',X-w*1.25,Y-w*.85,X,Y-w*2.1,X+w*1.25,Y-w*.85);line('#5a4a2a',1,X-w*.6,Y-w*1.5,X+w*.2,Y-w*1.9);g.fillStyle='#1c140c';fr(X-w*.25,Y-w*.6,w*.5,w*.6);line('#e8e0cc',1,X+w*.8,Y-w*.3,X+w*1.3,Y-w*.9);for(let i=0;i<2;i++){const p2=(tm*.6+i*.5)%1;g.globalAlpha=(1-p2)*.5;circ(X+w*.3,Y-w*2-p2*12,1.5+p2*3,'#8a8478');g.globalAlpha=1}}
+ else if(l.type==='gtower'){const X=x,Y=y;g.save();g.translate(X,Y);g.scale(1.35,1.35);g.translate(-X,-Y);ell(X,Y+2,11,4,'#00000030');for(const s2 of [-1,1])line('#5a4028',2.2,X+s2*7,Y,X+s2*4,Y-28);line('#5a4028',1.2,X-7,Y-6,X+5,Y-16);line('#5a4028',1.2,X+7,Y-6,X-5,Y-16);g.fillStyle=fl?'#fff':'#6a5030';fr(X-8,Y-34,16,7);poly(fl?'#fff':'#8a7a4a',X-10,Y-33,X,Y-44,X+10,Y-33);circ(X+3,Y-30,2.2,'#86a04a');line('#e8e0cc',.8,X+5,Y-31,X+9,Y-35);for(let i=0;i<3;i++)poly('#5a4028',X-7+i*6,Y-34,X-5.5+i*6,Y-37,X-4+i*6,Y-34);g.restore()}
+ else if(l.type==='gtotem'){const X=x,Y=y;g.save();g.translate(X,Y);g.scale(1.25,1.25);g.translate(-X,-Y);ell(X,Y+2,9,3.4,'#00000030');g.fillStyle=fl?'#fff':'#6a5030';fr(X-3,Y-30,6,30);for(let i=0;i<3;i++){const yy=Y-26+i*9;circ(X,yy,4,i%2?'#b83a2a':'#e8e0cc');circ(X-1.3,yy-.5,.8,'#111');circ(X+1.3,yy-.5,.8,'#111')}poly('#e8e0cc',X-3,Y-30,X-9,Y-36,X-3,Y-27);poly('#e8e0cc',X+3,Y-30,X+9,Y-36,X+3,Y-27);g.globalAlpha=.25+.15*Math.sin(tm*3);circ(X,Y-18,12,'#b83a2a');g.globalAlpha=1;for(let i=0;i<4;i++){const a=tm*1.2+i*1.57;line('#b83a2a',1,X+Math.cos(a)*10,Y-4+Math.sin(a)*4,X+Math.cos(a)*11,Y-6+Math.sin(a)*4)}g.restore()}
  else if(l.type==='mire'){ell(x,y,r*1.4,r*.85,'#3d4a2c');ell(x,y,r*1.1,r*.6,fl?'#fff':'#2b3a2a');g.strokeStyle='#5c7048';g.lineWidth=1.5;g.beginPath();g.ellipse(x,y,r*(.3+(tm%2)/3),r*.18*(1+(tm%2)),0,0,7);g.stroke();g.strokeStyle='#4f6b2f';g.lineWidth=2;for(let i=0;i<6;i++){const a=i*1.05;g.beginPath();g.moveTo(x+Math.cos(a)*r*1.2,y+Math.sin(a)*r*.7);g.lineTo(x+Math.cos(a)*r*1.2+2,y+Math.sin(a)*r*.7-14);g.stroke()}}
  else if(l.type==='cairn'){const gr=g.createRadialGradient(x,y,2,x,y,r*1.4);gr.addColorStop(0,`rgba(190,120,255,${.55+.2*Math.sin(tm*3)})`);gr.addColorStop(1,'rgba(120,60,200,0)');g.fillStyle=gr;g.beginPath();g.arc(x,y,r*1.4,0,7);g.fill();ell(x,y,r,r*.55,'#3a3540');
   for(let i=0;i<7;i++){const a=i*.9;const sx=x+Math.cos(a)*r*.95,sy=y+Math.sin(a)*r*.55;g.fillStyle=fl?'#fff':'#8a8592';fr(sx-4,sy-14,8,14);g.fillStyle='#0000002a';fr(sx,sy-14,4,14)}}
@@ -1268,8 +1323,37 @@ let VW=0,VH=0,dpr=1;
 function resize(){dpr=Math.min(2,window.devicePixelRatio||1);VW=stage.clientWidth;VH=stage.clientHeight;cv.width=Math.round(VW*dpr);cv.height=Math.round(VH*dpr)}
 function clampCam(){const c=S.cam,zmin=Math.max(VW/WW,VH/WH,.45);c.z=clamp(c.z,zmin,2);const vw=VW/c.z,vh=VH/c.z;c.x=clamp(c.x,0,WW-vw);c.y=clamp(c.y,0,WH-vh)}
 function centerOn(x,y){S.cam.x=x-VW/S.cam.z/2;S.cam.y=y-VH/S.cam.z/2;clampCam()}
-function draw(){g=G0;if(stage.clientWidth!==VW||stage.clientHeight!==VH){resize();clampCam()}render(S.cam,VW,VH,true);drawPips()}
-function render(c,VW,VH,main){const z=c.z;g.setTransform(dpr*z,0,0,dpr*z,-c.x*dpr*z,-c.y*dpr*z);g.imageSmoothingEnabled=true;g.imageSmoothingQuality='high';g.lineCap='round';g.lineJoin='round';STYLE=z*dpr>.9?1:0;
+/* ---------- art styles: grim dark (default), pixel art, classic painted ---------- */
+let ART='grim',LOWRES=0;try{const a=localStorage.getItem('hm_art');if(['grim','pixel','classic'].includes(a))ART=a}catch(e){}
+const LC=document.createElement('canvas'),LX=LC.getContext('2d');
+const LITE={keep:'#ffb050',house:'#ffa040',tower:'#ffa040',warren:'#ff6a1a',cairn:'#a070ff',mire:'#7aff6a',grave:'#7affa0',hgrave:'#a0ffc0',grate:'#9aff5a',gtower:'#ff7a2a',gtotem:'#ff3a2a',ghut:'#ff8a3a',voidspire:'#b070ff',drowned:'#5affd0',ossuary:'#7aff9a',pallid:'#ffe060',observatory:'#c8d8ff',tidetemple:'#8ad8ff',friary:'#ffd060',spire:'#b080ff',magic:'#6ad8ff',shrine:'#9aff9a',smithy:'#ff7a2a'};
+const EMB=[];
+function glow(x,y,r,col,a){const gr=g.createRadialGradient(x,y,0,x,y,r);gr.addColorStop(0,col);gr.addColorStop(1,'#00000000');g.globalAlpha=a;g.fillStyle=gr;g.beginPath();g.arc(x,y,r,0,7);g.fill()}
+function grimPass(c){const W=cv.width,H=cv.height,z=c.z,K=dpr*z,t=S.t;g.save();g.setTransform(1,0,0,1,0,0);g.globalAlpha=1;
+ g.globalCompositeOperation='saturation';g.fillStyle='hsl(0,0%,50%)';g.globalAlpha=.6;g.fillRect(0,0,W,H);
+ g.globalCompositeOperation='multiply';g.globalAlpha=1;g.fillStyle='#a49eb0';g.fillRect(0,0,W,H);g.fillStyle='#e0d4c0';g.fillRect(0,0,W,H);
+ g.globalCompositeOperation='screen';g.setTransform(K,0,0,K,-c.x*K,-c.y*K);const vw=VW/z,vh=VH/z,inV=o=>o.x>c.x-120&&o.x<c.x+vw+120&&o.y>c.y-120&&o.y<c.y+vh+160;
+ for(const b of S.bld)if(b.done&&inV(b)&&seen(b.x,b.y)){const col=LITE[b.type]||'#ffa040',fl=.85+.15*Math.sin(t*7+b.id)*Math.sin(t*3.1+b.id*2);glow(b.x,b.y-b.r*.5,b.r*(b.type==='house'?1.6:2.3),col,.5*fl)}
+ for(const l of S.lairs)if(inV(l)&&seen(l.x,l.y)){const col=LITE[l.type]||'#ff6a1a',fl=.8+.2*Math.sin(t*5+l.id);glow(l.x,l.y-l.r*.3,l.r*2.6,col,.55*fl)}
+ for(const h of S.her)if(!h.inside&&!h.dead&&inV(h))glow(h.x,h.y-8,28,h.C.look?h.C.look.orb:h.cls==='hex'?'#b080ff':h.cls==='friar'?'#ffd060':'#ffc080',.28);
+ for(const m of S.mon)if(!m.dead&&inV(m)&&seen(m.x,m.y)&&(m.T.fam==='wraith'||m.T.aura||m.T.magic))glow(m.x,m.y-m.r,m.r*3,m.T.fam==='wraith'?'#ff7a3a':'#9aff6a',.35);
+ for(const p of S.proj)if(p.k!=='arrow'&&p.k!=='stone')glow(p.x,p.y,16,'#ffd8a0',.5);
+ for(const f of S.fx)if(f.k==='sk'||f.k==='boom')glow(f.x,f.y,50,f.c||'#ffd080',.35*Math.min(1,f.t*2));
+ g.globalCompositeOperation='source-over';g.globalAlpha=1;g.setTransform(1,0,0,1,0,0);
+ const vg=g.createRadialGradient(W/2,H/2,Math.min(W,H)*.3,W/2,H/2,Math.hypot(W,H)*.55);vg.addColorStop(0,'#00000000');vg.addColorStop(1,'#000000b0');g.fillStyle=vg;g.fillRect(0,0,W,H);
+ /* drifting ash and embers */
+ while(EMB.length<70)EMB.push({x:Math.random()*W,y:Math.random()*H,v:R(8,24),s:R(.6,1.8),e:Math.random()<.25,p:R(0,6)});
+ for(const e of EMB){e.y+=(e.e?-1:1)*e.v*.016*dpr;e.x+=Math.sin(t*.7+e.p)*.3*dpr;if(e.y>H+5)e.y=-5;if(e.y<-5)e.y=H+5;if(e.x<0)e.x=W;if(e.x>W)e.x=0;
+  g.globalAlpha=e.e?.55+.35*Math.sin(t*6+e.p):.35;g.fillStyle=e.e?'#ff8a3a':'#b8b0a8';g.fillRect(e.x,e.y,e.s*dpr,e.s*dpr)}
+ g.restore();g.globalAlpha=1}
+function textPass(c){const z=c.z,K=dpr*z;g.setTransform(K,0,0,K,-c.x*K,-c.y*K);g.font='bold 11px "Alegreya Sans",sans-serif';g.textAlign='center';for(const f of S.fl){g.globalAlpha=Math.min(1,f.t*1.5);g.lineWidth=3;g.strokeStyle='#000a';g.strokeText(f.s,f.x,f.y);g.fillStyle=f.c;g.fillText(f.s,f.x,f.y)}g.globalAlpha=1;
+ if(z>.7)for(const h of S.her)if(h.thT>0&&!h.inside&&!h.dead)bubble(h)}
+function draw(){g=G0;if(stage.clientWidth!==VW||stage.clientHeight!==VH){resize();clampCam()}
+ if(ART==='pixel'){const PX=Math.max(2,Math.round(2.5*dpr)),w=Math.ceil(cv.width/PX),h=Math.ceil(cv.height/PX);if(LC.width!==w||LC.height!==h){LC.width=w;LC.height=h}
+  g=LX;LOWRES=PX;render(S.cam,VW,VH,true);LOWRES=0;g=G0;g.setTransform(1,0,0,1,0,0);g.imageSmoothingEnabled=false;g.drawImage(LC,0,0,w*PX,h*PX);g.imageSmoothingEnabled=true;textPass(S.cam)}
+ else{render(S.cam,VW,VH,true);if(ART==='grim')grimPass(S.cam)}
+ drawPips()}
+function render(c,VW,VH,main){const z=c.z,K=dpr*z/(LOWRES||1);g.setTransform(K,0,0,K,-c.x*K,-c.y*K);g.imageSmoothingEnabled=true;g.imageSmoothingQuality='high';g.lineCap='round';g.lineJoin='round';STYLE=ART!=='pixel'&&z*dpr>.9?1:0;
  const vw=VW/z,vh=VH/z,sx=Math.max(0,c.x|0),sy=Math.max(0,c.y|0),sw=Math.min(WW-sx,Math.ceil(vw)+2),sh=Math.min(WH-sy,Math.ceil(vh)+2);
  g.drawImage(groundC,sx*GS,sy*GS,sw*GS,sh*GS,sx,sy,sw,sh);
  const inV=(o,m)=>o.x>c.x-m&&o.x<c.x+vw+m&&o.y>c.y-m&&o.y<c.y+vh+m+40;
@@ -1277,7 +1361,7 @@ function render(c,VW,VH,main){const z=c.z;g.setTransform(dpr*z,0,0,dpr*z,-c.x*dp
  for(const l of S.lairs)if(inV(l,60))drawLair(l);
  const ents=[...S.bld.filter(b=>inV(b,70)),...S.her.filter(h=>!h.inside&&inV(h,30)),...S.cols.filter(c=>inV(c,30)),...S.town.filter(c=>inV(c,30)),...S.mon.filter(m=>inV(m,30)&&seen(m.x,m.y))].sort((a,b)=>a.y-b.y);
  for(const e of ents){if(S.sel===e){g.strokeStyle='#ffe28a';g.lineWidth=2;g.beginPath();g.ellipse(e.x,e.y+(e.kind==='bld'?2:7),(e.kind==='bld'?e.r*1.1:e.r+5),(e.kind==='bld'?e.r*.45:(e.r+5)*.45),0,0,7);g.stroke()}
-  e.kind==='bld'?(drawBld(e),e.upg&&drawUpg(e)):e.kind==='hero'?drawHero(e):e.kind==='col'?drawCol(e):e.kind==='guard'||e.kind==='peas'?drawTown(e):drawMon(e)}
+  e.kind==='bld'?(drawBld(e),e.upg&&drawUpg(e)):e.kind==='hero'?drawHero(e):e.kind==='col'?drawCol(e):e.kind==='guard'||e.kind==='peas'?drawTown(e):e.kind==='pet'?drawPet(e):drawMon(e)}
  if(S.sel&&S.sel.kind==='lair'){g.strokeStyle='#ffe28a';g.lineWidth=2;g.beginPath();g.ellipse(S.sel.x,S.sel.y,S.sel.r*1.4,S.sel.r*.9,0,0,7);g.stroke()}
  for(const p of S.proj){if(p.k==='arrow'){g.strokeStyle='#f3e8d2';g.lineWidth=1.5;g.beginPath();g.moveTo(p.x,p.y);g.lineTo(p.x-Math.cos(p.a||0)*8,p.y-Math.sin(p.a||0)*8);g.stroke()}
   else if(p.k==='hex'){g.globalAlpha=.4;circ(p.x,p.y,7,'#a070ff');g.globalAlpha=1;circ(p.x,p.y,3.5,'#e6d4ff')}else if(p.k==='ash'){circ(p.x,p.y,3.5,'#b9a3d6')}else if(p.k==='stone'){circ(p.x,p.y,2,'#8a8478')}else if(p.k==='water'){g.globalAlpha=.45;circ(p.x,p.y,6,'#6ac8ff');g.globalAlpha=1;circ(p.x,p.y,3,'#bfe8ff')}
@@ -1287,10 +1371,11 @@ function render(c,VW,VH,main){const z=c.z;g.setTransform(dpr*z,0,0,dpr*z,-c.x*dp
   else if(p.k==='void'){g.globalAlpha=.5;circ(p.x,p.y,7,'#b070ff');g.globalAlpha=1;circ(p.x,p.y,4,'#0a0612');circ(p.x,p.y,1.4,'#ff5aff')}
   else{circ(p.x,p.y,2.5,'#ffe28a')}}
  for(const f of S.fx){if(f.k==='corpse'){drawCorpse(f)}else if(f.k==='sk'){drawSk(f)}else if(f.k==='ring'){g.globalAlpha=Math.min(1,f.t*2);g.strokeStyle=f.c;g.lineWidth=2.5;g.beginPath();g.ellipse(f.x,f.y,f.r*(1.15-f.t*.3),f.r*(1.15-f.t*.3)*.6,0,0,7);g.stroke();g.globalAlpha=1}else if(f.k==='puff'){g.globalAlpha=f.t;circ(f.x,f.y-4,(f.r||8)*(1.8-f.t),'#d8d2c4');g.globalAlpha=1}else if(f.k==='boom'){g.globalAlpha=f.t*2;circ(f.x,f.y,44*(1-f.t*1.5),'#a070ff66');g.globalAlpha=1}else{g.globalAlpha=f.t*2;g.strokeStyle=f.c||'#ffe28a';g.lineWidth=2;g.beginPath();g.moveTo(f.x,f.y);g.lineTo(f.x2,f.y2);g.stroke();g.globalAlpha=1}}
- g.font='bold 11px "Alegreya Sans",sans-serif';g.textAlign='center';for(const f of S.fl){g.globalAlpha=Math.min(1,f.t*1.5);g.lineWidth=3;g.strokeStyle='#000a';g.strokeText(f.s,f.x,f.y);g.fillStyle=f.c;g.fillText(f.s,f.x,f.y)}g.globalAlpha=1;
+ if(!LOWRES)floaters();
+ function floaters(){g.font='bold 11px "Alegreya Sans",sans-serif';g.textAlign='center';for(const f of S.fl){g.globalAlpha=Math.min(1,f.t*1.5);g.lineWidth=3;g.strokeStyle='#000a';g.strokeText(f.s,f.x,f.y);g.fillStyle=f.c;g.fillText(f.s,f.x,f.y)}g.globalAlpha=1;}
  if(fogDirty){fogX.putImageData(fogD,0,0);fogDirty=false}g.drawImage(fogC,0,0,MW,MH,-T/2,-T/2,WW+T,WH+T);
  if(main){for(const b of S.bty)drawFlag(b);
- for(const h of S.her)if(h.thT>0&&!h.inside&&inV(h,80)&&z>.7)bubble(h);
+ if(!LOWRES)for(const h of S.her)if(h.thT>0&&!h.inside&&inV(h,80)&&z>.7)bubble(h);
  if(S.tool&&S.tool!=='bounty'){const t=BT[S.tool],bad=placeErr(S.tool,mouse.x,mouse.y);g.globalAlpha=.6;drawBld({x:mouse.x,y:mouse.y,r:t.r,T:t,type:S.tool,done:true,hp:1,maxhp:1,flash:0,roofC:'#8a5a3a'});g.globalAlpha=1;g.strokeStyle=bad?'#e0553e':'#8fd06a';g.lineWidth=2;g.beginPath();g.ellipse(mouse.x,mouse.y+2,t.r*1.1,t.r*.45,0,0,7);g.stroke()}
  if(S.tool==='bounty'){g.strokeStyle='#e8b94a';g.lineWidth=2;g.beginPath();g.arc(mouse.x,mouse.y,12,0,7);g.moveTo(mouse.x-16,mouse.y);g.lineTo(mouse.x+16,mouse.y);g.moveTo(mouse.x,mouse.y-16);g.lineTo(mouse.x,mouse.y+16);g.stroke()}
 }
@@ -1311,7 +1396,7 @@ function drawUpg(b){const {x,y,r}=b,h=r*1.6;g.strokeStyle='#8a6a3a';g.lineWidth=
 function drawMini(){const W=mini.width,H=mini.height,sx=W/WW,sy=H/WH;mg.drawImage(groundC,0,0,W,H);mg.drawImage(fogC,0,0,W,H);
  const dot=(o,c,s)=>{mg.fillStyle=c;mg.fillRect(o.x*sx-s/2,o.y*sy-s/2,s,s)};
  for(const l of S.lairs)if(seen(l.x,l.y))dot(l,'#c55ad9',l.T.town?4:7);for(const b of S.bld)dot(b,b.type==='house'?'#d8c8a6':'#4f7fd0',b.type==='keep'?8:b.type==='house'?3:5);
- for(const m of S.mon)if(seen(m.x,m.y))dot(m,'#ff4a3a',3);for(const h of S.her)if(!h.inside)dot(h,'#fff',3);for(const u of S.town)dot(u,u.kind==='guard'?'#6fa0ff':'#d8c070',2);for(const c of S.cols)dot(c,'#ffe28a',3);for(const b of S.bty){const q=bPos(b);dot(q,'#ffe28a',4)}
+ for(const m of S.mon)if(seen(m.x,m.y))dot(m,'#ff4a3a',3);for(const h of S.her)if(!h.inside)dot(h,'#fff',3);for(const u of S.town)dot(u,u.kind==='guard'?'#6fa0ff':u.kind==='pet'?'#7aff8a':'#d8c070',2);for(const c of S.cols)dot(c,'#ffe28a',3);for(const b of S.bty){const q=bPos(b);dot(q,'#ffe28a',4)}
  const c=S.cam;mg.strokeStyle='#fff';mg.lineWidth=1;mg.strokeRect(c.x*sx,c.y*sy,VW/c.z*sx,VH/c.z*sy)}
 
 /* ---------- UI ---------- */
@@ -1345,7 +1430,8 @@ function renderInfo(){const s=S.sel,el=$('info');const key=(S.faith||'-')+S.keep
   else if(s.kind==='hero')el.innerHTML=`<h2>${esc(s.name)}</h2><div class="sub">Level <span data-k="lvl"></span> <span data-k="cls"></span>, <span data-k="tmp"></span></div>${tabsHtml()}<div class="hb"><i data-k="hpb"></i></div><div class="kv"><span>Health</span><span data-k="hp"></span><span>Experience</span><span data-k="xp"></span><span>Purse</span><span data-k="gold"></span><span>Earned</span><span data-k="earn"></span><span>Kills</span><span data-k="kills"></span><span>Doing</span><span data-k="st"></span></div><p class="th" data-k="th"></p><div class="skl">${s.sk.map(k=>`<p><b>${k.n}</b> <span class="sub">(level ${HTIER[k.tier]})</span><br>${skDesc(k.d)}</p>`).join('')}<p class="sub">${HTIER.filter(l=>l>s.lvl).length?'Next skill at level '+HTIER.find(l=>l>s.lvl)+'.':'All skills learned.'}</p></div><p class="sub" data-k="subd"></p><div class="acts"><button data-a="follow">Follow</button><button data-a="pin">Pin camera</button></div>`;
   else if(s.kind==='bld'){const t=s.T;el.innerHTML=`<h2>${t.n}</h2><div class="sub" data-k="state"></div><div class="hb"><i data-k="hpb"></i></div><div class="kv"><span>Health</span><span data-k="hp"></span><span>Coffer</span><span data-k="cof"></span>${t.hero?'<span>Heroes</span><span data-k="hn"></span>':''}</div><p>${t.desc}</p><p class="th" data-k="upgp" hidden></p>${t.shop?shopPanel(s.type):''}${s.type==='tower'?`<p><b>Archers:</b> ${s.armed?'posted. This tower shoots at monsters that come near.':'none. This tower will not shoot until you post archers.'}${s.armed||s.upg?'':` <button data-a="arm"${s.done&&S.gold>=TOWER_ARM?'':' disabled'}>Post archers (${TOWER_ARM} gold)</button>`}</p>`:''}${s.type!=='keep'?`<div class="acts"><button data-a="demo">Demolish</button></div>${t.hero?`<p class="sub">Holds up to 4 heroes. Each standing guild raises the price of other guilds by ${Math.round(GUILD_STEP*100)}% and of the same guild by ${Math.round(GUILD_SAME*100)}% of base cost; demolishing one lowers it again.</p>`:''}`:''}${s.type==='keep'?`<p><b>Keep tier <span data-k="ktier"></span> of 3</b> <button data-a="kup">Upgrade</button></p><p><b>Faith:</b> ${S.faith?FAITH[S.faith].n:S.keepTier>=2?'none yet <button data-a="faith">Choose a faith</button>':'chosen when the Keep reaches tier 2'}</p><div class="kv"><span>Guards</span><span data-k="kg"></span><span>Peasants</span><span data-k="kp"></span></div><p class="sub">Each tier adds free guards and peasants and toughens the walls. Tier 2 costs ${KEEPUP[2]}, tier 3 costs ${KEEPUP[3]}.</p>`:''}${t.hero?`<div class="acts"><button data-a="recruit">Recruit ${HC[t.hero].n} (${HC[t.hero].cost})</button></div><p class="sub" data-k="roster"></p>`:''}`}
   else if(s.kind==='lair'&&s.T.inv&&s.buried)el.innerHTML=`<h2>${s.T.n}</h2><div class="sub">Cannot be destroyed. ${s.buried.length} of 20 graves filled.</div><p class="sub">${MACRO.bone} The more heroes rest here, the more undead it keeps.</p><div class="shop">${s.buried.slice().reverse().map(r=>`<div class="it"><b>${esc(r.name)}</b> <span class="sub">level ${r.lvl} ${esc(r.cls)}, day ${r.day}</span><br>${esc(r.cause)}</div>`).join('')}</div>`;
-  else if(s.kind==='mon'||s.kind==='lair')el.innerHTML=`<h2>${s.name||s.T.n}</h2><div class="sub">${s.kind==='lair'?(s.size?`Goblin settlement, size ${s.size} of 5. It grows over time, spawning more and tougher goblins.`:s.T.town?(s.T.inv?'Town blight: cannot be destroyed, keeps spawning vermin':'Town blight: keeps spawning vermin'):'Monster lair: destroy it to win'):s.band&&s.band!==s&&!s.band.dead?'Marching in a warband':s.band===s?'Leading a warband':s.hunt?'Hunting your houses':s.haunt>0?'Hunting heroes in the ash storm':s.town?'Town vermin':s.raid?'Raider heading for your town':'Wandering monster'}</div><div class="hb"><i data-k="hpb" style="background:#e0553e"></i></div><div class="kv"><span>Health</span><span data-k="hp"></span>${s.kind==='mon'?'<span>Level</span><span data-k="mlv"></span>':''}<span>Danger</span><span data-k="dng"></span><span>Armor</span><span>${pct(resist(s).ar)}</span><span>Magic resist</span><span>${pct(resist(s).mr)}</span><span>Attacks with</span><span>${s.kind==='lair'?'Its spawn':isMagic(s)?'Magic':'Weapons'}</span><span>Bounty</span><span data-k="bty"></span></div><p class="sub">${weakTo(s)}</p>${s.kind==='lair'?`<p class="sub">${MACRO[famOfLair(s)]}</p>`:''}${s.kind==='mon'?`<div class="skl">${s.sk.map(k=>`<p><b>${k.n}</b> <span class="sub">(level ${MTIER[k.tier]})</span><br>${skDesc(k.d)}</p>`).join('')}</div><p>${AIDESC[s.T.ai]}</p><p class="sub">${MACRO[s.T.fam]}</p><p class="sub">${s.T.evo?`Evolves into a ${MT[s.T.evo].n} at level ${s.T.elv}, once it leaves combat.`:'Final form.'}</p>`:''}<div class="acts"><button data-a="bounty">Post ${S.reward} gold bounty</button></div>`;
+  else if(s.kind==='mon'||s.kind==='lair')el.innerHTML=`<h2>${s.name||s.T.n}</h2><div class="sub">${s.kind==='lair'?(s.size?`Heart of the ${s.town} (settlement size ${s.size} of 5). It grows over time, upgrading itself and raising new huts, watchtowers and war totems. Destroy it and the rest is abandoned.`:s.T.sat?({ghut:'Goblin outbuilding: houses more goblins and sends one out every so often.',gtower:'Goblin outbuilding: shoots arrows at heroes who come close.',gtotem:'Goblin outbuilding: heals nearby gnarlings and makes them fight harder.'})[s.type]+` Part of the ${s.par&&s.par.town||'goblin settlement'}; rebuilt if destroyed while the Warchief's seat stands.`:s.T.town?(s.T.inv?'Town blight: cannot be destroyed, keeps spawning vermin':'Town blight: keeps spawning vermin'):'Monster lair: destroy it to win'):s.band&&s.band!==s&&!s.band.dead?'Marching in a warband':s.band===s?'Leading a warband':s.hunt?'Hunting your houses':s.haunt>0?'Hunting heroes in the ash storm':s.town?'Town vermin':s.raid?'Raider heading for your town':'Wandering monster'}</div><div class="hb"><i data-k="hpb" style="background:#e0553e"></i></div><div class="kv"><span>Health</span><span data-k="hp"></span>${s.kind==='mon'?'<span>Level</span><span data-k="mlv"></span>':''}<span>Danger</span><span data-k="dng"></span><span>Armor</span><span>${pct(resist(s).ar)}</span><span>Magic resist</span><span>${pct(resist(s).mr)}</span><span>Attacks with</span><span>${s.kind==='lair'?'Its spawn':isMagic(s)?'Magic':'Weapons'}</span><span>Bounty</span><span data-k="bty"></span></div><p class="sub">${weakTo(s)}</p>${s.kind==='lair'?`<p class="sub">${MACRO[famOfLair(s)]}</p>`:''}${s.kind==='mon'?`<div class="skl">${s.sk.map(k=>`<p><b>${k.n}</b> <span class="sub">(level ${MTIER[k.tier]})</span><br>${skDesc(k.d)}</p>`).join('')}</div><p>${AIDESC[s.T.ai]}</p><p class="sub">${MACRO[s.T.fam]}</p><p class="sub">${s.T.evo?`Evolves into a ${MT[s.T.evo].n} at level ${s.T.elv}, once it leaves combat.`:'Final form.'}</p>`:''}<div class="acts"><button data-a="bounty">Post ${S.reward} gold bounty</button></div>`;
+  else if(s.kind==='pet')el.innerHTML=`<h2>${s.name}</h2><div class="sub">Summoned by ${esc(s.owner?s.owner.name:'a hero')}</div><div class="hb"><i data-k="hpb"></i></div><div class="kv"><span>Health</span><span data-k="hp"></span><span>Damage</span><span>${Math.round(s.dmg)}</span><span>Fades in</span><span data-k="st"></span></div><p>${s.owner&&s.owner.cls==='grove'?'A beast of the wood called by a Grovekeeper. It fights beside its summoner and fades when the summons ends.':'A corpse raised by a Gravebinder. It fights beside its master and crumbles when the spell ends.'}</p>`;
   else if(s.kind==='guard'||s.kind==='peas')el.innerHTML=`<h2>${esc(s.name)}</h2><div class="sub">${s.kind==='guard'?(s.post?'Watchtower guard':'Town guard'):'Peasant'}</div><div class="hb"><i data-k="hpb"></i></div><div class="kv"><span>Health</span><span data-k="hp"></span><span>Doing</span><span data-k="st"></span></div><p>${s.kind==='guard'?'A free militiaman who holds monsters off near the Keep until heroes arrive. Not strong enough to be your real defense. Respawns 60s after falling.':'Builds new buildings and is the only way damaged buildings get repaired. Flees from monsters. Respawns 40s after falling.'} Upgrade the Keep for more.</p>`;
   else if(s.kind==='col')el.innerHTML=`<h2>${esc(s.name)}</h2><div class="sub">Tax collector</div><div class="hb"><i data-k="hpb"></i></div><div class="kv"><span>Health</span><span data-k="hp"></span><span>Carrying</span><span data-k="car"></span><span>Doing</span><span data-k="st"></span></div><p>Walks to the fullest coffers and carries the gold back to the Keep. Collectors appear on their own as the town grows (up to 6). They ignore monsters and keep working, so keep the streets clear to protect them.</p>`;
   else if(s.kind==='bounty')el.innerHTML=`<h2>Bounty</h2><div class="sub">${s.target?'On the '+s.target.T.n:'Scout this land'}</div><div class="kv"><span>Reward</span><span data-k="rw"></span><span>Takers</span><span data-k="tk"></span></div><p>Heroes weigh the reward against danger and distance. Raise it to tempt braver souls.</p><div class="acts"><button data-a="raise">Raise by 50</button><button data-a="cancel">Cancel and refund</button></div>`}
@@ -1354,6 +1440,7 @@ function renderInfo(){const s=S.sel,el=$('info');const key=(S.faith||'-')+S.keep
  else if(s.kind==='bld'){bar(s.hp/s.maxhp);set('hp',`${Math.ceil(s.hp)} / ${s.maxhp}`);set('state',s.done?'Standing':'Under construction, '+Math.floor(s.prog*100)+'%');set('cof',Math.floor(s.coffer||0)+' gold waiting');{const up=el.querySelector('[data-k="upgp"]');if(up){const cr=s.upg?Math.min(3,S.town.filter(u=>u.working===s).length):0,tx=s.upg?`Under upgrade: ${s.upg.n}, ${Math.floor(s.upg.prog*100)}% done. ${cr?cr+' peasant'+(cr>1?'s':'')+' at work.':'Waiting for peasants.'}`:'';up.hidden=!tx;if(up.textContent!==tx)up.textContent=tx}const rs=el.querySelector('[data-k="rsp"]');if(rs){const r=S.rsch[s.type],tx=r?`Researching ${IT[r.id].n}: ${Math.floor(r.t/r.d*100)}%, about ${Math.ceil(r.d-r.t)}s left.`:'';rs.hidden=!tx;if(rs.textContent!==tx)rs.textContent=tx}}if(s.type==='keep'){set('ktier',S.keepTier);{const kb=el.querySelector('[data-a="kup"]');if(kb){kb.disabled=!!s.upg||S.keepTier>=3;const tx=S.keepTier>=3?'Fully upgraded':s.upg?'Upgrading...':`Upgrade (${KEEPUP[S.keepTier+1]})`;if(kb.textContent!==tx)kb.textContent=tx}}const cnt=k=>S.town.filter(u=>u.kind===k).length,wt=k=>S.townWait.filter(w=>w.k===k).length;set('kg',`${cnt('guard')} of ${GUARDS[S.keepTier]}${wt('guard')?`, ${wt('guard')} on the way`:''}`);set('kp',`${cnt('peas')} of ${PEAS[S.keepTier]}${wt('peas')?`, ${wt('peas')} on the way`:''}`);const ub=el.querySelector('[data-a="kup"]');if(ub){ub.hidden=S.keepTier>=3;ub.textContent=`Upgrade to tier ${S.keepTier+1} (${KEEPUP[S.keepTier+1]||''})`;ub.disabled=S.gold<(KEEPUP[S.keepTier+1]||1e9)}}set('sales',Math.floor(s.sales||0)+' gold');set('taxd',Math.floor(s.taxed||0)+' gold');
   if(s.T.hero){const hs=S.her.filter(h=>h.home===s);set('hn',hs.length+' / 4'+(s.q?`, ${s.q} training (next in ${Math.ceil(s.qt)}s)`:''));set('roster',hs.map(h=>`${h.name} (lv ${h.lvl})`).join(', ')||'No heroes yet.');const r=el.querySelector('[data-a="recruit"]');if(r)r.disabled=!s.done||hs.length+(s.q||0)>=4||S.gold<HC[s.T.hero].cost}}
  else if(s.kind==='mon'||s.kind==='lair'){bar(s.hp/s.maxhp);set('dng',s.thr<1?'Low':s.thr<2?'Moderate':s.thr<3.2?'High':'Deadly');if(s.kind==='mon')set('mlv',`${s.lvl} (${Math.floor(s.xp)} / ${MXP(s)} xp)`);set('hp',`${Math.ceil(s.hp)} / ${Math.round(s.maxhp)}`);const b=S.bty.find(o=>o.target===s);set('bty',b?b.reward+' gold':'None');const btn=el.querySelector('[data-a="bounty"]');if(btn){btn.textContent=`Post ${S.reward} gold bounty`;btn.disabled=S.gold<S.reward}}
+ else if(s.kind==='pet'){bar(s.hp/s.maxhp);set('hp',`${Math.ceil(s.hp)} / ${s.maxhp}`);set('st',Math.ceil(s.life)+'s')}
  else if(s.kind==='guard'||s.kind==='peas'){bar(s.hp/s.maxhp);set('hp',`${Math.ceil(s.hp)} / ${s.maxhp}`);set('st',s.kind==='guard'?(s.foe?'Fighting the '+s.foe.T.n:(s.post?'Guarding a watchtower':'Patrolling the Keep')):s.scared>0?'Running from monsters':s.working?(s.working.upg?'Upgrading a ':s.working.done?'Repairing a ':'Building a ')+s.working.T.n:s.job?'Walking to a '+s.job.T.n:'Idle')}
  else if(s.kind==='col'){bar(s.hp/s.maxhp);set('hp',`${Math.ceil(s.hp)} / ${s.maxhp}`);set('car',s.carry+' gold');set('st',s.scared>0?'Fleeing to the Keep':s.tgt?'Collecting from a '+s.tgt.T.n:s.carry?'Returning to the Keep':'Waiting for coffers to fill')}
  else if(s.kind==='bounty'){set('rw',s.reward+' gold');set('tk',S.her.filter(h=>h.bounty===s).length+' heroes');const r=el.querySelector('[data-a="raise"]');if(r)r.disabled=S.gold<50}}
@@ -1362,7 +1449,7 @@ $('info').addEventListener('click',e=>{const b=e.target.closest('button');if(!b|
  else if(a==='kup')upKeepTier();else if(a==='faith')openFaith();else if(a==='arm')armTower(s);else if(a==='res')research(b.dataset.i);else if(a==='upg')upgradeShop(b.dataset.t,s);else if(a==='recruit')recruit(s);else if(a==='tab'){heroTab=b.dataset.t;infoKey=''}else if(a==='follow'){S.follow=!S.follow}else if(a==='pin'){togglePin(s)}else if(a==='bounty')postBounty(s);
  else if(a==='raise'&&S.gold>=50){S.gold-=50;s.reward+=50}else if(a==='cancel'){S.gold+=s.reward;S.bty=S.bty.filter(o=>o!==s);S.sel=null;logMsg('A bounty was withdrawn.')}renderInfo()});
 function renderLog(){$('log').innerHTML=S.log.slice(0,12).map(l=>`<div>Day ${l.d}: ${l.s}</div>`).join('')}
-function renderTop(){$('gold').textContent=Math.floor(S.gold);$('inc').textContent=S.inc.toFixed(1);$('hc').textContent=S.her.length;$('hs').textContent=houses().length;$('lc').textContent=S.lairs.filter(l=>!l.T.town).length;$('day').textContent=Math.floor(S.t/60)+1;
+function renderTop(){$('gold').textContent=Math.floor(S.gold);$('inc').textContent=S.inc.toFixed(1);$('hc').textContent=S.her.length;$('hs').textContent=houses().length;$('lc').textContent=S.lairs.filter(l=>!l.T.town&&!l.T.sat).length;$('day').textContent=Math.floor(S.t/60)+1;
  document.querySelectorAll('#bar [data-b]').forEach(e=>{const k=e.dataset.b;if(!BT[k])return;const lk=S.keepTier<ktOf(k);e.disabled=lk||(S.gold<costOf(k)&&S.tool!==k);const sm=e.querySelector('small');const tx=lk?`Keep tier ${ktOf(k)}`:`${costOf(k)} gold`;if(sm.textContent!==tx)sm.textContent=tx})}
 
 /* ---------- input ---------- */
@@ -1380,6 +1467,7 @@ addEventListener('keydown',e=>{if(e.target.closest&&e.target.closest('input,text
  if(e.key===' '){e.preventDefault();if(!S.paused&&!S.over)setSpeed(S.speed?0:1)}if(e.key==='Escape'){S.tool=null;S.sel=null;syncTools();renderInfo()}if(e.key.toLowerCase()==='b'){S.tool=S.tool==='bounty'?null:'bounty';syncTools()}});
 addEventListener('keyup',e=>{keys[e.key.toLowerCase()]=false});
 $('faithL').addEventListener('click',e=>{const b=e.target.closest('[data-f]');if(b)pickFaith(b.dataset.f)});
+$('art').value=ART;$('art').addEventListener('change',e=>{ART=e.target.value;try{localStorage.setItem('hm_art',ART)}catch(_){}});
 $('start').onclick=()=>{$('intro').hidden=true;S.paused=false;setSpeed(1)};
 $('again').onclick=()=>{newGame();$('intro').hidden=true;S.paused=false;setSpeed(1)};
 

@@ -2,6 +2,20 @@
 
 All notable changes to Banners of Hollowmere, newest first. Each entry matches a published build.
 
+## 0.39 — Art styles, growing goblin towns, summoners
+- New **Art** menu in the top bar with three styles, and your choice is remembered:
+  - **Grim dark** (new default): desaturated, vignetted, drifting ash and embers, and torchlight glows around buildings, heroes and lairs.
+  - **Pixel art**: a crisp, low-resolution retro look.
+  - **Classic**: the previous painted style, kept unchanged. It's also tagged `classic-art` in the repository.
+- Goblin settlements are now built around the **Warchief's Hut**, which upgrades with the town into the Longhouse, Hall, Stronghold and Throne Hall, each with new parts. As a settlement grows it raises real outbuildings that heroes can destroy:
+  - **Goblin Huts** add to the garrison and send out goblins.
+  - **Goblin Watchtowers** shoot heroes.
+  - **War Totems** heal nearby gnarlings and make them fight harder.
+- Missing outbuildings are rebuilt while the Warchief's seat stands, and they all collapse when it falls.
+- **Grovekeepers** call Spirit Wolves in combat (Dire Wolves for Wildhearts, Treants for Elder Blooms).
+- **Gravebinders** raise Skeletons in combat and from monsters that die nearby (Skeleton Archers for Lichborn, Bone Knights for Soulreavers). Minions fight beside their summoner, fade after a while, and their kills count for their summoner.
+- MODELS.md now has screenshots of all three art styles, a grown goblin settlement and a minion sheet.
+
 ## 0.38 — Painted art style
 - Every shape now has soft lighting from the upper left and a thin ink outline, so heroes, monsters, buildings and lairs read as rounded and painted instead of flat blocks.
 - Heroes have faces (eyes, cheeks and a mouth).
