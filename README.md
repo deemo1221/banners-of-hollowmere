@@ -67,7 +67,7 @@ The town lairs (sewer grates and graveyards) appear in every region.
 - **Guild tax.** Guild halls take 25% of everything their heroes earn (monster loot, bounties, spoils) into the hall's coffer. Heroes resting at home also pay a 5 gold fee into the hall's coffer.
 - **Shop tax.** 40% of every item sale goes into that shop's coffer.
 - **Bounties** are paid from your treasury when posted. If the target dies to something other than a hero, or you cancel it, the gold comes back.
-- Building panels only show the gold currently waiting in each coffer, not tax rates. The top bar shows the town's total tax rate.
+- Building panels only show the gold currently waiting in each coffer, not tax rates.
 
 | Building | Tax per second into its coffer |
 |---|---|

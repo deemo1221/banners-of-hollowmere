@@ -84,9 +84,7 @@ button.on{background:#6b4b22;border-color:var(--gold);color:#fff}button:disabled
     <h1>Banners of Hollowmere</h1>
     <div class="res">
       <span class="g">Treasury <b id="gold">0</b></span>
-      <span>Tax rate <b id="inc">0</b>/s</span>
       <span>Heroes <b id="hc">0</b></span>
-      <span>Houses <b id="hs">0</b></span>
       <span>Lairs left <b id="lc">0</b></span>
       <span>Day <b id="day">1</b></span>
     </div>
@@ -1966,7 +1964,7 @@ $('info').addEventListener('click',e=>{const b=e.target.closest('button');if(!b|
  else if(a==='kup')upKeepTier();else if(a==='faith')openFaith();else if(a==='arm')armTower(s);else if(a==='res')research(b.dataset.i);else if(a==='upg')upgradeShop(b.dataset.t,s);else if(a==='recruit')recruit(s);else if(a==='tab'){heroTab=b.dataset.t;infoKey=''}else if(a==='follow'){S.follow=!S.follow}else if(a==='pin'){togglePin(s)}else if(a==='bounty')postBounty(s);
  else if(a==='raise'&&S.gold>=50){S.gold-=50;s.reward+=50}else if(a==='cancel'){S.gold+=s.reward;S.bty=S.bty.filter(o=>o!==s);S.sel=null;logMsg('A bounty was withdrawn.')}renderInfo()});
 function renderLog(){$('log').innerHTML=S.log.slice(0,12).map(l=>`<div>Day ${l.d}: ${l.s}</div>`).join('')}
-function renderTop(){$('gold').textContent=Math.floor(S.gold);$('inc').textContent=S.inc.toFixed(1);$('hc').textContent=S.her.length;$('hs').textContent=houses().length;$('lc').textContent=S.lairs.filter(l=>!l.T.town&&!l.T.sat).length;$('day').textContent=Math.floor(S.t/60)+1;
+function renderTop(){$('gold').textContent=Math.floor(S.gold);$('hc').textContent=S.her.length;$('lc').textContent=S.lairs.filter(l=>!l.T.town&&!l.T.sat).length;$('day').textContent=Math.floor(S.t/60)+1;
  document.querySelectorAll('#bar [data-b]').forEach(e=>{const k=e.dataset.b;if(!BT[k])return;const lk=S.keepTier<ktOf(k);e.disabled=lk||(S.gold<costOf(k)&&S.tool!==k);const sm=e.querySelector('small');const tx=lk?`Keep tier ${ktOf(k)}`:`${costOf(k)} gold`;if(sm.textContent!==tx)sm.textContent=tx})}
 
 /* ---------- input ---------- */

@@ -2,6 +2,9 @@
 
 All notable changes to Banners of Hollowmere, newest first. Each entry matches a published build.
 
+## 0.57 — Cleaner top bar
+- Removed the Tax rate and Houses counters from the top bar. It now shows Treasury, Heroes, Lairs left and Day.
+
 ## 0.56 — Leaner hero panel
 - Removed the Earned gold line from heroes, and trimmed extra text from the hero panel: no more "At level 10 this hero will evolve" note, signature blurb, "next skill at level" line, main-ability footnote, Marketplace hint or duplicate kill count. Subclass heroes still show their one-line subclass description.
 - The log takes a little less room so the hero panel has more space. The minimap keeps its original full-width size.
