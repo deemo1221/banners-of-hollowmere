@@ -138,7 +138,7 @@ const BT={
  hall:{n:'Sellsword Hall',cost:220,r:30,hp:700,roof:'#9a3426',wall:'#bfae8e',tax:0,hero:'sword',desc:'Hires Sellswords: tough melee fighters who stand their ground.'},
  spire:{kt:2,n:'Hexwright Spire',cost:320,r:22,hp:550,roof:'#5a3b8f',wall:'#a9a2b8',tax:0,hero:'hex',desc:'Hires Hexwrights: fragile casters whose hex bolts burst on impact.'},
  thief:{n:"Thieves' Guild",cost:240,r:26,hp:520,roof:'#3a3a4a',wall:'#7a6a58',tax:0,hero:'thief',desc:'A crooked, shuttered townhouse behind a coin-purse sign. Hires Thieves: greedy rogues who stab with daggers up close and snipe with crossbows from afar.'},
- lodge:{n:'Pathfinder Lodge',cost:220,r:28,hp:600,roof:'#56702f',wall:'#9c7a52',tax:0,hero:'path',desc:'Hires Pathfinders: fast archers who love scouting unknown land.'},
+ lodge:{n:'Pathfinder Lodge',cost:220,r:28,hp:600,roof:'#a5592b',wall:'#9c7a52',tax:0,hero:'path',desc:'Hires Pathfinders: fast archers who love scouting unknown land.'},
  tidetemple:{kt:2,rel:'star',n:'Temple of the Tides',cost:280,r:26,hp:600,roof:'#3a6a9a',wall:'#c8d4dc',tax:0,hero:'tide',desc:'Moon temple. Hires Tidecallers: water mages whose waves splash and who heal a little.'},
  observatory:{kt:3,rel:'star',n:'Star Observatory',cost:340,r:24,hp:550,roof:'#2a2a5a',wall:'#b8b8d0',tax:0,hero:'star',desc:'Star temple. Hires Starseers: long-range star mages who call down comets.'},
  earthhall:{kt:2,rel:'earth',n:'Hall of the Mountain',cost:260,r:28,hp:900,roof:'#6a5a3a',wall:'#9a8f7a',tax:0,hero:'stone',desc:'Earth temple. Hires Stonewardens: slow, armored hammer-wielders who hold the line.'},
@@ -1436,7 +1436,7 @@ function drawBld0(b){const {x,y,r}=b,t=fsT(b),tm=S.t;{const gr=g.createRadialGra
   for(let i=0;i<2;i++){ell(x-26+i*7,y-1,3.4,4.5,'#6a4a2a');line('#3a2a1a',.6,x-29+i*7,y-2,x-23+i*7,y-2)}break}
  case'lodge':{ /* log cabin of pathfinders: stacked logs, mossy roof, antlers, archery target */
   for(let i=0;i<4;i++){g.fillStyle=i%2?'#8a6236':'#7a5530';fr(x-24,y-6-i*5,48,5);circ(x-24,y-3.5-i*5,2.5,'#a07a4a');circ(x+24,y-3.5-i*5,2.5,'#a07a4a')}
-  poly(t.roof,x-29,y-20,x,y-42,x+29,y-20);poly('#7a9a45',x-22,y-24,x-10,y-33,x-4,y-27);poly('#0000002a',x,y-42,x+29,y-20,x,y-20);
+  poly(t.roof,x-29,y-20,x,y-42,x+29,y-20);for(let i=1;i<4;i++){const f=i/4;line('#6e3a1c',1,x-29*(1-f),y-20-22*f,x+29*(1-f),y-20-22*f)}poly('#5f7a35',x-20,y-22,x-12,y-28,x-7,y-24);poly('#0000002a',x,y-42,x+29,y-20,x,y-20);
   g.fillStyle='#3a2a1a';fr(x-5,y-14,10,14);line('#e8e0cc',1.6,x-7,y-24,x-3,y-20,x,y-23,x+3,y-20,x+7,y-24);line('#e8e0cc',1.4,x-7,y-24,x-9,y-28);line('#e8e0cc',1.4,x+7,y-24,x+9,y-28);
   line('#6b4a2a',1.6,x+34,y+2,x+32,y-10);circ(x+32,y-14,6,'#f3e8d2');circ(x+32,y-14,4,'#b83a2a');circ(x+32,y-14,1.8,'#f3e8d2');line('#3a2a1a',1,x+28,y-12,x+32,y-14);break}
  case'tidetemple':{ /* moon temple on the water: pale columns, crescent on the dome, a pool with ripples */

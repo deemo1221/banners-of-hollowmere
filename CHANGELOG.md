@@ -2,6 +2,9 @@
 
 All notable changes to Banners of Hollowmere, newest first. Each entry matches a published build.
 
+## 0.67 — Lodge roof
+- The Pathfinder Lodge's mossy green roof blended into the grass. It now has cedar-brown shingles with a small moss patch.
+
 ## 0.66 — Clear view
 - Removed the screen-wide haze: no more colour tint, vignette or film grain over the map. Ground shading is lighter. Painted roads and soft building shadows stay.
 
