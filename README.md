@@ -515,33 +515,33 @@ Sampled from 3000 freshly hired level 1 heroes of each class using the game's ow
 
 | Class | STR | DEX | CON | INT | WIS | CHA |
 |---|---|---|---|---|---|---|
-| Sellsword | 9–18 (13–17) | 6–18 (11–15) | 6–18 (12–16) | 3–15 (6–11) | 3–17 (10–14) | 3–16 (8–13) |
-| Hexwright | 3–15 (6–12) | 6–18 (12–16) | 5–18 (11–15) | 6–18 (13–17) | 5–17 (9–14) | 3–16 (8–13) |
-| Pathfinder | 3–17 (10–14) | 7–18 (13–17) | 5–18 (11–15) | 4–16 (8–13) | 7–18 (12–16) | 3–15 (6–11) |
-| Tidecaller | 3–15 (6–11) | 4–16 (9–14) | 6–18 (11–15) | 4–18 (12–16) | 9–18 (13–17) | 3–16 (8–13) |
-| Starseer | 3–15 (6–11) | 5–18 (11–15) | 4–16 (8–13) | 9–18 (13–17) | 5–18 (12–16) | 3–17 (9–14) |
-| Stonewarden | 8–18 (13–17) | 4–17 (9–14) | 8–18 (12–16) | 3–15 (6–12) | 4–18 (11–15) | 3–16 (8–13) |
-| Grovekeeper | 3–15 (6–11) | 4–18 (11–15) | 6–18 (12–16) | 5–17 (10–14) | 6–18 (13–17) | 3–16 (8–13) |
-| Gravebinder | 3–15 (6–12) | 4–17 (9–14) | 4–18 (12–16) | 8–18 (13–17) | 5–18 (11–15) | 3–16 (8–13) |
-| Deepcaller | 7–18 (13–17) | 3–17 (8–13) | 7–18 (12–16) | 3–16 (10–14) | 5–18 (11–15) | 3–15 (6–12) |
-| Voidseer | 3–15 (6–12) | 4–17 (9–14) | 3–16 (8–13) | 9–18 (13–17) | 7–18 (12–16) | 5–18 (11–15) |
-| Pallid Mask | 5–18 (11–15) | 8–18 (13–17) | 5–17 (9–14) | 3–16 (8–13) | 3–15 (6–11) | 6–18 (12–16) |
-| Sun Friar | 5–18 (11–15) | 3–14 (6–12) | 6–18 (12–16) | 3–16 (8–13) | 4–18 (13–17) | 4–16 (9–14) |
+| Sellsword | 6–18 (13–17) | 4–18 (11–15) | 8–18 (12–16) | 3–16 (6–11) | 3–17 (9–14) | 3–16 (8–13) |
+| Hexwright | 3–15 (6–11) | 8–18 (12–16) | 3–18 (11–15) | 8–18 (13–17) | 4–18 (9–14) | 3–15 (8–13) |
+| Pathfinder | 3–17 (9–14) | 9–18 (13–17) | 5–18 (11–15) | 3–16 (8–13) | 7–18 (12–16) | 3–15 (6–11) |
+| Tidecaller | 3–15 (6–12) | 3–17 (9–14) | 4–18 (11–15) | 6–18 (12–16) | 8–18 (13–17) | 3–17 (8–13) |
+| Starseer | 3–15 (6–11) | 4–18 (11–15) | 3–16 (8–13) | 7–18 (13–17) | 8–18 (12–16) | 4–17 (9–14) |
+| Stonewarden | 4–18 (13–17) | 4–17 (9–14) | 8–18 (12–16) | 3–15 (6–11) | 5–18 (11–15) | 3–17 (8–13) |
+| Grovekeeper | 3–15 (6–12) | 5–18 (11–15) | 8–18 (12–16) | 3–17 (9–14) | 9–18 (13–17) | 3–16 (8–13) |
+| Gravebinder | 3–15 (6–11) | 3–17 (9–14) | 7–18 (12–16) | 9–18 (13–17) | 5–18 (11–15) | 4–16 (8–13) |
+| Deepcaller | 8–18 (13–17) | 3–17 (8–13) | 8–18 (12–16) | 3–17 (10–14) | 7–18 (11–15) | 3–15 (6–11) |
+| Voidseer | 3–15 (6–11) | 4–16 (9–14) | 3–16 (8–13) | 8–18 (13–17) | 7–18 (12–16) | 5–18 (11–15) |
+| Pallid Mask | 5–18 (11–15) | 8–18 (13–17) | 3–17 (9–14) | 3–16 (8–13) | 3–15 (6–11) | 4–18 (12–16) |
+| Sun Friar | 4–18 (11–15) | 3–15 (6–11) | 5–18 (12–16) | 3–16 (8–13) | 7–18 (13–17) | 3–17 (9–14) |
 
 | Class | Health | Damage per hit | Attacks per second | Range | Move speed | Nerve |
 |---|---|---|---|---|---|---|
-| Sellsword | 126 – 198 (typical 162–186) | 12 – 19.3 (typical 14.4–17.9) | 1.05 – 1.26 (typical 1.13–1.2) | 6 | 60 – 67 (typical 63–65) | 0.8 – 1.08 (typical 0.92–1.01) |
-| Hexwright | 58 – 95 (typical 75–86) | 16 – 30.8 (typical 24–29.7) | 0.63 – 0.76 (typical 0.69–0.73) | 150 | 52 – 58 (typical 55–57) | 0.17 – 0.43 (typical 0.25–0.35) |
-| Pathfinder | 76 – 125 (typical 99–114) | 8.5 – 15.1 (typical 12–14) | 1.13 – 1.34 (typical 1.23–1.31) | 170 – 190 (typical 170–190) | 78 – 99 (typical 83–98) | 0.4 – 0.62 (typical 0.46–0.56) |
-| Tidecaller | 80 – 125 (typical 99–114) | 12.3 – 18.2 (typical 14.9–17.6) | 0.71 – 0.94 (typical 0.77–0.89) | 140 | 56 – 64 (typical 59–62) | 0.33 – 0.59 (typical 0.44–0.53) |
-| Starseer | 53 – 87 (typical 64–78) | 17.1 – 25.2 (typical 20.7–24.3) | 0.58 – 0.71 (typical 0.63–0.68) | 190 – 220 (typical 190–220) | 53 – 60 (typical 57–59) | 0.21 – 0.48 (typical 0.3–0.4) |
-| Stonewarden | 175 – 288 (typical 205–262) | 9.9 – 15.4 (typical 12.6–14.9) | 0.76 – 0.93 (typical 0.82–0.89) | 7 | 47 – 54 (typical 50–52) | 0.94 – 1.3 (typical 1.04–1.29) |
-| Grovekeeper | 84 – 132 (typical 108–124) | 8.8 – 15.4 (typical 12.6–14.9) | 0.76 – 0.95 (typical 0.85–0.9) | 130 | 60 – 69 (typical 65–67) | 0.45 – 0.7 (typical 0.55–0.64) |
-| Gravebinder | 61 – 106 (typical 86–99) | 14.4 – 22.4 (typical 18.4–21.6) | 0.66 – 0.8 (typical 0.7–0.76) | 140 | 53 – 60 (typical 55–58) | 0.28 – 0.53 (typical 0.38–0.47) |
-| Deepcaller | 150 – 236 (typical 184–214) | 11 – 20.9 (typical 15.6–19.4) | 0.82 – 1.02 (typical 0.88–0.95) | 8 | 51 – 59 (typical 54–57) | 1.02 – 1.26 (typical 1.12–1.21) |
-| Voidseer | 54 – 93 (typical 69–84) | 18.1 – 29.8 (typical 22.8–27.7) | 0.61 – 0.74 (typical 0.66–0.71) | 160 | 51 – 58 (typical 53–56) | 0.14 – 0.38 (typical 0.21–0.31) |
-| Pallid Mask | 84 – 134 (typical 101–122) | 12.6 – 19.6 (typical 16.1–18.9) | 1.29 – 1.52 (typical 1.4–1.49) | 6 | 71 – 87 (typical 75–85) | 0.51 – 0.77 (typical 0.59–0.69) |
-| Sun Friar | 97 – 152 (typical 124–143) | 4.9 – 11.3 (typical 8.4–10.5) | 0.9 – 1.06 (typical 0.94–1.03) | 6 | 54 – 60 (typical 56–59) | 0.53 – 0.75 (typical 0.61–0.7) |
+| Sellsword | 138 – 198 (typical 162–186) | 9.6 – 19.3 (typical 14.4–17.9) | 1.02 – 1.26 (typical 1.13–1.2) | 6 | 58 – 67 (typical 63–65) | 0.83 – 1.09 (typical 0.92–1.01) |
+| Hexwright | 52 – 95 (typical 75–86) | 18 – 30.8 (typical 24–28.6) | 0.65 – 0.76 (typical 0.69–0.73) | 150 | 53 – 58 (typical 55–57) | 0.16 – 0.42 (typical 0.25–0.35) |
+| Pathfinder | 76 – 125 (typical 99–114) | 9.5 – 15.1 (typical 12–14) | 1.16 – 1.34 (typical 1.23–1.31) | 170 – 190 (typical 170–190) | 79 – 99 (typical 83–98) | 0.36 – 0.63 (typical 0.46–0.56) |
+| Tidecaller | 72 – 125 (typical 99–114) | 11.7 – 18.2 (typical 14.9–17.6) | 0.7 – 0.94 (typical 0.77–0.89) | 140 | 56 – 64 (typical 59–62) | 0.31 – 0.6 (typical 0.44–0.53) |
+| Starseer | 50 – 87 (typical 64–78) | 15.3 – 25.2 (typical 20.7–24.3) | 0.57 – 0.71 (typical 0.63–0.68) | 190 – 220 (typical 190–220) | 53 – 60 (typical 57–59) | 0.22 – 0.46 (typical 0.3–0.4) |
+| Stonewarden | 182 – 288 (typical 205–262) | 7.7 – 15.4 (typical 12.6–14.9) | 0.76 – 0.93 (typical 0.82–0.89) | 7 | 47 – 54 (typical 50–52) | 0.94 – 1.3 (typical 1.04–1.3) |
+| Grovekeeper | 92 – 132 (typical 108–124) | 10.4 – 15.4 (typical 12.6–14.9) | 0.78 – 0.95 (typical 0.85–0.9) | 130 | 61 – 69 (typical 65–67) | 0.46 – 0.69 (typical 0.55–0.64) |
+| Gravebinder | 70 – 106 (typical 86–99) | 15.2 – 22.4 (typical 18.4–21.6) | 0.65 – 0.8 (typical 0.7–0.76) | 140 | 52 – 60 (typical 55–58) | 0.27 – 0.54 (typical 0.38–0.47) |
+| Deepcaller | 156 – 236 (typical 184–214) | 11.7 – 20.9 (typical 15.6–19.4) | 0.82 – 1.02 (typical 0.88–0.95) | 8 | 51 – 59 (typical 54–57) | 1.02 – 1.27 (typical 1.12–1.21) |
+| Voidseer | 54 – 93 (typical 69–84) | 17.1 – 29.8 (typical 22.8–27.7) | 0.61 – 0.73 (typical 0.66–0.71) | 160 | 51 – 57 (typical 53–56) | 0.13 – 0.38 (typical 0.21–0.31) |
+| Pallid Mask | 76 – 134 (typical 101–122) | 12.6 – 19.6 (typical 16.1–18.9) | 1.29 – 1.52 (typical 1.4–1.49) | 6 | 71 – 87 (typical 75–85) | 0.5 – 0.78 (typical 0.6–0.69) |
+| Sun Friar | 92 – 152 (typical 124–143) | 6 – 11.3 (typical 8.4–10.5) | 0.9 – 1.08 (typical 0.94–1.02) | 6 | 54 – 61 (typical 56–59) | 0.53 – 0.76 (typical 0.61–0.7) |
 
 ## Hero skills
 
@@ -973,37 +973,37 @@ Sampled from 1500 freshly spawned level 1 monsters of each kind at the start of 
 
 | Monster | Health | Damage per hit | Attacks per second | Range | Move speed | Gold dropped |
 |---|---|---|---|---|---|---|
-| Gnarling Cutter | 42 – 48 (typical 42–48) | 6 | 1 – 1.11 (typical 1–1.11) | 6 | 58 | 5 – 11 (typical 6–11) |
-| Gnarling Slinger | 30 – 35 (typical 30–35) | 5 | 0.71 – 0.79 (typical 0.71–0.79) | 110 | 60 | 4 – 10 (typical 5–9) |
-| Gnarling Hexer | 36 – 41 (typical 36–41) | 4 | 0.63 – 0.69 (typical 0.63–0.69) | 90 | 52 | 6 – 14 (typical 7–13) |
-| Gnarling Brute | 110 – 126 (typical 110–126) | 13 | 0.91 – 1.01 (typical 0.91–1.01) | 7 | 55 | 11 – 25 (typical 12–24) |
-| Gnarling Sharpeye | 60 – 69 (typical 60–69) | 11 | 0.91 – 1.01 (typical 0.91–1.01) | 150 | 60 | 10 – 22 (typical 11–21) |
-| Gnarling Elder Hexer | 80 – 92 (typical 80–92) | 8 | 0.71 – 0.79 (typical 0.71–0.79) | 100 | 52 | 12 – 28 (typical 14–26) |
-| Gnarling Warchief | 260 – 299 (typical 260–299) | 15 | 0.91 – 1.01 (typical 0.91–1.01) | 8 | 56 | 36 – 84 (typical 40–79) |
-| Bog Hulk | 190 | 17 – 19.5 (typical 17–19.5) | 0.71 | 8 | 34 | 18 – 42 (typical 20–40) |
-| Mire Titan | 480 | 32 – 36.8 (typical 32–36.8) | 0.63 | 10 | 30 | 54 – 126 (typical 60–119) |
-| Ash Wraith | 85 | 8 – 9 (typical 8–9) | 0.77 | 90 | 66 | 13 – 31 (typical 15–29) |
-| Ash Revenant | 190 | 15 – 16.8 (typical 15–16.8) | 0.91 | 120 | 72 | 30 – 70 (typical 34–66) |
-| Sewer Rat | 20 | 4 – 4.6 (typical 4–4.6) | 1.43 | 4 | 74 – 89 (typical 74–89) | 2 – 4 (typical 2–4) |
-| Plague Rat | 55 | 8 – 9.2 (typical 8–9.2) | 1.25 | 5 | 70 – 84 (typical 70–84) | 4 – 8 (typical 4–8) |
-| Rat King | 200 | 15 – 17.3 (typical 15–17.3) | 1.11 | 7 | 60 – 72 (typical 60–72) | 24 – 56 (typical 27–52) |
-| Gutter Roach | 14 | 3 – 3.4 (typical 3–3.4) | 2 | 4 | 90 – 108 (typical 90–108) | 1 – 3 (typical 1–3) |
-| Sewer Ooze | 60 | 6 – 6.9 (typical 6–6.9) | 0.83 | 5 | 38 – 46 (typical 38–46) | 4 – 8 (typical 4–8) |
-| Bone Archer | 50 | 8 – 9 (typical 8–9) | 0.71 | 130 | 46 | 7 – 17 (typical 8–16) |
-| Grave Ghoul | 70 | 8 – 9 (typical 8–9) | 1.25 | 5 | 64 | 7 – 17 (typical 8–16) |
-| Bonewalker | 75 | 9 – 10.1 (typical 9–10.1) | 0.91 | 6 | 46 | 7 – 17 (typical 8–16) |
-| Frost Troll | 175 – 201 (typical 175–201) | 16 | 0.77 | 8 | 40 | 18 – 42 (typical 20–39) |
-| Frost Giant | 450 – 518 (typical 450–518) | 30 | 0.67 | 10 | 34 | 54 – 126 (typical 62–118) |
-| Rime Wisp | 75 – 86 (typical 75–86) | 8 | 0.83 | 100 | 70 | 13 – 31 (typical 15–29) |
-| Rime Specter | 175 – 201 (typical 175–201) | 15 | 0.91 | 125 | 74 | 30 – 70 (typical 34–66) |
-| Cinder Imp | 34 | 6 – 6.7 (typical 6–6.7) | 1.25 | 5 | 80 – 96 (typical 80–96) | 4 – 8 (typical 4–8) |
-| Flamecaller Imp | 30 | 6 – 6.7 (typical 6–6.7) | 0.71 | 100 | 66 – 79 (typical 66–79) | 4 – 10 (typical 5–9) |
-| Magma Fiend | 220 | 16 – 17.9 (typical 16–17.9) | 0.91 | 8 | 54 – 65 (typical 54–65) | 24 – 56 (typical 27–53) |
-| Broodling | 24 | 4 | 1.67 | 5 | 86 – 103 (typical 86–103) | 2 – 4 (typical 2–4) |
-| Web Spinner | 45 | 7 | 0.77 | 110 | 62 – 74 (typical 62–74) | 6 – 14 (typical 7–13) |
-| Widow Hunter | 95 | 12 | 1.11 | 6 | 82 – 98 (typical 82–98) | 10 – 22 (typical 11–21) |
-| Broodmother | 270 | 15 | 0.83 | 8 | 48 – 58 (typical 48–58) | 36 – 84 (typical 41–79) |
-| Grave Knight | 220 | 20 – 22.4 (typical 20–22.4) | 0.83 | 8 | 44 | 24 – 56 (typical 28–53) |
+| Gnarling Cutter | 53 – 60 (typical 53–60) | 7.5 | 1 – 1.11 (typical 1–1.11) | 6 | 58 | 6 – 14 (typical 7–13) |
+| Gnarling Slinger | 38 – 43 (typical 38–43) | 6.3 | 0.71 – 0.79 (typical 0.71–0.79) | 110 | 60 | 5 – 12 (typical 6–12) |
+| Gnarling Hexer | 45 – 52 (typical 45–52) | 5 | 0.63 – 0.69 (typical 0.63–0.69) | 90 | 52 | 8 – 17 (typical 9–17) |
+| Gnarling Brute | 138 – 158 (typical 138–158) | 16.3 | 0.91 – 1.01 (typical 0.91–1.01) | 7 | 55 | 14 – 31 (typical 15–30) |
+| Gnarling Sharpeye | 75 – 86 (typical 75–86) | 13.8 | 0.91 – 1.01 (typical 0.91–1.01) | 150 | 60 | 12 – 28 (typical 14–27) |
+| Gnarling Elder Hexer | 100 – 115 (typical 100–115) | 10 | 0.71 – 0.79 (typical 0.71–0.79) | 100 | 52 | 15 – 35 (typical 17–33) |
+| Gnarling Warchief | 325 – 374 (typical 325–374) | 18.8 | 0.91 – 1.01 (typical 0.91–1.01) | 8 | 56 | 45 – 105 (typical 52–99) |
+| Bog Hulk | 238 | 21.3 – 24.4 (typical 21.3–24.4) | 0.71 | 8 | 34 | 23 – 52 (typical 26–50) |
+| Mire Titan | 600 | 40 – 46 (typical 40–46) | 0.63 | 10 | 30 | 68 – 157 (typical 77–150) |
+| Ash Wraith | 106 | 10 – 11.2 (typical 10–11.2) | 0.77 | 90 | 66 | 17 – 38 (typical 19–36) |
+| Ash Revenant | 238 | 18.8 – 21 (typical 18.8–21) | 0.91 | 120 | 72 | 38 – 87 (typical 43–82) |
+| Sewer Rat | 25 | 5 – 5.8 (typical 5–5.8) | 1.43 | 4 | 74 – 89 (typical 74–89) | 2 – 5 (typical 3–5) |
+| Plague Rat | 69 | 10 – 11.5 (typical 10–11.5) | 1.25 | 5 | 70 – 84 (typical 70–84) | 5 – 10 (typical 5–10) |
+| Rat King | 250 | 18.8 – 21.6 (typical 18.8–21.6) | 1.11 | 7 | 60 – 72 (typical 60–72) | 30 – 70 (typical 34–66) |
+| Gutter Roach | 18 | 3.8 – 4.3 (typical 3.8–4.3) | 2 | 4 | 90 – 108 (typical 90–108) | 2 – 3 (typical 2–3) |
+| Sewer Ooze | 75 | 7.5 – 8.6 (typical 7.5–8.6) | 0.83 | 5 | 38 – 46 (typical 38–46) | 5 – 10 (typical 5–10) |
+| Bone Archer | 63 | 10 – 11.2 (typical 10–11.2) | 0.71 | 130 | 46 | 9 – 21 (typical 10–20) |
+| Grave Ghoul | 88 | 10 – 11.2 (typical 10–11.2) | 1.25 | 5 | 64 | 9 – 21 (typical 10–20) |
+| Bonewalker | 94 | 11.3 – 12.6 (typical 11.3–12.6) | 0.91 | 6 | 46 | 9 – 21 (typical 10–20) |
+| Frost Troll | 219 – 252 (typical 219–252) | 20 | 0.77 | 8 | 40 | 23 – 52 (typical 25–50) |
+| Frost Giant | 563 – 647 (typical 563–647) | 37.5 | 0.67 | 10 | 34 | 68 – 157 (typical 76–148) |
+| Rime Wisp | 94 – 108 (typical 94–108) | 10 | 0.83 | 100 | 70 | 17 – 38 (typical 19–36) |
+| Rime Specter | 219 – 252 (typical 219–252) | 18.8 | 0.91 | 125 | 74 | 38 – 87 (typical 42–83) |
+| Cinder Imp | 43 | 7.5 – 8.4 (typical 7.5–8.4) | 1.25 | 5 | 80 – 96 (typical 80–96) | 5 – 10 (typical 5–10) |
+| Flamecaller Imp | 38 | 7.5 – 8.4 (typical 7.5–8.4) | 0.71 | 100 | 66 – 79 (typical 66–79) | 5 – 12 (typical 6–12) |
+| Magma Fiend | 275 | 20 – 22.4 (typical 20–22.4) | 0.91 | 8 | 54 – 65 (typical 54–65) | 30 – 70 (typical 33–66) |
+| Broodling | 30 | 5 | 1.67 | 5 | 86 – 103 (typical 86–103) | 2 – 5 (typical 3–5) |
+| Web Spinner | 56 | 8.8 | 0.77 | 110 | 62 – 74 (typical 62–74) | 8 – 17 (typical 8–17) |
+| Widow Hunter | 119 | 15 | 1.11 | 6 | 82 – 98 (typical 82–98) | 12 – 28 (typical 14–27) |
+| Broodmother | 338 | 18.8 | 0.83 | 8 | 48 – 58 (typical 48–58) | 45 – 105 (typical 51–99) |
+| Grave Knight | 275 | 25 – 28 (typical 25–28) | 0.83 | 8 | 44 | 30 – 70 (typical 34–65) |
 
 ## Monster skills
 
@@ -1268,6 +1268,9 @@ Monsters learn a skill at levels **1, 3, 5 and 7** (one of three options per lev
 - **Necrotic Wave** · *Active, every 14 s* · Blasts the target area for 128% damage; weakens (−25% damage) for 5 s.
 
 ## Spawners and lairs
+
+**Guards and roamers.** Every lair keeps at least 2 of its monsters close as **guards**. Most of the rest become **roamers**: they range 250 to 950 px into the wilds, heading for the emptiest spots (furthest from lairs and other monsters) and staying more than 420 px from your buildings. If a lair loses all its guards, a roamer within 500 px returns to guard it. Gnarling packs roam together behind a roaming leader. Roaming trolls and bog hulks don't hold back from fights far from their lair.
+
 
 Every spawner releases monsters on a **semi-random timer**: usually 70–170% of its base interval, sometimes (20%) a quick follow-up at 30–60%, and occasionally (15%) a pair at once. Intervals shrink as the game goes on (÷(1 + minutes ÷ 7)). Each spawner keeps at most its cap of monsters at home.
 

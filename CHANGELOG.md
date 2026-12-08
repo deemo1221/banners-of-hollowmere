@@ -2,6 +2,9 @@
 
 All notable changes to Banners of Hollowmere, newest first. Each entry matches a published build.
 
+## 0.52 — Roaming monsters
+- Monsters now roam the empty parts of the map. Every lair keeps at least 2 guards close by; most of its other monsters become roamers that travel 250 to 950 px out, heading for the emptiest spots and keeping clear of your town. A lair that loses all its guards calls a nearby roamer back.
+
 ## 0.51 — Heroes raid lairs and patrol the wilds
 - Heroes now attack lairs on their own. Before, they only considered a lair from level 4, within 320 px, and only when no monster was in sight, so in practice they never did. Now each hero sizes up every lair it has seen nearby: the lair's strength (less when damaged) plus the monsters guarding it. If it can handle that, it marches over and tears the lair down, so lightly guarded lairs get cleared at any level.
 - Heroes roam much more. Most idle walks now head out 320 px or more past the town edge (further for brave and high-level heroes), steering clear of lairs they can't handle. In test runs heroes spent about 57% of their time out of town, up from about 28%.

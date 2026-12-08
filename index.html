@@ -341,7 +341,7 @@ function wantsFlee(h,m){const d=m.thr*(m.hp/m.maxhp)/power(h),hurt=1-h.hp/h.maxh
 function startFear(h,m){if(h.bag&&h.bag.draught>0){h.bag.draught--;h.buffT=10;h.buffAtk=.2;h.foe=m;say(h,'Liquid courage! I stand!');floatT(h.x,h.y-30,'Bravery Draught','#ffe28a');return}h.fear={x:m.x,y:m.y,t:R(4,7)};h.foe=null;h.goal=null;h.bounty=null;say(h,pick(m.thr/power(h)>1.3?['That thing will kill me!','Not worth dying for!','Run!']:['I would rather not, thank you.','Better safe than sorry.','I know when to leave.']))}
 const keep=()=>S.bld.find(b=>b.type==='keep'&&!b.dead);
 const houses=()=>S.bld.filter(b=>b.type==='house');
-const MAXBUB=4;
+const MAXBUB=4,LAIR_GUARDS=2;
 function say(h,s){h.thought=s;h.thT=2.8}
 function logMsg(s){S.log.unshift({d:Math.floor(S.t/60)+1,s});S.log.length=Math.min(S.log.length,30);renderLog()}
 let toastT;
@@ -974,6 +974,12 @@ function monTarget(m,ag){const ai=m.T.ai;
  if(ai==='kite'){let best=null,lo=1e9;for(const h of S.her){if(h.dead||h.inside)continue;const d=dist(h,m);if(d<ag*1.3&&h.hp<lo){lo=h.hp;best=h}}if(best)return best}
  if(ai==='relentless'){const b=nearest(S.bld,m,ag*1.4,b=>!b.ruin);if(b)return b}
  return nearest(S.her,m,ag,h=>!h.inside)||nearest(S.cols,m,ag*.8)||nearest(S.town,m,ag*.8)||nearest(S.bld,m,m.raid||m.town?230:110,b=>!b.ruin)}
+/* roamers head for the empty parts of the map: of a few random spots up to 950 px from their lair, pick the one furthest
+   from lairs and other monsters, and keep well clear of the town (they are wanderers, not raiders) */
+function roamSpot(m){let best=null,bs=-1;for(let i=0;i<7;i++){const a=R(0,6.283),rr=R(250,950),x=clamp(m.home.x+Math.cos(a)*rr,40,WW-40),y=clamp(m.home.y+Math.sin(a)*rr,40,WH-40);
+  let sc=1e9;for(const l of S.lairs)if(!l.dead)sc=Math.min(sc,Math.hypot(l.x-x,l.y-y));for(const o of S.mon)if(!o.dead&&o!==m&&!o.town)sc=Math.min(sc,Math.hypot(o.x-x,o.y-y)*1.5);
+  for(const b of S.bld)if(!b.dead&&Math.hypot(b.x-x,b.y-y)<420){sc=-1;break}if(sc>bs){bs=sc;best={x,y}}}
+ return best&&bs>=0?best:{x:m.home.x+R(-150,150),y:m.home.y+R(-150,150)}}
 function monThink(m){if(m.mad>0){if(!m.foe||m.foe.kind!=='mon'||m.foe.dead){const o=nearest(S.mon,m,220,x=>x!==m&&!x.dead);if(o)m.foe=o}return}const ai=m.T.ai,ag=(m.raid||m.town?190:140)*(ai==='ambush'?.8:ai==='stalker'&&m.T.r<6&&!m.raid?.6:1);
  if(ai==='arson'&&m.foe&&m.foe.kind==='hero'&&!m.T.aura){const pals=S.mon.filter(o=>o!==m&&o.T.ai==='arson'&&!o.dead&&dist(o,m)<100).length,foes=S.her.filter(h=>!h.dead&&!h.inside&&dist(h,m)<100).length;if(pals+1<foes*2){m.flee=2.5;m.foe=null;return}}
  if(ai==='swarm'&&m.foe){const pals=S.mon.filter(o=>o!==m&&o.T.fam===m.T.fam&&!o.dead&&dist(o,m)<90).length;const king=S.mon.some(o=>o.T.aura&&o.T.fam===m.T.fam&&dist(o,m)<160);if(!king&&pals<1&&m.hp<m.maxhp*.7){m.flee=3;m.foe=null;return}}
@@ -982,17 +988,22 @@ function monThink(m){if(m.mad>0){if(!m.foe||m.foe.kind!=='mon'||m.foe.dead){cons
  if(m.hunt){if(m.hunt.dead)m.hunt=null;else{if(m.foe)return;const hh=nearest(S.her,m,ag,h=>!h.inside);m.foe=hh||(dist(m,m.hunt)<m.hunt.r+40?m.hunt:null);if(!m.foe)m.goal={x:m.hunt.x,y:m.hunt.y};return}}
  if(m.foe)return;
  let t=monTarget(m,ag);
- if(t&&(ai==='ambush'||ai==='troll')&&m.home&&!m.home.dead&&!m.raid&&!m.hunt&&dist(t,m.home)>(ai==='troll'?380:280))t=null;
+ if(t&&(ai==='ambush'||ai==='troll')&&m.role!=='roam'&&m.home&&!m.home.dead&&!m.raid&&!m.hunt&&dist(t,m.home)>(ai==='troll'?380:280))t=null;
  if(t&&ai==='pack'){const pack=S.mon.filter(o=>!o.dead&&o.T.fam==='gnar'&&dist(o,m)<220);
   if(pack.length<3&&!m.raid&&t.kind==='hero'&&!pack.some(o=>o.T.aura)&&m.home&&!m.home.dead){m.flee=2.5;return}
   for(const o of pack)if(!o.foe&&!o.flee)o.foe=t}
  if(t){m.foe=t;return}
  if(m.raid&&m.band&&!m.band.dead&&m.band!==m){m.goal={x:m.band.x+Math.cos(m.id)*26,y:m.band.y+Math.sin(m.id)*26};return}
  if(m.raid||!m.home||m.home.dead){m.raid=true;const b=nearest(S.bld,m,1e9,b=>!b.ruin);if(b)m.goal={x:b.x,y:b.y};return}
+ /* lair roles: each lair keeps at least LAIR_GUARDS monsters close as guards; the rest may become roamers that range far into the wilds */
+ if(!m.town&&m.home&&!m.home.dead&&!m.home.T.town){const gs=S.mon.filter(o=>o!==m&&!o.dead&&o.home===m.home&&!o.raid&&o.role!=='roam').length;
+  if(!m.role)m.role=gs<LAIR_GUARDS||Math.random()<.25?'guard':'roam';else if(m.role==='roam'&&gs<1&&dist(m,m.home)<500){m.role='guard';m.goal=null}}
+ if(m.role==='roam'&&ai!=='pack'){if(!m.goal||Math.hypot(m.goal.x-m.x,m.goal.y-m.y)<8)m.goal=roamSpot(m);return}
  if(ai==='wisp'){const fl=S.mon.filter(o=>o!==m&&!o.dead&&o.T.ai==='wisp'&&dist(o,m)<260);if(fl.length){const cx=fl.reduce((a,o)=>a+o.x,0)/fl.length,cy=fl.reduce((a,o)=>a+o.y,0)/fl.length;m.goal={x:cx+Math.cos(m.id+S.t*.3)*30,y:cy+Math.sin(m.id+S.t*.3)*30};return}}
  if(ai==='stalker'&&m.T.r<6&&!m.raid&&m.home&&!m.home.dead){if(!m.goal||Math.hypot(m.goal.x-m.x,m.goal.y-m.y)<4){const a=R(0,6.283);m.goal={x:m.home.x+Math.cos(a)*R(25,45),y:m.home.y+Math.sin(a)*R(18,32)}}return}
  if(ai==='pack'){const lead=S.mon.find(o=>o.home===m.home&&!o.dead&&!o.raid&&o.T.aura)||S.mon.find(o=>o.home===m.home&&!o.dead&&!o.raid&&o.T.fam==='gnar');
-  if(lead&&lead!==m){m.goal={x:lead.x+Math.cos(m.id)*24,y:lead.y+Math.sin(m.id)*24};return}}
+  if(lead&&lead!==m&&(lead.role!=='roam'||m.role==='roam')){m.goal={x:lead.x+Math.cos(m.id)*24,y:lead.y+Math.sin(m.id)*24};return}
+  if(lead===m&&m.role==='roam'){if(!m.goal||Math.hypot(m.goal.x-m.x,m.goal.y-m.y)<8)m.goal=roamSpot(m);return}}
  if(!m.goal||Math.hypot(m.goal.x-m.x,m.goal.y-m.y)<8){const a=R(0,6.283),rr=m.town?R(20,90):ai==='ambush'||ai==='troll'?R(10,110):R(30,200);m.goal={x:m.home.x+Math.cos(a)*rr,y:m.home.y+Math.sin(a)*rr}}}
 function upMon(m,dt){const T=m.T;affTick(m,dt);if(m.dead)return;if(m.markT>0)m.markT-=dt;if(m.mad>0){m.mad-=dt;if(m.mad<=0)m.foe=null}m.cd-=dt*(T.ai==='troll'&&m.hp<m.maxhp*.5?1.4:1);m.think-=dt;m.flash-=dt;if(m.chT>0)m.chT-=dt;if(m.chargeT>0)m.chargeT-=dt;if(m.blinkT>0)m.blinkT-=dt;m.calm=m.foe?0:m.calm+dt;if(tick(m,dt))return;
  if(m.haunt>0)m.haunt-=dt;if(m.foe&&(m.foe.dead||m.foe.ruin||m.foe.inside||dist(m,m.foe)>(m.haunt>0?850:380)))m.foe=null;
