@@ -1386,6 +1386,7 @@ function heroAtkFx(h,ap){if(!ap)return;const {x,y}=h,f=h.face,p=Math.sin(ap*Math
 function drawHeroBody(h){const ap=h._ap||0,{x,y}=h,bob=Math.sin(h.walk*12)*1.4,f=h.face,fl=h.flash>0,W=fl?'#fff':null,skin='#f1c9a0';
  if(h.shT>0||h.buffT>0){g.globalAlpha=.35;circ(x,y-4,13,h.shT>0?'#e8e0a0':'#ffd36a');g.globalAlpha=1}
  if(h.stun>0){for(let i=0;i<3;i++){const a=S.t*6+i*2.1;circ(x+Math.cos(a)*7,y-24+Math.sin(a)*2,1.6,'#ffe28a')}}
+ if(h.mut&&h.mut.length&&!h.form)drawMut(h,true);
  if(h.form)drawForm(h,ap,W,f,bob);
  else if(h.cls==='sword'){ /* broad armored sellsword: plumed helm, round shield, broadsword */
   ell(x,y+7,9,3.4,'#0000004a');line('#3a2a1a',2.6,x-3,y+2,x-3-bob,y+8);line('#3a2a1a',2.6,x+3,y+2,x+3+bob,y+8);
@@ -1415,23 +1416,70 @@ function drawHeroBody(h){const ap=h._ap||0,{x,y}=h,bob=Math.sin(h.walk*12)*1.4,f
   g.globalAlpha=.3+.1*Math.sin(S.t*4);circ(x+12*f,y-13,9,'#ffd36a');g.globalAlpha=1;g.fillStyle='#3a2a1a';fr(x+12*f-2.5,y-16,5,6);g.fillStyle='#fff1b0';fr(x+12*f-1.5,y-15,3,4)}
  {const L=h.C.look;if(!h.form&&!(L&&['skullmask','eyes','mask','tentacles'].includes(L.head))&&!fl){const fy=y-(h.cls==='hex'?10.8:L?11.2:11.6),fx=x+(L&&L.head==='hood'?1*f:0)+1.1*f;circ(fx-1.4,fy,.75,'#2a1a10');circ(fx+1.4,fy,.75,'#2a1a10');g.fillStyle='#ffffff';g.fillRect(fx-1.2,fy-.5,.4,.4);g.fillRect(fx+1.6,fy-.5,.4,.4);g.globalAlpha=.35;circ(fx-2.4,fy+1.3,.8,'#e07a6a');circ(fx+2.4,fy+1.3,.8,'#e07a6a');g.globalAlpha=1;line('#7a3a2a',.5,fx-.8,fy+1.9,fx+.8,fy+1.9)}}
  if(h.hp<h.maxhp||S.sel===h)hpBar(x,y-33,18,h.hp/h.maxhp);
- if(h.sub&&!h.form)drawSub(h);if(h.mut&&h.mut.length&&!h.form)drawMut(h);if(!h.form)heroAtkFx(h,ap);
+ if(h.sub&&!h.form)drawSub(h);if(h.mut&&h.mut.length&&!h.form)drawMut(h,false);if(!h.form)heroAtkFx(h,ap);
  if(h.mom)for(let i=0;i<h.mom;i++)poly('#ff6a4a',x-8+i*4,y-27,x-6.5+i*4,y-30,x-5+i*4,y-27);if(h.cls==='tide'){g.globalAlpha=.35;g.strokeStyle=tideHigh(h)?'#9fdcff':'#3a6a9a';g.lineWidth=1.4;g.beginPath();g.ellipse(x,y+6,11,4,0,0,7);g.stroke();g.globalAlpha=1}if(h.bastT>0){g.globalAlpha=.3;circ(x,y-6,16,'#a89a7a');g.globalAlpha=1}
  if(h.lvl>1){g.fillStyle='#e8b94a';g.font='bold 9px sans-serif';g.textAlign='center';g.fillText(h.lvl,x-14,y-26)}}
-/* Deepcaller mutations drawn over any hero */
-function drawMut(h){const {x,y}=h,f=h.face,t=S.t,id=h.id,M=h.mut;
- g.globalAlpha=.22+.1*Math.sin(t*2+id);g.strokeStyle='#7ac8b8';g.lineWidth=1.2;g.beginPath();g.ellipse(x,y+7,10,3.6,0,0,7);g.stroke();g.globalAlpha=1;
- for(const k of M)switch(k){
- case'arm':{let px=x-5*f,py=y-6;for(let i=0;i<9;i++){const u=i/8,nx=x-5*f-f*u*14,ny=y-6-u*8+Math.sin(t*4+u*5+id)*3*u;line('#3f8a7a',4.4*(1-u*.7),px,py,nx,ny);if(i%2)circ(nx+f*.5,ny+1,.7,'#c8f0e0');px=nx;py=ny}break}
- case'fin':{const wv=Math.sin(t*3+id)*1.2;poly('#4aa08a',x-2*f,y-15,x-9*f,y-23+wv,x-11*f,y-17+wv,x-3*f,y-8);line('#2a6a5a',.8,x-3*f,y-13,x-8*f,y-20+wv);line('#2a6a5a',.8,x-3*f,y-11,x-9*f,y-16+wv);break}
- case'shell':{ell(x-5*f,y-3,4.6,6,'#6a5a3a');for(let i=0;i<3;i++)line('#3a2e1e',.9,x-8.5*f,y-6+i*3,x-1.5*f,y-6+i*3);ell(x-6*f,y-6,1.6,1.2,'#9a8a6a');break}
- case'plates':{for(const [ox,oy,r] of [[-6,-8,2.2],[-4,-10,1.6],[6,-7,2],[7.5,-9,1.4]]){circ(x+ox,y+oy,r,'#d0c8b0');circ(x+ox,y+oy,r*.45,'#5a5040')}break}
- case'lure':{const sx=x+.5*f,sy=y-16,ex=x+6*f,ey=y-25+Math.sin(t*2.5+id);line('#3f6a5a',1,sx,sy,x+3*f,y-25,ex,ey);g.globalAlpha=.35+.2*Math.sin(t*4+id);circ(ex,ey+2,5,'#bfffe8');g.globalAlpha=1;circ(ex,ey+2,1.8,'#eafff6');break}
- case'maw':{ell(x+1*f,y-1,3.4,2.2,'#3a0a10');for(let i=0;i<4;i++){const tx=x+1*f-2.4+i*1.6;poly('#f3efe0',tx-.6,y-2.8,tx,y-1.4,tx+.6,y-2.8);poly('#f3efe0',tx-.6,y+.8,tx,y-.4,tx+.6,y+.8)}break}
- case'scales':{g.globalAlpha=.8;g.strokeStyle='#5ac8a8';g.lineWidth=.8;for(const [ox,oy] of [[-4,-5],[-1,-3],[2,-5],[4,-2],[-3,0],[1,1]]){g.beginPath();g.arc(x+ox,y+oy,1.4,0,Math.PI);g.stroke()}g.globalAlpha=1;break}
- case'eyes':{for(const [ox,oy,r] of [[3,-8,1.3],[-3,-9,1.1],[5,-15,1],[-1,-4,1]]){const ex=x+ox*f,ey=y+oy;circ(ex,ey,r,'#f3f0d8');circ(ex+.3*f,ey,r*.5,Math.sin(t*1.3+ox)>.95?'#f3f0d8':'#1a2a20')}break}
- case'ink':{for(const sd of [-1,1]){circ(x+sd*6,y+2,2.4,'#3a2a5a');circ(x+sd*6-.6,y+1.3,.7,'#8a7ab8')}if(Math.sin(t*3+id)>.7){g.globalAlpha=.5;circ(x+6,y+5+((t*8)%3),.8,'#3a2a5a');g.globalAlpha=1}break}
- case'spines':{for(let i=0;i<4;i++){const by=y-11+i*3.2;poly('#e8e0c8',x-4*f,by-1,x-(10-i)*f,by-2.5,x-4*f,by+1.2);line('#7a3a5a',.6,x-6*f,by-.8,x-(9-i)*f,by-2.1)}break}}}
+/* Deepcaller mutations, drawn to fit each class: growths take the class's own colours and material
+   (steel for sellswords, violet arcana for hexwrights, thorny bark for grovekeepers, bone for gravebinders, starlit crystal for starseers ...)
+   Back growths (arm, fin, spines, shell) are drawn behind the body, the rest over it. */
+const MST={
+ sword:{c:'#b84a3a',d:'#5a1a14',hl:'#e8a090',gl:'#ff8a6a',mat:'metal',top:[1,-19],arm:1},
+ hex:{c:'#8a5ac8',d:'#3c2766',hl:'#d8c0ff',gl:'#c9a2ff',mat:'arcane',top:[3,-28]},
+ path:{c:'#7a6a3a',d:'#3a2e18',hl:'#d8c8a0',gl:'#d8ff9a',mat:'quill',top:[0,-15]},
+ tide:{c:'#3a8ac8',d:'#1a3a6a',hl:'#bfe8ff',gl:'#6ac8ff',mat:'aqua',top:[0,-16]},
+ star:{c:'#5a6ac8',d:'#1f2a5a',hl:'#ffffff',gl:'#fff6c8',mat:'crystal',top:[3,-28]},
+ stone:{c:'#8a7a5a',d:'#4a4030',hl:'#c8b898',gl:'#e8c070',mat:'rock',top:[0,-20],arm:1},
+ grove:{c:'#5a8a3a',d:'#3a2a18',hl:'#a0c870',gl:'#9aff6a',mat:'bark',top:[8,-22]},
+ grave:{c:'#d8d2c0',d:'#5a5448',hl:'#ffffff',gl:'#9aff9a',mat:'bone',top:[0,-16]},
+ deep:{c:'#3f8a7a',d:'#1f4a42',hl:'#c8f0e0',gl:'#7ac8b8',mat:'flesh',top:[0,-16],arm:1},
+ void:{c:'#3a2050',d:'#120818',hl:'#8a5ab8',gl:'#b070ff',mat:'void',top:[0,-16]},
+ pallid:{c:'#c8b440',d:'#6a5a20',hl:'#f3eed8',gl:'#ffe28a',mat:'silk',top:[0,-16]},
+ friar:{c:'#e8c070',d:'#8a6a30',hl:'#fff6d8',gl:'#ffd36a',mat:'holy',top:[0,-17]}};
+function drawMut(h,back){const {x,y}=h,f=h.face,t=S.t,id=h.id,Q=MST[h.cls]||MST.deep,{c,d,hl,gl,mat}=Q,hem=Q.arm?y+2:y+5,bx=x-6*f;
+ if(!back){g.globalAlpha=.2+.08*Math.sin(t*2+id);g.strokeStyle=gl;g.lineWidth=1;g.beginPath();g.ellipse(x,y+7,9.5,3.4,0,0,7);g.stroke();g.globalAlpha=1}
+ for(const k of h.mut){if(back!==(k==='arm'||k==='fin'||k==='spines'||k==='shell'))continue;switch(k){
+ case'arm':{/* an extra limb from the back shoulder, waving */let px=x-4*f,py=y-6;const n=7;for(let i=1;i<=n;i++){const u=i/n,nx=x-4*f-f*u*11,ny=y-6-u*5+Math.sin(t*4+u*5+id)*2.4*u;
+   if(mat==='bone'){line(d,2.6*(1-u*.5),px,py,nx,ny);line(c,1.8*(1-u*.5),px,py,nx,ny);circ(nx,ny,1.2*(1-u*.4),hl)}
+   else if(mat==='crystal'){line(d,2.4*(1-u*.6),px,py,nx,ny);poly(i%2?hl:c,nx,ny-2,nx+1.2,ny,nx,ny+2,nx-1.2,ny)}
+   else if(mat==='metal'){line('#5a5f68',3*(1-u*.6),px,py,nx,ny);line(c,1.8*(1-u*.6),px,py,nx,ny);if(i%2)circ(nx,ny,1,'#c8ccd4')}
+   else{line(d,3.4*(1-u*.65),px,py,nx,ny);line(c,2.4*(1-u*.65),px,py,nx,ny);if(mat==='bark'&&i%2)ell(nx,ny-1.6,1.8,1,gl);else if(mat==='void'&&i===4)circ(nx,ny,1,gl);else if(i%2&&mat!=='silk')circ(nx+.4*f,ny+.9,.5,hl)}px=nx;py=ny}
+  if(mat==='silk'){poly(c,px,py,px-2*f,py+3,px+1*f,py+2)}break}
+ case'fin':{/* a crest along the back */const wv=Math.sin(t*3+id)*.8,pts=[x-3*f,y-9,x-7*f,y-12+wv,x-9.5*f,y-6+wv,x-8*f,y-1,x-3*f,y+1];
+  if(mat==='crystal'){for(let i=0;i<3;i++){const by=y-8+i*3.4;poly(i%2?hl:c,x-3*f,by,x-(8-i)*f,by-3.5,x-(6-i)*f,by+1.6)}}
+  else if(mat==='bark'){poly(gl,...pts);line(d,.7,x-3*f,y-4,x-8.5*f,y-7+wv);line(d,.5,x-5*f,y-5,x-6.5*f,y-9+wv)}
+  else if(mat==='bone'){for(let i=0;i<4;i++){const by=y-8+i*2.6;line(d,1.6,x-3*f,by,x-(8-i*.6)*f,by-1.6);line(c,1,x-3*f,by,x-(8-i*.6)*f,by-1.6)}}
+  else if(mat==='silk'){poly(c,x-3*f,y-9,x-8*f,y-10+wv,x-7*f,y-6,x-10*f,y-4+wv,x-6*f,y-2,x-8*f,y+1+wv,x-3*f,y+1)}
+  else if(mat==='holy'){for(let i=0;i<5;i++){const a=Math.PI+(i-2)*.32;line(gl,1.2,x-3*f,y-4,x-3*f+Math.cos(a)*f*8,y-4+Math.sin(a)*1-(2-Math.abs(i-2))*2.2+Math.sin(t*3+i)*.4)}}
+  else{poly(c,...pts);poly(d,x-3*f,y-9,x-7*f,y-12+wv,x-5*f,y-4);for(let i=0;i<2;i++)line(d,.6,x-3.5*f,y-6+i*3,x-8*f,y-8+i*3+wv);if(mat==='void'){circ(x-6*f,y-5,.9,gl)}}break}
+ case'spines':{for(let i=0;i<4;i++){const by=y-10+i*3,L=7-i*.8;
+   if(mat==='bark'){line(d,1.3,x-3*f,by,x-(3+L)*f,by-2.2);line(gl,.6,x-(2+L*.6)*f,by-1.2,x-(2+L*.6)*f,by-2.6)}
+   else if(mat==='crystal'){poly(i%2?hl:'#bfe6ff',x-3*f,by-1,x-(3+L)*f,by-2.5,x-3*f,by+1.2)}
+   else if(mat==='quill'){line('#2a2018',1.1,x-3*f,by,x-(3+L)*f,by-2.6);line('#e8e0c8',1.1,x-(3+L*.5)*f,by-1.3,x-(3+L)*f,by-2.6)}
+   else if(mat==='metal'){poly('#c8ccd4',x-3*f,by-1.2,x-(3+L)*f,by-2,x-3*f,by+1.2);line('#5a5f68',.5,x-3*f,by,x-(3+L*.9)*f,by-1.6)}
+   else{poly(mat==='bone'?'#f3efe0':hl,x-3*f,by-1,x-(3+L)*f,by-2.4,x-3*f,by+1.2);line(mat==='bone'?d:gl,.6,x-4*f,by-.6,x-(2+L)*f,by-2)}}break}
+ case'shell':{const sx=x-5.5*f,sy=y-3;
+  if(mat==='bone'){for(let i=0;i<4;i++){g.strokeStyle=c;g.lineWidth=1.3;g.beginPath();g.ellipse(sx,sy-4+i*2.6,4.2-i*.3,1.4,0,f>0?Math.PI*.5:-Math.PI*.5,f>0?Math.PI*1.5:Math.PI*.5);g.stroke()}line(c,1.4,sx,sy-6,sx,sy+5)}
+  else if(mat==='rock'||mat==='crystal'){poly(mat==='rock'?'#8a8478':c,sx-4,sy+4,sx-4.5,sy-3,sx-1,sy-7,sx+3,sy-5,sx+4,sy+4);if(mat==='crystal'){poly(hl,sx-1,sy-7,sx+1,sy-11,sx+2,sy-5);poly('#bfe6ff',sx-4,sy-2,sx-6*f,sy-6,sx-2,sy-1)}else{line('#5a5650',.6,sx-3,sy,sx+2,sy-2);ell(sx-1,sy+2,1.6,1,'#6f9e48')}}
+  else if(mat==='bark'){ell(sx,sy,4.4,6,'#6a4a2a');for(let i=0;i<3;i++)line('#3a2a18',.8,sx-3+i*3,sy-5,sx-3.5+i*3,sy+5);ell(sx-1,sy-5,2,1.2,gl)}
+  else if(mat==='metal'){ell(sx,sy,4.4,5.8,'#7c828c');for(let i=0;i<3;i++)line('#4a4f58',.8,sx-4,sy-3+i*3,sx+4,sy-3+i*3);circ(sx,sy-3,.8,'#e8b94a');circ(sx,sy+3,.8,'#e8b94a')}
+  else{ell(sx,sy,4.4,5.8,c);for(let i=0;i<3;i++)line(d,.9,sx-4*f,sy-3+i*3,sx+3*f,sy-3+i*3);ell(sx-1,sy-3.5,1.6,1,hl);if(mat==='void')circ(sx,sy,1.2,gl)}break}
+ case'plates':{const P2=[[-6.5,-7,1.8],[-5,-9,1.2],[6.5,-6.5,1.6]];for(const [ox,oy,r] of P2){const px=x+ox,py=y+oy;
+   if(mat==='rock')poly('#9a958a',px-r,py+r*.6,px-r*.7,py-r,px+r*.6,py-r*.8,px+r,py+r*.6);
+   else if(mat==='crystal'){poly(hl,px-r*.6,py+r*.6,px,py-r*1.8,px+r*.6,py+r*.6)}
+   else if(mat==='bark'){ell(px,py,r*1.3,r*.7,'#c8402c');circ(px-r*.3,py-r*.2,.4,'#fff')}
+   else if(mat==='bone'){circ(px,py,r,'#f3efe0');circ(px,py,r*.4,d)}
+   else if(mat==='metal'){circ(px,py,r,'#a8acb4');circ(px-r*.3,py-r*.3,r*.35,'#ffffff')}
+   else{circ(px,py,r,hl);circ(px,py,r*.45,d)}}break}
+ case'lure':{const [ax,ay]=Q.top,sx=x+ax*f,sy=y+ay,ex=sx+5*f,ey=sy-3+Math.sin(t*2.5+id)*1.2;line(d,1,sx,sy,sx+2.5*f,sy-5,ex,ey);
+  g.globalAlpha=.3+.15*Math.sin(t*4+id);circ(ex,ey+2,4.2,gl);g.globalAlpha=1;
+  if(mat==='crystal'||mat==='holy'){const r=2.2;poly(gl,ex,ey+2-r,ex+r*.35,ey+2-r*.35,ex+r,ey+2,ex+r*.35,ey+2+r*.35,ex,ey+2+r,ex-r*.35,ey+2+r*.35,ex-r,ey+2,ex-r*.35,ey+2-r*.35)}
+  else if(mat==='void'||mat==='silk'){ell(ex,ey+2,2,1.3,mat==='silk'?'#f3eed8':'#e8dcf8');circ(ex,ey+2,.8,mat==='silk'?'#6a5a20':'#6a2aa0')}
+  else if(mat==='bone'){circ(ex,ey+2,1.6,'#e6e0cf');g.globalAlpha=.7;poly(gl,ex-1,ey+1,ex,ey-2+Math.sin(t*9)*.6,ex+1,ey+1);g.globalAlpha=1}
+  else circ(ex,ey+2,1.6,hl);break}
+ case'maw':{const mx=x+.5*f,my=y-1;ell(mx,my,2.4,1.5,'#2a0a10');for(let i=0;i<3;i++){const tx=mx-1.4+i*1.4;poly(mat==='bone'?'#e8e0c8':'#f3efe0',tx-.5,my-1.4,tx,my-.3,tx+.5,my-1.4);poly('#f3efe0',tx-.5,my+1.4,tx,my+.3,tx+.5,my+1.4)}line(c,.7,mx-2.6,my,mx-2.4,my-1.4);break}
+ case'scales':{g.strokeStyle=mat==='crystal'?hl:mat==='bone'?d:gl;g.globalAlpha=.85;g.lineWidth=.7;for(const [ox,oy] of [[-3,1],[0,3],[3,1],[-1.5,-2],[1.5,-2]]){g.beginPath();g.arc(x+ox,y+oy,1.2,0,Math.PI);g.stroke()}g.globalAlpha=1;break}
+ case'eyes':{const E=[[3.5,-2,1.1],[-3,-4,.9],[5.5,-7,.8]];for(const [ox,oy,r] of E){const ex=x+ox*f,ey=y+oy,blink=Math.sin(t*1.3+ox*3+id)>.96;circ(ex,ey,r,blink?c:'#f3f0d8');if(!blink)circ(ex+.25*f,ey,r*.55,mat==='void'?'#b070ff':mat==='silk'?'#c8a020':mat==='holy'?'#c8902a':mat==='crystal'?'#3a6aff':'#1a2a20')}break}
+ case'ink':{for(const sd of [-1,1]){const ix=x+sd*5.5,iy=hem-2;circ(ix,iy,1.9,mat==='holy'?'#e8b94a':mat==='silk'?'#8a7a20':mat==='bark'?'#5a7a2a':d);circ(ix-.5,iy-.6,.6,hl)}if(Math.sin(t*3+id)>.7){g.globalAlpha=.5;circ(x+5.5,hem+1+((t*8)%3),.7,d);g.globalAlpha=1}break}}}}
 /* ---------- monsters: each kind has its own body, gear and idle motion ---------- */
 function drawMon(m){const r=m.r,q=(S.t-(m.atkAt??-9))/.3,sw=q>=0&&q<1?Math.sin(q*Math.PI):0,ranged=m.rng>40,k=ranged?-1.5:5,dx=(m.atkDx||0)*sw*k,dy=(m.atkDy||0)*sw*k*.6,age=S.t-(m.born??-9),sp=age>=0&&age<.6?Math.max(.08,age/.6):1,br=m.foe?1:1+Math.sin(S.t*3+m.id)*.035,sq=m.flash>0?.88:1,fy=m.y+r*.7;
  g.save();g.translate(m.x+dx,fy+dy);g.scale(sp*(2-sq),sp*br*sq);g.translate(-m.x,-fy);if(sp<1)g.globalAlpha=sp;drawMonBody(m,q>=0&&q<1?q:0);g.restore();g.globalAlpha=1;if(m.aff)drawAff(m);if(m.markT>0){const yy=m.y-m.r*1.6-18;g.strokeStyle='#ff4a3a';g.lineWidth=1.2;g.beginPath();g.arc(m.x,yy,4,0,7);g.stroke();line('#ff4a3a',1.2,m.x-6,yy,m.x-2,yy);line('#ff4a3a',1.2,m.x+2,yy,m.x+6,yy);line('#ff4a3a',1.2,m.x,yy-6,m.x,yy-2)}if(m.mad>0){for(let i=0;i<3;i++){const a=S.t*5+i*2.1;circ(m.x+Math.cos(a)*7,m.y-m.r*1.6-10+Math.sin(a)*2,1.3,'#ff5aff')}}if(m.hexN){for(let i=0;i<m.hexN;i++){g.fillStyle='#c9a2ff';g.fillRect(m.x-5+i*4,m.y+m.r*.7+3,3,3)}}

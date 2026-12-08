@@ -2,6 +2,9 @@
 
 All notable changes to Banners of Hollowmere, newest first. Each entry matches a published build.
 
+## 0.45 — Mutations fit each class
+- Deepcaller mutations are redrawn to fit each class's body and style: they take the class's colours and a class material (steel, arcane, quills, water, starlit crystal, rock, bark and thorns, bone, flesh, void, silk, holy light). Extra limbs, fins, spines and shells now grow from behind the body instead of covering it, the lure sprouts from each class's hat, helm, hood or antler, and the belly maw, eyes and ink sacs are smaller and sit on the torso.
+
 ## 0.44 — Deepcaller mutations, faith-styled towns
 - **Deepcaller reworked around Mutation** (replaces Devour and the tentacle grapple). Every 40 seconds it reshapes itself or a nearby ally hero with a random permanent mutation that changes the hero's body and grants a buff or a new skill: Barnacle Plates, Extra Tentacle, Dorsal Fin, Anglerfish Lure, Chitin Shell, Hungry Maw, Scaled Skin, Many Eyes, Ink Burst (skill) and Venom Spines (skill). The Deepcaller holds 3, allies 2.
 - New Deepcaller skills: Unstable Flesh (faster mutation), Spread the Gift (+1 slot), Forced Evolution (mutates everyone nearby at once) and Perfect Form (+50% mutation strength, +1 slot). Leviathan Spawn holds one more mutation; Abyssal Maw gives allies 25% stronger mutations.
