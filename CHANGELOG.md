@@ -2,6 +2,9 @@
 
 All notable changes to Banners of Hollowmere, newest first. Each entry matches a published build.
 
+## 0.31 — Indestructible sewer grates
+- Sewer grates can no longer be damaged or destroyed, and bounties can't be posted on them. Kill the vermin they release instead.
+
 ## 0.30 — Spawner spoils
 - Destroying any enemy spawner now pays gold to the heroes who did it, based on its health and threat and growing with game time (about 50 for a sewer grate up to about 220 for a Mire or Cairn at the start).
 - The killing hero keeps about half; nearby heroes split the rest and share experience.

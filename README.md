@@ -395,7 +395,7 @@ Destroying a spawner pays **spoils** to the heroes who destroyed it, scaling wit
 ## The town grows
 
 - **Houses** appear on their own every 9–14 seconds while the town is below its target size of 2 + 1.5 × heroes + 1.2 × other finished buildings. Houses are the main source of tax.
-- **Sewer grates** open as the town grows: one for every 6 houses. They are town spawners for rats, roaches and ooze.
+- **Sewer grates** open as the town grows: one for every 6 houses. They are **indestructible** town spawners for rats, roaches and ooze, so the only answer is to kill what comes out.
 
 ## Death and the Heroes' Graveyard
 
