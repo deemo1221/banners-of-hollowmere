@@ -2,6 +2,9 @@
 
 All notable changes to Banners of Hollowmere, newest first. Each entry matches a published build.
 
+## 0.62 — Medieval roads
+- Town roads are now worn dirt tracks instead of drawn lines: ragged, wandering edges with a darker trodden margin, two faint wheel ruts, loose stones, grass tufts creeping in at the sides, and a scuffed patch at each doorway.
+
 ## 0.61 — Gravel roads, bigger buildings
 - Town roads are now gravel: dark edging, a grey bed and hundreds of small mixed-grey stones.
 - Every building is 30% bigger, both in looks and in the space it takes up. House lots grew to 72 × 62 px to match.
