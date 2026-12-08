@@ -1,6 +1,6 @@
 ---
 feature: isometric-art-style
-status: draft
+status: approved
 summary: Render Banners of Hollowmere in a true 2:1 isometric view with semi-realistic materials, in the spirit of the reference farm/western pack. Game logic stays in world coordinates; isometry is a rendering concern.
 requirement_doc:
 created: 2026-12-08
@@ -27,6 +27,8 @@ created: 2026-12-08
 - [Level 2] Components approved by the user (2026-12-08). Minimap rotates to the diamond to match the view. Rejected: a world-aligned minimap, which would disagree with the main view's orientation.
 - [Level 2] The ground and fog images are reused through one affine transform instead of being regenerated in iso, because a flat plane under 2:1 isometric is an affine map. Rejected: re-rendering the ground in iso (slow and duplicative).
 - [Level 3] Interactions approved by the user (2026-12-08). Clicks test building screen shapes before converting to world, because tall iso sprites cover ground behind them. Rejected: world-only picking, where clicking a roof would select the ground behind it.
+- [Level 4] Contracts approved by the user (2026-12-08). Kept the existing camera and input function names with iso semantics, so other code that calls them keeps working. Rejected: new parallel camera APIs.
+- Design approved at Level 4. Status set to approved; ready for implementation.
 
 ## Constraints (from decisions)
 - Every building type gets its own hand-modelled isometric shape. A shared block primitive may be used as a building part, but not as the whole model.
@@ -86,5 +88,50 @@ sequenceDiagram
 - Pan, zoom and follow: drag and zoom in iso space with the point under the cursor fixed; `clampCam` keeps the view on the diamond; `centerOn(worldX,worldY)` and follow convert through w2i; pinned windows reuse `render`.
 - Minimap: draw the ground and fog diamond plus a view outline (screen corners to world to minimap); a click goes from minimap to world to `centerOn`.
 
+## Design: Level 4 -- Contracts
+```js
+// 1 Iso projection (owner: Iso projection)
+w2i(x:number, y:number) -> {u:number, v:number}      // u = x - y, v = (x + y) / 2
+i2w(u:number, v:number) -> {x:number, y:number}      // x = v + u/2, y = v - u/2
+ISO_AFFINE = [1, 0.5, -1, 0.5, 0, 0]                 // ctx.transform for the ground plane
+isoBounds() -> {u0, u1, v0, v1}                      // diamond extents of the world
+depth(e:{x,y}) -> number                             // x + y, draw order
+
+// 2 Camera and input (owner: Iso camera and input). Signatures kept; semantics now iso.
+S.cam = {x, y, z}                                    // x,y = iso top-left of the view
+toWorld(clientX, clientY) -> {x, y}
+centerOn(worldX, worldY) -> void
+zoomAt(f, clientX?, clientY?) -> void
+clampCam() -> void
+pickScreen(clientX, clientY) -> Building | null      // uses b._sb, front-to-back
+
+// 3 Ground and fog (owner: Iso ground and fog)
+onGround(fn:()=>void) -> void                        // runs fn with ISO_AFFINE applied
+
+// 4 Sprites (owner: Upright sprites and depth)
+atIso(e:{x,y}, fn:()=>void) -> void                  // translate existing upright drawing to w2i(e)
+
+// 5 Buildings and props (owner: Iso buildings and props)
+type Material = {col:string, tex:'wood'|'roof'|'stone'|'log'|'none'}
+isoBox(w, d, h, mat:Material) ; isoGable(w, d, h, rise, mat, axis:'x'|'y') ; isoHip(w, d, h, rise, mat)
+isoCone(r, h, rise, mat) ; isoDome(r, h, mat) ; isoCyl(r, h, mat)   // origin = ground centre, iso screen units
+ISO_BLD: Record<BuildingType, (b, ctx:{t, tm, wall, roof, flash}) => void>   // 21 hand-made models
+drawBld(b) -> void                                    // shadow, model, ornaments, props; sets b._sb = {u0,v0,u1,v1}
+
+// 6 Minimap (owner: Iso minimap)
+drawMini() -> void
+miniToWorld(mx, my) -> {x, y}
+```
+Light: left faces lit, right faces x0.78, shadows fall to the lower right on the ground plane.
+
+## Design Summary
+- **Components and layers:** six presentation-layer components (projection, camera and input, ground and fog, sprites and depth, buildings and props, minimap). World state and game logic are untouched; input only calls the existing `click(x,y)` with world coordinates.
+- **Key contracts:** `w2i`/`i2w` and `ISO_AFFINE` are the single source of the projection. Camera and input keep their existing function names with iso semantics. `onGround` handles everything flat; `atIso` handles everything upright. `ISO_BLD` holds 21 hand-modelled buildings built from shared iso primitives with face-aligned materials.
+- **Architectural constraints:** single HTML file with no assets; frame cost about the same as today; regression, fuzz and layout tests must pass.
+- **Domain model:** no domain changes. DDD tactical patterns are not applicable to this rendering-only feature.
+- **Resolved during design:** true rotated isometric; hand-modelled buildings; rotated minimap; screen-shape picking for tall buildings; affine reuse of the ground and fog images.
+- **Coverage check:** every Level 3 interaction maps to a Level 4 interface (frame: onGround, atIso, depth, drawBld; click: pickScreen, toWorld; pan/zoom/follow: zoomAt, clampCam, centerOn; minimap: drawMini, miniToWorld), and each interface has exactly one owning component.
+- No requirement doc, so the drift check was skipped.
+
 ## Open questions
-- (Level 4) Contracts awaiting the user's approval.
+- None blocking. To decide during implementation: exact proportions per building model, and whether trees and rocks on the ground image should be replaced with upright iso props later.
