@@ -2,6 +2,24 @@
 
 All notable changes to Banners of Hollowmere, newest first. Each entry matches a published build.
 
+## 0.88.13 — Heroes tab on guild buildings
+- Every guild building that recruits heroes now has two tabs when selected. **Recruit & upgrade** has everything that was there before. **Heroes** lists each hero from that hall with a live health bar, their health in numbers, and what they are doing right now. Click a hero's name to fly the camera to them, zoom in, select them and follow them.
+- README updated with the new tab and a screenshot.
+
+## 0.88.12 — Two parties per Guild Hall, refreshed README
+- Each finished Guild Hall can now hold at most **2 parties** at a time. Heroes can still join an open party (up to 4 members), but no new party forms while the limit is reached. The Guild Hall panel shows the count, for example "2 of 2 parties". In a test with 12 friendly heroes and one Guild Hall, the town formed 2 parties of 4, where before it formed 4.
+- README updated for everything since 0.82:
+  - painted models and the top-down view
+  - 8 lairs per region, with far lairs that stay quiet for 10 minutes
+  - map size and minimap
+  - watchtower guards
+  - two primary stats per class
+  - Sellsword and Stonewarden retreat
+  - XP per attack and shared kill XP
+  - goblin warband behaviour
+  - house spacing and the first sewer
+- New screenshots in the README: the town, the painted heroes and a goblin warband on the march.
+
 ## 0.88.11 — Goblins join a siege over time
 - Buildings now work like heroes. 4 goblins from a warband start on a building at once, then one more may join every 3 seconds. A goblin that finds its building full goes for the nearest other building with room, or waits. This replaces the old fixed limit of 4 goblins on buildings in total, 2 per building.
 - Headless test: a 16-goblin warband against an undefended town, 4 runs. A building's attackers grow from 3 or 4 to about 11 over 30 seconds. The first building now falls about 20 seconds after the band arrives (it was about 40 seconds with the old fixed limit), and up to 4 buildings are under attack at once.

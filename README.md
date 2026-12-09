@@ -1,7 +1,13 @@
 # Banners of Hollowmere
-A fantasy kingdom sim with **indirect control**, played in the browser. You build a town, hire proud and greedy heroes from guild halls, and steer them only with gold bounties. All art and sound are drawn and synthesized in code; there are no asset files.
+A fantasy kingdom sim with **indirect control**, played in the browser. You build a town, hire proud and greedy heroes from guild halls, and steer them only with gold bounties. The map is seen from straight above. Heroes, monsters, guards and buildings are hand-painted models embedded in the page, and the ground, trees and effects are drawn in code. All sound is synthesized live. The whole game is one HTML file.
 **Play:** open `index.html` in any modern browser, or visit this repository's GitHub Pages site.
 See [CHANGELOG.md](CHANGELOG.md) for the full history of changes.
+
+![Hollowmere mid-game: the Crown Keep, guild halls, shops, a watchtower and the sprawling houses](models/screenshot-town.png)
+
+![The painted heroes: Sellsword, Stonewarden, Thief, Hexwright, Pathfinder, Tidecaller, Starseer, Grovekeeper and Sun Friar](models/screenshot-heroes.png)
+
+![A goblin warband on the march: scouts already in town, the Warchief in the middle and the rest straggling behind](models/screenshot-warband.png)
 ## Contents
 
 1. [Controls](#controls)
@@ -44,17 +50,21 @@ Pictures of every hero, monster, building and lair are in [MODELS.md](MODELS.md)
 | Sound button and slider | Mute and set volume (sound starts after your first click) |
 ## Goal
 
-Destroy all five wilderness lairs to win (which lairs depends on the [region](#regions)). If the Crown Keep falls, the realm falls and you lose. Town spawners (sewer grates and graveyards) do not count toward victory.
+Destroy all eight wilderness lairs to win (which lairs depends on the [region](#regions)). If the Crown Keep falls, the realm falls and you lose. Town spawners (sewer grates and graveyards) do not count toward victory.
 ## Regions
 
-Each new game picks one of four regions at random. Every region has its own ground, trees and weather, its own five wilderness lairs, and its own monsters. They are tuned to about the same difficulty: regions with weaker monsters get more of them, and their monsters get a strength bonus (**Power** below, which multiplies health and damage). Swarm lairs sit closest to the Keep, brutes in the middle ring and casters furthest out.
+Each new game picks one of four regions at random. Every region has its own ground, trees and weather, its own eight wilderness lairs, and its own monsters. They are tuned to about the same difficulty: regions with weaker monsters get more of them, and their monsters get a strength bonus (**Power** below, which multiplies health and damage). Swarm lairs sit closest to the Keep, brutes in the middle ring and casters furthest out. Each lair gets its own slice of the compass around the Keep, so they ring the town instead of bunching on one side.
 
-| Region | Look | Lairs | Monsters | Power |
-|---|---|---|---|---|
-| Hollowmere Vale | Green meadows, flowers and round oaks. | 2 Gnarling Towns, 2 Bog Hulk Mires, 1 Ash Cairn | Gnarlings, Bog Hulks, Ash Wraiths | ×1 |
-| Frostfang Reach | Snowfields, frozen ponds and snowy pines. | 1 Gnarling Town, 2 Troll Dens, 2 Rime Spires | Gnarlings, Frost Trolls, Rime Wisps | ×1 |
-| Emberscar | Scorched badlands, lava rivers and dead trees. | 3 Ember Rifts, 2 Ash Cairns | Cinder Imps, Flamecallers, Magma Fiends, Ash Wraiths | ×1.3 |
-| Gloomweald | A dark, dense forest with toadstools, glowing fungus and webs. | 3 Spider Nests, 2 Bog Hulk Mires | Broodlings, Web Spinners, Widow Hunters, Broodmothers, Bog Hulks | ×1.25 |
+| Region | Look | Lairs | Far lairs | Monsters | Power |
+|---|---|---|---|---|---|
+| Hollowmere Vale | Green meadows, flowers and round oaks. | 2 Gnarling Towns, 2 Bog Hulk Mires, 1 Ash Cairn | Mire, Ash Cairn, Gnarling Town | Gnarlings, Bog Hulks, Ash Wraiths | ×1 |
+| Frostfang Reach | Snowfields, frozen ponds and snowy pines. | 1 Gnarling Town, 2 Troll Dens, 2 Rime Spires | Troll Den, Rime Spire, Gnarling Town | Gnarlings, Frost Trolls, Rime Wisps | ×1 |
+| Emberscar | Scorched badlands, lava rivers and dead trees. | 3 Ember Rifts, 2 Ash Cairns | Ember Rift, 2 Ash Cairns | Cinder Imps, Flamecallers, Magma Fiends, Ash Wraiths | ×1.3 |
+| Gloomweald | A dark, dense forest with toadstools, glowing fungus and webs. | 3 Spider Nests, 2 Bog Hulk Mires | Spider Nest, 2 Bog Hulk Mires | Broodlings, Web Spinners, Widow Hunters, Broodmothers, Bog Hulks | ×1.25 |
+
+**Far lairs.** The three far lairs sit near the edge of the map, about 1,600 to 2,300 px from the Keep. For the first **10 minutes** they don't raid your town and their lair events stay quiet, though they still defend themselves. At the 10-minute mark the log and a toast warn that they have stirred.
+
+The map is 180 × 135 tiles (5,760 × 4,320 px). The minimap shows the whole map with the same layout as the main view.
 
 The town lairs (sewer grates and graveyards) appear in every region.
 
@@ -142,32 +152,34 @@ Peasants and town guards are free, never touch gold, and respawn on a timer (gua
 - **Keep guards** have 80 + 30 × (tier − 1) health. Their ground is the town: anywhere within 110 px of a house or the Keep. They engage visible monsters inside that ground (spotted within 300 px of the guard) and give up the chase once the monster is more than 170 px from every house and the Keep, so they cover the whole town as it grows but never run far out.
 - **Patrols.** When not fighting, Keep guards patrol. The town is split into one slice per guard by direction from the Keep, and each guard walks house to house through its slice and back again, pausing 1.5–4 s at each to look around. About one stop in eight is a check-in at the Keep instead.
 - Keep guards hit for 6 × (1 + 0.2 × (tier − 1)) and have 20% + 5% per tier armor. They are meant to buy time, not to win fights.
+- **Watchtower guards.** Each standing watchtower houses **2 guards** of its own who patrol around it, on top of the Keep's guards. Fallen guards are replaced after 60 s and keep their post. If a tower is destroyed, its guards join the Keep only if the Keep is short of guards; otherwise they leave town. The tower only shoots once you pay to post archers in it.
 
 ## Heroes
 
 You cannot command heroes. Recruit them from a finished guild hall (select the hall). A recruit **trains for 20 seconds** before stepping out. Each hall holds 4 heroes.
 
-| Class | Hall | Recruit cost | Role | Damage | Base health | Base damage | Attack every | Range | Speed | Armor | Magic resist | Main stat | Nerve |
+| Class | Hall | Recruit cost | Role | Damage | Base health | Base damage | Attack every | Range | Speed | Armor | Magic resist | Primary stats | Nerve |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|---|
-| Sellsword | Sellsword Hall | 120 | Melee fighter | Physical | 150 | 12 | 0.9 s | Melee | 62 | 25% | 5% | STR | 0.9 |
-| Hexwright | Hexwright Spire | 170 | Fragile caster, splash hexes | Magic | 72 | 20 | 1.5 s | 150 | 54 | 5% | 25% | INT | 0.25 |
-| Pathfinder | Pathfinder Lodge | 130 | Fast archer and scout | Physical | 95 | 10 | 0.85 s | 170 | 80 | 10% | 10% | DEX | 0.45 |
-| Tidecaller | Temple of the Tides | 160 | Water caster, splash and light healing (Star Gods) | Magic | 95 | 13 | 1.3 s | 140 | 60 | 10% | 25% | WIS | 0.4 |
-| Starseer | Star Observatory | 190 | Long-range star caster (Star Gods) | Magic | 70 | 18 | 1.6 s | 190 | 56 | 5% | 30% | INT | 0.3 |
-| Stonewarden | Hall of the Mountain | 150 | Armored hammer tank (Earth Gods) | Physical | 190 | 11 | 1.2 s | Melee | 50 | 40% | 10% | STR | 1 |
-| Grovekeeper | Sacred Grove | 150 | Druid: thorns and healing (Earth Gods) | Magic | 100 | 11 | 1.2 s | 130 | 64 | 10% | 20% | WIS | 0.5 |
-| Gravebinder | Ossuary of the Last Rite | 180 | Necromancer, splash and life drain (Earth Gods) | Magic | 80 | 16 | 1.4 s | 140 | 56 | 5% | 30% | INT | 0.35 |
-| Deepcaller | Drowned Chapel | 170 | Tentacled brute (Forgotten Ones) | Physical | 170 | 13 | 1.1 s | Melee | 55 | 30% | 15% | STR | 1.1 |
-| Voidseer | Spire of the Outer Dark | 200 | Madness caster, big splash (Forgotten Ones) | Magic | 75 | 19 | 1.5 s | 160 | 54 | 5% | 35% | INT | 0.2 |
-| Thief | Thieves' Guild | 150 | Dagger and crossbow rogue, backstabs | Physical | 105 | 13 | 0.8 s | Melee | 74 | 12% | 12% | DEX | 0.45 |
-| Pallid Mask | Court of the Pallid King | 180 | Fast masked duelist (Forgotten Ones) | Physical | 105 | 14 | 0.75 s | Melee | 72 | 15% | 20% | DEX | 0.6 |
-| Sun Friar | Temple of the Sun | 150 | Healer and melee (Star Gods) | Magic | 115 | 7 | 1 s | Melee | 58 | 15% | 30% | WIS | 0.55 |
+| Sellsword | Sellsword Hall | 120 | Melee fighter | Physical | 150 | 12 | 0.9 s | Melee | 62 | 25% | 5% | STR, CON | 0.9 |
+| Hexwright | Hexwright Spire | 170 | Fragile caster, splash hexes | Magic | 72 | 20 | 1.5 s | 150 | 54 | 5% | 25% | INT, WIS | 0.25 |
+| Pathfinder | Pathfinder Lodge | 130 | Fast archer and scout | Physical | 95 | 10 | 0.85 s | 170 | 80 | 10% | 10% | DEX, CON | 0.45 |
+| Tidecaller | Temple of the Tides | 160 | Water caster, splash and light healing (Star Gods) | Magic | 95 | 13 | 1.3 s | 140 | 60 | 10% | 25% | WIS, INT | 0.4 |
+| Starseer | Star Observatory | 190 | Long-range star caster (Star Gods) | Magic | 70 | 18 | 1.6 s | 190 | 56 | 5% | 30% | INT, WIS | 0.3 |
+| Stonewarden | Hall of the Mountain | 150 | Armored hammer tank (Earth Gods) | Physical | 190 | 11 | 1.2 s | Melee | 50 | 40% | 10% | STR, CON | 1 |
+| Grovekeeper | Sacred Grove | 150 | Druid: thorns and healing (Earth Gods) | Magic | 100 | 11 | 1.2 s | 130 | 64 | 10% | 20% | WIS, STR | 0.5 |
+| Gravebinder | Ossuary of the Last Rite | 180 | Necromancer, splash and life drain (Earth Gods) | Magic | 80 | 16 | 1.4 s | 140 | 56 | 5% | 30% | INT, CHA | 0.35 |
+| Deepcaller | Drowned Chapel | 170 | Tentacled brute (Forgotten Ones) | Physical | 170 | 13 | 1.1 s | Melee | 55 | 30% | 15% | STR, CON | 1.1 |
+| Voidseer | Spire of the Outer Dark | 200 | Madness caster, big splash (Forgotten Ones) | Magic | 75 | 19 | 1.5 s | 160 | 54 | 5% | 35% | INT, WIS | 0.2 |
+| Thief | Thieves' Guild | 150 | Dagger and crossbow rogue, backstabs | Physical | 105 | 13 | 0.8 s | Melee | 74 | 12% | 12% | DEX, STR | 0.45 |
+| Pallid Mask | Court of the Pallid King | 180 | Fast masked duelist (Forgotten Ones) | Physical | 105 | 14 | 0.75 s | Melee | 72 | 15% | 20% | DEX, CHA | 0.6 |
+| Sun Friar | Temple of the Sun | 150 | Healer and melee (Star Gods) | Magic | 115 | 7 | 1 s | Melee | 58 | 15% | 30% | WIS, STR | 0.55 |
 
 ### Ability scores (D&D style rolls, custom scaling)
 
 - On hire, six scores are rolled as **4d6, drop the lowest** (3–18 each), sorted from best to worst, and dealt down the class's priority order. Neighbouring stats have a 20% chance to swap, so no two heroes are alike but each still fits its class.
 - Priority orders: Sellsword: STR > CON > DEX > WIS > CHA > INT; Hexwright: INT > DEX > CON > WIS > CHA > STR; Pathfinder: DEX > WIS > CON > STR > INT > CHA; Tidecaller: WIS > INT > CON > DEX > CHA > STR; Starseer: INT > WIS > DEX > CHA > CON > STR; Stonewarden: STR > CON > WIS > DEX > CHA > INT; Grovekeeper: WIS > CON > DEX > INT > CHA > STR; Gravebinder: INT > CON > WIS > DEX > CHA > STR; Deepcaller: STR > CON > WIS > INT > DEX > CHA; Voidseer: INT > WIS > CHA > DEX > CON > STR; Thief: DEX > CHA > INT > CON > STR > WIS; Pallid Mask: DEX > CHA > STR > CON > INT > WIS; Sun Friar: WIS > CON > STR > CHA > INT > DEX.
-- **Levelling:** each level gives **3 points**: 1 in the class's main stat and 2 in random stats. Experience needed for the next level is 20 + 20 × level + 4 × level².
+- **Primary stats:** every class has two primary stats, the two its level 10 paths are weighted on. The first one listed is the class's **main stat**, which drives damage.
+- **Levelling:** each level gives **3 points**: 1 in one of the class's two primary stats (picked at random) and 2 in random stats. Experience needed for the next level is 20 + 20 × level + 4 × level².
 - **Scaling** is custom and linear. Each stat's modifier is (score − 10), including item bonuses:
 
 | Stat | Effect |
@@ -466,7 +478,7 @@ Class nerve: "+', '.join(f"{h['n']} {h['brave']}" for h in sorted(HC.values(),ke
 
 1. **Resting.** A hero inside its guild hall heals 12% of max health per second and only comes out at full health.
 2. **Fleeing in fear.** A frightened hero runs away from the threat (drifting toward the Keep) for 4–7 seconds, or until it is 300 px away.
-3. **Retreating to heal.** If health drops below **45% − 25% × nerve** (about 22% for a fearless Sellsword, about 39% for a skittish Hexwright), the hero drops everything and walks home. It goes inside the guild hall (or the Keep if its hall is gone or unfinished) and pays a 5 gold fee into the hall's coffer.
+3. **Retreating to heal.** If health drops below **45% − 25% × nerve** (about 22% for a fearless Sellsword, about 39% for a skittish Hexwright), the hero drops everything and walks home. **Sellswords and Stonewardens** are also cautious below **30% health**: each second they have a 40% chance to decide to fall back, and once they decide they stick with it until healed. While falling back they raise their guard and take 35% less damage. It goes inside the guild hall (or the Keep if its hall is gone or unfinished) and pays a 5 gold fee into the hall's coffer.
 4. **Healing.** Healer classes (Sun Friar, Tidecaller, Grovekeeper) heal the most injured hero within 140 px (below 92% health) every 2.2 seconds. Dawnkeepers and Moonwells heal everyone nearby at once. Grovekeepers don't heal while in beast form.
 5. **Second thoughts mid-fight.** While fighting a monster, there is a 12% chance on each think to re-check whether to flee (see the flee test below).
 6. **Threats nearby.** The hero targets the closest visible monster within its alert radius. If there is none, it looks for monsters raiding the town (near any building) within 420 + 300 × nerve px. Before engaging a **new** foe it runs the flee test.
@@ -532,7 +544,7 @@ At the start of each fight the hero forms one gut read, which is off by a random
 
 ### Levelling and growth
 
-Experience comes from kills (scaled by the monster's level), destroying spawners, and Friar heals. Each level gives 3 stat points (1 main stat, 2 random), a full heal, and every few levels a new skill, so heroes get braver, stronger and better at judging fights as they grow.
+Experience comes from kills (scaled by the monster's level), destroying spawners, Friar heals, and fighting itself: every attack on a monster or lair gives 0.5 XP. **Kill XP is shared** between the killer and every hero within 200 px of the kill. The total stays the monster's XP, and the killer's share is 1.5 times a helper's (two heroes on a 20 XP monster get 12 and 8). Each level gives 3 stat points (1 in a primary stat, 2 random), a full heal, and every few levels a new skill, so heroes get braver, stronger and better at judging fights as they grow.
 
 
 ## Hidden personalities
@@ -602,7 +614,7 @@ In 64 headless test games (15 minutes each, 10 heroes, all four regions, with no
 
 ## Parties and the Guild Hall
 
-The **Guild Hall** (300 gold, Keep tier 2, 800 health) lets heroes band together into parties of up to **4**. It hires nobody itself; its panel lists every party, its members and leader, and what it is doing. If it is destroyed or demolished, every party breaks up.
+The **Guild Hall** (300 gold, Keep tier 2, 800 health) lets heroes band together into parties of up to **4**. Each finished Guild Hall can hold **2 parties** at a time; once they exist, heroes can still join an open party but can't start a new one. It hires nobody itself; its panel shows how many parties there are out of the limit, and lists every party, its members and leader, and what it is doing. If it is destroyed or demolished, every party breaks up.
 
 ### Joining
 
@@ -620,7 +632,7 @@ Every 4 seconds, each hero without a party, out of combat and within 650 px of t
 | Greedy | ×0.6 | | Thief | ×0.6 |
 | Idler | ×0.55 | | | |
 
-It joins the open party (fewer than 4, not out adventuring) it likes best, scored as its average opinion of the members plus half its opinion of the leader, minus 8 per level it is more than 2 above the leader. The score must be over 10, and no member may rate the newcomer below −15. If no party fits, it starts a new one with the hero within 400 px it gets on with best, provided both rate each other above 15 (the other also has to pass its own appetite roll).
+It joins the open party (fewer than 4, not out adventuring) it likes best, scored as its average opinion of the members plus half its opinion of the leader, minus 8 per level it is more than 2 above the leader. The score must be over 10, and no member may rate the newcomer below −15. If no party fits and the Guild Hall has room for another party, it starts a new one with the hero within 400 px it gets on with best, provided both rate each other above 15 (the other also has to pass its own appetite roll).
 
 ### The leader
 
@@ -1512,16 +1524,18 @@ Destroying a spawner pays **spoils** to the heroes who destroyed it, scaling wit
 | Goblin Watchtower | 300 | 25% | Shoots arrows at heroes within 175 px every 1.7 s for 8 + 3 × settlement size damage |
 | War Totem | 180 | 10% | Every second, gnarlings within 130 px heal 2% of their health and get +15% damage |
 
-- **Wilderness lairs** (goblin settlements, Mires, Cairn) also run their family's plan: warbands, hunts and ash storms, starting a few minutes in.
+- **Wilderness lairs** (goblin settlements, Mires, Cairn) also run their family's plan: warbands, hunts and ash storms, starting a few minutes in. The three far lairs hold off for the first 10 minutes.
+- **Goblin warbands march as a rag-tag mob,** not a drilled army. About 1 in 5 goblins scout 90 to 200 px ahead of the Warchief and out to the flanks, about 1 in 5 trail 130 to 260 px behind, and the rest straggle along up to about 150 px around him. Every 3 to 7 seconds each picks a new rough spot, and now and then one wanders off. The Warchief marches a little slower and goblins out of place hurry, so the spread holds all the way to town.
+- **Goblins join a fight over time.** At first only **4 goblins** go for the same hero, guard, tax collector or building. One more may join every 3 seconds the fight lasts, and the count resets once no goblins are left on it. A goblin whose pick is full goes for another target nearby or hangs back.
 - **Graveyards** raise a wave every 3.5–4.5 minutes (faster later), of 1 to 3 undead depending on game time.
 
 ## The town grows
 
 - **No streets or roads** (since 0.75). The town has no road network and nothing is painted on the ground. The 0.74 build with streets and roads is kept as `index-0.74-roads.html`.
-- **Where houses go:** a new house goes up in open ground beside any finished building in town, houses included, 8–60 px from its edge. The only rules are that it must not overlap another building, sit within 140 px of a monster lair, sit in unexplored land, or touch the map edge. Spots nearer the Keep and among other houses are mildly preferred, with a lot of randomness, so the town grows as a loose sprawl instead of rows.
+- **Where houses go:** a new house goes up in open ground beside any finished building in town, houses included, 34–110 px from its edge and at least 28 px from any other building, so the town sprawls out wide. The only rules are that it must not overlap another building, sit within 140 px of a monster lair, sit in unexplored land, or touch the map edge. Spots nearer the Keep and among other houses are mildly preferred, with a lot of randomness, so the town grows as a loose sprawl instead of rows.
 - **Houses**: the town starts with **6**. New ones appear on their own every 22–32 seconds, slowed further as the town grows (+5% per house), while the town is below its target of 6 + 0.9 × heroes + 0.7 × other finished buildings. Houses are the main source of tax, so income grows slowly late in the game.
 - **Destroyed houses become ruins.** A ruin pays no tax and monsters ignore it. Peasants rebuild it like a new building (16 peasant-seconds of work); the town will not replace it with a new house elsewhere.
-- **Sewer grates** open as the town grows: one for every 6 new houses built since the start (the starting houses don't count, so the first grate usually opens a few minutes in). They are **indestructible** town spawners for rats, roaches and ooze, so the only answer is to kill what comes out.
+- **Sewer grates:** the first one opens as soon as you hire your first hero. After that, one more opens for every 6 new houses built since the start (the starting houses don't count). They are **indestructible** town spawners for rats, roaches and ooze, so the only answer is to kill what comes out.
 
 ## Death and the Heroes' Graveyard
 
@@ -1533,7 +1547,10 @@ Destroying a spawner pays **spoils** to the heroes who destroyed it, scaling wit
 ## Interface
 
 - **Side panel:** select anything to see its details. Heroes have two tabs: **Overview** (health, experience, purse, earnings, kills, current task, thoughts, skills) and **Inventory & stats** (equipment, rings, pack, ability scores with item bonuses, and full combat numbers).
+- **Guild buildings** (every hall that recruits heroes) have two tabs. **Recruit & upgrade** has the usual panel. **Heroes** lists every hero from that hall with a live health bar, their health in numbers, and what they are doing right now (or that they are resting inside). Click a hero's name to fly the camera to them, zoom in and select them.
+
+  ![The Heroes tab of a Sellsword Hall](models/screenshot-guild-heroes.png)
 - **Follow-cams:** select a hero and click **Pin camera** to open a small live view of them in the corner of the map (up to 3). Click a view to jump to that hero; click × to close it.
 - **Follow:** keeps the main camera centered on the selected hero.
-- **Minimap:** click to jump.
+- **Minimap:** shows the whole map, matching the main view. Click to jump.
 - **Sound:** every effect is synthesized live with Web Audio. Toggle it and set the volume in the top bar.
