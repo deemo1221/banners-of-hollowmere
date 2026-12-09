@@ -2023,8 +2023,8 @@ function drawFaithDeco(b){const tm=S.t,fa=S.faith,id=b.id,T=b.type,G='#e8b94a',B
   default:{const s=IP(0,0,top+10);fSunS(s[0],s[1],5,tm)}if(T==='bastion')onFace('L',12,()=>fCloth(-3,50,6,12,C,'star',B,tm))}
  else if(fa==='earth')switch(T){
   case'house':fMoss(20,14,12,9,ax,3,id);onFace('L',7,()=>{fFlowerBox(2.5,5,4);fIvyF(-9.5,-7,12,8,id)});fShrooms(-10,10,3,0);break;
-  case'keep':{const R=M(fsT(b).roof,'roof');for(let i=0;i<4;i++){const p=IP(-14+i*9,12-(i%2)*3,36+(i%2)*3);ell(p[0],p[1],4,1.8,'#4f7a30');ell(p[0]-.8,p[1]-.6,2.2,1,'#6a9a40')}
-   for(const [sx,sy] of [[-26,-22],[26,-22],[-26,22],[26,22]]){const p=IP(sx,sy,43);ell(p[0],p[1],10,3,'#4f7a30')}
+  case'keep':{const R=M(fsT(b).roof,'roof');if(!b._spr||b._spr.t!==FRAME){for(let i=0;i<4;i++){const p=IP(-14+i*9,12-(i%2)*3,36+(i%2)*3);ell(p[0],p[1],4,1.8,'#4f7a30');ell(p[0]-.8,p[1]-.6,2.2,1,'#6a9a40')}
+   for(const [sx,sy] of [[-26,-22],[26,-22],[-26,22],[26,22]]){const p=IP(sx,sy,43);ell(p[0],p[1],10,3,'#4f7a30')}} /* roof moss fits only the hand-drawn keep; the painted keep has its own roofs */
    onFace('L',18,()=>{fIvyF(-20,-12,30,20,id);fIvyF(13,20,30,16,id+2);fCloth(-8,28,5,12,'#4f8a32','leaf','#a8d070',tm);fCloth(3,28,5,12,'#4f8a32','leaf','#a8d070',tm)});
    fTreeI(S.keepTier>=2?26:30,S.keepTier>=2?48:28,13,id);break}
   case'hall':at(0,0,5,()=>{fMoss(50,32,18,15,'x',5,id);onFace('L',16,()=>{fIvyF(-24,-19,17,12,id);fIvyF(19,24,17,10,id+3)});onFace('R',25,()=>{fPaint('skull',0,23,3.2,'#e8e0cc',tm);line('#f3efe0',1.2,-3,25,-7,29);line('#f3efe0',1.2,3,25,7,29)})});fShrooms(-24,20,3,0);break;
@@ -2241,7 +2241,10 @@ function drawBldSpr(b){const im=spr(bldSprKey(b));if(!im)return false;const {x,y
 function drawBld0(b){const {x,y,r}=b,t=fsT(b),tm=S.t;
  if(!b.done)g.globalAlpha=.45+.5*b.prog;
  const wall=b.flash>0?'#fff':t.wall;
- if(!drawBldSpr(b)){IO.x=x;IO.y=y;IO.dx=IO.dy=IO.dz=0;(ISO_BLD[b.type]||ISO_BLD._)(b,{x,y,t,tm,W:wall,R:t.roof})}
+ /* 0.88.21: set the iso origin for every building, not only the hand-drawn ones. Painted buildings (market, smithy, magic store...) used to
+    leave it at the previous building, so their faith and tier ornaments were drawn floating somewhere else in town */
+ IO.x=x;IO.y=y;IO.dx=IO.dy=IO.dz=0;
+ if(!drawBldSpr(b)){(ISO_BLD[b.type]||ISO_BLD._)(b,{x,y,t,tm,W:wall,R:t.roof})}
  g.globalAlpha=1;if(b.burnT>0&&b.done){for(let i=0;i<4;i++){const fx=x-r*.6+i*r*.4,fl=Math.sin(tm*12+i*2+b.id)*2;g.globalAlpha=.85;poly('#ff6a1a',fx-3,y-r*.3,fx,y-r*.9-6-fl,fx+3,y-r*.3);poly('#ffd27a',fx-1.5,y-r*.3,fx,y-r*.7-3-fl,fx+1.5,y-r*.3)}g.globalAlpha=1}if(b.done)drawTierDeco(b);if(b.done&&S.faith&&!b.T.rel)drawFaithDeco(b);
  if((b.T.shop||b.type==='keep')&&b.done)for(let i=0,n=b.type==='keep'?S.keepTier:S.tier[b.type];i<n;i++)poly('#ffe28a',x-8+i*8,y+12,x-5+i*8,y+18,x-11+i*8,y+18);
  if(b.ruin&&!b.done){const A=g.globalAlpha;g.globalAlpha=1;ell(x,y+2,r*1.1,r*.45,'#2a221c88');for(let i=0;i<7;i++){const a2=i*2.4+b.id;ell(x+Math.cos(a2)*r*.7,y+Math.sin(a2)*r*.3,2.6+(i%3),1.8+(i%2),i%2?'#8a8478':'#6a5a48')}line('#3a2a1a',2,x-r*.6,y,x-r*.1,y-r*.5);line('#3a2a1a',2,x+r*.5,y+1,x+r*.2,y-r*.4);g.globalAlpha=A}

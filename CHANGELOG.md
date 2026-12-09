@@ -2,6 +2,11 @@
 
 All notable changes to Banners of Hollowmere, newest first. Each entry matches a published build.
 
+## 0.88.21 — Faith ornaments stay on their buildings
+- Fixed: on painted buildings (Marketplace, Blacksmith, Magic Store and others), faith and tier ornaments were drawn at the previous building's position, so lanterns, eyes, tentacles and rune circles floated in empty ground. They now sit on their own building.
+- Fixed: the Earth Gods' roof moss no longer floats around the painted Crown Keep.
+- README rewritten from scratch as an organised player's guide (155 KB down to 42 KB), with new region and faith screenshots.
+
 ## 0.88.20 — Veteran goblins and the Goblin War Leader
 - Goblin villages hatch stronger goblins as they grow. Every standing outbuilding adds 0.4 to a new goblin's level (rounded at random, at most 5), so a full Warcity hatches level 4 to 5 goblins, and its Cutters, Slingers and Hexers soon evolve into Brutes, Sharpeyes and Elder Hexers. Burning outbuildings lowers the levels again.
 - New: the **Goblin War Leader**. A Warchief at level 4, or one whose village has reached size 3, evolves into him when calm at home. Only one can exist on the map. He has 560 health, 24 damage and a gold glow. He tours every goblin village, takes all but 2 goblins from each into his army, then marches the whole army on your town when it is strong enough (or after 3 tours). His army is routed like a warband, and he rests 70 to 100 s before touring again.
