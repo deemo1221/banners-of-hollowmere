@@ -2,6 +2,11 @@
 
 All notable changes to Banners of Hollowmere, newest first. Each entry matches a published build.
 
+## 0.88.2 — First sewer with the first hero
+- The first sewer grate now opens in town as soon as you hire your first hero, so rats start coming early. Before, you only got one after the town had added 6 houses. After that, grates still come at one per 6 new houses (the first-hero grate counts as the first).
+- Grate placement searches a wider ring around houses, so it no longer fails when the town is still small and close to the Keep. If it can't find a spot, it tries again 2 seconds later.
+- Headless check on all four maps: no grate before a hero, and a grate the moment the first hero is hired, about 250 px from the Keep.
+
 ## 0.88.1 — A wider town
 - Houses now go up about 50% further apart, so Hollowmere sprawls out over more ground instead of packing tight around the Keep. A new house picks a spot 34 to 110 px from an existing building (was 8 to 60), keeps at least 28 px from any other building (was 6), and looks over a wider area when it prefers to settle near other houses.
 - Measured on the starting town in all four regions, the average distance between neighbouring houses went from about 59 px to about 86 px.

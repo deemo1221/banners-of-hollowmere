@@ -645,13 +645,15 @@ function houseErr(x,y){const r=BT.house.r*BSC;if(x<r+20||y<r+20||x>WW-r-20||y>WH
  for(const l of S.lairs)if(Math.hypot(l.x-x,l.y-y)<l.r+r+(l.T.town?20:140))return true;return false}
 /* a bigger start but slower growth: new houses come every 22-32s and slow further as the town grows, with a lower target, so late-game income stays modest */
 const START_HOUSES=6;
-function townGrowth(dt){S.houseT-=dt;if(S.houseT>0)return;S.houseT=R(22,32)*(1+houses().length/20);
+function townGrowth(dt){/* 0.88.1: the first sewer grate opens as soon as the first hero is hired */
+ if(!S.sewer1&&S.her.length>=1&&S.t>2&&!(S.sewerTry>S.t)){if(S.lairs.some(l=>l.type==='grate')||townInfra('grate'))S.sewer1=1;else S.sewerTry=S.t+2}
+ S.houseT-=dt;if(S.houseT>0)return;S.houseT=R(22,32)*(1+houses().length/20);
  const nonH=S.bld.filter(b=>b.type!=='house'&&b.done).length,target=Math.floor(START_HOUSES+S.her.length*.9+nonH*.7);
  const hs=houses().length;if(hs<target&&spawnHouse()){if((hs+1)%5===0)logMsg(`Hollowmere grows: ${hs+1} houses now.`)}
  const hn=houses().length,grates=S.lairs.filter(l=>l.type==='grate').length,graves=S.lairs.filter(l=>l.type==='grave').length;
 /* sewer grates come with growth: one for every 6 houses the town has added since the start (starting houses don't count) */
- if(grates<Math.floor((S.newH||0)/6))townInfra('grate');}
-function townInfra(type){const hs=houses();if(!hs.length)return;for(let tries=0;tries<60;tries++){const o=pick(hs);const a=R(0,6.283),d=o.r+R(24,70);const x=o.x+Math.cos(a)*d,y=o.y+Math.sin(a)*d;
+ if(grates<Math.max(S.sewer1?1:0,Math.floor((S.newH||0)/6)))townInfra('grate');}
+function townInfra(type){const hs=houses();if(!hs.length)return;for(let tries=0;tries<240;tries++){const o=pick(hs);const a=R(0,6.283),d=o.r+R(24,tries<60?70:tries<140?130:200);const x=o.x+Math.cos(a)*d,y=o.y+Math.sin(a)*d;
  if(S.bld.some(b=>Math.hypot(b.x-x,b.y-y)<b.r+LT[type].r+(b.type==='keep'?180:8))||S.lairs.some(l=>Math.hypot(l.x-x,l.y-y)<l.r+LT[type].r+30))continue;
  const l=mkLair(type,x,y);reveal(x,y,2);if(type==='hgrave'){l.buried=[];logMsg("Too many heroes have died. A <b>Heroes' Graveyard</b> now stands in town, and the restless dead will rise from it.");toast("A Heroes' Graveyard has appeared. The dead will rise.")}else{logMsg('A sewer grate opens under the streets. Rats will follow.');toast('New sewer grate: rats incoming')}return l}}
 
