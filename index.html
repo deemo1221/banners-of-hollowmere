@@ -1362,16 +1362,10 @@ const GN_DARE=.7,GN_ROUT=.5,GN_LOCAL=2;
 /* 0.88.8: warband formation. Members used to aim for a tight ring around the Warchief, so they piled into him and
    the crowd push slowed the whole army. Each member now keeps to a rough spot behind and beside him */
 
-/* the pack still rallies onto a hero, but a warband no longer throws everyone at one building. At most 4 of its goblins
-   tear at buildings at once, 2 to a building; the rest hold their place in the ranks and fight off defenders who come close.
-   This gives heroes time to answer a raid before the town is razed */
-const BAND_SIEGE=4,BAND_PER_BLD=2;
-function bandBld(m,t){const band=m.band,crew=S.mon.filter(o=>o!==m&&!o.dead&&o.band===band&&o.foe&&o.foe.kind==='bld');if(crew.length>=BAND_SIEGE)return null;
- const on=b=>crew.filter(o=>o.foe===b).length;if(on(t)<BAND_PER_BLD)return t;let best=null,bs=1e9;
- for(const b of S.bld){if(b.dead||b.ruin||dist(m,b)>260||on(b)>=BAND_PER_BLD)continue;const sc=dist(m,b);if(sc<bs){bs=sc;best=b}}return best}
-/* 0.88.9: a loose mob with roles. About 1 in 5 goblins scouts 90-200 px ahead and off to the flanks, about 1 in 5 trails
-   130-260 px behind, and the rest straggle along in wide, shifting ranks around the Warchief. They only bunch up to fight.
-   The Warchief marches a little slower and goblins out of place hurry, so the spread holds on the march */
+/* 0.88.11: buildings work like defenders: 4 goblins of a warband start tearing at a building at once, then one more may
+   join every 3 seconds (gobCap). A goblin whose building is full goes for the nearest other building with room, or waits */
+function bandBld(m,t){if(m.foe===t||gobOn(t)<gobCap(t))return t;let best=null,bs=1e9;
+ for(const b of S.bld){if(b.dead||b.ruin||dist(m,b)>260||gobOn(b)>=gobCap(b))continue;const sc=dist(m,b);if(sc<bs){bs=sc;best=b}}return best}
 function bandSlot(m){const c=m.band,b=c.home&&c.home.band,mem=b?b.mem.filter(o=>!o.dead&&o!==c&&o.gRole==null):[];
  if(m.gRole==null){const r=Math.random();m.gRole=r<.2?'scout':r<.4?'trail':'main'}
  const tg=c.foe&&!c.foe.dead?c.foe:c.goal||{x:c.x+1,y:c.y},dx=tg.x-c.x,dy=tg.y-c.y,d=Math.hypot(dx,dy)||1,ux=dx/d,uy=dy/d;
