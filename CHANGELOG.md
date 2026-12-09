@@ -2,6 +2,11 @@
 
 All notable changes to Banners of Hollowmere, newest first. Each entry matches a published build.
 
+## 0.88.8 — Looser goblin warbands, slower sieges
+- Goblin warbands march in loose ranks. Each goblin holds its own spot in rows of 5, about 30 px apart, behind and beside the Warchief. Before, they all aimed for a tight ring around him, piled into him and slowed the whole army down.
+- Warbands no longer throw everyone at one building. At most 4 goblins attack buildings at a time, 2 per building. The rest hold their place in the ranks and fight off any heroes or guards who come close. Goblins still all rally onto a hero together, as a pack.
+- Headless test: a 10-goblin warband against an undefended town, 4 runs each. On average, goblins touching the Warchief while marching dropped from 1.4 to 0.8. The first building fell about 45 s after the band arrived, up from about 26 s. Over 2 minutes the band destroyed about the same number of buildings, but heroes now have roughly twice as long to respond.
+
 ## 0.88.7 — No more floating eyes
 - Fixed: every hero had a pair of tiny dot eyes floating in front of its painted face. They were left over from the old hand-drawn figures, which the painted models replaced. Painted models already have their own eyes, so the dots are now drawn only for figures without a painted model.
 
