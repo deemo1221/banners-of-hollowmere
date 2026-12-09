@@ -129,7 +129,7 @@ button.on{background:#6b4b22;border-color:var(--gold);color:#fff}button:disabled
 {
 const $=id=>document.getElementById(id);
 const cv=$('cv'),G0=cv.getContext('2d'),mini=$('mini'),mg=mini.getContext('2d'),stage=$('stage');let g=G0;
-const T=32,MW=120,MH=90,WW=MW*T,WH=MH*T,MAPA=MW*MH/4800;
+const T=32,MW=180,MH=135,WW=MW*T,WH=MH*T,MAPA=MW*MH/4800;
 const R=(a,b)=>a+Math.random()*(b-a),pick=a=>a[Math.floor(Math.random()*a.length)];
 const dist=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y),clamp=(v,a,b)=>v<a?a:v>b?b:v;
 
@@ -1594,7 +1594,7 @@ function click(wx,wy){const p={x:wx,y:wy};
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'})[c]);
 
 /* ---------- ground ---------- */
-const GS=1.2;/* ground is painted at 1.5x so grass and flowers stay crisp when zoomed */
+const GS=.8;/* ground is painted at 1.5x so grass and flowers stay crisp when zoomed */
 /* town roads: decoration only. Each finished building gets a dirt lane painted onto the ground, linking it to the nearest
    finished building that sits closer to the Keep, so the road network grows outward with the town. */
 /* Roads in the spirit of the old pre-rendered isometric RPGs: no outlines or flat bands. A soft brush mask is laid along the path,
@@ -2672,7 +2672,7 @@ function draw(){g=G0;if(stage.clientWidth!==VW||stage.clientHeight!==VH){resize(
 const ISO_AFFINE=[1,0,0,1,0,0];
 /* top-down preview: the world is drawn flat, with no isometric projection */
 const w2i=(x,y)=>({u:x,v:y}),i2w=(u,v)=>({x:u,y:v});
-const isoBounds=()=>({u0:-WH,u1:WW,v0:0,v1:(WW+WH)/2});
+const isoBounds=()=>{const c=[w2i(0,0),w2i(WW,0),w2i(0,WH),w2i(WW,WH)];return {u0:Math.min(...c.map(p=>p.u)),u1:Math.max(...c.map(p=>p.u)),v0:Math.min(...c.map(p=>p.v)),v1:Math.max(...c.map(p=>p.v))}};
 const depth=e=>e.y;
 function onGround(fn){g.save();g.transform(...ISO_AFFINE);try{fn()}finally{g.restore()}}
 function atIso(e,fn){const p=w2i(e.x,e.y);g.save();g.translate(p.u-e.x,p.v-e.y);try{fn()}finally{g.restore()}}
@@ -2738,8 +2738,13 @@ function drawUpg(b){const {x,y,r}=b,h=r*1.6;g.strokeStyle='#8a6a3a';g.lineWidth=
  g.fillStyle='#000a';fr(x-r*.7-1,y-h-12,r*1.4+2,6);g.fillStyle='#e8b94a';fr(x-r*.7,y-h-11,r*1.4*b.upg.prog,4)}
 const MINI=()=>{const W=mini.width,H=mini.height,B=isoBounds(),sc=Math.min(W/(B.u1-B.u0),H/(B.v1-B.v0));return{W,H,B,sc,ox:(W-(B.u1-B.u0)*sc)/2,oy:(H-(B.v1-B.v0)*sc)/2}};
 function miniToWorld(mx,my){const M=MINI();return i2w((mx-M.ox)/M.sc+M.B.u0,(my-M.oy)/M.sc+M.B.v0)}
+/* the minimap's land: the ground texture with every tree and rock dotted on in its own colours, baked once per map */
+let MINIB=null;function miniBase(){if(MINIB&&MINIB.g===groundC)return MINIB.c;const c=document.createElement('canvas'),q=4;c.width=WW/q;c.height=WH/q;const x=c.getContext('2d');x.drawImage(groundC,0,0,c.width,c.height);
+ const G=LV.g,tc=G.tree==='pine'?['#1f3d2c','#2f5a3c']:G.tree==='dead'?['#2a201c','#3a2e28']:(G.leaf||[['#2f5a2a','#4a7a3a']]).map(l=>l[1]||l[0]);
+ for(const p of PROPS){if(p.hide)continue;x.fillStyle=p.k==='tree'?tc[p.v%tc.length]:(G.rock?G.rock[1]:'#8a8a84');x.beginPath();x.arc(p.x/q,p.y/q,p.k==='tree'?p.s/q*(G.tree==='dead'?.45:.9):p.s/q*.7,0,7);x.fill()}
+ MINIB={g:groundC,c};return c}
 function drawMini(){const M=MINI(),{W,H}=M;mg.setTransform(1,0,0,1,0,0);mg.fillStyle='#0e1412';mg.fillRect(0,0,W,H);
- mg.setTransform(M.sc,0,0,M.sc,M.ox-M.B.u0*M.sc,M.oy-M.B.v0*M.sc);mg.transform(...ISO_AFFINE);mg.drawImage(groundC,0,0,WW,WH);mg.drawImage(fogC,0,0,WW,WH);
+ mg.setTransform(M.sc,0,0,M.sc,M.ox-M.B.u0*M.sc,M.oy-M.B.v0*M.sc);mg.transform(...ISO_AFFINE);mg.drawImage(miniBase(),0,0,WW,WH);mg.drawImage(fogC,0,0,WW,WH);
  const dot=(o,c,s)=>{mg.fillStyle=c;const k=s/M.sc/1.4;mg.fillRect(o.x-k/2,o.y-k/2,k,k)};
  for(const l of S.lairs)if(seen(l.x,l.y))dot(l,'#c55ad9',l.T.town?4:7);for(const b of S.bld)dot(b,b.type==='house'?'#d8c8a6':'#4f7fd0',b.type==='keep'?8:b.type==='house'?3:5);
  for(const m of S.mon)if(seen(m.x,m.y))dot(m,'#ff4a3a',3);for(const h of S.her)if(!h.inside)dot(h,'#fff',3);for(const u of S.town)dot(u,u.kind==='guard'?'#6fa0ff':u.kind==='pet'?'#7aff8a':'#d8c070',2);for(const c of S.cols)dot(c,'#ffe28a',3);for(const b of S.bty){const q=bPos(b);dot(q,'#ffe28a',4)}
