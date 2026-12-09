@@ -2,6 +2,11 @@
 
 All notable changes to Banners of Hollowmere, newest first. Each entry matches a published build.
 
+## 0.88.6 — Two primary stats per class
+- Every class now has two primary stats: the two stats its level 10 paths are weighted on. Sellsword, Stonewarden and Deepcaller: STR + CON. Pathfinder: DEX + CON. Hexwright, Tidecaller, Starseer and Voidseer: INT + WIS. Grovekeeper and Sun Friar: WIS + STR. Gravebinder: INT + CHA. Thief: DEX + STR. Pallid Mask: DEX + CHA.
+- On level up a hero gets 1 point in one of its two primary stats, picked at random, and 2 points in random stats. Before, the 1 point always went to the single damage stat.
+- Both primary stats are starred in the hero panel. The first one listed still drives damage, and the Ring of Might still boosts it.
+
 ## 0.88.5 — Sturdier Sellswords and Stonewardens, shared kill XP
 - Sellswords and Stonewardens are brave enough to keep fighting at a sliver of health, and they died far more than other classes. Most of those deaths came while they were already limping home. Three changes:
   - Below 30% health, each second they have a 40% chance to decide to fall back, and once they decide they stick with it until healed. Their usual bravery-based retreat (around 20%) still applies on top, so they may fight a little longer than before but rarely to the death.
