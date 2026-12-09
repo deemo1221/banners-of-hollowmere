@@ -1310,7 +1310,7 @@ function monThink(m){if(m.foe&&m.foe.vanT>0)m.foe=null;if(m.mad>0){if(!m.foe||m.
  if(t&&(ai==='ambush'||ai==='troll')&&m.role!=='roam'&&m.home&&!m.home.dead&&!m.raid&&!m.hunt&&dist(t,m.home)>(ai==='troll'?380:280))t=null;
  if(t&&ai==='pack'){const pack=S.mon.filter(o=>!o.dead&&o.T.fam==='gnar'&&dist(o,m)<220);
   if(pack.length<3&&!m.raid&&t.kind==='hero'&&!pack.some(o=>o.T.aura)&&m.home&&!m.home.dead){m.flee=2.5;return}
-  if(t.kind!=='bld'){let n=gobOn(t);for(const o of pack){if(n>=GOB_PER_FOE)break;if(o!==m&&!o.foe&&!o.flee&&!(o.ignore===t&&o.ignT>0)&&dist(o,t)<GOB_RALLY){o.foe=t;n++}}}}
+  if(t.kind!=='bld'){let n=gobOn(t);const cap=gobCap(t);for(const o of pack){if(n>=cap)break;if(o!==m&&!o.foe&&!o.flee&&!(o.ignore===t&&o.ignT>0)&&dist(o,t)<GOB_RALLY){o.foe=t;n++}}}}
  if(t&&t.kind!=='bld'&&m.T.fam==='gnar')t=gobFoe(m,t,ag);
  if(t&&t.kind==='bld'&&m.band)t=bandBld(m,t);
  if(t){m.foe=t;return}
@@ -1378,12 +1378,14 @@ function bandSlot(m){const c=m.band,b=c.home&&c.home.band,mem=b?b.mem.filter(o=>
  if(!m.rag||m.rag.t<S.t){const sc=m.gRole==='scout',tr=m.gRole==='trail';m.rag={t:S.t+R(3,7),
   fwd:sc?R(90,200):tr?-R(130,260):-R(10,150),side:sc?R(-160,160):tr?R(-110,110):R(-130,130),stray:Math.random()<.15?{a:R(0,6.283),d:R(50,110)}:null}}
  const q=m.rag,st=q.stray;return{x:c.x+ux*q.fwd-uy*q.side+(st?Math.cos(st.a)*st.d:0),y:c.y+uy*q.fwd+ux*q.side+(st?Math.sin(st.a)*st.d:0)}}
-/* no more dogpiles: at most 4 goblins go for the same hero or guard. A goblin that finds its pick already crowded goes for
+/* no more instant dogpiles: at first only 4 goblins go for the same hero or guard (more join over time, see gobCap). A goblin that finds its pick already crowded goes for
    another defender nearby, and if every one is crowded it hangs back and waits for a gap */
-const GOB_PER_FOE=4,GOB_RALLY=160;
+const GOB_PER_FOE=4,GOB_JOIN=3,GOB_RALLY=160;
 const gobOn=t=>S.mon.filter(o=>!o.dead&&o.foe===t&&o.T.fam==='gnar').length;
-function gobFoe(m,t,ag){if(m.foe===t||gobOn(t)<GOB_PER_FOE)return t;let best=null,bs=1e9;
- for(const a of [S.her,S.town,S.cols])for(const o of a){if(o.dead||o.inside||o===t||(o.vanT>0))continue;const dd=dist(m,o);if(dd>ag||gobOn(o)>=GOB_PER_FOE)continue;if(dd<bs){bs=dd;best=o}}return best}
+/* 0.88.10: 4 goblins pile in at once, then one more may join every 3 seconds the fight goes on */
+function gobCap(t){const n=gobOn(t);if(!n||t.gobSince==null)t.gobSince=S.t;return GOB_PER_FOE+Math.floor((S.t-t.gobSince)/GOB_JOIN)}
+function gobFoe(m,t,ag){if(m.foe===t||gobOn(t)<gobCap(t))return t;let best=null,bs=1e9;
+ for(const a of [S.her,S.town,S.cols])for(const o of a){if(o.dead||o.inside||o===t||(o.vanT>0))continue;const dd=dist(m,o);if(dd>ag||gobOn(o)>=gobCap(o))continue;if(dd<bs){bs=dd;best=o}}return best}
 function gnRout(l,why){const b=l.band;if(!b)return;for(const m of b.mem)if(!m.dead){m.raid=false;m.band=null;m.foe=null;m.goal=null;m.hunt=null;m.flee=14}
  l.band=null;l.regroupT=R(70,100);logMsg(`The gnarling warband ${why} and flees back to its warren!`);toast('The gnarling warband is routed!')}
 /* each lair runs its family's own plan: warbands, hunger, ash storms, swarms, risings */
