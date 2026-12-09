@@ -2,6 +2,11 @@
 
 All notable changes to Banners of Hollowmere, newest first. Each entry matches a published build.
 
+## 0.88.22 — Lairs send out stronger monsters over time
+- Every lair and town spawner now hatches higher-level monsters as the game goes on: +1 level every 8 minutes, rounded at random, up to level 5. New spawns average about level 2 at 8 minutes, 3 at 16, 4 at 24 and 5 by about 32 minutes. Since evolution depends on level, later spawns soon evolve into their stronger forms. Goblin villages use whichever is higher, this or their building-based level. Wandering bands are unchanged.
+- In 8 fifteen-minute test games with heroes (two per region), the Keep held every time and heroes still cleared the lairs. 37 heroes were alive at the end on average, against 39 before.
+- README updated.
+
 ## 0.88.21 — Faith ornaments stay on their buildings
 - Fixed: on painted buildings (Marketplace, Blacksmith, Magic Store and others), faith and tier ornaments were drawn at the previous building's position, so lanterns, eyes, tentacles and rune circles floated in empty ground. They now sit on their own building.
 - Fixed: the Earth Gods' roof moss no longer floats around the painted Crown Keep.

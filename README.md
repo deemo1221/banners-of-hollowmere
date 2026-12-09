@@ -401,6 +401,7 @@ Each monster family has its own behaviour, skills and look.
 - **Levelling.** Monsters level up by fighting, up to level 8. Each level adds 15% health and 12% damage, and they learn skills at levels 3, 5 and 7.
 - **Evolution.** Some monsters evolve into a stronger form at a set level, but only after 20 seconds out of combat, so keep pressure on veterans.
 - **Game time.** All monsters get stronger over time: ×(1 + minutes ÷ 20).
+- **Veteran spawns.** Every lair and town spawner hatches higher-level monsters as the game goes on: +1 level every 8 minutes, rounded at random so it creeps up gradually, up to level 5. New monsters average about level 2 at 8 minutes, 3 at 16 and 4 at 24. Because evolution is tied to level, this means lairs start sending out evolved forms (Plague Rats, Brutes, Frost Giants, Rime Specters and so on) once their spawns have been out of combat for 20 seconds. Wandering bands are not affected.
 - **Leash.** A monster gives up a chase once it is too far from where the chase began, and walks back. Raiders and hunters never give up.
 - **Turning on defenders.** A monster smashing a building often turns on a hero or guard who hits it. Some single-minded monsters never do, and their info panel says so.
 
@@ -497,7 +498,7 @@ Lairs release monsters on a semi-random timer that speeds up as the game goes on
 | Goblin Watchtower | 300 | Shoots heroes within 175 px every 1.7 s for 8 + 3 × village size damage |
 | War Totem | 180 | Goblins within 130 px heal 2% per second and deal +15% damage |
 
-- **Veteran hatchlings.** Each standing outbuilding adds 0.4 to the level that new goblins hatch at, up to level 5. A full Warcity hatches level 4 and 5 goblins, and its Cutters, Slingers and Hexers soon evolve into Brutes, Sharpeyes and Elder Hexers. Burning outbuildings brings the levels back down.
+- **Veteran hatchlings.** Each standing outbuilding adds 0.4 to the level that new goblins hatch at, up to level 5. A village uses whichever is higher, this or the time-based level that every lair uses. A full Warcity hatches level 4 and 5 goblins, and its Cutters, Slingers and Hexers soon evolve into Brutes, Sharpeyes and Elder Hexers. Burning outbuildings brings the levels back down.
 - **Goblins go about on their own.** Guards mill around the village and roamers pick their own spots. The Warchief only gathers his goblins for a **raid**, or to **defend the village** when a hero or guard comes within 320 px of the seat.
 - **Warbands.** Once a Warchief rises and the village is full enough, it marches on your town, but only if the band is at least 70% as strong as your defenders. The band marches as a rag-tag mob with scouts ahead and stragglers behind. It is **routed** home if the Warchief dies, half the band falls, or your defenders near it are twice its strength.
 - **The Goblin War Leader.** A Warchief that reaches level 4, or whose village reaches size 3, can evolve into the **Goblin War Leader**. There is only ever **one on the map**. He has 560 health, 24 damage, 40% armor and a gold glow. He walks to every goblin village in turn, takes all but 2 goblins from each into one army, and marches the whole army on your town when it is strong enough (or after 3 tours). A routed army goes home, and he rests 70 to 100 s before gathering again. Only Hollowmere Vale and Frostfang Reach have goblin villages.

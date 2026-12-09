@@ -338,10 +338,14 @@ function gtownGrow(l,dt){if(l.size>=5)return;l.growT=(l.growT??R(150,200))-dt*di
    A camp with one hut hatches some level 2s; a Warcity with ten buildings hatches level 5s, so cutters, slingers and hexers soon evolve.
    Burning the outbuildings brings the levels back down. */
 const GOB_LVL_PER_BLD=.4,GOB_LVL_MAX=5;
+/* 0.88.22: every lair (and town spawner) hatches higher-level monsters as the game goes on: +1 level every 8 minutes,
+   rounded at random so the change is gradual, at most level 5. Goblin villages use whichever is higher, this or their buildings. */
+const LAIR_LVL_EVERY=480,LAIR_LVL_MAX=5;
+const lairSpawnLvl=()=>Math.min(LAIR_LVL_MAX,1+Math.floor(S.t/LAIR_LVL_EVERY+Math.random()));
 function gobSpawnLvl(l){const nb=(l.out||[]).filter(o=>!o.dead).length;return Math.min(GOB_LVL_MAX,1+Math.floor(nb*GOB_LVL_PER_BLD+Math.random()))}
 function setMonLvl(m,L){while(m.lvl<L){m.lvl++;const ti=MTIER.indexOf(m.lvl);if(ti>0)learn(m,ti)}monStats(m);m.hp=m.maxhp}
 function spawnMon(l){const t=MT[wpick(l.m||l.T.m)],mult=(1+S.t/1200)*(l.type==='grave'||l.type==='hgrave'?GRAVE_MULT:1)*(l.T.town?1:LV.pow||1);const a=R(0,6.283);
- const m={id:S.id++,kind:'mon',born:S.t,T:t,x:l.x+Math.cos(a)*(l.r+8),y:l.y+Math.sin(a)*(l.r+8),r:t.r,lvl:1,xp:0,maxhp:1,hp:1,mult,thr:t.thr,rng:t.rng,cdMax:t.cd,cd:0,home:l,raid:false,foe:null,goal:null,think:0,walk:0,face:1,flash:0,calm:0,flee:0,healT:2,town:!!l.T.town,sk:[]};learn(m,0);monStats(m);m.hp=m.maxhp;if(l.type==='warren'){const L=gobSpawnLvl(l);if(L>1)setMonLvl(m,L)}S.mon.push(m);return m}
+ const m={id:S.id++,kind:'mon',born:S.t,T:t,x:l.x+Math.cos(a)*(l.r+8),y:l.y+Math.sin(a)*(l.r+8),r:t.r,lvl:1,xp:0,maxhp:1,hp:1,mult,thr:t.thr,rng:t.rng,cdMax:t.cd,cd:0,home:l,raid:false,foe:null,goal:null,think:0,walk:0,face:1,flash:0,calm:0,flee:0,healT:2,town:!!l.T.town,sk:[]};learn(m,0);monStats(m);m.hp=m.maxhp;if(l.type!=='wild'){const L=Math.max(lairSpawnLvl(),l.type==='warren'?gobSpawnLvl(l):1);if(L>1)setMonLvl(m,L)}S.mon.push(m);return m}
 function monStats(m){if(!m.P)aggr(m);const t=m.T,k=1+.15*(m.lvl-1),P=m.P;m.maxhp=t.hp*m.mult*k*P.hp;m.r=t.r;m.rng=t.rng+P.rng;m.cdMax=t.cd*P.cd;m.spd=t.spd*P.spd;m.thr=t.thr*k*(1+(m.mult-1)*.5)}
 /* wandering monsters: small bands that belong to no lair. They appear out in the wilds away from the town and lairs,
    drift slowly across the map in loose groups, and give exploring heroes something to find. Up to WILD_MAX alive at once. */
