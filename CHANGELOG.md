@@ -2,16 +2,17 @@
 
 All notable changes to Banners of Hollowmere, newest first. Each entry matches a published build.
 
+## 0.86 — Top-down view, bigger map, closer zoom
+- **Top-down view.** The game is now drawn flat from above instead of isometric. The painted art, the upright trees and all features are unchanged. Only the ground projection and the depth order changed.
+- The map is 50% larger in each direction: 120 by 90 tiles instead of 80 by 60, or 2.25 times the area. Trees, rocks, flowers, snow drifts, ponds and lava cracks scale with the area, so the wilds stay just as dense. Lairs keep their distances from the Keep, so the balance is unchanged and the extra land is open wilderness. The ground texture resolution went from 1.5x to 1.2x to keep its canvas within mobile browser limits.
+- Zoom in up to 3.5x (was 2x), and zoom out to 0.3x to see more of the bigger map.
+- Sim, fuzz on all four maps, layout and projection checks pass. A new game now takes about 0.9 s to set up.
+
 ## 0.85 — Monsters turn on defenders
 - Monsters smashing a building no longer always keep at it until they die. When a hero, guard or pet hits one, it usually turns on its attacker within a second or two. A hero or guard who walks right up to it may also draw it off.
 - Some monsters are **single-minded** and still smash the building whatever hits them. Each monster rolls this once: 55% of the undead, 40% of trolls and giants, 35% of imps, 30% of bog hulks, 15% of gnarlings, 10% of the swarms and 20% of everything else. A single-minded monster says so in its info panel.
 - A monster shows a small "!" when it turns.
 - In 24 headless games per build (15 minutes, all four maps, 9 to 10 heroes), the share of building-attacking monsters that died still hitting a building fell from 70% to 40%. Hero deaths and how long the Keep held were the same within noise. No script errors.
-
-## 0.85 — Bigger map, closer zoom
-- The map is 50% larger in each direction: 120 by 90 tiles instead of 80 by 60, or 2.25 times the area. Trees, rocks, flowers, snow drifts, ponds and lava cracks scale with the area, so the wilds stay just as dense. Lairs keep their distances from the Keep, so the balance is unchanged and the extra land is open wilderness. The ground texture resolution went from 1.5x to 1.2x to keep its canvas within mobile browser limits.
-- Zoom in up to 3.5x (was 2x), and zoom out to 0.3x to see more of the bigger map.
-- Sim, fuzz on all four maps, layout and projection checks pass. A new game now takes about 0.9 s to set up.
 
 ## 0.84.1 — Click buildings by their art
 - Painted buildings are now hit only where their art is opaque, with a few pixels of give. A building behind the Keep can be clicked wherever it shows, including through the Keep's empty corners. When no art is hit, the old box is still used, so the guildhall, the bastion and near-misses work as before.
