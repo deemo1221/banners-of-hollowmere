@@ -2,10 +2,15 @@
 
 All notable changes to Banners of Hollowmere, newest first. Each entry matches a published build.
 
-## 0.87.2 — A wider town
+## 0.88.1 — A wider town
 - Houses now go up about 50% further apart, so Hollowmere sprawls out over more ground instead of packing tight around the Keep. A new house picks a spot 34 to 110 px from an existing building (was 8 to 60), keeps at least 28 px from any other building (was 6), and looks over a wider area when it prefers to settle near other houses.
 - Measured on the starting town in all four regions, the average distance between neighbouring houses went from about 59 px to about 86 px.
 - Guards still patrol house to house and chase raiders anywhere within 110 px of a house or the Keep. With the new spacing those zones still overlap, so there are no gaps in the town that guards ignore.
+## 0.88 — Heroes defend the town
+- Heroes now usually stand and fight when a raid reaches the town, instead of fleeing the first wave. Near the Keep or the town's buildings they count the Keep, towers and buildings as allies, read the danger as smaller and get extra nerve. Heroes rushing in to meet monsters already in the town get the same courage.
+- A hero that decides to stand in town holds for 20 seconds instead of re-rolling the flee test every few seconds. Only a hopeless fight breaks it, and badly hurt heroes still fall back to heal.
+- Dutiful heroes get 50% more of this courage and Craven ones half. Green heroes facing a big raid still run sometimes.
+- Raid sim (60 raids per kind, 6 heroes of levels 1 to 4): heroes in town who fled went from 77% to 30% against a gnarling warband, 64% to 18% against two Bog Hulks, 40% to 8% against imps and 15% to 2% against risen dead. In 24 headless 15-minute games per build, flee events against monsters in town fell from 53 to 4 per game, while hero deaths (8.9 against 9.3) and how often the Keep held were the same within noise. No script errors.
 
 ## 0.87.1 — Eight lairs, spread out
 - Every region now has 8 lairs instead of 5. Three new lairs sit far out near the map's edge, about 1,600 to 2,300 px from the Keep. Vale adds a mire, an ash cairn and a gnarling town. Frostfang adds a troll den, a rime spire and a gnarling town. Emberscar adds a rift and two ash cairns. Gloomweald adds a spider nest and two mires.
