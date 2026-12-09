@@ -2,6 +2,30 @@
 
 All notable changes to Banners of Hollowmere, newest first. Each entry matches a published build.
 
+## 0.82 — Hand-painted models
+- Heroes, minions, monsters, buildings and lairs now use the hand-painted sheets in `art/painted/`. The sprites were cut out and keyed off their green backgrounds by `tools/slice_painted.py` and packed into the game as WebP.
+- **Heroes** show the look that fits them:
+  - a druid form (bear, dire bear or panther) comes first;
+  - then their subclass;
+  - then their mutations, choosing whichever of the three painted mutation sets matches best;
+  - otherwise their best gear tier (none, 1, 2 or 3).
+  - Base heroes switch to their painted attack pose in the middle of a swing.
+- **Monsters**: all 31 kinds have new base and attack poses. The wanderers keep their 0.81.1 sprites.
+- **Minions**: spirit wolf, dire wolf, treant, raised skeleton, skeleton archer and bone knight.
+- **Buildings**:
+  - the Keep shows tiers 1 to 3, and the market, smithy and magic shop show their tiers too;
+  - towers show archers once they are manned;
+  - every faith temple is painted;
+  - when the town has taken a faith, the Keep, hall, lodge, spire, market, smithy, magic shop, tower, shrine and houses switch to their Star, Earth or Forgotten Ones versions.
+  - The guildhall and bastion keep their modelled look.
+- **Lairs**: every lair is painted, and the goblin Warchief's seat grows through its five settlement sizes. Smoke, embers, mist and glow move on top of them.
+- **New sprite motion**:
+  - walking units hop with a slight waddle and squash on landing, and breathe when standing still;
+  - attacks have a wind-up and then a lunge;
+  - units shake and flash when hit, and pop in when they first appear;
+  - ghosts float.
+- Sim, fuzz (4 maps), layout and draw-time checks pass (draw is about 12 ms a frame).
+
 ## 0.81.1 — Painted wanderers
 - The five true wanderers have painted SpriteCook sprites to match the other monsters: the Fetchling, Ossuary Crawler and Wyrm, Cairnback, Oathless Rider and Dirgehound (sheet C, `art/spritecook/sheetC.png`). They use the same motion as the other painted monsters.
 - A Fetchling that has copied a hero glows in that hero's class colour. The Cairnback shows a pale ring while it is in its shell.
