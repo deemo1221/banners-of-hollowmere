@@ -2,6 +2,12 @@
 
 All notable changes to Banners of Hollowmere, newest first. Each entry matches a published build.
 
+## 0.88.20 — Veteran goblins and the Goblin War Leader
+- Goblin villages hatch stronger goblins as they grow. Every standing outbuilding adds 0.4 to a new goblin's level (rounded at random, at most 5), so a full Warcity hatches level 4 to 5 goblins, and its Cutters, Slingers and Hexers soon evolve into Brutes, Sharpeyes and Elder Hexers. Burning outbuildings lowers the levels again.
+- New: the **Goblin War Leader**. A Warchief at level 4, or one whose village has reached size 3, evolves into him when calm at home. Only one can exist on the map. He has 560 health, 24 damage and a gold glow. He tours every goblin village, takes all but 2 goblins from each into his army, then marches the whole army on your town when it is strong enough (or after 3 tours). His army is routed like a warband, and he rests 70 to 100 s before touring again.
+- In a 30-minute test of Hollowmere Vale with no heroes, one War Leader rose at about 7.5 minutes, gathered 28 goblins and marched with 29. There was never more than one at a time.
+- README updated with the hatch levels, the War Leader and a screenshot.
+
 ## 0.88.19 — Three times the wanderers at the start
 - A new game now starts with 12 wandering bands from lair kinds and 12 bands of true wanderers (was 4 and 4). The wanderer caps only limit later spawns, so the wilds start crowded and refill as monsters die.
 - In a test with no heroes, about 42 to 50 wanderers were out at the start of each region (was 10 to 16).

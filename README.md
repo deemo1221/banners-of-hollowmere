@@ -1124,7 +1124,8 @@ Each family has its own AI, armor profile, skills and look. Monsters **level up 
 | Gnarling Brute | gnar | 110 | 13 | 1.1 s | Melee | 55 | 30% | 0% | No | Gnarling Warchief (6) | — |
 | Gnarling Sharpeye | gnar | 60 | 11 | 1.1 s | 150 | 60 | 10% | 5% | No | — | — |
 | Gnarling Elder Hexer | gnar | 80 | 8 | 1.4 s | 100 | 52 | 5% | 45% | Yes | — | heals allies for 25 |
-| Gnarling Warchief | gnar | 260 | 15 | 1.1 s | Melee | 56 | 30% | 10% | No | — | +25% damage aura for its family |
+| Gnarling Warchief | gnar | 260 | 15 | 1.1 s | Melee | 56 | 30% | 10% | No | Goblin War Leader (4, or village size 3; one per map) | +25% damage aura for its family |
+| Goblin War Leader | gnar | 560 | 24 | 1.1 s | Melee | 58 | 40% | 15% | No | — | +25% damage aura; gathers every village into one army |
 | Bog Hulk | hulk | 190 | 17 | 1.4 s | Melee | 34 | 45% | 0% | No | Mire Titan (4) | regenerates 3%/s out of combat |
 | Mire Titan | hulk | 480 | 32 | 1.6 s | Melee | 30 | 55% | 5% | No | — | regenerates 3%/s out of combat |
 | Ash Wraith | wraith | 85 | 8 | 1.3 s | 90 | 66 | 30% | 0% | Yes | Ash Revenant (4) | 12% dodge |
@@ -1534,6 +1535,21 @@ Destroying a spawner pays **spoils** to the heroes who destroyed it, scaling wit
 | 3 | Gnarling Town | Warchief's Hall (stone base, skull; palisade) | 1000 | 12 | ×1.6 | + Sharpeyes | Goblin Hut, Goblin Watchtower |
 | 4 | Gnarling Stronghold | Warchief's Stronghold (watch loft) | 1400 | 15 | ×2 | + Elder Hexers | Goblin Hut, Goblin Watchtower |
 | 5 | Gnarling Warcity | Warchief's Throne Hall (war banners) | 1900 | 18 | ×2.5 | Mostly Brutes, Sharpeyes and Elders | 2 Goblin Huts, War Totem |
+
+**Veteran hatchlings.** Every standing outbuilding of a village adds 0.4 to the level its new goblins hatch at (rounded at random, at most level 5). A camp with one hut hatches some level 2 goblins, and a Warcity with all ten buildings hatches level 4 and 5 goblins. Cutters evolve into Brutes at level 3, and Slingers and Hexers into Sharpeyes and Elder Hexers at level 4, once they have been out of combat for 20 seconds. So a grown village slowly turns its basic goblins into its stronger forms. Burning down outbuildings brings the levels back down.
+
+**The Goblin War Leader.** A Warchief can evolve into the **Goblin War Leader** once it reaches level 4 or its village reaches size 3. It must be at home, out of combat for 20 seconds, and not leading a raid. There is only ever **one War Leader on the map**. Only Hollowmere Vale and Frostfang Reach have goblin villages, so only they get one.
+
+| | Goblin War Leader |
+|---|---|
+| Health / damage | 560 / 24 every 1.1 s, melee |
+| Armor / magic resist | 40% / 15% |
+| Reward | 320 XP, 160 gold |
+| Aura | +25% damage for nearby goblins, like a Warchief |
+
+The War Leader walks to every goblin village in turn, nearest first, skipping villages that are still quiet in the first 10 minutes. At each one he takes all but 2 of its goblins into his **army**, which follows him in a loose, ragged mob. The villages keep hatching new goblins to refill. After the tour he marches the whole army on your town if it passes the warband strength test (army strength at least 70% of your defenders). Otherwise he waits 30 to 45 seconds and tours again to pick up new goblins, and after 3 tours he marches anyway. His army fights like a warband and is routed the same way. After a rout he rests 70 to 100 seconds, then starts touring again. Once he has evolved, his old village can raise a new Warchief.
+
+![The Goblin War Leader (selected, gold glow) setting out from his village, with goblins of levels 2 and 3 around him](models/screenshot-war-leader.png)
 
 **Outbuildings** are separate structures that heroes can attack and bounties can target. They don't count toward winning. The settlement rebuilds a missing one every 80–110 seconds while the Warchief's seat stands, and destroying the seat makes all of them collapse.
 
