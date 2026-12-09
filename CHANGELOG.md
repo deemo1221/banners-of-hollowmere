@@ -2,6 +2,10 @@
 
 All notable changes to Banners of Hollowmere, newest first. Each entry matches a published build.
 
+## 0.88.13 — Heroes tab on guild buildings
+- Every guild building that recruits heroes now has two tabs when selected. **Recruit & upgrade** has everything that was there before. **Heroes** lists each hero from that hall with a live health bar, their health in numbers, and what they are doing right now. Click a hero's name to fly the camera to them, zoom in, select them and follow them.
+- README updated with the new tab and a screenshot.
+
 ## 0.88.12 — Two parties per Guild Hall, refreshed README
 - Each finished Guild Hall can now hold at most **2 parties** at a time. Heroes can still join an open party (up to 4 members), but no new party forms while the limit is reached. The Guild Hall panel shows the count, for example "2 of 2 parties". In a test with 12 friendly heroes and one Guild Hall, the town formed 2 parties of 4, where before it formed 4.
 - README updated for everything since 0.82:

@@ -1547,6 +1547,9 @@ Destroying a spawner pays **spoils** to the heroes who destroyed it, scaling wit
 ## Interface
 
 - **Side panel:** select anything to see its details. Heroes have two tabs: **Overview** (health, experience, purse, earnings, kills, current task, thoughts, skills) and **Inventory & stats** (equipment, rings, pack, ability scores with item bonuses, and full combat numbers).
+- **Guild buildings** (every hall that recruits heroes) have two tabs. **Recruit & upgrade** has the usual panel. **Heroes** lists every hero from that hall with a live health bar, their health in numbers, and what they are doing right now (or that they are resting inside). Click a hero's name to fly the camera to them, zoom in and select them.
+
+  ![The Heroes tab of a Sellsword Hall](models/screenshot-guild-heroes.png)
 - **Follow-cams:** select a hero and click **Pin camera** to open a small live view of them in the corner of the map (up to 3). Click a view to jump to that hero; click × to close it.
 - **Follow:** keeps the main camera centered on the selected hero.
 - **Minimap:** shows the whole map, matching the main view. Click to jump.
