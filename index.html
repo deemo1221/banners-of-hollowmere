@@ -224,7 +224,8 @@ const MT={
  brute:{ar:0.3,mr:0,n:'Gnarling Brute',fam:'gnar',ai:'pack',hp:110,atk:13,rng:7,cd:1.1,spd:55,r:10,xp:45,loot:18,thr:1.4,col:'#5f6a2c',evo:'chief',elv:6},
  sharpeye:{ar:0.1,mr:0.05,n:'Gnarling Sharpeye',fam:'gnar',ai:'pack',hp:60,atk:11,rng:150,cd:1.1,spd:60,r:7.5,xp:40,loot:16,thr:1.2,col:'#6d6a2c'},
  elder:{ar:0.05,mr:0.45,magic:1,n:'Gnarling Elder Hexer',fam:'gnar',ai:'pack',hp:80,atk:8,rng:100,cd:1.4,spd:52,r:8.5,xp:50,loot:20,thr:1.4,col:'#4f6a5a',heal:25},
- chief:{ar:0.3,mr:0.1,n:'Gnarling Warchief',fam:'gnar',ai:'pack',hp:260,atk:15,rng:8,cd:1.1,spd:56,r:12,xp:120,loot:60,thr:2.8,col:'#6a5a2a',aura:1},
+ chief:{ar:0.3,mr:0.1,n:'Gnarling Warchief',fam:'gnar',ai:'pack',hp:260,atk:15,rng:8,cd:1.1,spd:56,r:12,xp:120,loot:60,thr:2.8,col:'#6a5a2a',aura:1,evo:'warlord',elv:4},
+ warlord:{ar:0.4,mr:0.15,n:'Goblin War Leader',fam:'gnar',ai:'pack',hp:560,atk:24,rng:9,cd:1.1,spd:58,r:15,xp:320,loot:160,thr:5,col:'#8a6a1a',aura:1,spr:'chief',glow:'#ffcc44'},
  hulk:{ar:0.45,mr:0,n:'Bog Hulk',fam:'hulk',ai:'ambush',hp:190,atk:17,rng:8,cd:1.4,spd:34,r:14,xp:70,loot:30,thr:2.2,col:'#55603a',regen:.03,evo:'titan',elv:4},
  titan:{ar:0.55,mr:0.05,n:'Mire Titan',fam:'hulk',ai:'ambush',hp:480,atk:32,rng:10,cd:1.6,spd:30,r:19,xp:200,loot:90,thr:4.2,col:'#3f4a2a',regen:.03},
  wraith:{ar:0.3,mr:0,magic:1,n:'Ash Wraith',fam:'wraith',ai:'kite',hp:85,atk:8,rng:90,cd:1.3,spd:66,r:10,xp:50,loot:22,thr:1.8,col:'#cbbbe8',dodge:.12,evo:'revenant',elv:4},
@@ -333,8 +334,14 @@ function gtownOut(l,type){l.out=l.out||[];const used=l.out.filter(o=>!o.dead).ma
 function gtownBuild(l,sz){for(const t of GOUT[sz])gtownOut(l,t)}
 function gtownGrow(l,dt){if(l.size>=5)return;l.growT=(l.growT??R(150,200))-dt*diff()*.5;if(l.growT>0)return;l.growT=R(150,200);const old=l.name;gtownSet(l,l.size+1);gtownBuild(l,l.size);
  const nm=seen(l.x,l.y)?`The ${old} is rebuilt as a <b>${l.name}</b> and the goblins raise new buildings. The camp is now a <b>${l.town}</b>.`:'Drums echo from the wilds: a goblin settlement has grown larger.';logMsg(nm);if(seen(l.x,l.y))toast(`The ${old} is now a ${l.name}!`);for(let i=0;i<2;i++)spawnMon(l);if(S.sel===l)infoKey=''}
+/* 0.88.20: every standing building of a goblin village adds 0.4 to the level its new goblins hatch at (rounded at random, at most level 5).
+   A camp with one hut hatches some level 2s; a Warcity with ten buildings hatches level 5s, so cutters, slingers and hexers soon evolve.
+   Burning the outbuildings brings the levels back down. */
+const GOB_LVL_PER_BLD=.4,GOB_LVL_MAX=5;
+function gobSpawnLvl(l){const nb=(l.out||[]).filter(o=>!o.dead).length;return Math.min(GOB_LVL_MAX,1+Math.floor(nb*GOB_LVL_PER_BLD+Math.random()))}
+function setMonLvl(m,L){while(m.lvl<L){m.lvl++;const ti=MTIER.indexOf(m.lvl);if(ti>0)learn(m,ti)}monStats(m);m.hp=m.maxhp}
 function spawnMon(l){const t=MT[wpick(l.m||l.T.m)],mult=(1+S.t/1200)*(l.type==='grave'||l.type==='hgrave'?GRAVE_MULT:1)*(l.T.town?1:LV.pow||1);const a=R(0,6.283);
- const m={id:S.id++,kind:'mon',born:S.t,T:t,x:l.x+Math.cos(a)*(l.r+8),y:l.y+Math.sin(a)*(l.r+8),r:t.r,lvl:1,xp:0,maxhp:1,hp:1,mult,thr:t.thr,rng:t.rng,cdMax:t.cd,cd:0,home:l,raid:false,foe:null,goal:null,think:0,walk:0,face:1,flash:0,calm:0,flee:0,healT:2,town:!!l.T.town,sk:[]};learn(m,0);monStats(m);m.hp=m.maxhp;S.mon.push(m);return m}
+ const m={id:S.id++,kind:'mon',born:S.t,T:t,x:l.x+Math.cos(a)*(l.r+8),y:l.y+Math.sin(a)*(l.r+8),r:t.r,lvl:1,xp:0,maxhp:1,hp:1,mult,thr:t.thr,rng:t.rng,cdMax:t.cd,cd:0,home:l,raid:false,foe:null,goal:null,think:0,walk:0,face:1,flash:0,calm:0,flee:0,healT:2,town:!!l.T.town,sk:[]};learn(m,0);monStats(m);m.hp=m.maxhp;if(l.type==='warren'){const L=gobSpawnLvl(l);if(L>1)setMonLvl(m,L)}S.mon.push(m);return m}
 function monStats(m){if(!m.P)aggr(m);const t=m.T,k=1+.15*(m.lvl-1),P=m.P;m.maxhp=t.hp*m.mult*k*P.hp;m.r=t.r;m.rng=t.rng+P.rng;m.cdMax=t.cd*P.cd;m.spd=t.spd*P.spd;m.thr=t.thr*k*(1+(m.mult-1)*.5)}
 /* wandering monsters: small bands that belong to no lair. They appear out in the wilds away from the town and lairs,
    drift slowly across the map in loose groups, and give exploring heroes something to find. Up to WILD_MAX alive at once. */
@@ -1321,6 +1328,8 @@ function monThink(m){if(m.foe&&m.foe.vanT>0)m.foe=null;if(m.mad>0){if(!m.foe||m.
  if(t&&t.kind!=='bld'&&m.T.fam==='gnar')t=gobFoe(m,t,ag);
  if(t&&t.kind==='bld'&&m.band)t=bandBld(m,t);
  if(t){m.foe=t;return}
+ if(m.army&&!m.raid){if(m.army.dead||m.army.T!==MT.warlord){m.army=null;m.band=null}else{m.goal=bandSlot(m);return}}
+ if(m.T===MT.warlord&&!m.raid&&m.wl){const v=m.wl.to;if(v&&!v.dead){m.goal={x:v.x+Math.cos(m.id)*(v.r+30),y:v.y+Math.sin(m.id)*(v.r+30)*.7}}else if(!m.goal||Math.hypot(m.goal.x-m.x,m.goal.y-m.y)<10){const a=R(0,6.283);m.goal={x:m.home.x+Math.cos(a)*R(60,140),y:m.home.y+Math.sin(a)*R(60,140)}}return}
  if(m.raid&&m.band&&!m.band.dead&&m.band!==m){m.goal=bandSlot(m);return}
  if(m.wild&&!m.raid){wildThink(m);return}
  if(m.raid&&m.home&&!m.home.dead&&m.home.calmTill>S.t){m.raid=false;m.band=null;m.goal={x:m.home.x,y:m.home.y};return}
@@ -1333,7 +1342,7 @@ function monThink(m){if(m.foe&&m.foe.vanT>0)m.foe=null;if(m.mad>0){if(!m.foe||m.
  if(ai==='stalker'&&m.T.r<6&&!m.raid&&m.home&&!m.home.dead){if(!m.goal||Math.hypot(m.goal.x-m.x,m.goal.y-m.y)<4){const a=R(0,6.283);m.goal={x:m.home.x+Math.cos(a)*R(25,45),y:m.home.y+Math.sin(a)*R(18,32)}}return}
  /* 0.88.17: the Warchief only gathers goblins for raids (above) and to defend the village. The rest of the time every goblin
     goes about on its own: guards mill around the village, roamers pick their own spots in the wilds, and nobody trails the chief */
- if(ai==='pack'){const H=m.home,chief=H&&!H.dead&&S.mon.find(o=>o.home===H&&!o.dead&&!o.raid&&o.T.aura);
+ if(ai==='pack'){const H=m.home,chief=H&&!H.dead&&S.mon.find(o=>o.home===H&&!o.dead&&!o.raid&&o.T.aura&&o.T!==MT.warlord);
   if(chief&&gobThreat(H)){if(chief===m){m.goal=null;return}const k=m.id*2.399,rr=45+(m.id%5)*16;m.goal={x:chief.x+Math.cos(k)*rr,y:chief.y+Math.sin(k)*rr*.8};return}
   if(m.role==='roam'){if(!m.goal||Math.hypot(m.goal.x-m.x,m.goal.y-m.y)<8)m.goal=roamSpot(m);return}}
  if(!m.goal||Math.hypot(m.goal.x-m.x,m.goal.y-m.y)<8){const a=R(0,6.283),rr=m.town?R(20,90):ai==='ambush'||ai==='troll'?R(10,110):R(30,200);m.goal={x:m.home.x+Math.cos(a)*rr,y:m.home.y+Math.sin(a)*rr}}}
@@ -1346,7 +1355,7 @@ function upMon(m,dt){const T=m.T;affTick(m,dt);if(m.dead)return;if(m.markT>0)m.m
  else if(!m.foe)m.chA=null;
  if(m.ignT>0&&(m.ignT-=dt)<=0)m.ignore=null;
  if(T.regen&&!m.foe)m.hp=Math.min(m.maxhp,m.hp+m.maxhp*T.regen*dt*(m.flee>0?3:1));
- if(T.evo&&m.lvl>=T.elv&&!m.foe&&m.calm>EVO_CALM)monEvolve(m);
+ if(T.evo&&(m.lvl>=T.elv||T.evo==='warlord'&&m.home&&m.home.size>=3)&&!m.foe&&m.calm>EVO_CALM&&(T.evo!=='warlord'||wlCan(m)))monEvolve(m);
  if(T.heal){m.healT-=dt;if(m.healT<=0){m.healT=2.5;let tg=null,lo=.85;for(const o of S.mon){if(o.dead||o.T.fam!==T.fam||dist(o,m)>130)continue;const f=o.hp/o.maxhp;if(f<lo){lo=f;tg=o}}
   if(tg){const amt=Math.round(T.heal*m.mult*(1+.15*(m.lvl-1)));tg.hp=Math.min(tg.maxhp,tg.hp+amt);S.fx.push({k:'heal',x:m.x,y:m.y-10,x2:tg.x,y2:tg.y-6,t:.5,c:'#9fe07a'});monXp(m,2)}}}
  if(m.think<=0){m.think=R(.4,.8);monThink(m)}
@@ -1392,8 +1401,31 @@ const gobOn=t=>S.mon.filter(o=>!o.dead&&o.foe===t&&o.T.fam==='gnar').length;
 function gobCap(t){const n=gobOn(t);if(!n||t.gobSince==null)t.gobSince=S.t;return GOB_PER_FOE+Math.floor((S.t-t.gobSince)/GOB_JOIN)}
 function gobFoe(m,t,ag){if(m.foe===t||gobOn(t)<gobCap(t))return t;let best=null,bs=1e9;
  for(const a of [S.her,S.town,S.cols])for(const o of a){if(o.dead||o.inside||o===t||(o.vanT>0))continue;const dd=dist(m,o);if(dd>ag||gobOn(o)>=gobCap(o))continue;if(dd<bs){bs=dd;best=o}}return best}
-function gnRout(l,why){const b=l.band;if(!b)return;for(const m of b.mem)if(!m.dead){m.raid=false;m.band=null;m.foe=null;m.goal=null;m.hunt=null;m.flee=14}
+function gnRout(l,why){const b=l.band;if(!b)return;for(const m of b.mem)if(!m.dead){m.raid=false;m.band=null;m.army=null;m.foe=null;m.goal=null;m.hunt=null;m.flee=14;if(m.wl)m.wl={phase:'rest',t:R(70,100),tours:0}}
  l.band=null;l.regroupT=R(70,100);logMsg(`The gnarling warband ${why} and flees back to its warren!`);toast('The gnarling warband is routed!')}
+/* ---------- 0.88.20: the Goblin War Leader ----------
+   A Warchief at level 4, or one whose village has reached size 3, may evolve into the Goblin War Leader once it is calm at home.
+   There is only ever one on the map. He walks to every goblin village in turn (nearest first, skipping villages still quiet in the first
+   10 minutes) and takes all but 2 of each village's goblins into his army, which follows him loosely. After the tour he marches the whole
+   army on your town if it is strong enough (the same test as a warband); otherwise he tours again to pick up new goblins, and after
+   3 tours he marches anyway. A routed army goes home and the War Leader rests 70 to 100 s before touring again. */
+const WL_KEEP=2,WL_TOURS=3;
+const wlVillages=()=>S.lairs.filter(l=>!l.dead&&l.type==='warren'&&!(l.calmTill>S.t));
+function wlCan(m){return !m.raid&&m.home&&!m.home.dead&&!(m.home.calmTill>S.t)&&!S.mon.some(o=>!o.dead&&o.T===MT.warlord)}
+function wlTick(dt){const w=S.mon.find(o=>!o.dead&&o.T===MT.warlord);if(!w)return;
+ if(!w.wl){w.wl={phase:'tour',q:null,tours:0};logMsg('A <b>Goblin War Leader</b> has risen! He will march to every goblin village and gather one great army.');toast('A Goblin War Leader has risen!');sfx('roar')}
+ const W=w.wl;if(!w.home||w.home.dead){const v=wlVillages()[0]||S.lairs.find(l=>!l.dead&&l.type==='warren');if(v)w.home=v;else return}
+ if(W.phase==='rest'){if((W.t-=dt)<=0){W.phase='tour';W.q=null}return}
+ if(W.phase==='march'){if(!w.raid&&!w.home.band){W.phase='rest';W.t=R(70,100)}return}
+ if(!W.q){const vs=wlVillages();W.q=vs.sort((a,b)=>dist(a,w)-dist(b,w));W.to=W.q.shift()}
+ while(W.to&&W.to.dead)W.to=W.q.shift();
+ if(W.to){if(dist(w,W.to)<W.to.r+90){const v=W.to,home=S.mon.filter(m=>m.home===v&&!m.dead&&!m.raid&&!m.army&&m!==w&&m.T.fam==='gnar').sort((a,b)=>dist(a,v)-dist(b,v)),take=home.slice(WL_KEEP);
+   for(const m of take){m.army=w;m.band=w;m.goal=null;m.role=null}if(take.length&&seen(v.x,v.y))logMsg(`The Goblin War Leader takes ${take.length} goblin${take.length>1?'s':''} from the ${v.town||v.name} into his army.`);W.to=W.q.shift()}return}
+ /* tour finished: march if strong enough, or after enough tours */
+ W.tours++;const army=S.mon.filter(m=>!m.dead&&m.army===w);const war=army.reduce((s,m)=>s+pw(m),pw(w)),def=defPow();
+ if(army.length>=6&&S.t>300&&(war>=def*GN_DARE||W.tours>=WL_TOURS)){const l=w.home;w.raid=true;w.band=w;w.goal=null;for(const m of army){m.raid=true;m.band=w;m.goal=null}
+  l.band={chief:w,mem:[w,...army],n:army.length+1,chk:1};W.phase='march';W.tours=0;logMsg(`The Goblin War Leader marches on Hollowmere with an army of ${army.length+1}!`);toast('The Goblin War Leader marches with his army!');sfx('roar')}
+ else{W.q=null;W.phase='rest';W.t=R(30,45)}}
 /* each lair runs its family's own plan: warbands, hunger, ash storms, swarms, risings */
 const MACRO={den:'Every so often a hungry troll leaves the den to smash the nearest house, then trudges home.',spire:'During blizzards every wisp hunts your heroes across the map, ignoring buildings.',rift:'Imps gather in the rift until it erupts and they pour out toward your town together. Later eruptions are led by a Magma Fiend.',nest:'Spits out broodlings at any hero who comes close, sends hunting parties after your heroes, and in time grows a Broodmother.',
  frost:'Trolls raid houses from their dens; wisps hunt heroes during blizzards.',imp:'Gathers in the rift until it erupts, then pours toward your town in one wave.',spider:'Ambushes heroes who come near the nest and sends hunting parties after them.',gnar:'Gathers at its warren until a Warchief rises, then marches on your town as one warband behind the chief.',hulk:'Every so often a hungry hulk leaves the mire to smash the nearest house, then wanders home.',wraith:'During ash storms every wraith hunts your heroes across the map, ignoring buildings.',rat:'Rats pile up under the grate, then boil out all at once toward your houses.',bone:'The graveyard regularly raises a fresh wave of dead that march straight at your buildings.'};
@@ -1589,7 +1621,7 @@ function satTick(l,dt){const P=l.par;if(!P||P.dead){l.dead=true;S.fx.push({k:'pu
  if(l.type==='ghut'){if(l.t1<=0){l.t1=R(40,60)/diff();const n=S.mon.filter(m=>m.home===P&&!m.dead&&!m.raid).length;if(n<(P.cap||8)+2*P.out.filter(o=>!o.dead&&o.type==='ghut').length){const m=spawnMon(P);m.x=l.x+R(-8,8);m.y=l.y+l.r+4}}}
  else if(l.type==='gtower'){if(l.t1<=0){const t=nearest(S.her,l,175,h=>!h.inside&&!h.dead);if(t){l.t1=1.7;S.proj.push({x:l.x,y:l.y-26,t,dmg:8+3*sz,src:l,sp:340,k:'arrow'});sfxAt('bow',l.x,l.y)}else l.t1=.5}}
  else if(l.type==='gtotem'){if(l.t1<=0){l.t1=1;for(const m of S.mon)if(!m.dead&&m.T.fam==='gnar'&&dist(m,l)<130){m.hp=Math.min(m.maxhp,m.hp+m.maxhp*.02);if(!(m.buffT>.5)){m.buffT=1.2;m.buffAtk=.15}}}}}
-function upLair(l,dt){l.flash-=dt;if(l.T.sat){satTick(l,dt);return}const T=l.T,mine=S.mon.filter(m=>m.home===l&&!m.dead),home=mine.filter(m=>!m.raid);
+function upLair(l,dt){l.flash-=dt;if(l.T.sat){satTick(l,dt);return}const T=l.T,mine=S.mon.filter(m=>m.home===l&&!m.dead),home=mine.filter(m=>!m.raid&&!m.army&&m.T!==MT.warlord);
  l.spawnT-=dt;if(l.spawnT<=0){l.spawnT=spawnGap(T)/diff()/(l.spMul||1);const cap=l.buried?2+Math.floor(l.buried.length/5):l.cap||T.cap;if(home.length<cap){spawnMon(l);if(Math.random()<.15&&home.length+1<cap)spawnMon(l)}}
  if(l.macroT===undefined)l.macroT=T.town?R(40,60):({warren:R(200,260),mire:R(240,300),cairn:R(260,320),den:R(240,300),spire:R(260,320),rift:R(220,280),nest:R(200,260)})[l.type]||R(200,300);l.macroT-=dt;if(l.calmTill>S.t&&l.macroT<5)l.macroT=5;if(l.calmTill&&S.t>=l.calmTill){l.calmTill=0;if(!S.farWoke){S.farWoke=1;logMsg('Ten minutes in: the <b>far lairs</b> stir and will now raid your town too.');toast('The far lairs stir!')}}const where=seen(l.x,l.y)?'the '+(l.name||T.n):'a hidden lair';
  switch(l.type){
@@ -1634,7 +1666,7 @@ function oops(err,e){try{const k=(err&&err.message)||String(err);if(!ERRSEEN.has
  if(e&&typeof e==='object'){e.errN=(e.errN||0)+1;if(e.kind==='hero'||e.kind==='peas'||e.kind==='guard'||e.kind==='pet'){e.foe=null;e.goal=null;e.fear=null;if(e.kind==='hero')e.bounty=null}if(e.errN>40&&e.type!=='keep'&&e.kind!=='hero')e.dead=true}}catch(_){}}
 const SAFE=(f,e,dt)=>{try{f(e,dt)}catch(x){oops(x,e)}};
 function update(dt){S.t+=dt;S.inc=0;
- for(const b of S.bld)SAFE(upBld,b,dt);if((S.roadT=(S.roadT||0)-dt)<=0){S.roadT=1;SAFE(townRoads)}SAFE(colGrowth,dt);SAFE(wildTick,dt);for(const c of S.cols)if(!c.dead)SAFE(upCol,c,dt);SAFE(townCrew,dt);SAFE(researchTick,dt);for(const u of S.town)if(!u.dead)SAFE(u.kind==='pet'?upPet:u.kind==='guard'?upGuard:upPeas,u,dt);
+ for(const b of S.bld)SAFE(upBld,b,dt);if((S.roadT=(S.roadT||0)-dt)<=0){S.roadT=1;SAFE(townRoads)}SAFE(colGrowth,dt);SAFE(wildTick,dt);SAFE(wlTick,dt);for(const c of S.cols)if(!c.dead)SAFE(upCol,c,dt);SAFE(townCrew,dt);SAFE(researchTick,dt);for(const u of S.town)if(!u.dead)SAFE(u.kind==='pet'?upPet:u.kind==='guard'?upGuard:upPeas,u,dt);
  SAFE(townGrowth,dt);
  if(S.corpses){for(const c of S.corpses)c.t-=dt;S.corpses=S.corpses.filter(c=>c.t>0)}for(const l of S.lairs)SAFE(upLair,l,dt);
  for(const h of S.her)if(!h.dead)SAFE(upHero,h,dt);
@@ -2574,11 +2606,11 @@ for(const k in WSPR_SRC){const i=new Image();i.src=WSPR_SRC[k];MSPR[k]=i}
 const MSPR_SZ={rat:3.2,plague:3.3,roach:3.4,ratking:3.0,slime:2.8,brood:3.6,spinner:3.4,hunter:3.4,mother:3.1,wisp:2.9,titan:2.9,giant:2.9,fetch:3.1,crawler:3.6,wyrm:3.4,cairnback:2.5,rider:3.6,hound:3.5},MSPR_HOVER={wraith:1,revenant:1,wisp:1,specter:1};
 function drawMonSpr(m,img,ap,key){const {x,y,r}=m,f=m.face||1,t=S.t,hov=MSPR_HOVER[key],sz=(MSPR_SZ[key]||3)*r/Math.max(img.naturalWidth*.8,img.naturalHeight),hh=img.naturalHeight*sz;
  const moving=Math.abs(Math.sin(m.walk*14))>.05,fl=hov?-r*.35-Math.sin(t*2+m.id)*r*.12:0,base=y+r*.7;
- const {w,h}=drawSpr(m,img,{x,base,h:hh,f,ap,mv:moving&&!hov,atk:spr('m_'+key+'_atk'),lift:fl,rig:RIGN.has(key)?0:RIGQ.has(key)?'quad':'bi',sw:Math.min(img.naturalWidth*sz*.42,r*1.3),alpha:hov?.9:0,filter:m.mimic?`drop-shadow(0 0 ${Math.max(2,r*.3)}px ${m.mimic.col})`:null});
+ const {w,h}=drawSpr(m,img,{x,base,h:hh,f,ap,mv:moving&&!hov,atk:spr('m_'+key+'_atk'),lift:fl,rig:RIGN.has(key)?0:RIGQ.has(key)?'quad':'bi',sw:Math.min(img.naturalWidth*sz*.42,r*1.3),alpha:hov?.9:0,filter:m.mimic?`drop-shadow(0 0 ${Math.max(2,r*.3)}px ${m.mimic.col})`:m.T.glow?`drop-shadow(0 0 ${Math.max(2,r*.35)}px ${m.T.glow})`:null});
  if(m.shellT>0){g.globalAlpha=.5;g.strokeStyle='#e8e0c8';g.lineWidth=1.5;g.beginPath();g.ellipse(x,base-h*.35,w*.55,h*.45,0,0,7);g.stroke();g.globalAlpha=1}
  if(m.eatT>0){const p=Math.abs(Math.sin(t*10));g.globalAlpha=.6*p;circ(x+f*w*.4,base-h*.25,r*.25,'#8a2a22');g.globalAlpha=1}}
 function drawMonBody(m,ap){const {x,y,r}=m,T=m.T,f=m.face||1,t=S.t,id=m.id,A0=g.globalAlpha,moving=Math.abs(Math.sin(m.walk*14))>.05,bob=Math.sin(m.walk*14)*1.2,W=m.flash>0?'#fff':null,C=c=>W||c;
- const fam=T.fam,key=Object.keys(MT).find(k=>MT[k]===T)||T.base;
+ const fam=T.fam,key=T.spr||Object.keys(MT).find(k=>MT[k]===T)||T.base;
  {const SP=MSPR[key];if(SP&&SP.complete&&SP.naturalWidth){drawMonSpr(m,SP,ap,key);return}}
  if(fam!=='wraith')ell(x,y+r*.7,r*(fam==='rat'?1.3:1),r*.36,'#0000004a');
  if(fam==='gnar'){const s=r/7,sk={cutter:'#86a04a',slinger:'#93a350',hexer:'#6f8a5a',brute:'#6c7c36',sharpeye:'#80903f',elder:'#5f7f66',chief:'#707a32'}[key],cl={cutter:'#6a4a2a',slinger:'#5a4a3a',hexer:'#2f4a3a',brute:'#5a3a22',sharpeye:'#3f5a32',elder:'#2f3a4a',chief:'#4f4f58'}[key];
