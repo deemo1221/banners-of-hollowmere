@@ -2,6 +2,9 @@
 
 All notable changes to Banners of Hollowmere, newest first. Each entry matches a published build.
 
+## 0.88.7 — No more floating eyes
+- Fixed: every hero had a pair of tiny dot eyes floating in front of its painted face. They were left over from the old hand-drawn figures, which the painted models replaced. Painted models already have their own eyes, so the dots are now drawn only for figures without a painted model.
+
 ## 0.88.6 — Two primary stats per class
 - Every class now has two primary stats: the two stats its level 10 paths are weighted on. Sellsword, Stonewarden and Deepcaller: STR + CON. Pathfinder: DEX + CON. Hexwright, Tidecaller, Starseer and Voidseer: INT + WIS. Grovekeeper and Sun Friar: WIS + STR. Gravebinder: INT + CHA. Thief: DEX + STR. Pallid Mask: DEX + CHA.
 - On level up a hero gets 1 point in one of its two primary stats, picked at random, and 2 points in random stats. Before, the 1 point always went to the single damage stat.
