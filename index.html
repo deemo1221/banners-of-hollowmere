@@ -206,6 +206,10 @@ const HC={
  friar:{ar:0.15,mr:0.3,magic:1,n:'Sun Friar',hp:115,atk:7,rng:6,cd:1,spd:58,greed:.75,brave:.55,vis:6,col:'#d39a2a',cost:150,heal:20,prim:'wis',order:['wis','con','str','cha','int','dex'],
   sub:[{n:'Dawnkeeper',k:'wis',heal:1.7,aoe:1,d:'Heals every hero nearby at once.'},{n:'Battle Friar',k:'str',atk:1.8,hp:1.35,brave:.3,d:'Swings a heavy lantern-mace.'}]},
 };
+/* 0.88.6: every class has two primary stats, the two its level 10 paths are weighted on (prim stays the damage stat) */
+for(const k in HC){const C=HC[k];C.prims=[...new Set([C.prim,...C.sub.map(x=>x.k)])].slice(0,2)}
+const isPrim=(e,k)=>e.C&&e.C.prims&&e.C.prims.includes(k);
+
 const STATS=['str','dex','con','int','wis','cha'];
 const Pa=o=>({p:o}),Ac=(t,cd,o)=>({a:Object.assign({t,cd},o)});
 /* custom scaling: every point above or below 10 shifts a stat's effect by a fixed percent (see refresh, brave, smart, price, healOf, atkOf) */
@@ -407,8 +411,15 @@ function grpThr(m,r=150){let s=0;for(const o of S.mon){if(o.dead)continue;if(o==
    while instead of re-weighing the odds every few seconds, so only a truly hopeless fight breaks it; being badly hurt still sends it
    to fall back as usual. Small or green heroes facing a big raid still run sometimes. */
 const HOLD={d:.4,brave:.35,hold:20,breakAt:.9};
+/* 0.88.5: Sellswords and Stonewardens are brave enough to fight on at a sliver of health and died far too often.
+   Below 30% health they now have a good chance to fall back, weigh their wounds more when deciding whether to take a fight,
+   and raise their guard while falling back (35% less damage), since most of their deaths came while retreating */
+const TANK_CARE={sword:1,stone:1},TANK_RET={sword:.3,stone:.3},TANK_RET_P=.4,TANK_GUARD=.35,TANK_HURT={sword:.55,stone:.6};
+/* below 30% health a Sellsword or Stonewarden rolls once a second with a 40% chance to decide to fall back; once decided it sticks until healed */
+function tankRetreat(h){const t=TANK_RET[h.cls];if(!t)return false;if(h.hp>=h.maxhp*t){h.tankRet=0;return false}if(h.tankRet)return true;
+ if((h.tankRoll||0)<=S.t){h.tankRoll=S.t+1;if(Math.random()<TANK_RET_P)h.tankRet=1}return !!h.tankRet}
 function wantsFlee(h,m){const hg=m.kind!=='mon'?0:Math.max(homeGround(m),m.raid||m.town||nearBld(m,240)?homeGround(h):0);
- const d=(m.kind==='mon'?grpThr(m):m.thr*(m.hp/m.maxhp))/(power(h)*allyX(h))*(1-HOLD.d*hg),hurt=1-h.hp/h.maxhp,
+ const d=(m.kind==='mon'?grpThr(m):m.thr*(m.hp/m.maxhp))/(power(h)*allyX(h))*(1-HOLD.d*hg),hurt=(1-h.hp/h.maxhp)*(1+(TANK_HURT[h.cls]||0)*(h.hp<h.maxhp*.5?1:0)),
   sc=d*smart(h)*.9+hurt*.7-brave(h)+pz(h,'flee',0)-hg*HOLD.brave*(h.pers==='dutiful'?1.5:h.pers==='craven'?.5:1);
  if(hg&&h.holdT>S.t&&sc<HOLD.breakAt)return false;
  const run=sc>.15&&Math.random()<Math.min(.9,sc);if(hg&&!run)h.holdT=S.t+HOLD.hold;return run}
@@ -680,7 +691,7 @@ const isMagic=e=>!!(e&&((e.kind==='hero'&&e.C.magic)||(e.kind==='mon'&&e.T.magic
 function resist(f){if(f.kind==='pet')return{ar:f.ar,mr:f.mr};if(f.kind==='guard')return{ar:.2+.05*S.keepTier,mr:.05};const P=f.P||{ar:0,mr:0};if(f.kind==='hero')return{ar:Math.min(.85,f.C.ar+P.ar),mr:Math.min(.85,f.C.mr+P.mr)};if(f.kind==='mon')return{ar:Math.min(.85,(f.T.ar||0)+P.ar),mr:Math.min(.85,(f.T.mr||0)+P.mr)};if(f.kind==='lair')return{ar:f.T.ar||0,mr:f.T.mr||0};if(f.kind==='bld')return f.type==='keep'?{ar:.5,mr:.35}:{ar:.3,mr:.2};return{ar:0,mr:0}}
 const pct=v=>Math.round(v*100)+'%';
 function weakTo(f){const r=resist(f);return r.ar-r.mr>.15?'Weak to magic: Hexwrights and Friars do well.':r.mr-r.ar>.15?'Weak to weapons: Sellswords and Pathfinders do well.':'No clear weakness.'}
-function hit(f,dmg,src){if(f.dead||f.ruin||(f.T&&f.T.inv))return;const dg=(f.kind==='mon'&&f.T.dodge||0)+(f.P?f.P.dodge:0);if(dg&&Math.random()<dg){floatT(f.x,f.y-f.r-8,'miss','#cbbbe8');return}if(src&&src.kind==='mon'&&!src.dead)monXp(src,dmg*(f.kind==='bld'?.06:.35));const mg=isMagic(src),rs=resist(f);dmg*=1-(mg?rs.mr:rs.ar);if(f.kind==='hero'&&f.sub&&f.sub.dr)dmg*=1-f.sub.dr;if(f.buffT>0&&f.buffDr)dmg*=1-f.buffDr;if(f.shT>0)dmg*=1-f.shDr;if(f.aff&&f.aff.frail)dmg*=1+f.aff.frail.v;if(f.markT>0&&src&&(src.kind==='hero'||src.kind==='pet'))dmg*=1+f.markV;if(f.form==='bear')dmg*=.7;
+function hit(f,dmg,src){if(f.dead||f.ruin||(f.T&&f.T.inv))return;const dg=(f.kind==='mon'&&f.T.dodge||0)+(f.P?f.P.dodge:0);if(dg&&Math.random()<dg){floatT(f.x,f.y-f.r-8,'miss','#cbbbe8');return}if(src&&src.kind==='mon'&&!src.dead)monXp(src,dmg*(f.kind==='bld'?.06:.35));const mg=isMagic(src),rs=resist(f);dmg*=1-(mg?rs.mr:rs.ar);if(f.kind==='hero'&&f.sub&&f.sub.dr)dmg*=1-f.sub.dr;if(f.kind==='hero'&&f.st==='flee'&&TANK_CARE[f.cls])dmg*=1-TANK_GUARD;if(f.buffT>0&&f.buffDr)dmg*=1-f.buffDr;if(f.shT>0)dmg*=1-f.shDr;if(f.aff&&f.aff.frail)dmg*=1+f.aff.frail.v;if(f.markT>0&&src&&(src.kind==='hero'||src.kind==='pet'))dmg*=1+f.markV;if(f.form==='bear')dmg*=.7;
  if(f.kind==='hero'&&f.cls!=='stone'){const w=S.her.find(o=>o.cls==='stone'&&o!==f&&!o.dead&&!o.inside&&dist(o,f)<90);if(w){const sh=dmg*Math.min(.6,(w.bastT>0?.6:.25)+sp(w,'guard'));dmg-=sh;w.hp-=sh*(w.shT>0?1-w.shDr:1);if(w.hp<=0)die(w,src)}}
  f.hp-=dmg;if(src&&src.kind==='hero'&&!src.dead)sigHit(src,f,dmg);if(src&&src.kind==='hero'&&src.cls==='grave'&&!src.dead)graveHit(src,f,dmg);if(f.kind==='bld'){sfxAt('thud',f.x,f.y);if(src&&src.kind==='mon')sfx('alarm')}else sfxAt(mg?'zap':resist(f).ar>.3?'clang':'hit',f.x,f.y);if(src&&src.P&&src.P.ls&&!src.dead)src.hp=Math.min(src.maxhp,src.hp+dmg*src.P.ls);f.flash=.12;floatT(f.x+R(-4,4),f.y-(f.r||10)-8,Math.round(dmg),f.kind==='hero'||f.kind==='bld'?'#ff8f7a':mg?'#d7b8ff':'#fff');
  if(f.kind==='mon'){f.calm=0;if(src&&!src.dead&&src.kind!=='bld'){f.hitBy=src;f.hitAt=S.t;if(!f.foe)f.foe=src}}
@@ -688,9 +699,13 @@ function hit(f,dmg,src){if(f.dead||f.ruin||(f.T&&f.T.inv))return;const dg=(f.kin
  if(f.kind==='hero'&&!f.foe&&!f.fear&&src&&src.kind==='mon'&&f.st!=='flee'){if(wantsFlee(f,src))startFear(f,src);else f.foe=src}
  if(f.hp<=0)die(f,src)}
 function payB(t,src){for(const b of S.bty.filter(b=>b.target===t)){if(src&&src.kind==='hero'){earn(src,b.reward);floatT(src.x,src.y-28,'+'+b.reward+' bounty','#e8b94a');logMsg(`<b>${esc(src.name)}</b> claimed a ${b.reward} gold bounty.`)}else{S.gold+=b.reward;logMsg(`Bounty of ${b.reward} returned to the treasury.`)}}S.bty=S.bty.filter(b=>b.target!==t)}
+/* 0.88.5: a monster's kill XP is shared between the killer and every hero fighting within 200 px of it.
+   The total stays the monster's XP; the killer's share counts 1.5 times a helper's as a small bonus for landing the blow */
+const KILL_XP_R=200,KILL_XP_KILLER=1.5;
+function shareKillXp(hero,f,xp){const crew=S.her.filter(h=>h!==hero&&!h.dead&&!h.inside&&dist(h,f)<KILL_XP_R),unit=xp/(KILL_XP_KILLER+crew.length);gainXp(hero,unit*KILL_XP_KILLER);for(const h of crew)gainXp(h,unit)}
 const xpNeed=h=>20+h.lvl*20+h.lvl*h.lvl*4;
 function gainXp(h,n){if(h.dead)return;h.xp+=n;while(h.xp>=xpNeed(h)){h.xp-=xpNeed(h);h.lvl++;
-  const ups=[h.C.prim,pick(STATS),pick(STATS)];for(const k of ups)h.s[k]++;floatT(h.x,h.y-40,ups.map(k=>k.toUpperCase()+'+1').join(' '),'#ffe28a');
+  const ups=[pick(h.C.prims),pick(STATS),pick(STATS)];for(const k of ups)h.s[k]++;floatT(h.x,h.y-40,ups.map(k=>k.toUpperCase()+'+1').join(' '),'#ffe28a');
   if(h.lvl===10&&!h.sub)evolve(h);const ti=HTIER.indexOf(h.lvl);if(ti>0)learn(h,ti);refresh(h);h.hp=h.maxhp;floatT(h.x,h.y-30,'Level '+h.lvl+'!','#e8b94a');sfxAt('level',h.x,h.y);if(h.lvl!==10)say(h,'I grow stronger!');if(h.lvl%3===0&&h.lvl!==10)logMsg(`<b>${esc(h.name)}</b> reached level ${h.lvl}.`)}}
 /* level 10: pick one of two subclasses, odds weighted by the squared stats that each favors */
 function evolve(h){const [a,b]=h.C.sub,wa=h.s[a.k]**2,wb=h.s[b.k]**2;h.sub=Math.random()<wa/(wa+wb)?a:b;
@@ -705,7 +720,7 @@ function die(f,src){if(f.dead)return;
  if(src&&src.kind==='mon'&&!src.dead&&(f.kind==='hero'||f.kind==='bld'||f.kind==='col'))monXp(src,f.kind==='hero'?40+f.lvl*10:20);f.dead=true;S.fx.push({k:'puff',x:f.x,y:f.y,t:.6,r:f.r});
  const hero=src&&src.kind==='hero'&&!src.dead?src:src&&src.kind==='pet'&&src.owner&&!src.owner.dead?src.owner:null;if(hero&&f.kind==='mon')sigKill(hero,f);
  if(f.kind==='mon'&&f.T.ai==='wisp'){S.fx.push({k:'ring',x:f.x,y:f.y,r:60,t:.6,c:'#bfe6ff'});for(const h of S.her)if(!h.dead&&!h.inside&&dist(h,f)<60){afflict(h,'chill',.4,3,f);hit(h,atkOf(f)*.6,f)}}
- if(f.kind==='mon'){(S.corpses||(S.corpses=[])).push({x:f.x,y:f.y,T:f.T,t:30,id:f.id});const rt=f.aff&&f.aff.rot;if(rt&&rt.src&&rt.src.sub&&rt.src.sub.n==='Plaguebringer')for(const o of S.mon)if(o!==f&&!o.dead&&dist(o,f)<90)afflict(o,'rot',rt.v,5,rt.src);if(hero){relOnKill(hero,f);const lv=1+.25*(f.lvl-1);gainXp(hero,f.T.xp*lv);const gd=Math.max(1,Math.round(f.T.loot*lv*f.mult*R(.6,1.4)));earn(hero,gd);if(seen(f.x,f.y))floatT(f.x,f.y-f.r-4,'+'+gd+'g','#ffe28a');hero.kills++;if(f.T.spoils)wanderSpoils(f,hero)}payB(f,src)}
+ if(f.kind==='mon'){(S.corpses||(S.corpses=[])).push({x:f.x,y:f.y,T:f.T,t:30,id:f.id});const rt=f.aff&&f.aff.rot;if(rt&&rt.src&&rt.src.sub&&rt.src.sub.n==='Plaguebringer')for(const o of S.mon)if(o!==f&&!o.dead&&dist(o,f)<90)afflict(o,'rot',rt.v,5,rt.src);if(hero){relOnKill(hero,f);const lv=1+.25*(f.lvl-1);shareKillXp(hero,f,f.T.xp*lv);const gd=Math.max(1,Math.round(f.T.loot*lv*f.mult*R(.6,1.4)));earn(hero,gd);if(seen(f.x,f.y))floatT(f.x,f.y-f.r-4,'+'+gd+'g','#ffe28a');hero.kills++;if(f.T.spoils)wanderSpoils(f,hero)}payB(f,src)}
  else if(f.kind==='lair'){if(hero){const tot=lairLoot(f),xp=f.T.town||f.T.sat?60:220,crew=S.her.filter(h=>!h.dead&&!h.inside&&h!==hero&&dist(h,f)<220),share=Math.round(tot*.5/(crew.length+1));gainXp(hero,xp);earn(hero,tot-share*crew.length);for(const h of crew){earn(h,share);gainXp(h,xp*.5);relAdd(h,hero,4);relAdd(hero,h,4)}if(seen(f.x,f.y))floatT(f.x,f.y-f.r-10,'+'+tot+'g spoils','#ffe28a')}payB(f,src);logMsg(`The <b>${f.name||f.T.n}</b> has been destroyed${hero?' by '+esc(hero.name):''}!`);if(!f.T.sat)toast((f.name||f.T.n)+' destroyed!');if(f.out)for(const o of f.out)if(!o.dead){o.dead=true;S.fx.push({k:'puff',x:o.x,y:o.y,t:.8,r:o.r})}if(f.out&&f.out.length)logMsg('With the Warchief\'s seat fallen, the goblins abandon their huts, towers and totems.');
   S.mon.forEach(m=>{if(m.home===f)m.home=null});
   if(!f.T.town&&!f.T.sat&&!S.lairs.some(l=>!l.dead&&!l.T.town&&!l.T.sat))endGame(true)}
@@ -765,7 +780,7 @@ function upHero(h,dt){if(h.tmut&&h.tmut.length)tmutTick(h,dt);h.cd-=dt;h.think-=
  if(h.brawl&&brawlTick(h,dt))return;
  if(h.fear){const f=h.fear,home=keep()||h;f.t-=dt;const dx=h.x-f.x,dy=h.y-f.y,d=Math.hypot(dx,dy)||1;
   if(f.t<=0||d>300){h.fear=null;say(h,'Phew. That was close.')}else{const hx=home.x-h.x,hy=home.y-h.y,hd=Math.hypot(hx,hy)||1;step(h,h.x+dx/d*40+hx/hd*30,h.y+dy/d*40+hy/hd*30,h.spd*1.15,dt)}return}
- if(h.hp<h.maxhp*(.45-brave(h)*.25+pz(h,'ret',0)-.04*Math.min(3,allies(h,120)))){const home=h.home&&!h.home.dead&&h.home.done?h.home:keep();if(!home)return;h.foe=null;h.goal=null;
+ if(h.hp<h.maxhp*(.45-brave(h)*.25+pz(h,'ret',0)-.04*Math.min(3,allies(h,120)))||tankRetreat(h)){const home=h.home&&!h.home.dead&&h.home.done?h.home:keep();if(!home)return;h.foe=null;h.goal=null;
   if(h.st!=='flee'){h.st='flee';say(h,'Too hurt! Falling back.')}
   if(dist(h,home)<home.r+6){h.inside=true;h.x=home.x;h.y=home.y+home.r+4;if(h.gold>=5){h.gold-=5;home.coffer=(home.coffer||0)+5}}else step(h,home.x,home.y,h.spd*1.1,dt);return}
  h.st='';
@@ -1295,9 +1310,10 @@ function monThink(m){if(m.foe&&m.foe.vanT>0)m.foe=null;if(m.mad>0){if(!m.foe||m.
  if(t&&(ai==='ambush'||ai==='troll')&&m.role!=='roam'&&m.home&&!m.home.dead&&!m.raid&&!m.hunt&&dist(t,m.home)>(ai==='troll'?380:280))t=null;
  if(t&&ai==='pack'){const pack=S.mon.filter(o=>!o.dead&&o.T.fam==='gnar'&&dist(o,m)<220);
   if(pack.length<3&&!m.raid&&t.kind==='hero'&&!pack.some(o=>o.T.aura)&&m.home&&!m.home.dead){m.flee=2.5;return}
-  for(const o of pack)if(!o.foe&&!o.flee&&!(o.ignore===t&&o.ignT>0))o.foe=t}
+  if(t.kind!=='bld')for(const o of pack)if(!o.foe&&!o.flee&&!(o.ignore===t&&o.ignT>0))o.foe=t}
+ if(t&&t.kind==='bld'&&m.band)t=bandBld(m,t);
  if(t){m.foe=t;return}
- if(m.raid&&m.band&&!m.band.dead&&m.band!==m){m.goal={x:m.band.x+Math.cos(m.id)*26,y:m.band.y+Math.sin(m.id)*26};return}
+ if(m.raid&&m.band&&!m.band.dead&&m.band!==m){m.goal=bandSlot(m);return}
  if(m.wild&&!m.raid){wildThink(m);return}
  if(m.raid&&m.home&&!m.home.dead&&m.home.calmTill>S.t){m.raid=false;m.band=null;m.goal={x:m.home.x,y:m.home.y};return}
  if(m.raid||!m.home||m.home.dead){m.raid=true;const b=nearest(S.bld,m,1e9,b=>!b.ruin);if(b)m.goal={x:b.x,y:b.y};return}
@@ -1342,6 +1358,22 @@ const diff=()=>1+S.t/420;
 const pw=e=>e.dead?0:(e.maxhp||e.hp||1)*atkOf(e)/(e.cdMax||1.2);
 const defPow=(x,y,r)=>{let s=0;for(const h of S.her)if(!h.dead&&(r==null||dist(h,{x,y})<r))s+=pw(h);for(const u of S.town)if(u.kind==='guard'&&!u.dead&&(r==null||dist(u,{x,y})<r))s+=pw(u);return s};
 const GN_DARE=.7,GN_ROUT=.5,GN_LOCAL=2;
+/* 0.88.8: warband formation. Members used to aim for a tight ring around the Warchief, so they piled into him and
+   the crowd push slowed the whole army. Each member now keeps to a rough spot behind and beside him */
+const BAND_ROW=5,BAND_GAP=30,BAND_BACK=26;
+/* the pack still rallies onto a hero, but a warband no longer throws everyone at one building. At most 4 of its goblins
+   tear at buildings at once, 2 to a building; the rest hold their place in the ranks and fight off defenders who come close.
+   This gives heroes time to answer a raid before the town is razed */
+const BAND_SIEGE=4,BAND_PER_BLD=2;
+function bandBld(m,t){const band=m.band,crew=S.mon.filter(o=>o!==m&&!o.dead&&o.band===band&&o.foe&&o.foe.kind==='bld');if(crew.length>=BAND_SIEGE)return null;
+ const on=b=>crew.filter(o=>o.foe===b).length;if(on(t)<BAND_PER_BLD)return t;let best=null,bs=1e9;
+ for(const b of S.bld){if(b.dead||b.ruin||dist(m,b)>260||on(b)>=BAND_PER_BLD)continue;const sc=dist(m,b);if(sc<bs){bs=sc;best=b}}return best}
+function bandSlot(m){const c=m.band,b=c.home&&c.home.band,mem=b?b.mem.filter(o=>!o.dead&&o!==c):[],i=Math.max(0,mem.indexOf(m));
+ /* a rag-tag mob, not a drilled army: each goblin's spot wobbles, some lag behind, and every few seconds one wanders off a little */
+ if(!m.rag||m.rag.t<S.t)m.rag={t:S.t+R(2.5,6),ox:R(-20,20),oy:R(-16,24)+(Math.random()<.2?R(20,60):0),stray:Math.random()<.12?{a:R(0,6.283),d:R(40,90)}:null};
+ const tg=c.foe&&!c.foe.dead?c.foe:c.goal||{x:c.x+1,y:c.y},dx=tg.x-c.x,dy=tg.y-c.y,d=Math.hypot(dx,dy)||1,ux=dx/d,uy=dy/d;
+ const row=Math.floor(i/BAND_ROW),col=i%BAND_ROW-(BAND_ROW-1)/2,back=BAND_BACK+row*BAND_GAP-12+m.rag.oy,side=col*BAND_GAP+m.rag.ox,st=m.rag.stray;
+ return{x:c.x-ux*back-uy*side+(st?Math.cos(st.a)*st.d:0),y:c.y-uy*back+ux*side+(st?Math.sin(st.a)*st.d:0)}}
 function gnRout(l,why){const b=l.band;if(!b)return;for(const m of b.mem)if(!m.dead){m.raid=false;m.band=null;m.foe=null;m.goal=null;m.hunt=null;m.flee=14}
  l.band=null;l.regroupT=R(70,100);logMsg(`The gnarling warband ${why} and flees back to its warren!`);toast('The gnarling warband is routed!')}
 /* each lair runs its family's own plan: warbands, hunger, ash storms, swarms, risings */
@@ -2367,7 +2399,7 @@ function drawHeroBody(h){const HS=spr(heroSprKey(h)),ap=h._ap||0,{x,y}=h,bob=Mat
   g.fillStyle='#c8a050';g.beginPath();g.arc(x,y-7,6,Math.PI,0);g.fill();circ(x,y-12,4.2,skin);g.fillStyle='#6b4a2a';g.beginPath();g.arc(x,y-12,4.4,Math.PI*.15,Math.PI*.85);g.fill();
   line('#6b4a2a',1.8,x+8*f,y+7,x+8*f,y-18);line('#6b4a2a',1.4,x+8*f,y-18,x+12*f,y-18);
   g.globalAlpha=.3+.1*Math.sin(S.t*4);circ(x+12*f,y-13,9,'#ffd36a');g.globalAlpha=1;g.fillStyle='#3a2a1a';fr(x+12*f-2.5,y-16,5,6);g.fillStyle='#fff1b0';fr(x+12*f-1.5,y-15,3,4)}
- {const L=h.C.look;if(!h.form&&!(L&&['skullmask','eyes','mask','tentacles'].includes(L.head))&&!fl){const fy=y-(h.cls==='hex'?10.8:L?11.2:11.6),fx=x+(L&&L.head==='hood'?1*f:0)+1.1*f;circ(fx-1.4,fy,.75,'#2a1a10');circ(fx+1.4,fy,.75,'#2a1a10');g.fillStyle='#ffffff';g.fillRect(fx-1.2,fy-.5,.4,.4);g.fillRect(fx+1.6,fy-.5,.4,.4);g.globalAlpha=.35;circ(fx-2.4,fy+1.3,.8,'#e07a6a');circ(fx+2.4,fy+1.3,.8,'#e07a6a');g.globalAlpha=1;line('#7a3a2a',.5,fx-.8,fy+1.9,fx+.8,fy+1.9)}}
+ {const L=h.C.look;/* 0.88.7: these face dots belong to the old drawn figures; painted models already have eyes, so skip them there */if(!HS&&!h.form&&!(L&&['skullmask','eyes','mask','tentacles'].includes(L.head))&&!fl){const fy=y-(h.cls==='hex'?10.8:L?11.2:11.6),fx=x+(L&&L.head==='hood'?1*f:0)+1.1*f;circ(fx-1.4,fy,.75,'#2a1a10');circ(fx+1.4,fy,.75,'#2a1a10');g.fillStyle='#ffffff';g.fillRect(fx-1.2,fy-.5,.4,.4);g.fillRect(fx+1.6,fy-.5,.4,.4);g.globalAlpha=.35;circ(fx-2.4,fy+1.3,.8,'#e07a6a');circ(fx+2.4,fy+1.3,.8,'#e07a6a');g.globalAlpha=1;line('#7a3a2a',.5,fx-.8,fy+1.9,fx+.8,fy+1.9)}}
  if(h.hp<h.maxhp||S.sel===h)hpBar(x,y-33,18,h.hp/h.maxhp);
  if(!HS){if(!h.form&&h.eq)drawGear(h,false);if(h.sub&&!h.form)drawSub(h);if(h.mut&&h.mut.length&&!h.form)drawMut(h,false)}if(!h.form)heroAtkFx(h,ap);
  if(h.mom)for(let i=0;i<h.mom;i++)poly('#ff6a4a',x-8+i*4,y-27,x-6.5+i*4,y-30,x-5+i*4,y-27);if(h.cls==='tide'){g.globalAlpha=.35;g.strokeStyle=tideHigh(h)?'#9fdcff':'#3a6a9a';g.lineWidth=1.4;g.beginPath();g.ellipse(x,y+6,11,4,0,0,7);g.stroke();g.globalAlpha=1}if(h.bastT>0){g.globalAlpha=.3;circ(x,y-6,16,'#a89a7a');g.globalAlpha=1}
@@ -2798,7 +2830,7 @@ const tabsHtml=()=>`<div class="tabs" role="tablist"><button role="tab" data-a="
 function gearTab(s){const P=s.P||{},rs=resist(s),SL={wpn:'Weapon',arm:'Armor',off:'Off-hand'},BASE={wpn:'Basic weapon',arm:'Plain clothes',off:'Nothing'};
  const card=(lbl,id,empty)=>`<div class="it"><span class="sub">${lbl}</span><br><b>${id?IT[id].n:empty}</b>${id?`<br><span class="sub">${IT[id].d}</span>`:''}</div>`;
  const bag=Object.entries(s.bag).filter(e=>e[1]>0);const cd=s.cdMax*(s.hasteT>0?.65:1);
- const row=k=>{const b=s.s[k],x=s.sx&&s.sx[k]||0,tot=b+x,md=tot-10;return`<tr${k===s.C.prim?' class="pr"':''}><td>${k===s.C.prim?'★ ':''}${MAIN[k]}</td><td>${b}</td><td>${x?'+'+x:''}</td><td><b>${tot}</b></td><td>${md>=0?'+':''}${md}</td></tr>`};
+ const row=k=>{const b=s.s[k],x=s.sx&&s.sx[k]||0,tot=b+x,md=tot-10;return`<tr${isPrim(s,k)?' class="pr"':''}><td>${isPrim(s,k)?'★ ':''}${MAIN[k]}</td><td>${b}</td><td>${x?'+'+x:''}</td><td><b>${tot}</b></td><td>${md>=0?'+':''}${md}</td></tr>`};
  return`<h3>Equipment</h3><div class="shop">${['wpn','arm','off'].map(k=>card(SL[k],s.eq[k],BASE[k])).join('')}${card('Ring 1',s.eq.rings[0],'Empty')}${card('Ring 2',s.eq.rings[1],'Empty')}</div>
  <h3>Pack</h3>${bag.length?`<div class="shop">${bag.map(([k,v])=>`<div class="it"><b>${IT[k].n}</b> x${v}<br><span class="sub">${IT[k].d}</span></div>`).join('')}</div>`:'<p class="sub">Empty.</p>'}
  <p class="sub">Purse: ${s.gold} gold</p>
@@ -2818,7 +2850,7 @@ function renderInfo(){const s=S.sel,el=$('info');const key=(S.faith||'-')+S.keep
   else if(s.kind==='col')el.innerHTML=`<h2>${esc(s.name)}</h2><div class="sub">Tax collector</div><div class="hb"><i data-k="hpb"></i></div><div class="kv"><span>Health</span><span data-k="hp"></span><span>Carrying</span><span data-k="car"></span><span>Doing</span><span data-k="st"></span></div><p>Walks to the fullest coffers and carries the gold back to the Keep. Collectors appear on their own as the town grows (up to 6). They ignore monsters and keep working, so keep the streets clear to protect them.</p>`;
   else if(s.kind==='bounty')el.innerHTML=`<h2>Bounty</h2><div class="sub">${s.target?'On the '+s.target.T.n:'Scout this land'}</div><div class="kv"><span>Reward</span><span data-k="rw"></span><span>Takers</span><span data-k="tk"></span></div><p>Heroes weigh the reward against danger and distance. Raise it to tempt braver souls.</p><div class="acts"><button data-a="raise">Raise by 50</button><button data-a="cancel">Cancel and refund</button></div>`}
  if(!s)return;const set=(k,v)=>{const e=el.querySelector(`[data-k="${k}"]`);if(e)e.textContent=v};const bar=f=>{const e=el.querySelector('[data-k="hpb"]');if(e)e.style.width=(clamp(f,0,1)*100)+'%'};
- if(s.kind==='hero'){const pb=el.querySelector('[data-a="pin"]');if(pb){const tx=pins().includes(s)?'Unpin camera':'Pin camera';if(pb.textContent!==tx)pb.textContent=tx}set('lvl',s.lvl);bar(s.hp/s.maxhp);set('hp',`${Math.ceil(s.hp)} / ${s.maxhp}`);set('xp',`${Math.floor(s.xp)} / ${xpNeed(s)}`);set('cls',s.sub?s.sub.n+' ('+s.C.n+')':s.C.n);set('tmp',temper(s).toLowerCase());set('stats',STATS.map(k=>(k===s.C.prim?'★':'')+k.toUpperCase()+' '+(s.s[k]+(s.sx&&s.sx[k]||0))).join(', '));const sd=el.querySelector('[data-k="subd"]');if(sd)sd.innerHTML=(SIG[s.cls]?'<b>'+SIG[s.cls][0]+':</b> '+SIG[s.cls][1]:'')+(s.sub?'<br>'+s.sub.d:'');set('gold',s.gold+' gold');set('har',pct(resist(s).ar));set('hmr',pct(resist(s).mr));set('gear',['wpn','arm','off'].map(k=>s.eq[k]?IT[s.eq[k]].n:'').filter(Boolean).join(', ')||'Basic kit');set('rings',s.eq.rings.map(r=>IT[r].n).join(', ')||'None');set('bag',Object.entries(s.bag).filter(e=>e[1]>0).map(([k,v])=>IT[k].n+' x'+v).join(', ')||'Empty');set('kills',s.kills);set('st',status(s));set('pty',s.party?`${s.party.name[0].toUpperCase()+s.party.name.slice(1)}, ${s.party.lead===s?'leader':'led by '+s.party.lead.name} (${pmem(s.party).length} of 4)`:'None');{const met=S.her.filter(o=>o!==s&&!o.dead&&s.rel&&s.rel[o.id]!==undefined).map(o=>[o,s.rel[o.id]]),fm=([o,v])=>`${o.name} (${relWord(v)})`;set('frs',met.filter(e=>e[1]>=10).sort((a,b)=>b[1]-a[1]).slice(0,3).map(fm).join(', ')||'None yet');set('rvs',met.filter(e=>e[1]<=-10).sort((a,b)=>a[1]-b[1]).slice(0,3).map(fm).join(', ')||'None')}set('th','“'+s.thought+'”');const f=el.querySelector('[data-a="follow"]');if(f)f.classList.toggle('on',S.follow)}
+ if(s.kind==='hero'){const pb=el.querySelector('[data-a="pin"]');if(pb){const tx=pins().includes(s)?'Unpin camera':'Pin camera';if(pb.textContent!==tx)pb.textContent=tx}set('lvl',s.lvl);bar(s.hp/s.maxhp);set('hp',`${Math.ceil(s.hp)} / ${s.maxhp}`);set('xp',`${Math.floor(s.xp)} / ${xpNeed(s)}`);set('cls',s.sub?s.sub.n+' ('+s.C.n+')':s.C.n);set('tmp',temper(s).toLowerCase());set('stats',STATS.map(k=>(isPrim(s,k)?'★':'')+k.toUpperCase()+' '+(s.s[k]+(s.sx&&s.sx[k]||0))).join(', '));const sd=el.querySelector('[data-k="subd"]');if(sd)sd.innerHTML=(SIG[s.cls]?'<b>'+SIG[s.cls][0]+':</b> '+SIG[s.cls][1]:'')+(s.sub?'<br>'+s.sub.d:'');set('gold',s.gold+' gold');set('har',pct(resist(s).ar));set('hmr',pct(resist(s).mr));set('gear',['wpn','arm','off'].map(k=>s.eq[k]?IT[s.eq[k]].n:'').filter(Boolean).join(', ')||'Basic kit');set('rings',s.eq.rings.map(r=>IT[r].n).join(', ')||'None');set('bag',Object.entries(s.bag).filter(e=>e[1]>0).map(([k,v])=>IT[k].n+' x'+v).join(', ')||'Empty');set('kills',s.kills);set('st',status(s));set('pty',s.party?`${s.party.name[0].toUpperCase()+s.party.name.slice(1)}, ${s.party.lead===s?'leader':'led by '+s.party.lead.name} (${pmem(s.party).length} of 4)`:'None');{const met=S.her.filter(o=>o!==s&&!o.dead&&s.rel&&s.rel[o.id]!==undefined).map(o=>[o,s.rel[o.id]]),fm=([o,v])=>`${o.name} (${relWord(v)})`;set('frs',met.filter(e=>e[1]>=10).sort((a,b)=>b[1]-a[1]).slice(0,3).map(fm).join(', ')||'None yet');set('rvs',met.filter(e=>e[1]<=-10).sort((a,b)=>a[1]-b[1]).slice(0,3).map(fm).join(', ')||'None')}set('th','“'+s.thought+'”');const f=el.querySelector('[data-a="follow"]');if(f)f.classList.toggle('on',S.follow)}
  else if(s.kind==='bld'){bar(s.hp/s.maxhp);set('hp',`${Math.ceil(s.hp)} / ${s.maxhp}`);set('state',s.done?'Standing':(s.ruin?'Ruined, peasants rebuilding: ':'Under construction, ')+Math.floor(s.prog*100)+'%');set('cof',Math.floor(s.coffer||0)+' gold waiting');if(s.type==='guildhall'){const ps=S.parties||[];set('ptys',ps.length?ps.map(P=>`${P.name[0].toUpperCase()+P.name.slice(1)}: ${pmem(P).map(m=>m.name+(m===P.lead?' (leader)':'')).join(', ')}. ${P.state==='out'?'Out adventuring':P.state==='gather'?'Gathering here':'Split up in town'}.`).join(' '):'No parties yet. Heroes in town who get on well will band together here.')}{const up=el.querySelector('[data-k="upgp"]');if(up){const cr=s.upg?Math.min(3,S.town.filter(u=>u.working===s).length):0,tx=s.upg?`Under upgrade: ${s.upg.n}, ${Math.floor(s.upg.prog*100)}% done. ${cr?cr+' peasant'+(cr>1?'s':'')+' at work.':'Waiting for peasants.'}`:'';up.hidden=!tx;if(up.textContent!==tx)up.textContent=tx}const rs=el.querySelector('[data-k="rsp"]');if(rs){const r=S.rsch[s.type],tx=r?`Researching ${IT[r.id].n}: ${Math.floor(r.t/r.d*100)}%, about ${Math.ceil(r.d-r.t)}s left.`:'';rs.hidden=!tx;if(rs.textContent!==tx)rs.textContent=tx}}if(s.type==='keep'){set('ktier',S.keepTier);{const kb=el.querySelector('[data-a="kup"]');if(kb){kb.disabled=!!s.upg||S.keepTier>=3;const tx=S.keepTier>=3?'Fully upgraded':s.upg?'Upgrading...':`Upgrade (${KEEPUP[S.keepTier+1]})`;if(kb.textContent!==tx)kb.textContent=tx}}const cnt=k=>S.town.filter(u=>u.kind===k&&!u.post).length,wt=k=>S.townWait.filter(w=>w.k===k&&!w.post).length;set('kg',`${cnt('guard')} of ${GUARDS[S.keepTier]}${wt('guard')?`, ${wt('guard')} on the way`:''}`);set('kp',`${cnt('peas')} of ${PEAS[S.keepTier]}${wt('peas')?`, ${wt('peas')} on the way`:''}`);const ub=el.querySelector('[data-a="kup"]');if(ub){ub.hidden=S.keepTier>=3;ub.textContent=`Upgrade to tier ${S.keepTier+1} (${KEEPUP[S.keepTier+1]||''})`;ub.disabled=S.gold<(KEEPUP[S.keepTier+1]||1e9)}}set('sales',Math.floor(s.sales||0)+' gold');set('taxd',Math.floor(s.taxed||0)+' gold');
   if(s.T.hero){const hs=S.her.filter(h=>h.home===s);set('hn',hs.length+' / 4'+(s.q?`, ${s.q} training (next in ${Math.ceil(s.qt)}s)`:''));set('roster',hs.map(h=>`${h.name} (lv ${h.lvl})`).join(', ')||'No heroes yet.');const r=el.querySelector('[data-a="recruit"]');if(r)r.disabled=!s.done||hs.length+(s.q||0)>=4||S.gold<HC[s.T.hero].cost}}
  else if(s.kind==='mon'||s.kind==='lair'){bar(s.hp/s.maxhp);set('dng',s.thr<1?'Low':s.thr<2?'Moderate':s.thr<3.2?'High':'Deadly');if(s.kind==='mon')set('mlv',`${s.lvl} (${Math.floor(s.xp)} / ${MXP(s)} xp)`);set('hp',`${Math.ceil(s.hp)} / ${Math.round(s.maxhp)}`);const b=S.bty.find(o=>o.target===s);set('bty',b?b.reward+' gold':'None');const btn=el.querySelector('[data-a="bounty"]');if(btn){btn.textContent=`Post ${S.reward} gold bounty`;btn.disabled=S.gold<S.reward}}

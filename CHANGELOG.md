@@ -2,6 +2,27 @@
 
 All notable changes to Banners of Hollowmere, newest first. Each entry matches a published build.
 
+## 0.88.8 — Looser goblin warbands, slower sieges
+- Goblin warbands march as a loose, rag-tag mob. Each goblin keeps to a rough spot behind and beside the Warchief, about 30 px from its neighbours. Before, they all aimed for a tight ring around him, piled into him and slowed the whole army down. The spots wobble every few seconds, some goblins lag well behind, and now and then one wanders off a bit before catching up.
+- Warbands no longer throw everyone at one building. At most 4 goblins attack buildings at a time, 2 per building. The rest hold their place in the ranks and fight off any heroes or guards who come close. Goblins still all rally onto a hero together, as a pack.
+- Headless test: a 10-goblin warband against an undefended town, 4 runs each. On average, goblins touching the Warchief while marching dropped from 1.4 to 0.8. The first building fell about 45 s after the band arrived, up from about 26 s. Over 2 minutes the band destroyed about the same number of buildings, but heroes now have roughly twice as long to respond.
+
+## 0.88.7 — No more floating eyes
+- Fixed: every hero had a pair of tiny dot eyes floating in front of its painted face. They were left over from the old hand-drawn figures, which the painted models replaced. Painted models already have their own eyes, so the dots are now drawn only for figures without a painted model.
+
+## 0.88.6 — Two primary stats per class
+- Every class now has two primary stats: the two stats its level 10 paths are weighted on. Sellsword, Stonewarden and Deepcaller: STR + CON. Pathfinder: DEX + CON. Hexwright, Tidecaller, Starseer and Voidseer: INT + WIS. Grovekeeper and Sun Friar: WIS + STR. Gravebinder: INT + CHA. Thief: DEX + STR. Pallid Mask: DEX + CHA.
+- On level up a hero gets 1 point in one of its two primary stats, picked at random, and 2 points in random stats. Before, the 1 point always went to the single damage stat.
+- Both primary stats are starred in the hero panel. The first one listed still drives damage, and the Ring of Might still boosts it.
+
+## 0.88.5 — Sturdier Sellswords and Stonewardens, shared kill XP
+- Sellswords and Stonewardens are brave enough to keep fighting at a sliver of health, and they died far more than other classes. Most of those deaths came while they were already limping home. Three changes:
+  - Below 30% health, each second they have a 40% chance to decide to fall back, and once they decide they stick with it until healed. Their usual bravery-based retreat (around 20%) still applies on top, so they may fight a little longer than before but rarely to the death.
+  - When below half health, they count their wounds more heavily when deciding whether to take on a fight.
+  - They raise their guard while falling back and take 35% less damage until they reach home.
+- Monster kill XP is now shared between the killer and every hero within 200 px of the kill. The total is still the monster's XP, but the killer's share is 1.5 times a helper's as a small bonus for landing the blow. Two heroes on a 20 XP monster get 12 (killer) and 8 (helper). A hero fighting alone still gets the full 20. Lair and bounty XP are unchanged.
+- Headless test: 15-minute games on all four maps, 2 of each of 5 classes, 6 runs. Sellsword deaths fell from about 16 to about 9 to 14 out of 24 per run, and Stonewarden deaths from about 18 to about 11 to 12.
+
 ## 0.88.4 — Fix endless guards from watchtowers
 - Fixed: watchtowers created more and more town guards. When a tower guard died, its replacement forgot which tower it belonged to. The tower then hired a fresh guard straight away, and the forgotten replacement later turned up as an extra Keep guard with no cap. Every tower-guard death added one guard to the town permanently.
 - Replacements now remember their tower. Guard numbers stay fixed: 2, 3 or 4 Keep guards by Keep tier, plus 2 for each standing watchtower.
