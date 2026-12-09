@@ -2,6 +2,11 @@
 
 All notable changes to Banners of Hollowmere, newest first. Each entry matches a published build.
 
+## 0.80 — Painted monsters
+- All 31 monster kinds have new painted sprites made with SpriteCook: gnarlings, bog hulks and the mire titan, ash wraiths, rats, roach and ooze, skeletons, ghoul and grave knight, frost trolls, giants, wisps and specters, imps and the magma fiend, and all four spiders. Each is drawn at a 3/4 angle to fit the isometric view.
+- Monsters keep their motion: they turn to face where they walk, bob as they move, lean into attacks, flash when hit, and ghosts float. Their size still follows their in-game size.
+- Heroes, townsfolk and pets keep the semi-3D drawn look.
+
 ## 0.79.2 — Semi-3D creatures
 - Every creature, hero, townsperson and pet is now cel-shaded to read as a solid figure: each body part has a darker band where it turns away from the light, round parts get a soft highlight, flat parts (robes, armour plates, shields) show a thin darker side toward the back right like the buildings' walls, and thick limbs and weapons get a lit ridge and a shaded edge.
 
