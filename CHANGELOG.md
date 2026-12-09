@@ -2,6 +2,11 @@
 
 All notable changes to Banners of Hollowmere, newest first. Each entry matches a published build.
 
+## 0.87.2 — A wider town
+- Houses now go up about 50% further apart, so Hollowmere sprawls out over more ground instead of packing tight around the Keep. A new house picks a spot 34 to 110 px from an existing building (was 8 to 60), keeps at least 28 px from any other building (was 6), and looks over a wider area when it prefers to settle near other houses.
+- Measured on the starting town in all four regions, the average distance between neighbouring houses went from about 59 px to about 86 px.
+- Guards still patrol house to house and chase raiders anywhere within 110 px of a house or the Keep. With the new spacing those zones still overlap, so there are no gaps in the town that guards ignore.
+
 ## 0.87.1 — Eight lairs, spread out
 - Every region now has 8 lairs instead of 5. Three new lairs sit far out near the map's edge, about 1,600 to 2,300 px from the Keep. Vale adds a mire, an ash cairn and a gnarling town. Frostfang adds a troll den, a rime spire and a gnarling town. Emberscar adds a rift and two ash cairns. Gloomweald adds a spider nest and two mires.
 - Lair placement was reworked. Each lair gets its own slice of the compass around the Keep, so lairs ring the town instead of clumping on one side. The original five keep their old distances.

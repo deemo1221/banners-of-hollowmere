@@ -618,13 +618,15 @@ function streetSpot(){const k=keep(),hs=houses(),hr=BT.house.r*BSC,SS=S.streets;
 /* 0.75: no streets and no lot grid. A new house goes up in open ground next to any building already in town (houses included),
    anywhere that is not overlapping another building, a lair or the map edge. Spots nearer the Keep and among other houses are
    somewhat preferred, with plenty of randomness, so the town grows as a loose, organic sprawl. */
+/* 0.87.2: houses sit about 50% further apart so the town sprawls wider */
+const HOUSE_GAP=[34,110],HOUSE_CLEAR=28;
 function spawnHouse(){const k=keep();if(!k)return null;const hs=houses(),hr=BT.house.r*BSC,src=S.bld.filter(b=>!b.dead&&b.done);let best=null,bs=1e9;
- for(let tries=0;tries<120;tries++){const o=pick(src),a=R(0,6.283),d=o.r+hr+R(8,60),x=o.x+Math.cos(a)*d,y=o.y+Math.sin(a)*d;
-  if(houseErr(x,y))continue;let nb=0;for(const h of hs)if(Math.hypot(h.x-x,h.y-y)<110)nb++;
-  const sc=Math.hypot(x-k.x,y-k.y)*(1-.1*Math.min(nb,4))+R(0,160);if(sc<bs){bs=sc;best={x,y}}}
+ for(let tries=0;tries<120;tries++){const o=pick(src),a=R(0,6.283),d=o.r+hr+R(HOUSE_GAP[0],HOUSE_GAP[1]),x=o.x+Math.cos(a)*d,y=o.y+Math.sin(a)*d;
+  if(houseErr(x,y))continue;let nb=0;for(const h of hs)if(Math.hypot(h.x-x,h.y-y)<165)nb++;
+  const sc=Math.hypot(x-k.x,y-k.y)*(1-.1*Math.min(nb,4))+R(0,240);if(sc<bs){bs=sc;best={x,y}}}
  if(!best)return null;const h=mkBld('house',best.x,best.y,true);S.newH=(S.newH||0)+1;return h}
 function houseErr(x,y){const r=BT.house.r*BSC;if(x<r+20||y<r+20||x>WW-r-20||y>WH-r-20||!seen(x,y))return true;
- for(const b of S.bld)if(!b.dead&&Math.hypot(b.x-x,b.y-y)<b.r+r+6)return true;
+ for(const b of S.bld)if(!b.dead&&Math.hypot(b.x-x,b.y-y)<b.r+r+HOUSE_CLEAR)return true;
  for(const l of S.lairs)if(Math.hypot(l.x-x,l.y-y)<l.r+r+(l.T.town?20:140))return true;return false}
 /* a bigger start but slower growth: new houses come every 22-32s and slow further as the town grows, with a lower target, so late-game income stays modest */
 const START_HOUSES=6;
