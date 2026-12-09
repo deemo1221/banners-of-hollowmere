@@ -2,6 +2,16 @@
 
 All notable changes to Banners of Hollowmere, newest first. Each entry matches a published build.
 
+## 0.88.9 — Goblin mobs, not goblin balls
+- Goblin warbands now spread out much more. Each goblin gets a role when the band marches out:
+  - About 1 in 5 are scouts, ranging 90 to 200 px ahead of the Warchief and out to the flanks.
+  - About 1 in 5 trail 130 to 260 px behind.
+  - The rest straggle along up to about 150 px around him.
+  - Every 3 to 7 seconds each goblin picks a new rough spot, and now and then one wanders off before catching up.
+  - The Warchief marches a little slower and goblins out of place hurry, so the spread holds all the way to town.
+- No more dogpiles. At most 4 goblins go for the same hero, guard or tax collector. A goblin whose pick is already crowded goes for another defender nearby, or hangs back until there is a gap. When one goblin spots a hero, it still calls in nearby friends, but only up to that limit and only those within 160 px.
+- Headless test: a 16-goblin warband against 4 heroes, 4 runs. Before, up to 16 goblins hit one hero at once, about 9 on average. Now it is at most 4, and 2 to 3 on average. While marching, the average distance from the Warchief went from about 50 px to 120 to 150 px.
+
 ## 0.88.8 — Looser goblin warbands, slower sieges
 - Goblin warbands march as a loose, rag-tag mob. Each goblin keeps to a rough spot behind and beside the Warchief, about 30 px from its neighbours. Before, they all aimed for a tight ring around him, piled into him and slowed the whole army down. The spots wobble every few seconds, some goblins lag well behind, and now and then one wanders off a bit before catching up.
 - Warbands no longer throw everyone at one building. At most 4 goblins attack buildings at a time, 2 per building. The rest hold their place in the ranks and fight off any heroes or guards who come close. Goblins still all rally onto a hero together, as a pack.
