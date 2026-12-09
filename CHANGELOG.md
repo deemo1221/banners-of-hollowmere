@@ -4,11 +4,11 @@ All notable changes to Banners of Hollowmere, newest first. Each entry matches a
 
 ## 0.88.5 — Sturdier Sellswords and Stonewardens, shared kill XP
 - Sellswords and Stonewardens are brave enough to keep fighting at a sliver of health, and they died far more than other classes. Most of those deaths came while they were already limping home. Three changes:
-  - They always fall back at 30% health. Before, they waited until about 20%, and even later with allies nearby.
+  - Below 30% health, each second they have a 40% chance to decide to fall back, and once they decide they stick with it until healed. Their usual bravery-based retreat (around 20%) still applies on top, so they may fight a little longer than before but rarely to the death.
   - When below half health, they count their wounds more heavily when deciding whether to take on a fight.
   - They raise their guard while falling back and take 35% less damage until they reach home.
 - Monster kill XP is now shared between the killer and every hero within 200 px of the kill. The total is still the monster's XP, but the killer's share is 1.5 times a helper's as a small bonus for landing the blow. Two heroes on a 20 XP monster get 12 (killer) and 8 (helper). A hero fighting alone still gets the full 20. Lair and bounty XP are unchanged.
-- Headless test: 15-minute games on all four maps, 2 of each of 5 classes, 6 runs. Sellsword deaths fell from 32 to about 9 to 12 out of 48, and Stonewarden deaths from 37 to about 9 to 12.
+- Headless test: 15-minute games on all four maps, 2 of each of 5 classes, 6 runs. Sellsword deaths fell from about 16 to about 9 to 14 out of 24 per run, and Stonewarden deaths from about 18 to about 11 to 12.
 
 ## 0.88.4 — Fix endless guards from watchtowers
 - Fixed: watchtowers created more and more town guards. When a tower guard died, its replacement forgot which tower it belonged to. The tower then hired a fresh guard straight away, and the forgotten replacement later turned up as an extra Keep guard with no cap. Every tower-guard death added one guard to the town permanently.
