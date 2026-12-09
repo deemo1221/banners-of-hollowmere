@@ -2,7 +2,7 @@
 
 All notable changes to Banners of Hollowmere, newest first. Each entry matches a published build.
 
-## 0.80 — True wandering monsters
+## 0.81 — True wandering monsters
 - Five new monsters belong to no lair and roam every region, on their own timer (a new band every 40 to 70 s while fewer than 2 bands are out, +1 per Keep tier). Like other wanderers they keep away from town and never attack buildings.
 - **Fetchling** (from 8 min): a shadow that copies the first hero it meets: its range, damage type, armor, speed and one active skill at 60%, scaled to that hero's level.
 - **Ossuary Crawler** (from 8 min): eats monster and hero corpses to heal and gain levels, follows fights it can sense, and evolves into a ranged **Ossuary Wyrm** at level 5. It only fights when attacked or when someone stands over its meal. Gravebinders no longer raise fallen heroes.
@@ -10,6 +10,11 @@ All notable changes to Banners of Hollowmere, newest first. Each entry matches a
 - **Oathless Rider** (from 6 min): duels the highest-level hero it can see, ignores the leash while chasing it, shoves other heroes away, and grows angrier (+10% damage) each time its target escapes.
 - **Dirgehounds** (from 4 min, packs of 3 or 4): follow heroes' scent trails, howl to call every wanderer within 500 px into the fight, cause bleeding, and scatter when half the pack is dead.
 - In 22-minute headless games on all four maps, every kind spawned and used its abilities with no script errors.
+
+## 0.80 — Painted monsters
+- All 31 monster kinds have new painted sprites made with SpriteCook: gnarlings, bog hulks and the mire titan, ash wraiths, rats, roach and ooze, skeletons, ghoul and grave knight, frost trolls, giants, wisps and specters, imps and the magma fiend, and all four spiders. Each is drawn at a 3/4 angle to fit the isometric view.
+- Monsters keep their motion: they turn to face where they walk, bob as they move, lean into attacks, flash when hit, and ghosts float. Their size still follows their in-game size.
+- Heroes, townsfolk and pets keep the semi-3D drawn look.
 
 ## 0.79.2 — Semi-3D creatures
 - Every creature, hero, townsperson and pet is now cel-shaded to read as a solid figure: each body part has a darker band where it turns away from the light, round parts get a soft highlight, flat parts (robes, armour plates, shields) show a thin darker side toward the back right like the buildings' walls, and thick limbs and weapons get a lit ridge and a shaded edge.
