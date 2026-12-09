@@ -692,10 +692,10 @@ function hit(f,dmg,src){if(f.dead||f.ruin||(f.T&&f.T.inv))return;const dg=(f.kin
  if(f.kind==='hero'&&!f.foe&&!f.fear&&src&&src.kind==='mon'&&f.st!=='flee'){if(wantsFlee(f,src))startFear(f,src);else f.foe=src}
  if(f.hp<=0)die(f,src)}
 function payB(t,src){for(const b of S.bty.filter(b=>b.target===t)){if(src&&src.kind==='hero'){earn(src,b.reward);floatT(src.x,src.y-28,'+'+b.reward+' bounty','#e8b94a');logMsg(`<b>${esc(src.name)}</b> claimed a ${b.reward} gold bounty.`)}else{S.gold+=b.reward;logMsg(`Bounty of ${b.reward} returned to the treasury.`)}}S.bty=S.bty.filter(b=>b.target!==t)}
-/* 0.88.5: a monster's kill XP is split evenly between the killer and every hero fighting within 200 px of it.
-   A group earns a little more in total (+20% per extra hero), so teaming up never costs XP overall */
-const KILL_XP_R=200,KILL_XP_GROUP=.2;
-function shareKillXp(hero,f,xp){const crew=[hero,...S.her.filter(h=>h!==hero&&!h.dead&&!h.inside&&dist(h,f)<KILL_XP_R)],each=xp*(1+KILL_XP_GROUP*(crew.length-1))/crew.length;for(const h of crew)gainXp(h,each)}
+/* 0.88.5: a monster's kill XP is shared between the killer and every hero fighting within 200 px of it.
+   The total stays the monster's XP; the killer's share counts 1.5 times a helper's as a small bonus for landing the blow */
+const KILL_XP_R=200,KILL_XP_KILLER=1.5;
+function shareKillXp(hero,f,xp){const crew=S.her.filter(h=>h!==hero&&!h.dead&&!h.inside&&dist(h,f)<KILL_XP_R),unit=xp/(KILL_XP_KILLER+crew.length);gainXp(hero,unit*KILL_XP_KILLER);for(const h of crew)gainXp(h,unit)}
 const xpNeed=h=>20+h.lvl*20+h.lvl*h.lvl*4;
 function gainXp(h,n){if(h.dead)return;h.xp+=n;while(h.xp>=xpNeed(h)){h.xp-=xpNeed(h);h.lvl++;
   const ups=[h.C.prim,pick(STATS),pick(STATS)];for(const k of ups)h.s[k]++;floatT(h.x,h.y-40,ups.map(k=>k.toUpperCase()+'+1').join(' '),'#ffe28a');
