@@ -1331,9 +1331,11 @@ function monThink(m){if(m.foe&&m.foe.vanT>0)m.foe=null;if(m.mad>0){if(!m.foe||m.
  if(m.role==='roam'&&ai!=='pack'){if(!m.goal||Math.hypot(m.goal.x-m.x,m.goal.y-m.y)<8)m.goal=roamSpot(m);return}
  if(ai==='wisp'){const fl=S.mon.filter(o=>o!==m&&!o.dead&&o.T.ai==='wisp'&&dist(o,m)<260);if(fl.length){const cx=fl.reduce((a,o)=>a+o.x,0)/fl.length,cy=fl.reduce((a,o)=>a+o.y,0)/fl.length;m.goal={x:cx+Math.cos(m.id+S.t*.3)*30,y:cy+Math.sin(m.id+S.t*.3)*30};return}}
  if(ai==='stalker'&&m.T.r<6&&!m.raid&&m.home&&!m.home.dead){if(!m.goal||Math.hypot(m.goal.x-m.x,m.goal.y-m.y)<4){const a=R(0,6.283);m.goal={x:m.home.x+Math.cos(a)*R(25,45),y:m.home.y+Math.sin(a)*R(18,32)}}return}
- if(ai==='pack'){const lead=S.mon.find(o=>o.home===m.home&&!o.dead&&!o.raid&&o.T.aura)||S.mon.find(o=>o.home===m.home&&!o.dead&&!o.raid&&o.T.fam==='gnar');
-  if(lead&&lead!==m&&(lead.role!=='roam'||m.role==='roam')){m.goal={x:lead.x+Math.cos(m.id)*24,y:lead.y+Math.sin(m.id)*24};return}
-  if(lead===m&&m.role==='roam'){if(!m.goal||Math.hypot(m.goal.x-m.x,m.goal.y-m.y)<8)m.goal=roamSpot(m);return}}
+ /* 0.88.17: the Warchief only gathers goblins for raids (above) and to defend the village. The rest of the time every goblin
+    goes about on its own: guards mill around the village, roamers pick their own spots in the wilds, and nobody trails the chief */
+ if(ai==='pack'){const H=m.home,chief=H&&!H.dead&&S.mon.find(o=>o.home===H&&!o.dead&&!o.raid&&o.T.aura);
+  if(chief&&gobThreat(H)){if(chief===m){m.goal=null;return}const k=m.id*2.399,rr=45+(m.id%5)*16;m.goal={x:chief.x+Math.cos(k)*rr,y:chief.y+Math.sin(k)*rr*.8};return}
+  if(m.role==='roam'){if(!m.goal||Math.hypot(m.goal.x-m.x,m.goal.y-m.y)<8)m.goal=roamSpot(m);return}}
  if(!m.goal||Math.hypot(m.goal.x-m.x,m.goal.y-m.y)<8){const a=R(0,6.283),rr=m.town?R(20,90):ai==='ambush'||ai==='troll'?R(10,110):R(30,200);m.goal={x:m.home.x+Math.cos(a)*rr,y:m.home.y+Math.sin(a)*rr}}}
 function upMon(m,dt){const T=m.T;affTick(m,dt);if(m.dead)return;if(m.markT>0)m.markT-=dt;if(m.mad>0){m.mad-=dt;if(m.mad<=0)m.foe=null}m.cd-=dt*(T.ai==='troll'&&m.hp<m.maxhp*.5?1.4:1);m.think-=dt;m.flash-=dt;if(m.chT>0)m.chT-=dt;if(m.chargeT>0)m.chargeT-=dt;if(m.blinkT>0)m.blinkT-=dt;m.calm=m.foe?0:m.calm+dt;if(tick(m,dt))return;
  if(m.haunt>0)m.haunt-=dt;if(m.foe&&(m.foe.dead||m.foe.ruin||m.foe.inside||dist(m,m.foe)>(m.haunt>0?850:380)))m.foe=null;
@@ -1362,6 +1364,9 @@ function upMon(m,dt){const T=m.T;affTick(m,dt);if(m.dead)return;if(m.markT>0)m.m
  if(m.goal){m.goal.x=clamp(m.goal.x,40,WW-40);m.goal.y=clamp(m.goal.y,40,WH-40);if(m.gObj!==m.goal){m.gObj=m.goal;m.gT=0}else if((m.gT+=dt)>12&&!m.raid){m.goal=null;m.gObj=null}}
  if(m.goal&&Math.hypot(m.goal.x-m.x,m.goal.y-m.y)>6)step(m,m.goal.x,m.goal.y,spd*(m.raid?(m.band&&!m.band.dead?(m.band===m?.85:Math.hypot(m.goal.x-m.x,m.goal.y-m.y)>50?1.3:.95):1):T.ai==='tracker'&&m.track?.9:.55),dt)}
 const diff=()=>1+S.t/420;
+/* a goblin village is threatened when a hero, guard or pet stands within 320 px of its heart; checked at most twice a second per village */
+const GOB_DEF_R=320;function gobThreat(l){if(l.thrAt!=null&&S.t-l.thrAt<.5)return l.thr8;l.thrAt=S.t;const R2=l.r+GOB_DEF_R;
+ l.thr8=S.her.some(h=>!h.dead&&!h.inside&&dist(h,l)<R2)||S.town.some(c=>!c.dead&&c.kind==='guard'&&dist(c,l)<R2);return l.thr8}
 /* fighting strength: health x damage per second. Used by gnarlings to size up your defenders. */
 const pw=e=>e.dead?0:(e.maxhp||e.hp||1)*atkOf(e)/(e.cdMax||1.2);
 const defPow=(x,y,r)=>{let s=0;for(const h of S.her)if(!h.dead&&(r==null||dist(h,{x,y})<r))s+=pw(h);for(const u of S.town)if(u.kind==='guard'&&!u.dead&&(r==null||dist(u,{x,y})<r))s+=pw(u);return s};

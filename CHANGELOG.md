@@ -2,6 +2,12 @@
 
 All notable changes to Banners of Hollowmere, newest first. Each entry matches a published build.
 
+## 0.88.17 — Goblins stop balling up around the Warchief
+- Outside raids, goblins no longer follow the Warchief or a roaming leader in a tight ring. Guards mill around the village and roamers each pick their own spot in the wilds.
+- The Warchief now gathers its goblins only for a raid, or to defend the village while a hero or Keep guard is within 320 px of the Warchief's seat. When defending, they gather loosely, 45 to 110 px around the chief.
+- In a 15-minute test, goblins within 50 px of an idle Warchief dropped from about 18 to under 1 (the most seen at once went from 29 to 4).
+- README updated with a screenshot.
+
 ## 0.88.16 — More wandering monsters, from every region
 - Wandering bands are no longer tied to the region. Any lair kind can send a band into any region, including the undead and the sewer swarm (more rarely). Kinds with lairs on the current map are much more likely, so each region keeps its own feel: about 60 to 70% of wandering bands come from the region's own lair kinds.
 - Many more wanderers: up to 14 wandering monsters before Keep upgrades (was 8), a new band every 22 to 38 s (was 35 to 55), and four bands at the start (was two). The cap also grows by 1 every 10 minutes, up to +4.
