@@ -2,6 +2,13 @@
 
 All notable changes to Banners of Hollowmere, newest first. Each entry matches a published build.
 
+## 0.88.4 — Fix endless guards from watchtowers
+- Fixed: watchtowers created more and more town guards. When a tower guard died, its replacement forgot which tower it belonged to. The tower then hired a fresh guard straight away, and the forgotten replacement later turned up as an extra Keep guard with no cap. Every tower-guard death added one guard to the town permanently.
+- Replacements now remember their tower. Guard numbers stay fixed: 2, 3 or 4 Keep guards by Keep tier, plus 2 for each standing watchtower.
+- When a watchtower is destroyed, its guards join the Keep only if the Keep is short of guards. Otherwise they leave town.
+- The Keep panel's guard count now shows only Keep guards (for example "4 of 4"), so tower guards no longer make it read "8 of 4".
+- Repro test: 2 towers, all tower guards killed six times. Before the fix there were 35 guards and 77 more on the way. After the fix the count held at 6.
+
 ## 0.88.3 — Heroes learn by fighting
 - Every attack a hero makes on a monster or a lair (sword swing, arrow, spell) now gives 0.5 XP. Kills still give most of the XP: a sewer rat is worth 4 and bigger monsters 20 to 200. Heroes who spend a lot of time fighting level a little faster even when someone else lands the killing blow.
 - In a 5-minute headless game, heroes made 75 to 165 attacks in total, which works out to about 10 to 20 extra XP per hero, roughly one early level.
