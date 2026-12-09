@@ -8,7 +8,7 @@ All notable changes to Banners of Hollowmere, newest first. Each entry matches a
   - When below half health, they count their wounds more heavily when deciding whether to take on a fight.
   - They raise their guard while falling back and take 35% less damage until they reach home.
 - Monster kill XP is now shared. The killer and every hero within 200 px of the kill split it evenly, and a group earns 20% more in total for each extra hero. Two heroes on a 20 XP monster get 12 each. Lair and bounty XP are unchanged.
-- Headless test: 15-minute games on all four maps, 2 of each of 5 classes, 6 runs. Sellsword deaths fell from 32 to 12 out of 48, and Stoneward deaths from 37 to 9. Other classes also died a bit less, since shared XP levels them up faster.
+- Headless test: 15-minute games on all four maps, 2 of each of 5 classes, 6 runs. Sellsword deaths fell from 32 to 12 out of 48, and Stonewarden deaths from 37 to 9. Other classes also died a bit less, since shared XP levels them up faster.
 
 ## 0.88.4 — Fix endless guards from watchtowers
 - Fixed: watchtowers created more and more town guards. When a tower guard died, its replacement forgot which tower it belonged to. The tower then hired a fresh guard straight away, and the forgotten replacement later turned up as an extra Keep guard with no cap. Every tower-guard death added one guard to the town permanently.
