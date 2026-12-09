@@ -8,5 +8,10 @@
   "asset_id": "a01ee893-1957-49a4-8ff5-e5f232a969a0",
   "label": "creature sheet B (vermin, undead, frost, imps, spiders)",
   "sha12": "42b6a2ec32d3"
+ },
+ {
+  "asset_id": "70c742b4-142a-4ad1-880f-c240cf98f0c8",
+  "label": "creature sheet C (true wanderers: fetchling, ossuary crawler and wyrm, cairnback, oathless rider, dirgehound)",
+  "sha12": "7b067bb7d42a"
  }
 ]

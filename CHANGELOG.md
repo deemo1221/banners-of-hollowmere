@@ -2,6 +2,10 @@
 
 All notable changes to Banners of Hollowmere, newest first. Each entry matches a published build.
 
+## 0.81.1 — Painted wanderers
+- The five true wanderers have painted SpriteCook sprites to match the other monsters: the Fetchling, Ossuary Crawler and Wyrm, Cairnback, Oathless Rider and Dirgehound (sheet C, `art/spritecook/sheetC.png`). They use the same motion as the other painted monsters.
+- A Fetchling that has copied a hero glows in that hero's class colour. The Cairnback shows a pale ring while it is in its shell.
+
 ## 0.81 — True wandering monsters
 - Five new monsters belong to no lair and roam every region, on their own timer (a new band every 40 to 70 s while fewer than 2 bands are out, +1 per Keep tier). Like other wanderers they keep away from town and never attack buildings.
 - **Fetchling** (from 8 min): a shadow that copies the first hero it meets: its range, damage type, armor, speed and one active skill at 60%, scaled to that hero's level.
