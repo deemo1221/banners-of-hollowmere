@@ -13,5 +13,10 @@
   "asset_id": "70c742b4-142a-4ad1-880f-c240cf98f0c8",
   "label": "creature sheet C (true wanderers: fetchling, ossuary crawler and wyrm, cairnback, oathless rider, dirgehound)",
   "sha12": "7b067bb7d42a"
+ },
+ {
+  "asset_id": "dba3247b-3a92-47cd-81d8-e9295a41dde8",
+  "label": "sheet D (town worker and guard, idle and action poses)",
+  "sha12": "83a0dbe31bcc"
  }
 ]
