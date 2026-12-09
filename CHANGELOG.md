@@ -2,6 +2,17 @@
 
 All notable changes to Banners of Hollowmere, newest first. Each entry matches a published build.
 
+## 0.87.1 — Eight lairs, spread out
+- Every region now has 8 lairs instead of 5. Three new lairs sit far out near the map's edge, about 1,600 to 2,300 px from the Keep. Vale adds a mire, an ash cairn and a gnarling town. Frostfang adds a troll den, a rime spire and a gnarling town. Emberscar adds a rift and two ash cairns. Gloomweald adds a spider nest and two mires.
+- Lair placement was reworked. Each lair gets its own slice of the compass around the Keep, so lairs ring the town instead of clumping on one side. The original five keep their old distances.
+- The three far lairs stay quiet for the first 10 minutes: no raids and no lair events. At the 10-minute mark the log and a toast warn that they have stirred. They still defend themselves if heroes attack them early.
+- Headless 15-minute games on all four maps: 8 lairs each, no raiders from the far lairs before 10 minutes, and raids from them after. Sim and fuzz pass.
+
+## 0.87 — Matching minimap, even bigger map
+- The minimap now matches the map. It was still using the old isometric bounds, so the map sat in a small offset box. It now fills the frame, and it shows every tree and rock in its biome's colours. The camera limits were fixed in the same way.
+- The map is 50% larger again: 180 by 135 tiles, about 5 times the area of the 0.84 map. Ground scatter and trees scale with it. Lairs keep their distances from the Keep. The ground texture resolution went from 1.2x to 0.8x to stay within mobile canvas limits.
+- A new game takes about 1.3 s to set up. Sim, fuzz, layout, projection and minimap checks pass.
+
 ## 0.86.2 — Wanderers from the start
 - The new wanderers no longer wait 4 to 15 minutes. Three wanderer bands are out in the wilds when the game begins, and more walk in from the edge as it goes on.
 - The Cairnback now first appears 1.5 to 2.5 minutes in, instead of 15 to 17.

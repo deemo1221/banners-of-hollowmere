@@ -129,7 +129,7 @@ button.on{background:#6b4b22;border-color:var(--gold);color:#fff}button:disabled
 {
 const $=id=>document.getElementById(id);
 const cv=$('cv'),G0=cv.getContext('2d'),mini=$('mini'),mg=mini.getContext('2d'),stage=$('stage');let g=G0;
-const T=32,MW=120,MH=90,WW=MW*T,WH=MH*T,MAPA=MW*MH/4800;
+const T=32,MW=180,MH=135,WW=MW*T,WH=MH*T,MAPA=MW*MH/4800;
 const R=(a,b)=>a+Math.random()*(b-a),pick=a=>a[Math.floor(Math.random()*a.length)];
 const dist=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y),clamp=(v,a,b)=>v<a?a:v>b?b:v;
 
@@ -284,12 +284,18 @@ const IDLE=['Quiet day.','I could use a drink.','My boots need mending.','Any bo
 
 let heroTab='info',S,groundC,fogC,fogX,fogD,fogDirty=false,mouse={x:0,y:0},keys={},lastUi=0,lastMini=0,infoKey='';
 
+/* lair placement: the region's five lairs keep their rings around the Keep, and three more sit far out near the map's edge.
+   Every lair gets its own slice of the compass so they spread all the way around instead of clumping on one side.
+   The three far lairs stay quiet (no raids or lair events) for the first 10 minutes. */
+const LAIR_FAR={vale:['mire','cairn','warren'],frost:['den','spire','warren'],ember:['rift','cairn','cairn'],gloom:['nest','mire','mire']},FAR_RANGE=[1850,2300],FAR_CALM=600;
+function placeLairs(){const list=LV.lairs.map(t=>[t,LRANGE[t],0]).concat((LAIR_FAR[LV.k]||[]).map(t=>[t,FAR_RANGE,1])),n=list.length,sec=6.283/n,ord=[...Array(n).keys()].sort(()=>Math.random()-.5),a0=R(0,6.283);
+ list.forEach(([t,rg,far],i)=>{const base=a0+ord[i]*sec;for(let tries=0;tries<2000;tries++){const loose=tries>=800,sh=1-Math.floor(tries/400)*.08,a=loose?R(0,6.283):base+R(-.42,.42)*sec,d=R(rg[0]*sh,rg[1]*sh),x=WW/2+Math.cos(a)*d,y=WH/2+Math.sin(a)*d*(far?.72:1);
+  if(x<150||y<150||x>WW-150||y>WH-150)continue;if(S.lairs.some(l=>Math.hypot(l.x-x,l.y-y)<(loose?420:520)*sh))continue;const l=mkLair(t,x,y)||S.lairs[S.lairs.length-1];if(far)l.calmTill=FAR_CALM;break}})}
 function newGame(){
  S={gold:1000,t:0,speed:1,paused:true,over:false,bld:[],her:[],mon:[],lairs:[],proj:[],fl:[],fx:[],bty:[],sel:null,tool:null,reward:100,log:[],ex:new Uint8Array(MW*MH),id:1,cam:{x:0,y:0,z:1},follow:false,houseT:6,revT:0,inc:0,tombs:[],fallen:[],res:new Set(['tonic']),rsch:{},tier:{smithy:1,market:1,magic:1},cols:[],colWait:[],town:[],townWait:[],keepTier:1,colT:2,banked:0};
  const k=mkBld('keep',WW/2,WH/2,true);
  LV=window.FORCE_LV?LEVELS.find(v=>v.k===window.FORCE_LV):pick(LEVELS);S.lv=LV.k;
- LV.lairs.forEach(t=>{const rg=LRANGE[t];for(let tries=0;tries<1600;tries++){const sh=1-Math.floor(tries/400)*.12,a=R(0,6.283),d=R(rg[0]*sh,rg[1]*sh);const x=WW/2+Math.cos(a)*d,y=WH/2+Math.sin(a)*d;
-  if(x<120||y<120||x>WW-120||y>WH-120)continue;if(S.lairs.some(l=>Math.hypot(l.x-x,l.y-y)<420*sh))continue;mkLair(t,x,y);break}});
+ placeLairs();
  S.streets=null; /* 0.75: no roads */buildGround();gradeGround();
  fogC=document.createElement('canvas');fogC.width=MW;fogC.height=MH;fogX=fogC.getContext('2d');fogD=fogX.createImageData(MW,MH);
  const fc=LV.g.fog;for(let i=0;i<MW*MH;i++){fogD.data[i*4]=fc[0];fogD.data[i*4+1]=fc[1];fogD.data[i*4+2]=fc[2];fogD.data[i*4+3]=255}
@@ -1269,6 +1275,7 @@ function monThink(m){if(m.foe&&m.foe.vanT>0)m.foe=null;if(m.mad>0){if(!m.foe||m.
  if(t){m.foe=t;return}
  if(m.raid&&m.band&&!m.band.dead&&m.band!==m){m.goal={x:m.band.x+Math.cos(m.id)*26,y:m.band.y+Math.sin(m.id)*26};return}
  if(m.wild&&!m.raid){wildThink(m);return}
+ if(m.raid&&m.home&&!m.home.dead&&m.home.calmTill>S.t){m.raid=false;m.band=null;m.goal={x:m.home.x,y:m.home.y};return}
  if(m.raid||!m.home||m.home.dead){m.raid=true;const b=nearest(S.bld,m,1e9,b=>!b.ruin);if(b)m.goal={x:b.x,y:b.y};return}
  /* lair roles: each lair keeps at least LAIR_GUARDS monsters close as guards; the rest may become roamers that range far into the wilds */
  if(!m.town&&m.home&&!m.home.dead&&!m.home.T.town){const gs=S.mon.filter(o=>o!==m&&!o.dead&&o.home===m.home&&!o.raid&&o.role!=='roam').length;
@@ -1508,7 +1515,7 @@ function satTick(l,dt){const P=l.par;if(!P||P.dead){l.dead=true;S.fx.push({k:'pu
  else if(l.type==='gtotem'){if(l.t1<=0){l.t1=1;for(const m of S.mon)if(!m.dead&&m.T.fam==='gnar'&&dist(m,l)<130){m.hp=Math.min(m.maxhp,m.hp+m.maxhp*.02);if(!(m.buffT>.5)){m.buffT=1.2;m.buffAtk=.15}}}}}
 function upLair(l,dt){l.flash-=dt;if(l.T.sat){satTick(l,dt);return}const T=l.T,mine=S.mon.filter(m=>m.home===l&&!m.dead),home=mine.filter(m=>!m.raid);
  l.spawnT-=dt;if(l.spawnT<=0){l.spawnT=spawnGap(T)/diff()/(l.spMul||1);const cap=l.buried?2+Math.floor(l.buried.length/5):l.cap||T.cap;if(home.length<cap){spawnMon(l);if(Math.random()<.15&&home.length+1<cap)spawnMon(l)}}
- if(l.macroT===undefined)l.macroT=T.town?R(40,60):({warren:R(200,260),mire:R(240,300),cairn:R(260,320),den:R(240,300),spire:R(260,320),rift:R(220,280),nest:R(200,260)})[l.type]||R(200,300);l.macroT-=dt;const where=seen(l.x,l.y)?'the '+(l.name||T.n):'a hidden lair';
+ if(l.macroT===undefined)l.macroT=T.town?R(40,60):({warren:R(200,260),mire:R(240,300),cairn:R(260,320),den:R(240,300),spire:R(260,320),rift:R(220,280),nest:R(200,260)})[l.type]||R(200,300);l.macroT-=dt;if(l.calmTill>S.t&&l.macroT<5)l.macroT=5;if(l.calmTill&&S.t>=l.calmTill){l.calmTill=0;if(!S.farWoke){S.farWoke=1;logMsg('Ten minutes in: the <b>far lairs</b> stir and will now raid your town too.');toast('The far lairs stir!')}}const where=seen(l.x,l.y)?'the '+(l.name||T.n):'a hidden lair';
  switch(l.type){
  case'warren':{gtownGrow(l,dt);if(!l.out){l.out=[];gtownBuild(l,l.size||1)}l.rbT=(l.rbT??90)-dt;if(l.rbT<=0){l.rbT=R(80,110);const want=[];for(let z=1;z<=(l.size||1);z++)want.push(...GOUT[z]);const have=l.out.filter(o=>!o.dead).map(o=>o.type);for(const t of want){const i=have.indexOf(t);if(i>=0)have.splice(i,1);else{gtownOut(l,t);if(seen(l.x,l.y))logMsg(`The goblins rebuild a ${LT[t].n}.`);break}}}let chief=home.find(m=>m.T.aura);
   if(!chief&&home.length>=4&&l.macroT<=0){chief=home.slice().sort((a,b)=>b.lvl-a.lvl)[0];const f=chief.hp/chief.maxhp;chief.T=MT.chief;monStats(chief);chief.hp=chief.maxhp*Math.max(f,.8);l.macroT=R(60,90)/diff();
@@ -1518,7 +1525,7 @@ function upLair(l,dt){l.flash-=dt;if(l.T.sat){satTick(l,dt);return}const T=l.T,m
    if(b.chief.dead)gnRout(l,'loses its Warchief');
    else if(alive.length<=Math.ceil(b.n*GN_ROUT))gnRout(l,`loses ${b.n-alive.length} of ${b.n} warriors`);
    else if(b.chk<=0){b.chk=1;const c=b.chief,war=alive.reduce((s,m)=>s+pw(m),0),def=defPow(c.x,c.y,260);if(def>war*GN_LOCAL)gnRout(l,'sees your defenders massing')}}
-  else if(chief&&S.t>300&&!(l.regroupT>0)&&home.length>=Math.min(T.cap,5+Math.floor(S.t/500))){l.scoutT=(l.scoutT||0)-dt;
+  else if(chief&&S.t>300&&!(l.calmTill>S.t)&&!(l.regroupT>0)&&home.length>=Math.min(T.cap,5+Math.floor(S.t/500))){l.scoutT=(l.scoutT||0)-dt;
    const war=home.reduce((s,m)=>s+pw(m),0),def=defPow();
    if(war>=def*GN_DARE){for(const m of home){m.raid=true;m.band=chief;m.goal=null}l.band={chief,mem:home.slice(),n:home.length,chk:1};logMsg(`A gnarling warband of ${home.length} marches out of ${where}!`);toast('A gnarling warband marches on Hollowmere!')}
    else if(l.scoutT<=0){l.scoutT=R(80,120);logMsg(`Gnarling scouts from ${where} size up your defenders and decide to wait.`)}}
@@ -1594,7 +1601,7 @@ function click(wx,wy){const p={x:wx,y:wy};
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'})[c]);
 
 /* ---------- ground ---------- */
-const GS=1.2;/* ground is painted at 1.5x so grass and flowers stay crisp when zoomed */
+const GS=.8;/* ground is painted at 1.5x so grass and flowers stay crisp when zoomed */
 /* town roads: decoration only. Each finished building gets a dirt lane painted onto the ground, linking it to the nearest
    finished building that sits closer to the Keep, so the road network grows outward with the town. */
 /* Roads in the spirit of the old pre-rendered isometric RPGs: no outlines or flat bands. A soft brush mask is laid along the path,
@@ -2672,7 +2679,7 @@ function draw(){g=G0;if(stage.clientWidth!==VW||stage.clientHeight!==VH){resize(
 const ISO_AFFINE=[1,0,0,1,0,0];
 /* top-down preview: the world is drawn flat, with no isometric projection */
 const w2i=(x,y)=>({u:x,v:y}),i2w=(u,v)=>({x:u,y:v});
-const isoBounds=()=>({u0:-WH,u1:WW,v0:0,v1:(WW+WH)/2});
+const isoBounds=()=>{const c=[w2i(0,0),w2i(WW,0),w2i(0,WH),w2i(WW,WH)];return {u0:Math.min(...c.map(p=>p.u)),u1:Math.max(...c.map(p=>p.u)),v0:Math.min(...c.map(p=>p.v)),v1:Math.max(...c.map(p=>p.v))}};
 const depth=e=>e.y;
 function onGround(fn){g.save();g.transform(...ISO_AFFINE);try{fn()}finally{g.restore()}}
 function atIso(e,fn){const p=w2i(e.x,e.y);g.save();g.translate(p.u-e.x,p.v-e.y);try{fn()}finally{g.restore()}}
@@ -2738,8 +2745,13 @@ function drawUpg(b){const {x,y,r}=b,h=r*1.6;g.strokeStyle='#8a6a3a';g.lineWidth=
  g.fillStyle='#000a';fr(x-r*.7-1,y-h-12,r*1.4+2,6);g.fillStyle='#e8b94a';fr(x-r*.7,y-h-11,r*1.4*b.upg.prog,4)}
 const MINI=()=>{const W=mini.width,H=mini.height,B=isoBounds(),sc=Math.min(W/(B.u1-B.u0),H/(B.v1-B.v0));return{W,H,B,sc,ox:(W-(B.u1-B.u0)*sc)/2,oy:(H-(B.v1-B.v0)*sc)/2}};
 function miniToWorld(mx,my){const M=MINI();return i2w((mx-M.ox)/M.sc+M.B.u0,(my-M.oy)/M.sc+M.B.v0)}
+/* the minimap's land: the ground texture with every tree and rock dotted on in its own colours, baked once per map */
+let MINIB=null;function miniBase(){if(MINIB&&MINIB.g===groundC)return MINIB.c;const c=document.createElement('canvas'),q=4;c.width=WW/q;c.height=WH/q;const x=c.getContext('2d');x.drawImage(groundC,0,0,c.width,c.height);
+ const G=LV.g,tc=G.tree==='pine'?['#1f3d2c','#2f5a3c']:G.tree==='dead'?['#2a201c','#3a2e28']:(G.leaf||[['#2f5a2a','#4a7a3a']]).map(l=>l[1]||l[0]);
+ for(const p of PROPS){if(p.hide)continue;x.fillStyle=p.k==='tree'?tc[p.v%tc.length]:(G.rock?G.rock[1]:'#8a8a84');x.beginPath();x.arc(p.x/q,p.y/q,p.k==='tree'?p.s/q*(G.tree==='dead'?.45:.9):p.s/q*.7,0,7);x.fill()}
+ MINIB={g:groundC,c};return c}
 function drawMini(){const M=MINI(),{W,H}=M;mg.setTransform(1,0,0,1,0,0);mg.fillStyle='#0e1412';mg.fillRect(0,0,W,H);
- mg.setTransform(M.sc,0,0,M.sc,M.ox-M.B.u0*M.sc,M.oy-M.B.v0*M.sc);mg.transform(...ISO_AFFINE);mg.drawImage(groundC,0,0,WW,WH);mg.drawImage(fogC,0,0,WW,WH);
+ mg.setTransform(M.sc,0,0,M.sc,M.ox-M.B.u0*M.sc,M.oy-M.B.v0*M.sc);mg.transform(...ISO_AFFINE);mg.drawImage(miniBase(),0,0,WW,WH);mg.drawImage(fogC,0,0,WW,WH);
  const dot=(o,c,s)=>{mg.fillStyle=c;const k=s/M.sc/1.4;mg.fillRect(o.x-k/2,o.y-k/2,k,k)};
  for(const l of S.lairs)if(seen(l.x,l.y))dot(l,'#c55ad9',l.T.town?4:7);for(const b of S.bld)dot(b,b.type==='house'?'#d8c8a6':'#4f7fd0',b.type==='keep'?8:b.type==='house'?3:5);
  for(const m of S.mon)if(seen(m.x,m.y))dot(m,'#ff4a3a',3);for(const h of S.her)if(!h.inside)dot(h,'#fff',3);for(const u of S.town)dot(u,u.kind==='guard'?'#6fa0ff':u.kind==='pet'?'#7aff8a':'#d8c070',2);for(const c of S.cols)dot(c,'#ffe28a',3);for(const b of S.bty){const q=bPos(b);dot(q,'#ffe28a',4)}
