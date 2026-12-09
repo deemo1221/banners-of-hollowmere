@@ -2,6 +2,15 @@
 
 All notable changes to Banners of Hollowmere, newest first. Each entry matches a published build.
 
+## 0.86.1 — Wanderers walk in from the edge
+- Wandering bands now walk in from the edge of the map toward a spot in the wilds. Before, they appeared out of nowhere. This applies to the true wanderers (Fetchling, Ossuary Crawler, Oathless Rider, Dirgehounds) and to lair kinds that wander. The bands at the start of a game still begin inland. The Cairnback keeps its slow loop around the Keep.
+- More of them come as the match goes on:
+  - +1 true-wanderer band allowed every 7 minutes, up to +3;
+  - they arrive up to twice as often by 40 minutes;
+  - +1 wandering lair band every 10 minutes, up to +4.
+- Kinds that are already out are less likely to be picked again, so a game sees more of the five.
+- All five wanderers turn up on every map. In 23-minute headless games on all four maps, every wanderer except the Cairnback came in from the edge.
+
 ## 0.86 — Top-down view, bigger map, closer zoom
 - **Top-down view.** The game is now drawn flat from above instead of isometric. The painted art, the upright trees and all features are unchanged. Only the ground projection and the depth order changed.
 - The map is 50% larger in each direction: 120 by 90 tiles instead of 80 by 60, or 2.25 times the area. Trees, rocks, flowers, snow drifts, ponds and lava cracks scale with the area, so the wilds stay just as dense. Lairs keep their distances from the Keep, so the balance is unchanged and the extra land is open wilderness. The ground texture resolution went from 1.5x to 1.2x to keep its canvas within mobile browser limits.
