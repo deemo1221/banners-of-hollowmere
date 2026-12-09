@@ -544,7 +544,7 @@ At the start of each fight the hero forms one gut read, which is off by a random
 
 ### Levelling and growth
 
-Experience comes from kills (scaled by the monster's level), destroying spawners, Friar heals, and fighting itself: every attack on a monster or lair gives 0.5 XP. **Kill XP is shared** between the killer and every hero within 200 px of the kill. The total stays the monster's XP, and the killer's share is 1.5 times a helper's (two heroes on a 20 XP monster get 12 and 8). Each level gives 3 stat points (1 in a primary stat, 2 random), a full heal, and every few levels a new skill, so heroes get braver, stronger and better at judging fights as they grow.
+Experience comes from kills (scaled by the monster's level), destroying spawners, Friar heals, and fighting itself: every attack on a monster or lair gives 0.5 XP. **Kill XP is shared** between the killer and every hero within 200 px of the kill. The total stays the monster's XP, and the killer's share is 1.5 times a helper's (two heroes on a 20 XP monster get 12 and 8). When a Keep guard, a watchtower or the Keep itself makes the kill, the heroes within 200 px split the XP evenly, so heroes fighting beside the town's defenders still learn from the fight. Each level gives 3 stat points (1 in a primary stat, 2 random), a full heal, and every few levels a new skill, so heroes get braver, stronger and better at judging fights as they grow.
 
 
 ## Hidden personalities
