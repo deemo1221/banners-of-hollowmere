@@ -407,8 +407,12 @@ function grpThr(m,r=150){let s=0;for(const o of S.mon){if(o.dead)continue;if(o==
    while instead of re-weighing the odds every few seconds, so only a truly hopeless fight breaks it; being badly hurt still sends it
    to fall back as usual. Small or green heroes facing a big raid still run sometimes. */
 const HOLD={d:.4,brave:.35,hold:20,breakAt:.9};
+/* 0.88.5: Sellswords and Stonewardens are brave enough to fight on at a sliver of health and died far too often.
+   They now fall back earlier when hurt, weigh their wounds more when deciding whether to take a fight,
+   and raise their guard while falling back (35% less damage), since most of their deaths came while retreating */
+const TANK_CARE={sword:.22,stone:.25},TANK_GUARD=.35,TANK_HURT={sword:.55,stone:.6};
 function wantsFlee(h,m){const hg=m.kind!=='mon'?0:Math.max(homeGround(m),m.raid||m.town||nearBld(m,240)?homeGround(h):0);
- const d=(m.kind==='mon'?grpThr(m):m.thr*(m.hp/m.maxhp))/(power(h)*allyX(h))*(1-HOLD.d*hg),hurt=1-h.hp/h.maxhp,
+ const d=(m.kind==='mon'?grpThr(m):m.thr*(m.hp/m.maxhp))/(power(h)*allyX(h))*(1-HOLD.d*hg),hurt=(1-h.hp/h.maxhp)*(1+(TANK_HURT[h.cls]||0)*(h.hp<h.maxhp*.5?1:0)),
   sc=d*smart(h)*.9+hurt*.7-brave(h)+pz(h,'flee',0)-hg*HOLD.brave*(h.pers==='dutiful'?1.5:h.pers==='craven'?.5:1);
  if(hg&&h.holdT>S.t&&sc<HOLD.breakAt)return false;
  const run=sc>.15&&Math.random()<Math.min(.9,sc);if(hg&&!run)h.holdT=S.t+HOLD.hold;return run}
@@ -680,7 +684,7 @@ const isMagic=e=>!!(e&&((e.kind==='hero'&&e.C.magic)||(e.kind==='mon'&&e.T.magic
 function resist(f){if(f.kind==='pet')return{ar:f.ar,mr:f.mr};if(f.kind==='guard')return{ar:.2+.05*S.keepTier,mr:.05};const P=f.P||{ar:0,mr:0};if(f.kind==='hero')return{ar:Math.min(.85,f.C.ar+P.ar),mr:Math.min(.85,f.C.mr+P.mr)};if(f.kind==='mon')return{ar:Math.min(.85,(f.T.ar||0)+P.ar),mr:Math.min(.85,(f.T.mr||0)+P.mr)};if(f.kind==='lair')return{ar:f.T.ar||0,mr:f.T.mr||0};if(f.kind==='bld')return f.type==='keep'?{ar:.5,mr:.35}:{ar:.3,mr:.2};return{ar:0,mr:0}}
 const pct=v=>Math.round(v*100)+'%';
 function weakTo(f){const r=resist(f);return r.ar-r.mr>.15?'Weak to magic: Hexwrights and Friars do well.':r.mr-r.ar>.15?'Weak to weapons: Sellswords and Pathfinders do well.':'No clear weakness.'}
-function hit(f,dmg,src){if(f.dead||f.ruin||(f.T&&f.T.inv))return;const dg=(f.kind==='mon'&&f.T.dodge||0)+(f.P?f.P.dodge:0);if(dg&&Math.random()<dg){floatT(f.x,f.y-f.r-8,'miss','#cbbbe8');return}if(src&&src.kind==='mon'&&!src.dead)monXp(src,dmg*(f.kind==='bld'?.06:.35));const mg=isMagic(src),rs=resist(f);dmg*=1-(mg?rs.mr:rs.ar);if(f.kind==='hero'&&f.sub&&f.sub.dr)dmg*=1-f.sub.dr;if(f.buffT>0&&f.buffDr)dmg*=1-f.buffDr;if(f.shT>0)dmg*=1-f.shDr;if(f.aff&&f.aff.frail)dmg*=1+f.aff.frail.v;if(f.markT>0&&src&&(src.kind==='hero'||src.kind==='pet'))dmg*=1+f.markV;if(f.form==='bear')dmg*=.7;
+function hit(f,dmg,src){if(f.dead||f.ruin||(f.T&&f.T.inv))return;const dg=(f.kind==='mon'&&f.T.dodge||0)+(f.P?f.P.dodge:0);if(dg&&Math.random()<dg){floatT(f.x,f.y-f.r-8,'miss','#cbbbe8');return}if(src&&src.kind==='mon'&&!src.dead)monXp(src,dmg*(f.kind==='bld'?.06:.35));const mg=isMagic(src),rs=resist(f);dmg*=1-(mg?rs.mr:rs.ar);if(f.kind==='hero'&&f.sub&&f.sub.dr)dmg*=1-f.sub.dr;if(f.kind==='hero'&&f.st==='flee'&&TANK_CARE[f.cls])dmg*=1-TANK_GUARD;if(f.buffT>0&&f.buffDr)dmg*=1-f.buffDr;if(f.shT>0)dmg*=1-f.shDr;if(f.aff&&f.aff.frail)dmg*=1+f.aff.frail.v;if(f.markT>0&&src&&(src.kind==='hero'||src.kind==='pet'))dmg*=1+f.markV;if(f.form==='bear')dmg*=.7;
  if(f.kind==='hero'&&f.cls!=='stone'){const w=S.her.find(o=>o.cls==='stone'&&o!==f&&!o.dead&&!o.inside&&dist(o,f)<90);if(w){const sh=dmg*Math.min(.6,(w.bastT>0?.6:.25)+sp(w,'guard'));dmg-=sh;w.hp-=sh*(w.shT>0?1-w.shDr:1);if(w.hp<=0)die(w,src)}}
  f.hp-=dmg;if(src&&src.kind==='hero'&&!src.dead)sigHit(src,f,dmg);if(src&&src.kind==='hero'&&src.cls==='grave'&&!src.dead)graveHit(src,f,dmg);if(f.kind==='bld'){sfxAt('thud',f.x,f.y);if(src&&src.kind==='mon')sfx('alarm')}else sfxAt(mg?'zap':resist(f).ar>.3?'clang':'hit',f.x,f.y);if(src&&src.P&&src.P.ls&&!src.dead)src.hp=Math.min(src.maxhp,src.hp+dmg*src.P.ls);f.flash=.12;floatT(f.x+R(-4,4),f.y-(f.r||10)-8,Math.round(dmg),f.kind==='hero'||f.kind==='bld'?'#ff8f7a':mg?'#d7b8ff':'#fff');
  if(f.kind==='mon'){f.calm=0;if(src&&!src.dead&&src.kind!=='bld'){f.hitBy=src;f.hitAt=S.t;if(!f.foe)f.foe=src}}
@@ -688,6 +692,10 @@ function hit(f,dmg,src){if(f.dead||f.ruin||(f.T&&f.T.inv))return;const dg=(f.kin
  if(f.kind==='hero'&&!f.foe&&!f.fear&&src&&src.kind==='mon'&&f.st!=='flee'){if(wantsFlee(f,src))startFear(f,src);else f.foe=src}
  if(f.hp<=0)die(f,src)}
 function payB(t,src){for(const b of S.bty.filter(b=>b.target===t)){if(src&&src.kind==='hero'){earn(src,b.reward);floatT(src.x,src.y-28,'+'+b.reward+' bounty','#e8b94a');logMsg(`<b>${esc(src.name)}</b> claimed a ${b.reward} gold bounty.`)}else{S.gold+=b.reward;logMsg(`Bounty of ${b.reward} returned to the treasury.`)}}S.bty=S.bty.filter(b=>b.target!==t)}
+/* 0.88.5: a monster's kill XP is split evenly between the killer and every hero fighting within 200 px of it.
+   A group earns a little more in total (+20% per extra hero), so teaming up never costs XP overall */
+const KILL_XP_R=200,KILL_XP_GROUP=.2;
+function shareKillXp(hero,f,xp){const crew=[hero,...S.her.filter(h=>h!==hero&&!h.dead&&!h.inside&&dist(h,f)<KILL_XP_R)],each=xp*(1+KILL_XP_GROUP*(crew.length-1))/crew.length;for(const h of crew)gainXp(h,each)}
 const xpNeed=h=>20+h.lvl*20+h.lvl*h.lvl*4;
 function gainXp(h,n){if(h.dead)return;h.xp+=n;while(h.xp>=xpNeed(h)){h.xp-=xpNeed(h);h.lvl++;
   const ups=[h.C.prim,pick(STATS),pick(STATS)];for(const k of ups)h.s[k]++;floatT(h.x,h.y-40,ups.map(k=>k.toUpperCase()+'+1').join(' '),'#ffe28a');
@@ -705,7 +713,7 @@ function die(f,src){if(f.dead)return;
  if(src&&src.kind==='mon'&&!src.dead&&(f.kind==='hero'||f.kind==='bld'||f.kind==='col'))monXp(src,f.kind==='hero'?40+f.lvl*10:20);f.dead=true;S.fx.push({k:'puff',x:f.x,y:f.y,t:.6,r:f.r});
  const hero=src&&src.kind==='hero'&&!src.dead?src:src&&src.kind==='pet'&&src.owner&&!src.owner.dead?src.owner:null;if(hero&&f.kind==='mon')sigKill(hero,f);
  if(f.kind==='mon'&&f.T.ai==='wisp'){S.fx.push({k:'ring',x:f.x,y:f.y,r:60,t:.6,c:'#bfe6ff'});for(const h of S.her)if(!h.dead&&!h.inside&&dist(h,f)<60){afflict(h,'chill',.4,3,f);hit(h,atkOf(f)*.6,f)}}
- if(f.kind==='mon'){(S.corpses||(S.corpses=[])).push({x:f.x,y:f.y,T:f.T,t:30,id:f.id});const rt=f.aff&&f.aff.rot;if(rt&&rt.src&&rt.src.sub&&rt.src.sub.n==='Plaguebringer')for(const o of S.mon)if(o!==f&&!o.dead&&dist(o,f)<90)afflict(o,'rot',rt.v,5,rt.src);if(hero){relOnKill(hero,f);const lv=1+.25*(f.lvl-1);gainXp(hero,f.T.xp*lv);const gd=Math.max(1,Math.round(f.T.loot*lv*f.mult*R(.6,1.4)));earn(hero,gd);if(seen(f.x,f.y))floatT(f.x,f.y-f.r-4,'+'+gd+'g','#ffe28a');hero.kills++;if(f.T.spoils)wanderSpoils(f,hero)}payB(f,src)}
+ if(f.kind==='mon'){(S.corpses||(S.corpses=[])).push({x:f.x,y:f.y,T:f.T,t:30,id:f.id});const rt=f.aff&&f.aff.rot;if(rt&&rt.src&&rt.src.sub&&rt.src.sub.n==='Plaguebringer')for(const o of S.mon)if(o!==f&&!o.dead&&dist(o,f)<90)afflict(o,'rot',rt.v,5,rt.src);if(hero){relOnKill(hero,f);const lv=1+.25*(f.lvl-1);shareKillXp(hero,f,f.T.xp*lv);const gd=Math.max(1,Math.round(f.T.loot*lv*f.mult*R(.6,1.4)));earn(hero,gd);if(seen(f.x,f.y))floatT(f.x,f.y-f.r-4,'+'+gd+'g','#ffe28a');hero.kills++;if(f.T.spoils)wanderSpoils(f,hero)}payB(f,src)}
  else if(f.kind==='lair'){if(hero){const tot=lairLoot(f),xp=f.T.town||f.T.sat?60:220,crew=S.her.filter(h=>!h.dead&&!h.inside&&h!==hero&&dist(h,f)<220),share=Math.round(tot*.5/(crew.length+1));gainXp(hero,xp);earn(hero,tot-share*crew.length);for(const h of crew){earn(h,share);gainXp(h,xp*.5);relAdd(h,hero,4);relAdd(hero,h,4)}if(seen(f.x,f.y))floatT(f.x,f.y-f.r-10,'+'+tot+'g spoils','#ffe28a')}payB(f,src);logMsg(`The <b>${f.name||f.T.n}</b> has been destroyed${hero?' by '+esc(hero.name):''}!`);if(!f.T.sat)toast((f.name||f.T.n)+' destroyed!');if(f.out)for(const o of f.out)if(!o.dead){o.dead=true;S.fx.push({k:'puff',x:o.x,y:o.y,t:.8,r:o.r})}if(f.out&&f.out.length)logMsg('With the Warchief\'s seat fallen, the goblins abandon their huts, towers and totems.');
   S.mon.forEach(m=>{if(m.home===f)m.home=null});
   if(!f.T.town&&!f.T.sat&&!S.lairs.some(l=>!l.dead&&!l.T.town&&!l.T.sat))endGame(true)}
@@ -765,7 +773,7 @@ function upHero(h,dt){if(h.tmut&&h.tmut.length)tmutTick(h,dt);h.cd-=dt;h.think-=
  if(h.brawl&&brawlTick(h,dt))return;
  if(h.fear){const f=h.fear,home=keep()||h;f.t-=dt;const dx=h.x-f.x,dy=h.y-f.y,d=Math.hypot(dx,dy)||1;
   if(f.t<=0||d>300){h.fear=null;say(h,'Phew. That was close.')}else{const hx=home.x-h.x,hy=home.y-h.y,hd=Math.hypot(hx,hy)||1;step(h,h.x+dx/d*40+hx/hd*30,h.y+dy/d*40+hy/hd*30,h.spd*1.15,dt)}return}
- if(h.hp<h.maxhp*(.45-brave(h)*.25+pz(h,'ret',0)-.04*Math.min(3,allies(h,120)))){const home=h.home&&!h.home.dead&&h.home.done?h.home:keep();if(!home)return;h.foe=null;h.goal=null;
+ if(h.hp<h.maxhp*(.45-brave(h)*.25+pz(h,'ret',0)-.04*Math.min(3,allies(h,120))+(TANK_CARE[h.cls]||0))){const home=h.home&&!h.home.dead&&h.home.done?h.home:keep();if(!home)return;h.foe=null;h.goal=null;
   if(h.st!=='flee'){h.st='flee';say(h,'Too hurt! Falling back.')}
   if(dist(h,home)<home.r+6){h.inside=true;h.x=home.x;h.y=home.y+home.r+4;if(h.gold>=5){h.gold-=5;home.coffer=(home.coffer||0)+5}}else step(h,home.x,home.y,h.spd*1.1,dt);return}
  h.st='';
