@@ -2,6 +2,19 @@
 
 All notable changes to Banners of Hollowmere, newest first. Each entry matches a published build.
 
+## 0.88.3 — Heroes learn by fighting
+- Every attack a hero makes on a monster or a lair (sword swing, arrow, spell) now gives 0.5 XP. Kills still give most of the XP: a sewer rat is worth 4 and bigger monsters 20 to 200. Heroes who spend a lot of time fighting level a little faster even when someone else lands the killing blow.
+- In a 5-minute headless game, heroes made 75 to 165 attacks in total, which works out to about 10 to 20 extra XP per hero, roughly one early level.
+
+## 0.88.2 — First sewer with the first hero
+- The first sewer grate now opens in town as soon as you hire your first hero, so rats start coming early. Before, you only got one after the town had added 6 houses. After that, grates still come at one per 6 new houses (the first-hero grate counts as the first).
+- Grate placement searches a wider ring around houses, so it no longer fails when the town is still small and close to the Keep. If it can't find a spot, it tries again 2 seconds later.
+- Headless check on all four maps: no grate before a hero, and a grate the moment the first hero is hired, about 250 px from the Keep.
+
+## 0.88.1 — A wider town
+- Houses now go up about 50% further apart, so Hollowmere sprawls out over more ground instead of packing tight around the Keep. A new house picks a spot 34 to 110 px from an existing building (was 8 to 60), keeps at least 28 px from any other building (was 6), and looks over a wider area when it prefers to settle near other houses.
+- Measured on the starting town in all four regions, the average distance between neighbouring houses went from about 59 px to about 86 px.
+- Guards still patrol house to house and chase raiders anywhere within 110 px of a house or the Keep. With the new spacing those zones still overlap, so there are no gaps in the town that guards ignore.
 ## 0.88 — Heroes defend the town
 - Heroes now usually stand and fight when a raid reaches the town, instead of fleeing the first wave. Near the Keep or the town's buildings they count the Keep, towers and buildings as allies, read the danger as smaller and get extra nerve. Heroes rushing in to meet monsters already in the town get the same courage.
 - A hero that decides to stand in town holds for 20 seconds instead of re-rolling the flee test every few seconds. Only a hopeless fight breaks it, and badly hurt heroes still fall back to heal.

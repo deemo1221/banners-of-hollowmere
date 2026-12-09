@@ -633,23 +633,27 @@ function streetSpot(){const k=keep(),hs=houses(),hr=BT.house.r*BSC,SS=S.streets;
 /* 0.75: no streets and no lot grid. A new house goes up in open ground next to any building already in town (houses included),
    anywhere that is not overlapping another building, a lair or the map edge. Spots nearer the Keep and among other houses are
    somewhat preferred, with plenty of randomness, so the town grows as a loose, organic sprawl. */
+/* 0.88.1: houses sit about 50% further apart so the town sprawls wider */
+const HOUSE_GAP=[34,110],HOUSE_CLEAR=28;
 function spawnHouse(){const k=keep();if(!k)return null;const hs=houses(),hr=BT.house.r*BSC,src=S.bld.filter(b=>!b.dead&&b.done);let best=null,bs=1e9;
- for(let tries=0;tries<120;tries++){const o=pick(src),a=R(0,6.283),d=o.r+hr+R(8,60),x=o.x+Math.cos(a)*d,y=o.y+Math.sin(a)*d;
-  if(houseErr(x,y))continue;let nb=0;for(const h of hs)if(Math.hypot(h.x-x,h.y-y)<110)nb++;
-  const sc=Math.hypot(x-k.x,y-k.y)*(1-.1*Math.min(nb,4))+R(0,160);if(sc<bs){bs=sc;best={x,y}}}
+ for(let tries=0;tries<120;tries++){const o=pick(src),a=R(0,6.283),d=o.r+hr+R(HOUSE_GAP[0],HOUSE_GAP[1]),x=o.x+Math.cos(a)*d,y=o.y+Math.sin(a)*d;
+  if(houseErr(x,y))continue;let nb=0;for(const h of hs)if(Math.hypot(h.x-x,h.y-y)<165)nb++;
+  const sc=Math.hypot(x-k.x,y-k.y)*(1-.1*Math.min(nb,4))+R(0,240);if(sc<bs){bs=sc;best={x,y}}}
  if(!best)return null;const h=mkBld('house',best.x,best.y,true);S.newH=(S.newH||0)+1;return h}
 function houseErr(x,y){const r=BT.house.r*BSC;if(x<r+20||y<r+20||x>WW-r-20||y>WH-r-20||!seen(x,y))return true;
- for(const b of S.bld)if(!b.dead&&Math.hypot(b.x-x,b.y-y)<b.r+r+6)return true;
+ for(const b of S.bld)if(!b.dead&&Math.hypot(b.x-x,b.y-y)<b.r+r+HOUSE_CLEAR)return true;
  for(const l of S.lairs)if(Math.hypot(l.x-x,l.y-y)<l.r+r+(l.T.town?20:140))return true;return false}
 /* a bigger start but slower growth: new houses come every 22-32s and slow further as the town grows, with a lower target, so late-game income stays modest */
 const START_HOUSES=6;
-function townGrowth(dt){S.houseT-=dt;if(S.houseT>0)return;S.houseT=R(22,32)*(1+houses().length/20);
+function townGrowth(dt){/* 0.88.1: the first sewer grate opens as soon as the first hero is hired */
+ if(!S.sewer1&&S.her.length>=1&&S.t>2&&!(S.sewerTry>S.t)){if(S.lairs.some(l=>l.type==='grate')||townInfra('grate'))S.sewer1=1;else S.sewerTry=S.t+2}
+ S.houseT-=dt;if(S.houseT>0)return;S.houseT=R(22,32)*(1+houses().length/20);
  const nonH=S.bld.filter(b=>b.type!=='house'&&b.done).length,target=Math.floor(START_HOUSES+S.her.length*.9+nonH*.7);
  const hs=houses().length;if(hs<target&&spawnHouse()){if((hs+1)%5===0)logMsg(`Hollowmere grows: ${hs+1} houses now.`)}
  const hn=houses().length,grates=S.lairs.filter(l=>l.type==='grate').length,graves=S.lairs.filter(l=>l.type==='grave').length;
 /* sewer grates come with growth: one for every 6 houses the town has added since the start (starting houses don't count) */
- if(grates<Math.floor((S.newH||0)/6))townInfra('grate');}
-function townInfra(type){const hs=houses();if(!hs.length)return;for(let tries=0;tries<60;tries++){const o=pick(hs);const a=R(0,6.283),d=o.r+R(24,70);const x=o.x+Math.cos(a)*d,y=o.y+Math.sin(a)*d;
+ if(grates<Math.max(S.sewer1?1:0,Math.floor((S.newH||0)/6)))townInfra('grate');}
+function townInfra(type){const hs=houses();if(!hs.length)return;for(let tries=0;tries<240;tries++){const o=pick(hs);const a=R(0,6.283),d=o.r+R(24,tries<60?70:tries<140?130:200);const x=o.x+Math.cos(a)*d,y=o.y+Math.sin(a)*d;
  if(S.bld.some(b=>Math.hypot(b.x-x,b.y-y)<b.r+LT[type].r+(b.type==='keep'?180:8))||S.lairs.some(l=>Math.hypot(l.x-x,l.y-y)<l.r+LT[type].r+30))continue;
  const l=mkLair(type,x,y);reveal(x,y,2);if(type==='hgrave'){l.buried=[];logMsg("Too many heroes have died. A <b>Heroes' Graveyard</b> now stands in town, and the restless dead will rise from it.");toast("A Heroes' Graveyard has appeared. The dead will rise.")}else{logMsg('A sewer grate opens under the streets. Rats will follow.');toast('New sewer grate: rats incoming')}return l}}
 
@@ -664,7 +668,9 @@ function bury(h,src){const cause=!src?'Died of their wounds':src.T?`Slain by ${/
  if(!gy&&S.fallen.length>=5){gy=placeHG();if(gy&&S.fallen.length===5){gy.buried.push(...S.fallen.slice(0,4))}}
  if(gy){gy.buried.push(rec);if(S.sel===gy)infoKey=''}else S.tombs.push({x:h.x,y:h.y})}
 /* ---------- combat ---------- */
-function attack(e,f){e.atkAt=S.t;if(e.kind==='mon'){const ai=e.T.ai;if(ai==='wisp')afflict(f,'chill',.25,2.5,e);else if(ai==='web')afflict(f,'chill',.45,3,e);else if(ai==='arson'&&f.kind==='bld'&&!f.ruin)f.burnT=Math.max(f.burnT||0,6);else if(ai==='tracker')rider(e,f,{bleed:.25,sd:4})}if(e.cls==='star'&&f.kind==='mon'){e.starN=(e.starN||0)+1;if(e.starN>=5){e.starN=0;starFall(e,f)}}{const dd=dist(e,f)||1;e.atkDx=(f.x-e.x)/dd;e.atkDy=(f.y-e.y)/dd}let dmg=atkOf(e)*R(.85,1.15);if(e.P&&e.P.crit&&Math.random()<e.P.crit){dmg*=2;if(seen(e.x,e.y))floatT(e.x,e.y-30,'Critical!','#ffe28a')}
+/* 0.88.3: heroes learn by doing: each swing, shot or spell at a monster or lair gives a little XP (a sewer rat kill gives 4) */
+const ATK_XP=.5;
+function attack(e,f){e.atkAt=S.t;if(e.kind==='hero'&&(f.kind==='mon'||f.kind==='lair'))gainXp(e,ATK_XP);if(e.kind==='mon'){const ai=e.T.ai;if(ai==='wisp')afflict(f,'chill',.25,2.5,e);else if(ai==='web')afflict(f,'chill',.45,3,e);else if(ai==='arson'&&f.kind==='bld'&&!f.ruin)f.burnT=Math.max(f.burnT||0,6);else if(ai==='tracker')rider(e,f,{bleed:.25,sd:4})}if(e.cls==='star'&&f.kind==='mon'){e.starN=(e.starN||0)+1;if(e.starN>=5){e.starN=0;starFall(e,f)}}{const dd=dist(e,f)||1;e.atkDx=(f.x-e.x)/dd;e.atkDy=(f.y-e.y)/dd}let dmg=atkOf(e)*R(.85,1.15);if(e.P&&e.P.crit&&Math.random()<e.P.crit){dmg*=2;if(seen(e.x,e.y))floatT(e.x,e.y-30,'Critical!','#ffe28a')}
  if(e.cls==='thief'){const u=e.sub||{};if(e.mode==='bow')dmg*=u.batk||1;else{dmg*=u.katk||1;if(f.kind==='mon'&&(f.foe!==e||e.nextStab)){dmg*=(1.6+sp(e,'stab'))*(e.nextStab?2:1);e.nextStab=false;if(seen(f.x,f.y))floatT(f.x,f.y-f.r-12,'Backstab!','#e8e0ff')}}}
  if(e.rng>40){sfxAt(isMagic(e)?'cast':'bow',e.x,e.y);const sp=e.C&&e.C.splash?e.C.splash*(e.sub&&e.sub.splash||1):0;S.proj.push({x:e.x,y:e.y-8,t:f,dmg,src:e,sp:e.cls==='hex'?260:e.C&&e.C.proj?300:360,k:e.cls==='hex'?'hex':e.C&&e.C.proj?e.C.proj:e.kind==='mon'?(e.T.fam==='wraith'?'ash':'stone'):'arrow',splash:sp});
   if(e.sub&&e.sub.multi){const f2=nearest(S.mon,f,120);if(f2)S.proj.push({x:e.x,y:e.y-8,t:f2,dmg,src:e,sp:360,k:'arrow'})}}
