@@ -2106,7 +2106,7 @@ function bldSprKey(b){const T=b.type,f=S.faith;if(f&&SPR_SRC['b_'+T+'_'+f])retur
  if(T==='keep')return 'b_keep'+Math.max(1,Math.min(3,S.keepTier||1));if(T==='market'||T==='smithy'||T==='magic')return 'b_'+T+Math.max(1,Math.min(3,(S.tier&&S.tier[T])||1));
  if(T==='tower')return b.armed||b.upg?'b_towerA':'b_tower';return 'b_'+T}
 function drawBldSpr(b){const im=spr(bldSprKey(b));if(!im)return false;const {x,y,r}=b,w=r*(BSPR_W[b.type]||2.8),k=w/im.naturalWidth,h=im.naturalHeight*k;
- g.save();if(b.flash>0)g.filter='brightness(1.9)';g.drawImage(im,x-w/2,y+w*.24-h,w,h);g.restore();
+ b._spr={im,x0:-w/2*BSC,y0:(w*.24-h)*BSC,w:w*BSC,h:h*BSC,t:FRAME};g.save();if(b.flash>0)g.filter='brightness(1.9)';g.drawImage(im,x-w/2,y+w*.24-h,w,h);g.restore();
  if(b.done&&(b.type==='smithy'||b.type==='house'||b.type==='hall')){for(let i=0;i<2;i++){const p=(S.t*.5+i/2+b.id*.13)%1;g.globalAlpha=.3*(1-p);circ(x+w*.12+p*6,y+w*.24-h*.92-p*16,2+p*4,'#cfc8c0')}g.globalAlpha=1}
  return true}
 function drawBld0(b){const {x,y,r}=b,t=fsT(b),tm=S.t;
@@ -2662,8 +2662,15 @@ const depth=e=>e.x+e.y;
 function onGround(fn){g.save();g.transform(...ISO_AFFINE);try{fn()}finally{g.restore()}}
 function atIso(e,fn){const p=w2i(e.x,e.y);g.save();g.translate(p.u-e.x,p.v-e.y);try{fn()}finally{g.restore()}}
 /* screen box of each drawn building, so clicks on a tall roof select the building rather than the ground behind it */
-function pickScreen(cx,cy){const r=cv.getBoundingClientRect(),u=S.cam.x+(cx-r.left)/S.cam.z,v=S.cam.y+(cy-r.top)/S.cam.z;let best=null;
- for(const b of S.bld){const q=b._sb;if(!q||b.dead||q.t!==FRAME)continue;if(u>=q.u0&&u<=q.u1&&v>=q.v0&&v<=q.v1&&(!best||depth(b)>depth(best)))best=b}return best}
+/* building picking follows the art: a painted building is hit only where its sprite is opaque, so a building behind
+   the Keep can be clicked through the Keep's empty corners. Modelled buildings and misses fall back to the box. */
+function alphaMask(im){if(im._am)return im._am;const c=document.createElement('canvas');c.width=im.naturalWidth;c.height=im.naturalHeight;const x=c.getContext('2d');x.drawImage(im,0,0);let d=null;try{d=x.getImageData(0,0,c.width,c.height).data}catch(e){}return im._am={w:c.width,h:c.height,d}}
+function sprHit(b,u,v){const q=b._spr;if(!q||q.t!==FRAME)return null;const p=w2i(b.x,b.y),fx=(u-p.u-q.x0)/q.w,fy=(v-p.v-q.y0)/q.h;if(fx<0||fx>=1||fy<0||fy>=1)return false;const m=alphaMask(q.im);if(!m.d)return true;
+ const px=fx*m.w|0,py=fy*m.h|0;for(let dy=-2;dy<=2;dy++)for(let dx=-2;dx<=2;dx++){const X=px+dx,Y=py+dy;if(X>=0&&Y>=0&&X<m.w&&Y<m.h&&m.d[(Y*m.w+X)*4+3]>60)return true}return false}
+function pickScreen(cx,cy){const r=cv.getBoundingClientRect(),u=S.cam.x+(cx-r.left)/S.cam.z,v=S.cam.y+(cy-r.top)/S.cam.z;let best=null,box=null;
+ for(const b of S.bld){const q=b._sb;if(!q||b.dead||q.t!==FRAME)continue;const h=sprHit(b,u,v);
+  if(h===true){if(!best||depth(b)>depth(best))best=b}else if(h===null&&u>=q.u0&&u<=q.u1&&v>=q.v0&&v<=q.v1){if(!best||depth(b)>depth(best))best=b}else if(u>=q.u0&&u<=q.u1&&v>=q.v0&&v<=q.v1&&(!box||depth(b)>depth(box)))box=b}
+ return best||box}
 let FRAME=0;
 function render(c,VW,VH,main){const z=c.z,K=dpr*z/(LOWRES||1);if(main){g.setTransform(1,0,0,1,0,0);g.fillStyle='#10131a';g.fillRect(0,0,g.canvas.width,g.canvas.height)}g.setTransform(K,0,0,K,-c.x*K,-c.y*K);g.imageSmoothingEnabled=true;g.imageSmoothingQuality='high';g.lineCap='round';g.lineJoin='round';STYLE=z*dpr>.9?1:0;if(main)FRAME++;
  const vw=VW/z,vh=VH/z;

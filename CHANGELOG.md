@@ -3,6 +3,9 @@
 All notable changes to Banners of Hollowmere, newest first. Each entry matches a published build.
 
 <<<<<<< HEAD
+## 0.84.1 — Click buildings by their art
+- Painted buildings are now hit only where their art is opaque, with a few pixels of give. A building behind the Keep can be clicked wherever it shows, including through the Keep's empty corners. When no art is hit, the old box is still used, so the guildhall, the bastion and near-misses work as before.
+
 ## 0.84 — Walking limbs and sharper buildings
 - **Walking limbs.** Painted units now step instead of sliding. Each sprite is cut at the hip, and its back and front legs swing in turn and lift as they step.
   - Two-legged figures also swing their arms, opposite to the legs.
