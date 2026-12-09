@@ -105,7 +105,7 @@ All buildings are placed near your town and then **built by peasants**: a new bu
 | Hexwright Spire | 320 | 550 | 2 | Hires Hexwrights: fragile casters whose hex bolts burst on impact. |
 | Thieves' Guild | 240 | 520 | 1 | A crooked, shuttered townhouse behind a coin-purse sign. Hires Thieves: greedy rogues who stab with daggers up close and snipe with crossbows from afar. |
 | Pathfinder Lodge | 220 | 600 | 1 | Hires Pathfinders: fast archers who love scouting unknown land. |
-| Temple of the Tides | 280 | 600 | 2 | Moon temple. Hires Tidecallers: water mages whose waves splash and who heal a little. |
+| Temple of the Moon | 280 | 600 | 2 | Hires Tidecallers: water mages whose waves splash and who heal a little. |
 | Star Observatory | 340 | 550 | 3 | Star temple. Hires Starseers: long-range star mages who call down comets. |
 | Hall of the Mountain | 260 | 900 | 2 | Earth temple. Hires Stonewardens: slow, armored hammer-wielders who hold the line. |
 | Sacred Grove | 260 | 600 | 2 | Forest temple. Hires Grovekeepers: shapeshifting druids who heal and sling thorns at range, turn into a bear when foes close in, and keep a few spirit wolves at their side. |
@@ -167,7 +167,7 @@ You cannot command heroes. Recruit them from a finished guild hall (select the h
 | Sellsword | Sellsword Hall | 120 | Melee fighter | Physical | 150 | 12 | 0.9 s | Melee | 62 | 25% | 5% | STR, CON | 0.9 |
 | Hexwright | Hexwright Spire | 170 | Fragile caster, splash hexes | Magic | 72 | 20 | 1.5 s | 150 | 54 | 5% | 25% | INT, WIS | 0.25 |
 | Pathfinder | Pathfinder Lodge | 130 | Fast archer and scout | Physical | 95 | 10 | 0.85 s | 170 | 80 | 10% | 10% | DEX, CON | 0.45 |
-| Tidecaller | Temple of the Tides | 160 | Water caster, splash and light healing (Star Gods) | Magic | 95 | 13 | 1.3 s | 140 | 60 | 10% | 25% | WIS, INT | 0.4 |
+| Tidecaller | Temple of the Moon | 160 | Water caster, splash and light healing (Star Gods) | Magic | 95 | 13 | 1.3 s | 140 | 60 | 10% | 25% | WIS, INT | 0.4 |
 | Starseer | Star Observatory | 190 | Long-range star caster (Star Gods) | Magic | 70 | 18 | 1.6 s | 190 | 56 | 5% | 30% | INT, WIS | 0.3 |
 | Stonewarden | Hall of the Mountain | 150 | Armored hammer tank (Earth Gods) | Physical | 190 | 11 | 1.2 s | Melee | 50 | 40% | 10% | STR, CON | 1 |
 | Grovekeeper | Sacred Grove | 150 | Druid: thorns and healing (Earth Gods) | Magic | 100 | 11 | 1.2 s | 130 | 64 | 10% | 20% | WIS, STR | 0.5 |
@@ -311,7 +311,7 @@ A tonsured friar in a cream habit with a sun disc behind its head and a sun lant
 
 ### Tidecaller
 
-*Temple of the Tides · The Star Gods (Keep tier 2)*
+*Temple of the Moon · The Star Gods (Keep tier 2)*
 
 A hooded water mage of the Moon, with a trident, dripping robes and a crescent emblem. It throws bolts of water that splash on impact and quietly heals nearby heroes as it fights. It is a flexible mid-range support caster: some damage, some healing, and crowd control (Undertow, Whirlpool). Its main stat is WIS.
 
@@ -417,7 +417,7 @@ When the Keep reaches **tier 2** the game pauses and you choose one of three fai
 
 | Faith | Theme | Temples (Keep tier) | Heroes |
 |---|---|---|---|
-| **The Star Gods** | Sun, Moon and Stars. Healing light, tidal magic and long-range starfire. | Temple of the Sun (2), Temple of the Tides (2), Star Observatory (3) | Sun Friar, Tidecaller, Starseer |
+| **The Star Gods** | Sun, Moon and Stars. Healing light, tidal magic and long-range starfire. | Temple of the Sun (2), Temple of the Moon (2), Star Observatory (3) | Sun Friar, Tidecaller, Starseer |
 | **The Earth Gods** | Stone, Forest and Death. Unbreakable wardens, druids and necromancers. | Hall of the Mountain (2), Sacred Grove (2), Ossuary of the Last Rite (3) | Stonewarden, Grovekeeper, Gravebinder |
 | **The Forgotten Ones** | The Sleeper Below, the Outer Dark and the Pallid King. Horrors that grant terrible power. | Drowned Chapel (2), Spire of the Outer Dark (2), Court of the Pallid King (3) | Deepcaller, Voidseer, Pallid Mask |
 

@@ -2,6 +2,10 @@
 
 All notable changes to Banners of Hollowmere, newest first. Each entry matches a published build.
 
+## 0.88.18 — Temple of the Moon
+- The Temple of the Tides is now called the **Temple of the Moon**. It works the same and still hires Tidecallers.
+- README updated.
+
 ## 0.88.17 — Goblins stop balling up around the Warchief
 - Outside raids, goblins no longer follow the Warchief or a roaming leader in a tight ring. Guards mill around the village and roamers each pick their own spot in the wilds.
 - The Warchief now gathers its goblins only for a raid, or to defend the village while a hero or Keep guard is within 320 px of the Warchief's seat. When defending, they gather loosely, 45 to 110 px around the chief.
