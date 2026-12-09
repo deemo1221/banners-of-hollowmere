@@ -2,6 +2,10 @@
 
 All notable changes to Banners of Hollowmere, newest first. Each entry matches a published build.
 
+## 0.88.14 — Guard and tower kills share XP
+- When a Keep guard, a watchtower or the Keep itself kills a monster, its XP now goes to the heroes within 200 px of the kill, split evenly. Before, that XP was lost. With no hero nearby, nobody gets it.
+- README updated.
+
 ## 0.88.13 — Heroes tab on guild buildings
 - Every guild building that recruits heroes now has two tabs when selected. **Recruit & upgrade** has everything that was there before. **Heroes** lists each hero from that hall with a live health bar, their health in numbers, and what they are doing right now. Click a hero's name to fly the camera to them, zoom in, select them and follow them.
 - README updated with the new tab and a screenshot.
