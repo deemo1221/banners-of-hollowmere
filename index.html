@@ -31,7 +31,7 @@ button.on{background:#6b4b22;border-color:var(--gold);color:#fff}button:disabled
 .stage canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
 .zoom{position:absolute;right:8px;bottom:8px;display:flex;flex-direction:column;gap:4px}.zoom button{width:44px;min-height:44px;font-size:20px;padding:0;background:#33251ae0}
 #pips{position:absolute;left:8px;top:8px;display:flex;flex-direction:column;gap:6px;z-index:4;pointer-events:none}.pip{pointer-events:auto;position:relative;width:210px;height:136px;border:2px solid #e8b94a;border-radius:7px;overflow:hidden;background:#0e1412;box-shadow:0 3px 10px #0008;cursor:pointer}.pip.hurt{border-color:#e0553e}.pip canvas{width:210px;height:136px;display:block}.pip .pl{position:absolute;left:0;right:0;bottom:0;font-size:11px;line-height:1.3;color:#fff;background:#000a;padding:2px 6px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.pip .px{position:absolute;right:3px;top:3px;width:20px;height:20px;padding:0;line-height:18px;border-radius:4px;background:#000a;color:#fff;border:1px solid #fff5;cursor:pointer}@media(max-width:600px){.pip,.pip canvas{width:150px;height:97px}}
-.tabs{display:flex;gap:4px;margin:4px 0 2px}.hrl{display:flex;flex-direction:column;gap:6px;margin:8px 0}.hr{display:grid;grid-template-columns:auto 1fr;gap:2px 8px;align-items:center;padding:6px 8px;border:1px solid #ffffff1a;border-radius:6px;background:#00000026}.hr .hb{grid-column:1/-1;margin:2px 0}.hr .hrs{grid-column:1/-1;font-size:13px}.hrn{background:none;border:0;padding:0;min-height:0;color:var(--gold);font:600 15px inherit;text-align:left;cursor:pointer;text-decoration:underline}.hrn:hover{color:#fff}.tabs button{flex:1;min-height:34px;padding:2px 8px;font-size:14px}#info h3{font:600 15px Cinzel,serif;color:var(--gold);margin:10px 0 4px}.stt{width:100%;border-collapse:collapse;font-size:14px;font-variant-numeric:tabular-nums}.stt th{color:var(--dim);font-weight:500;text-align:right;padding:1px 4px}.stt td{text-align:right;padding:1px 4px;border-top:1px solid #6b4f3355}.stt td:first-child,.stt th:first-child{text-align:left}.stt tr.pr td{color:#ffe28a}
+.tabs{display:flex;gap:4px;margin:4px 0 2px}.rgh{font:600 15px Cinzel,serif;color:var(--gold);margin:6px 0 6px}.regs{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:6px;margin:0 0 6px}.rg{display:grid;grid-template-columns:34px 1fr;grid-template-rows:auto auto;column-gap:8px;align-items:center;text-align:left;padding:6px 8px;min-height:48px}.rg i{grid-row:1/3;width:34px;height:34px;border-radius:6px;border:1px solid #0006}.rg b{font-size:14px;line-height:1.1}.rg span{font-size:12px;opacity:.8}.rg.on{outline:2px solid var(--gold);background:#3a2c1c}.hrl{display:flex;flex-direction:column;gap:6px;margin:8px 0}.hr{display:grid;grid-template-columns:auto 1fr;gap:2px 8px;align-items:center;padding:6px 8px;border:1px solid #ffffff1a;border-radius:6px;background:#00000026}.hr .hb{grid-column:1/-1;margin:2px 0}.hr .hrs{grid-column:1/-1;font-size:13px}.hrn{background:none;border:0;padding:0;min-height:0;color:var(--gold);font:600 15px inherit;text-align:left;cursor:pointer;text-decoration:underline}.hrn:hover{color:#fff}.tabs button{flex:1;min-height:34px;padding:2px 8px;font-size:14px}#info h3{font:600 15px Cinzel,serif;color:var(--gold);margin:10px 0 4px}.stt{width:100%;border-collapse:collapse;font-size:14px;font-variant-numeric:tabular-nums}.stt th{color:var(--dim);font-weight:500;text-align:right;padding:1px 4px}.stt td{text-align:right;padding:1px 4px;border-top:1px solid #6b4f3355}.stt td:first-child,.stt th:first-child{text-align:left}.stt tr.pr td{color:#ffe28a}
 #toast{position:absolute;left:50%;top:10px;transform:translateX(-50%);background:#1d1611e8;border:1px solid var(--gold);padding:6px 14px;border-radius:8px;font-weight:500;pointer-events:none;opacity:0;transition:opacity .3s;max-width:90%;text-align:center}
 #toast.show{opacity:1}
 .side{display:flex;flex-direction:column;gap:8px;background:var(--wood);border:1px solid var(--line);border-radius:10px;padding:10px}
@@ -102,13 +102,13 @@ button.on{background:#6b4b22;border-color:var(--gold);color:#fff}button:disabled
       <div class="ov" id="intro">
         <div class="card">
           <h2>Banners of Hollowmere</h2>
-          <p class="lvl" style="margin:.2em 0 .6em;padding:.45em .7em;border-left:3px solid #c8a040;background:#0002"><b id="lvlN"></b><br><span id="lvlD"></span></p>
+          <h3 class="rgh">Choose your region</h3><div id="regs" class="regs" role="radiogroup" aria-label="Region"></div><p class="lvl" style="margin:.2em 0 .6em;padding:.45em .7em;border-left:3px solid #c8a040;background:#0002"><b id="lvlN"></b><br><span id="lvlD"></span></p>
           <p>You rule a valley realm, but you can't command your heroes. You build, hire, and pay.</p>
           <ul>
             <li><b>Build</b> guild halls and recruit heroes from them.</li>
             <li><b>Post bounties</b> on monsters, lairs or dark land to steer heroes.</li>
             <li><b>Tax collectors</b> bring in all your gold. Keep them alive.</li>
-            <li><b>Destroy all five lairs</b> to win. Lose the Keep and you lose.</li>
+            <li><b>Destroy all eight lairs</b> to win. Lose the Keep and you lose.</li>
           </ul>
           <p class="keys">Drag or WASD to pan, wheel or +/&minus; to zoom, B for bounty tool, Space to pause, Esc to cancel.</p>
           <button class="go" id="start">Raise the banners</button>
@@ -2894,8 +2894,17 @@ addEventListener('keydown',e=>{if(e.target.closest&&e.target.closest('input,text
  if(e.key===' '){e.preventDefault();if(!S.paused&&!S.over)setSpeed(S.speed?0:1)}if(e.key==='Escape'){S.tool=null;S.sel=null;syncTools();renderInfo()}if(e.key.toLowerCase()==='b'){S.tool=S.tool==='bounty'?null:'bounty';syncTools()}});
 addEventListener('keyup',e=>{keys[e.key.toLowerCase()]=false});
 $('faithL').addEventListener('click',e=>{const b=e.target.closest('[data-f]');if(b)pickFaith(b.dataset.f)});
-$('start').onclick=()=>{$('intro').hidden=true;S.paused=false;setSpeed(1)};
-$('again').onclick=()=>{newGame();$('intro').hidden=true;S.paused=false;setSpeed(1)};
+/* 0.88.15: region picker on the start screen. Picking a region builds that map behind the card; Random rolls one when you start */
+let regPick=null;
+function regionCards(){const el=$('regs');if(!el)return;const sw=L=>{const g=L.g,c=[g.base,...(g.blot||[]).slice(0,3)];return `linear-gradient(135deg,${c.map((x,i)=>x+' '+Math.round(i/(c.length-1)*100)+'%').join(',')})`};
+ el.innerHTML=`<button class="rg${regPick===null?' on':''}" data-reg="" role="radio" aria-checked="${regPick===null}"><i style="background:conic-gradient(${LEVELS.map((L,i)=>L.g.base+' '+i*25+'% '+(i+1)*25+'%').join(',')})"></i><b>Random</b><span>Any of the four</span></button>`+
+  LEVELS.map(L=>`<button class="rg${regPick===L.k?' on':''}" data-reg="${L.k}" role="radio" aria-checked="${regPick===L.k}"><i style="background:${sw(L)}"></i><b>${L.n}</b><span>${L.pow>1?'Fewer, tougher foes':'Standard foes'}</span></button>`).join('');
+ if(regPick===null){$('lvlN').textContent='A random region';$('lvlD').textContent='One of the four regions, picked when you raise the banners.'}}
+function pickRegion(k){regPick=k||null;window.FORCE_LV=regPick;newGame();regionCards()}
+$('regs').addEventListener('click',e=>{const b=e.target.closest('[data-reg]');if(b)pickRegion(b.dataset.reg)});
+$('start').onclick=()=>{if(regPick===null){window.FORCE_LV=null;newGame()}$('intro').hidden=true;S.paused=false;setSpeed(1)};
+$('again').onclick=()=>{window.FORCE_LV=regPick;newGame();regionCards()};
+regionCards();
 
 let last=performance.now();
 /* crowd separation: units gently push apart so fights spread into rings instead of one pile (grid-bucketed) */

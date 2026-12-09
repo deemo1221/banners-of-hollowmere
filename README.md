@@ -53,7 +53,11 @@ Pictures of every hero, monster, building and lair are in [MODELS.md](MODELS.md)
 Destroy all eight wilderness lairs to win (which lairs depends on the [region](#regions)). If the Crown Keep falls, the realm falls and you lose. Town spawners (sewer grates and graveyards) do not count toward victory.
 ## Regions
 
-Each new game picks one of four regions at random. Every region has its own ground, trees and weather, its own eight wilderness lairs, and its own monsters. They are tuned to about the same difficulty: regions with weaker monsters get more of them, and their monsters get a strength bonus (**Power** below, which multiplies health and damage). Swarm lairs sit closest to the Keep, brutes in the middle ring and casters furthest out. Each lair gets its own slice of the compass around the Keep, so they ring the town instead of bunching on one side.
+Before each game you **choose your region** on the start screen: one of the four below, or **Random**. Picking a region builds that map behind the start card so you can see it, and Random rolls one when you raise the banners. **Play again** brings the picker back, with your last choice still selected.
+
+![The region picker on the start screen](models/screenshot-region-select.png)
+
+ Every region has its own ground, trees and weather, its own eight wilderness lairs, and its own monsters. They are tuned to about the same difficulty: regions with weaker monsters get more of them, and their monsters get a strength bonus (**Power** below, which multiplies health and damage). Swarm lairs sit closest to the Keep, brutes in the middle ring and casters furthest out. Each lair gets its own slice of the compass around the Keep, so they ring the town instead of bunching on one side.
 
 | Region | Look | Lairs | Far lairs | Monsters | Power |
 |---|---|---|---|---|---|
