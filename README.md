@@ -1478,11 +1478,24 @@ Each true wanderer kind has its own pool. A Fetchling also gets one copied activ
 
 **Turning on defenders.** A monster attacking a building watches for defenders. If a hero, guard or pet has hit it in the last 3 seconds and is within 260 px, it has a 45% chance each time it thinks (every 0.4 to 0.8 s) to drop the building and go after that attacker. A hero or guard standing right next to it gives a 20% chance. Some monsters are **single-minded** and never turn from a building; each monster rolls this once: relentless (undead) 55%, trolls 40%, arsonists (imps) 35%, ambushers (bog hulks) 30%, packs (gnarlings) 15%, swarms 10%, and others 20%. Their info panel says so.
 
-**Wandering monsters.** Some monsters belong to no lair at all. Every 35 to 55 seconds, a band of 1 to 3 monsters appears in the wilds if fewer than 8 are alive (+2 per Keep tier above 1). Bands appear 800 to 1600 px from the Keep, at least 650 px from your buildings and well clear of lairs and heroes, and two bands appear early in the game. Each band uses one monster kind from this map's lairs; for the first 15 minutes only the two weakest kinds of a lair wander, and bosses never do. A band drifts 150 to 400 px at a time behind its leader, staying 600 px from your buildings. Wanderers never attack buildings, won't chase more than about 300 px from their band's ground, and give up a chase beyond 420 px. They exist to give exploring heroes something to find.
+**Wandering monsters.** Some monsters belong to no lair at all. Every 22 to 38 seconds, a band of 1 to 3 monsters appears in the wilds if fewer than 14 are alive (+2 per Keep tier above 1, +1 per 10 minutes, up to +4). Bands appear 800 to 1600 px from the Keep, at least 650 px from your buildings and well clear of lairs and heroes, and four bands appear early in the game.
+
+Wandering bands are **not tied to the region**. Any lair kind in the game can send a band into any region: gnarlings, bog hulks, ash wraiths, frost trolls, rime wisps, imps, spiders, and more rarely the undead and the sewer swarm. Each kind starts with a weight of 1 (undead and sewer 0.6), and every lair of that kind on the current map adds 1 more, so each region still leans toward its own monsters:
+
+| Region | Most common wanderers | Share from its own lair kinds |
+|---|---|---|
+| Hollowmere Vale | Gnarlings, bog hulks, ash wraiths | about 68% |
+| Frostfang Reach | Frost trolls, rime wisps, gnarlings | about 68% |
+| Emberscar | Ash wraiths, imps | about 59% |
+| Gloomweald | Spiders, bog hulks | about 62% |
+
+Each band is one monster kind. For the first 15 minutes only the two weakest kinds of a lair wander, and bosses never do. A band drifts 150 to 400 px at a time behind its leader, staying 600 px from your buildings. Wanderers never attack buildings, won't chase more than about 300 px from their band's ground, and give up a chase beyond 420 px. They exist to give exploring heroes something to find. In a 20-minute test with no heroes, about 17 to 19 wanderers were out at once (before: 9 to 11), and every region showed monsters from other regions.
+
+![Wanderers from every region crossing Frostfang Reach: imps, gnarlings, spiders, bog hulks, ash wraiths and bonewalkers](models/screenshot-wanderers.png)
 
 ### True wanderers
 
-Five kinds of monster belong to no lair and can turn up in **every region**. They keep their own clock, separate from the lair kinds above: every 40 to 70 seconds a new band appears if fewer than 2 bands are out (+1 per Keep tier). They use the same spawn spots and the same rule about keeping away from your town, and none of them ever attacks a building.
+Five kinds of monster belong to no lair and can turn up in **every region**. They keep their own clock, separate from the lair kinds above: every 30 to 50 seconds (sooner as the game goes on) a new band appears if fewer than 3 bands are out (+1 per Keep tier, +1 per 6 minutes, up to +4). Four bands appear early in the game. Each region favours a couple of them: Hollowmere Vale gets Oathless Riders ×1.8 and Dirgehounds ×1.5, Frostfang Reach Dirgehounds ×2.2 and Fetchlings ×1.5, Emberscar Ossuary Crawlers ×2 and Riders ×1.6, and Gloomweald Fetchlings ×2.2 and Crawlers ×1.6. Every kind can still turn up anywhere. They use the same spawn spots and the same rule about keeping away from your town, and none of them ever attacks a building.
 
 | Monster | Appears from | Band | What it does |
 |---|---|---|---|

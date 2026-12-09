@@ -2,6 +2,13 @@
 
 All notable changes to Banners of Hollowmere, newest first. Each entry matches a published build.
 
+## 0.88.16 — More wandering monsters, from every region
+- Wandering bands are no longer tied to the region. Any lair kind can send a band into any region, including the undead and the sewer swarm (more rarely). Kinds with lairs on the current map are much more likely, so each region keeps its own feel: about 60 to 70% of wandering bands come from the region's own lair kinds.
+- Many more wanderers: up to 14 wandering monsters before Keep upgrades (was 8), a new band every 22 to 38 s (was 35 to 55), and four bands at the start (was two). The cap also grows by 1 every 10 minutes, up to +4.
+- True wanderers (Fetchlings, Ossuary Crawlers, Oathless Riders, Dirgehounds) come more often too: every 30 to 50 s (was 40 to 70), up to 3 bands plus 1 per Keep tier and 1 per 6 minutes (was 2 plus tier plus 1 per 7 minutes), with four at the start. Each region favours two of them.
+- In a 20-minute test with no heroes, about 17 to 19 wanderers were out at once in each region (was 9 to 11).
+- README updated with the new rules, a region table and a screenshot.
+
 ## 0.88.15 — Choose your region
 - The start screen now has a region picker: Random, Hollowmere Vale, Frostfang Reach, Emberscar or Gloomweald. Each option shows a swatch of the region's ground colours and whether its monsters are standard or fewer and tougher. Picking one builds that map behind the card and shows its description. Random rolls a region when you raise the banners. Play again brings the picker back with your last choice selected.
 - The start screen now says "Destroy all eight lairs" (it still said five).
