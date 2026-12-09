@@ -2,6 +2,12 @@
 
 All notable changes to Banners of Hollowmere, newest first. Each entry matches a published build.
 
+## 0.83 — Upright trees and painted townsfolk
+- Trees and rocks now stand upright for the isometric camera. They used to be painted flat into the ground texture, where the camera tilt sheared them. Each biome's trees (oaks, pines, dead trees) are drawn once per variant and placed as props that sort in depth with units. A prop is hidden if a building is later built on its spot, and rocks stay out of the town centre.
+- Snow drifts and frozen ponds on the ground are rounder, so they read as flat patches from the new angle.
+- Town workers and guards have painted SpriteCook sprites (sheet D). Workers swing their hammer while they build or repair. Guards thrust their spear when they attack. Tax collectors keep their old drawing.
+- Sim, fuzz on all four maps and layout checks pass. Drawing a dense forest zoomed out takes about 22 ms headless.
+
 ## 0.82.1 — Map edge fix
 - Fixed smeared streaks of trees and units past the edge of the map. The screen is now cleared every frame, so the area outside the map stays dark when the camera pans.
 
