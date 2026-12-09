@@ -2,6 +2,10 @@
 
 All notable changes to Banners of Hollowmere, newest first. Each entry matches a published build.
 
+## 0.88.10 — Goblins join the fight over time
+- The 4-goblin limit per defender now applies only to the start of a fight. 4 goblins rush in at once, then one more may join every 3 seconds the fight lasts, so a hero who stands and fights a big warband gets swarmed bit by bit instead of instantly. The count resets once no goblins are on that defender.
+- Headless test: a 16-goblin band against a hero who can't die, 3 runs. 4 goblins attack at once, growing to 8 to 10 by about 20 seconds.
+
 ## 0.88.9 — Goblin mobs, not goblin balls
 - Goblin warbands now spread out much more. Each goblin gets a role when the band marches out:
   - About 1 in 5 are scouts, ranging 90 to 200 px ahead of the Warchief and out to the flanks.
