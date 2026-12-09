@@ -3,6 +3,18 @@
 All notable changes to Banners of Hollowmere, newest first. Each entry matches a published build.
 
 <<<<<<< HEAD
+## 0.84.1 — Click buildings by their art
+- Painted buildings are now hit only where their art is opaque, with a few pixels of give. A building behind the Keep can be clicked wherever it shows, including through the Keep's empty corners. When no art is hit, the old box is still used, so the guildhall, the bastion and near-misses work as before.
+
+## 0.84 — Walking limbs and sharper buildings
+- **Walking limbs.** Painted units now step instead of sliding. Each sprite is cut at the hip, and its back and front legs swing in turn and lift as they step.
+  - Two-legged figures also swing their arms, opposite to the legs.
+  - Four-legged animals and spiders move their front and back legs in a trot: wolves, bears and panther forms, rats, spiders, the hound, the crawler, the cairnback and the rider's horse.
+  - Floating units (wraiths, wisps, specters, slime, fetchlings) and the sitting Rat King keep their hover and bob.
+- **Sharper buildings and lairs.** All building and lair sprites were upscaled 2x with an AI super-resolution model (EDSR), so they stay crisp when zoomed in. The step is in `tools/pack_painted.py`.
+- The spirit wolf, dire wolf, bear and dire bear now face the way they walk. Their painted art faces left.
+- Sim, fuzz on all four maps and layout checks pass. Draw time is about 11 ms.
+
 ## 0.83 — Upright trees and painted townsfolk
 - Trees and rocks now stand upright for the isometric camera. They used to be painted flat into the ground texture, where the camera tilt sheared them. Each biome's trees (oaks, pines, dead trees) are drawn once per variant and placed as props that sort in depth with units. A prop is hidden if a building is later built on its spot, and rocks stay out of the town centre.
 - Snow drifts and frozen ponds on the ground are rounder, so they read as flat patches from the new angle.
