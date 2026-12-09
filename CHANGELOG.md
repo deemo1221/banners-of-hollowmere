@@ -2,6 +2,26 @@
 
 All notable changes to Banners of Hollowmere, newest first. Each entry matches a published build.
 
+## 0.86.2 — Wanderers from the start
+- The new wanderers no longer wait 4 to 15 minutes. Three wanderer bands are out in the wilds when the game begins, and more walk in from the edge as it goes on.
+- The Cairnback now first appears 1.5 to 2.5 minutes in, instead of 15 to 17.
+- The start-of-game bands begin inland. Later ones walk in from the edge.
+
+## 0.86.1 — Wanderers walk in from the edge
+- Wandering bands now walk in from the edge of the map toward a spot in the wilds. Before, they appeared out of nowhere. This applies to the true wanderers (Fetchling, Ossuary Crawler, Oathless Rider, Dirgehounds) and to lair kinds that wander. The bands at the start of a game still begin inland. The Cairnback keeps its slow loop around the Keep.
+- More of them come as the match goes on:
+  - +1 true-wanderer band allowed every 7 minutes, up to +3;
+  - they arrive up to twice as often by 40 minutes;
+  - +1 wandering lair band every 10 minutes, up to +4.
+- Kinds that are already out are less likely to be picked again, so a game sees more of the five.
+- All five wanderers turn up on every map. In 23-minute headless games on all four maps, every wanderer except the Cairnback came in from the edge.
+
+## 0.86 — Top-down view, bigger map, closer zoom
+- **Top-down view.** The game is now drawn flat from above instead of isometric. The painted art, the upright trees and all features are unchanged. Only the ground projection and the depth order changed.
+- The map is 50% larger in each direction: 120 by 90 tiles instead of 80 by 60, or 2.25 times the area. Trees, rocks, flowers, snow drifts, ponds and lava cracks scale with the area, so the wilds stay just as dense. Lairs keep their distances from the Keep, so the balance is unchanged and the extra land is open wilderness. The ground texture resolution went from 1.5x to 1.2x to keep its canvas within mobile browser limits.
+- Zoom in up to 3.5x (was 2x), and zoom out to 0.3x to see more of the bigger map.
+- Sim, fuzz on all four maps, layout and projection checks pass. A new game now takes about 0.9 s to set up.
+
 ## 0.85 — Monsters turn on defenders
 - Monsters smashing a building no longer always keep at it until they die. When a hero, guard or pet hits one, it usually turns on its attacker within a second or two. A hero or guard who walks right up to it may also draw it off.
 - Some monsters are **single-minded** and still smash the building whatever hits them. Each monster rolls this once: 55% of the undead, 40% of trolls and giants, 35% of imps, 30% of bog hulks, 15% of gnarlings, 10% of the swarms and 20% of everything else. A single-minded monster says so in its info panel.

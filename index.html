@@ -129,7 +129,7 @@ button.on{background:#6b4b22;border-color:var(--gold);color:#fff}button:disabled
 {
 const $=id=>document.getElementById(id);
 const cv=$('cv'),G0=cv.getContext('2d'),mini=$('mini'),mg=mini.getContext('2d'),stage=$('stage');let g=G0;
-const T=32,MW=80,MH=60,WW=MW*T,WH=MH*T;
+const T=32,MW=120,MH=90,WW=MW*T,WH=MH*T,MAPA=MW*MH/4800;
 const R=(a,b)=>a+Math.random()*(b-a),pick=a=>a[Math.floor(Math.random()*a.length)];
 const dist=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y),clamp=(v,a,b)=>v<a?a:v>b?b:v;
 
@@ -329,6 +329,10 @@ function monStats(m){if(!m.P)aggr(m);const t=m.T,k=1+.15*(m.lvl-1),P=m.P;m.maxhp
 /* wandering monsters: small bands that belong to no lair. They appear out in the wilds away from the town and lairs,
    drift slowly across the map in loose groups, and give exploring heroes something to find. Up to WILD_MAX alive at once. */
 const WILD_MAX=8,WILD_EVERY=[35,55];
+/* wanderers walk in from the map's edge: start where the line from the Keep through their target meets the border */
+function edgeFrom(p){const k=keep()||{x:WW/2,y:WH/2},dx=p.x-k.x,dy=p.y-k.y,L=Math.hypot(dx,dy)||1,ux=dx/L,uy=dy/L,I=50;
+ const t=Math.min(ux>0?(WW-I-k.x)/ux:ux<0?(I-k.x)/ux:1e9,uy>0?(WH-I-k.y)/uy:uy<0?(I-k.y)/uy:1e9);return {x:clamp(k.x+ux*t+R(-60,60)*Math.abs(uy),I,WW-I),y:clamp(k.y+uy*t+R(-60,60)*Math.abs(ux),I,WH-I)}}
+function walkIn(ms,p){const e=edgeFrom(p);for(const m of ms){m.x=e.x+R(-18,18);m.y=e.y+R(-18,18);m.goal={x:p.x+R(-20,20),y:p.y+R(-20,20)};m.walkIn=1}}
 function wildSpot(){const k=keep();for(let i=0;i<60;i++){const a=R(0,6.283),d=R(800,1600),x=k.x+Math.cos(a)*d,y=k.y+Math.sin(a)*d;
   if(x<80||y<80||x>WW-80||y>WH-80)continue;if(S.lairs.some(l=>!l.dead&&Math.hypot(l.x-x,l.y-y)<l.r+320))continue;if(S.bld.some(b=>!b.dead&&Math.hypot(b.x-x,b.y-y)<650))continue;
   if(S.her.some(h=>!h.dead&&Math.hypot(h.x-x,h.y-y)<260))continue;return{x,y}}return null}
@@ -336,9 +340,9 @@ function spawnWild(){const p=wildSpot();if(!p)return 0;const lt=LT[pick(LV.lairs
  /* early on only the weaker kinds wander; after 15 minutes anything but a boss may */
  if(S.t<900){tbl=tbl.slice().sort((p,q)=>MT[p[0]].thr-MT[q[0]].thr).slice(0,2)}
  const key=wpick(tbl),n=Math.random()<.35?1:Math.random()<.7?2:3,camp={x:p.x,y:p.y,r:0,dead:false,wild:true,T:{n:'the wilds',m:tbl,town:false}};
- for(let i=0;i<n;i++){const m=spawnMon({x:p.x,y:p.y,r:6,type:'wild',m:[[key,1]],T:camp.T});m.home=camp;m.wild=true;m.role='roam';m.x=p.x+R(-20,20);m.y=p.y+R(-20,20)}return n}
+ const ms=[];for(let i=0;i<n;i++){const m=spawnMon({x:p.x,y:p.y,r:6,type:'wild',m:[[key,1]],T:camp.T});m.home=camp;m.wild=true;m.role='roam';m.x=p.x+R(-20,20);m.y=p.y+R(-20,20);ms.push(m)}if(S.t>60)walkIn(ms,p);return n}
 function wildTick(dt){scentTick(dt);ownWildTick(dt);cairnTick(dt);if(S.wildT==null){S.wildT=R(20,30);for(let i=0;i<2;i++)spawnWild()}if((S.wildT-=dt)>0)return;S.wildT=R(...WILD_EVERY);
- if(S.mon.filter(m=>m.wild&&!m.dead).length<WILD_MAX+2*((S.keepTier||1)-1))spawnWild()}
+ if(S.mon.filter(m=>m.wild&&!m.dead).length<WILD_MAX+2*((S.keepTier||1)-1)+Math.min(4,Math.floor(S.t/600)))spawnWild()}
 /* the band follows its first living member; that leader drifts 150-400 px at a time, keeping clear of the town and of lairs */
 function wildThink(m){const lead=S.mon.find(o=>o.wild&&!o.dead&&o.home===m.home);
  if(lead&&lead!==m){m.goal={x:lead.x+Math.cos(m.id*2.3)*24,y:lead.y+Math.sin(m.id*2.3)*18};return}
@@ -1343,16 +1347,16 @@ Object.assign(SK,{
   [['Rockfall',Ac('cleave',16,{at:'foe',r:80,m:1.2})],['Slow Fury',Pa({atk:1.2})],['Cairn Ward',Ac('shield',40,{w:.3,dr:.5,d:4})]],
   [['Mountain Step',Ac('cleave',20,{r:120,m:1.5,st:1})],['Old as Stone',Pa({hp:1.3})],['Rubble Hail',Ac('volley',12,{n:4,m:.8})]]]});
 /* which true wanderers can appear, from when (seconds), how likely, how many per band, and how many may be alive at once */
-const WILDK=[{k:'fetch',from:480,w:2,n:[1,1]},{k:'crawler',from:480,w:2,n:[1,2]},{k:'cairnback',from:900,w:0,n:[1,1],max:1,own:1}],OWN_EVERY=[40,70];
+const WILDK=[{k:'fetch',from:0,w:2,n:[1,1]},{k:'crawler',from:0,w:2,n:[1,2]},{k:'cairnback',from:0,w:0,n:[1,1],max:1,own:1}],OWN_EVERY=[40,70];
 /* true wanderers keep their own timer and cap, separate from the lair kinds that wander: up to 2 bands + 1 per Keep tier */
-function ownWildTick(dt){if(S.ownT==null)S.ownT=R(20,40);if((S.ownT-=dt)>0)return;S.ownT=R(...OWN_EVERY);if(new Set(S.mon.filter(m=>!m.dead&&m.T.wander&&m.T.ai!=='colossus').map(m=>m.home)).size<2+(S.keepTier||1))spawnWanderer()}
+function ownWildTick(dt){if(S.ownT==null){S.ownT=R(30,50);for(let i=0;i<3;i++)spawnWanderer()}if((S.ownT-=dt)>0)return;S.ownT=R(...OWN_EVERY)*Math.max(.45,1-S.t/2400);if(new Set(S.mon.filter(m=>!m.dead&&m.T.wander&&m.T.ai!=='colossus').map(m=>m.home)).size<2+(S.keepTier||1)+Math.min(3,Math.floor(S.t/420)))spawnWanderer()}
 /* the Cairnback has its own clock: the first walks in 15 to 17 minutes into the game, the next 4 to 7 minutes after the last one dies */
-function cairnTick(dt){if(S.t<900)return;if(S.mon.some(m=>!m.dead&&m.T.ai==='colossus')){S.cbT=R(240,420);return}if(S.cbT==null)S.cbT=R(0,120);if((S.cbT-=dt)<=0){S.cbT=30;spawnWanderer('cairnback')}}
+function cairnTick(dt){if(S.t<90)return;if(S.mon.some(m=>!m.dead&&m.T.ai==='colossus')){S.cbT=R(240,420);return}if(S.cbT==null)S.cbT=R(0,60);if((S.cbT-=dt)<=0){S.cbT=30;spawnWanderer('cairnback')}}
 const isKind=(m,k)=>m.T===MT[k]||m.T.base===k||(k==='crawler'&&m.T===MT.wyrm);
-function spawnWanderer(force){const opts=WILDK.filter(o=>(force?o.k===force:o.w>0)&&S.t>=o.from&&!(o.max&&S.mon.some(m=>!m.dead&&isKind(m,o.k))));if(!opts.length)return 0;const o=force?opts[0]:wpick(opts.map(o=>[o,o.w]));
+function spawnWanderer(force){const opts=WILDK.filter(o=>(force?o.k===force:o.w>0)&&S.t>=o.from&&!(o.max&&S.mon.some(m=>!m.dead&&isKind(m,o.k))));if(!opts.length)return 0;const o=force?opts[0]:wpick(opts.map(o=>[o,o.w*(S.mon.some(m=>!m.dead&&isKind(m,o.k))?.3:1)]));
  let p;if(o.k==='cairnback'){const rt=colRoute(R(0,6.283),Math.random()<.5?1:-1);p=rt.pts[0];if(S.her.some(h=>!h.dead&&dist(h,p)<300))return 0}else p=wildSpot();if(!p)return 0;
  const n=Math.round(R(o.n[0],o.n[1])),camp={x:p.x,y:p.y,r:0,dead:false,wild:true,T:{n:'the wilds',m:[[o.k,1]],town:false}};
- for(let i=0;i<n;i++){const m=spawnMon({x:p.x,y:p.y,r:6,type:'wild',m:[[o.k,1]],T:camp.T});m.home=camp;m.wild=true;m.role='roam';m.x=p.x+R(-20,20);m.y=p.y+R(-20,20);if(o.k==='cairnback'){m.x=p.x;m.y=p.y}}camp.packN=n;
+ const ms=[];for(let i=0;i<n;i++){const m=spawnMon({x:p.x,y:p.y,r:6,type:'wild',m:[[o.k,1]],T:camp.T});m.home=camp;m.wild=true;m.role='roam';m.x=p.x+R(-20,20);m.y=p.y+R(-20,20);if(o.k==='cairnback'){m.x=p.x;m.y=p.y}ms.push(m)}camp.packN=n;if(o.k!=='cairnback'&&S.t>60)walkIn(ms,p);
  if(o.k==='cairnback'){logMsg('The ground shudders: a <b>Cairnback</b> is walking the wilds. Slaying it pays spoils like a lair.');toast('A Cairnback walks the wilds!');sfx('roar')}
  return n}
 /* Fetchling: copies the class of the first hero it meets (reach, damage type, armor, speed, one active skill at 60%) and scales with that hero's level */
@@ -1415,7 +1419,7 @@ Object.assign(SK,{
   [['Hamstring',Ac('strike',9,{m:1.4,slow:.35})],['Pack Hunger',Pa({ls:.1})],['Thick Ruff',Pa({hp:1.2})]],
   [['Rend',Ac('strike',10,{m:1.6,bleed:.4})],['Dirge',Ac('buff',16,{r:120,atk:.25,d:6})],['Lope',Pa({cd:.85})]],
   [['Throat Bite',Ac('strike',12,{m:2.8,exec:1})],['Grey Pack',Pa({hp:1.25,atk:1.1})],['Mournful Howl',Ac('cleave',18,{r:80,m:.3,fear:1.5})]]]});
-WILDK.push({k:'rider',from:360,w:1.5,n:[1,1],max:2},{k:'hound',from:240,w:1.5,n:[3,4]});
+WILDK.push({k:'rider',from:0,w:1.5,n:[1,1],max:2},{k:'hound',from:0,w:1.5,n:[3,4]});
 /* heroes leave a scent trail outside town: one mark a second, lasting 60 s */
 function scentTick(dt){S.scentT=(S.scentT||0)-dt;if(S.scentT>0)return;S.scentT=1;const sc=S.scent||(S.scent=[]);
  for(const h of S.her)if(!h.dead&&!h.inside&&!nearBld(h,300))sc.push({x:h.x,y:h.y,h,b:S.t});S.scent=sc.filter(p=>S.t-p.b<60&&!p.h.dead)}
@@ -1590,7 +1594,7 @@ function click(wx,wy){const p={x:wx,y:wy};
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'})[c]);
 
 /* ---------- ground ---------- */
-const GS=1.5;/* ground is painted at 1.5x so grass and flowers stay crisp when zoomed */
+const GS=1.2;/* ground is painted at 1.5x so grass and flowers stay crisp when zoomed */
 /* town roads: decoration only. Each finished building gets a dirt lane painted onto the ground, linking it to the nearest
    finished building that sits closer to the Keep, so the road network grows outward with the town. */
 /* Roads in the spirit of the old pre-rendered isometric RPGs: no outlines or flat bands. A soft brush mask is laid along the path,
@@ -1677,33 +1681,33 @@ function buildGround(){const G=LV.g;groundC=document.createElement('canvas');gro
   for(let y=0;y<gh;y++)for(let x=0;x<gw;x++){const d=Math.hypot(x*8-kx,(y*8-ky)*1.2)/1000,a=clamp((f[y*gw+x]+d*.55-.78)*5,0,1),i=(y*gw+x)*4;md.data[i]=md.data[i+1]=md.data[i+2]=255;md.data[i+3]=a*255;f[y*gw+x]=a}
   mx.putImageData(md,0,0);GRASS={f,gw,gh};
   const t=document.createElement('canvas');t.width=WW;t.height=WH;const tx=t.getContext('2d');tx.fillStyle=G.base;tx.fillRect(0,0,WW,WH);
-  for(let i=0;i<1100;i++){tx.globalAlpha=.22;tx.fillStyle=pick(G.blot);tx.beginPath();tx.ellipse(R(0,WW),R(0,WH),R(20,100),R(15,70),R(0,3),0,7);tx.fill()}
+  for(let i=0;i<1100*MAPA;i++){tx.globalAlpha=.22;tx.fillStyle=pick(G.blot);tx.beginPath();tx.ellipse(R(0,WW),R(0,WH),R(20,100),R(15,70),R(0,3),0,7);tx.fill()}
   tx.globalAlpha=1;tx.globalCompositeOperation='destination-in';tx.imageSmoothingEnabled=true;tx.imageSmoothingQuality='high';tx.drawImage(m,0,0,WW,WH);c.drawImage(t,0,0)}
  else{c.fillStyle=G.base;c.fillRect(0,0,WW,WH);
- for(let i=0;i<1100;i++){c.globalAlpha=.22;c.fillStyle=pick(G.blot);c.beginPath();c.ellipse(R(0,WW),R(0,WH),R(20,100),R(15,70),R(0,3),0,7);c.fill()}}
+ for(let i=0;i<1100*MAPA;i++){c.globalAlpha=.22;c.fillStyle=pick(G.blot);c.beginPath();c.ellipse(R(0,WW),R(0,WH),R(20,100),R(15,70),R(0,3),0,7);c.fill()}}
  c.globalAlpha=1;const pts=[],k={x:WW/2,y:WH/2};
  /* lava rivers and cracks go under the roads */
- if(G.lava){c.lineCap='round';c.lineJoin='round';for(let i=0;i<70;i++){let x=R(0,WW),y=R(0,WH);if(Math.hypot(x-k.x,y-k.y)<320)continue;const seg=[[x,y]];let a=R(0,6.283);const n=4+(Math.random()*9|0);for(let q=0;q<n;q++){a+=R(-.8,.8);x+=Math.cos(a)*R(14,34);y+=Math.sin(a)*R(14,34);seg.push([x,y])}const big=i<9;
+ if(G.lava){c.lineCap='round';c.lineJoin='round';for(let i=0;i<70*MAPA;i++){let x=R(0,WW),y=R(0,WH);if(Math.hypot(x-k.x,y-k.y)<320)continue;const seg=[[x,y]];let a=R(0,6.283);const n=4+(Math.random()*9|0);for(let q=0;q<n;q++){a+=R(-.8,.8);x+=Math.cos(a)*R(14,34);y+=Math.sin(a)*R(14,34);seg.push([x,y])}const big=i<9;
    for(const [w,col,al] of [[big?16:7,'#ff4a10',.25],[big?7:2.6,'#ff7a1a',.95],[big?2.6:1,'#ffd27a',.9]]){c.globalAlpha=al;c.strokeStyle=col;c.lineWidth=w;c.beginPath();c.moveTo(...seg[0]);for(const p of seg)c.lineTo(...p);c.stroke()}
    c.globalAlpha=.8;c.strokeStyle='#1a1210';c.lineWidth=big?2:1;c.beginPath();c.moveTo(seg[0][0]+2,seg[0][1]+2);for(const p of seg)c.lineTo(p[0]+(big?6:2),p[1]+(big?5:2));c.stroke()}c.globalAlpha=1}
  for(const l of S.lairs){const line=[];let x=k.x,y=k.y;const n=18;for(let i=1;i<=n;i++){const f=i/n;x=k.x+(l.x-k.x)*f+Math.sin(f*9+l.x)*30*(1-Math.abs(f*2-1));y=k.y+(l.y-k.y)*f+Math.cos(f*7+l.y)*30*(1-Math.abs(f*2-1));line.push([x,y])}
   /* no roads out to the lairs: the wilds are trackless */}
  c.globalAlpha=1;
  /* fine noise */
- for(let i=0;i<26000;i++){c.globalAlpha=R(.05,.14);c.fillStyle=Math.random()<.5?G.speck[0]:G.speck[1];c.fillRect(R(0,WW),R(0,WH),R(1,2.5),R(1,2.5))}
+ for(let i=0;i<26000*MAPA;i++){c.globalAlpha=R(.05,.14);c.fillStyle=Math.random()<.5?G.speck[0]:G.speck[1];c.fillRect(R(0,WW),R(0,WH),R(1,2.5),R(1,2.5))}
  if(G.snow){/* drifts, blue shadows and frozen ponds */
-  for(let i=0;i<500;i++){const x=R(0,WW),y=R(0,WH),w=R(14,60);c.globalAlpha=.35;c.fillStyle='#b4c4d2';c.beginPath();c.ellipse(x+3,y+3,w,w*.8,.6,0,7);c.fill();c.globalAlpha=.75;c.fillStyle='#ffffff';c.beginPath();c.ellipse(x,y,w,w*.78,.6,0,7);c.fill()}
-  for(let i=0;i<26;i++){const x=R(0,WW),y=R(0,WH);if(Math.hypot(x-k.x,y-k.y)<300)continue;const w=R(30,80);c.globalAlpha=1;const gr=c.createRadialGradient(x-w*.3,y-w*.2,0,x,y,w);gr.addColorStop(0,'#e8f6ff');gr.addColorStop(.6,'#a8d4ec');gr.addColorStop(1,'#7fb4d4');c.fillStyle=gr;c.beginPath();c.ellipse(x,y,w,w*.85,.7,0,7);c.fill();c.strokeStyle='#ffffff';c.lineWidth=2.5;c.stroke();
+  for(let i=0;i<500*MAPA;i++){const x=R(0,WW),y=R(0,WH),w=R(14,60);c.globalAlpha=.35;c.fillStyle='#b4c4d2';c.beginPath();c.ellipse(x+3,y+3,w,w*.8,.6,0,7);c.fill();c.globalAlpha=.75;c.fillStyle='#ffffff';c.beginPath();c.ellipse(x,y,w,w*.78,.6,0,7);c.fill()}
+  for(let i=0;i<26*MAPA;i++){const x=R(0,WW),y=R(0,WH);if(Math.hypot(x-k.x,y-k.y)<300)continue;const w=R(30,80);c.globalAlpha=1;const gr=c.createRadialGradient(x-w*.3,y-w*.2,0,x,y,w);gr.addColorStop(0,'#e8f6ff');gr.addColorStop(.6,'#a8d4ec');gr.addColorStop(1,'#7fb4d4');c.fillStyle=gr;c.beginPath();c.ellipse(x,y,w,w*.85,.7,0,7);c.fill();c.strokeStyle='#ffffff';c.lineWidth=2.5;c.stroke();
    c.strokeStyle='#ffffffaa';c.lineWidth=.8;for(let q=0;q<3;q++){c.beginPath();const sx=x+R(-w*.6,w*.4),sy=y+R(-w*.3,w*.2);c.moveTo(sx,sy);c.lineTo(sx+R(8,20),sy+R(-4,4));c.lineTo(sx+R(20,34),sy+R(-6,6));c.stroke()}}c.globalAlpha=1}
- if(G.lava){for(let i=0;i<4000;i++){c.globalAlpha=R(.2,.5);c.fillStyle=Math.random()<.8?'#1e1816':'#ff8a3a';c.beginPath();c.arc(R(0,WW),R(0,WH),R(.6,1.6),0,7);c.fill()}
-  for(let i=0;i<60;i++){const x=R(0,WW),y=R(0,WH),w=R(30,90);c.globalAlpha=.12;c.fillStyle='#8a8480';c.beginPath();c.ellipse(x,y,w,w*.5,R(0,3),0,7);c.fill()}c.globalAlpha=1}
- if(G.blades){c.lineCap='round';for(let i=0;i<G.bladeN;i++){const x=R(0,WW),y=R(0,WH),n=2+(Math.random()*3|0);if(G.sand&&grassAt(x,y)<.4&&Math.random()<.93)continue;c.globalAlpha=R(.35,.6);c.strokeStyle=pick(G.blades);c.lineWidth=R(.7,1.1);c.beginPath();for(let j=0;j<n;j++){const a=-Math.PI/2+R(-.6,.6),l=R(3,7);c.moveTo(x+j*1.6,y);c.quadraticCurveTo(x+j*1.6+Math.cos(a)*l*.3,y-l*.5,x+j*1.6+Math.cos(a)*l*.8,y+Math.sin(a)*l)}c.stroke()}}
- if(G.flowers){const fl=['#fff6d8','#f4d34a','#e98fb0','#cfe3ff','#ffffff'];for(let i=0;i<700;i++){const x=R(0,WW),y=R(0,WH),col=pick(fl),n=2+(Math.random()*5|0);if(G.sand&&grassAt(x,y)<.5)continue;for(let j=0;j<n;j++){const fx=x+R(-7,7),fy=y+R(-5,5);c.globalAlpha=.6;c.strokeStyle='#3f6f2a';c.lineWidth=.7;c.beginPath();c.moveTo(fx,fy+3);c.lineTo(fx,fy);c.stroke();c.globalAlpha=.95;c.fillStyle=col;for(let q=0;q<4;q++){c.beginPath();c.arc(fx+Math.cos(q*1.57)*1.1,fy+Math.sin(q*1.57)*1.1,.9,0,7);c.fill()}c.fillStyle='#f4d34a';c.beginPath();c.arc(fx,fy,.6,0,7);c.fill()}}c.globalAlpha=1}
+ if(G.lava){for(let i=0;i<4000*MAPA;i++){c.globalAlpha=R(.2,.5);c.fillStyle=Math.random()<.8?'#1e1816':'#ff8a3a';c.beginPath();c.arc(R(0,WW),R(0,WH),R(.6,1.6),0,7);c.fill()}
+  for(let i=0;i<60*MAPA;i++){const x=R(0,WW),y=R(0,WH),w=R(30,90);c.globalAlpha=.12;c.fillStyle='#8a8480';c.beginPath();c.ellipse(x,y,w,w*.5,R(0,3),0,7);c.fill()}c.globalAlpha=1}
+ if(G.blades){c.lineCap='round';for(let i=0;i<G.bladeN*MAPA;i++){const x=R(0,WW),y=R(0,WH),n=2+(Math.random()*3|0);if(G.sand&&grassAt(x,y)<.4&&Math.random()<.93)continue;c.globalAlpha=R(.35,.6);c.strokeStyle=pick(G.blades);c.lineWidth=R(.7,1.1);c.beginPath();for(let j=0;j<n;j++){const a=-Math.PI/2+R(-.6,.6),l=R(3,7);c.moveTo(x+j*1.6,y);c.quadraticCurveTo(x+j*1.6+Math.cos(a)*l*.3,y-l*.5,x+j*1.6+Math.cos(a)*l*.8,y+Math.sin(a)*l)}c.stroke()}}
+ if(G.flowers){const fl=['#fff6d8','#f4d34a','#e98fb0','#cfe3ff','#ffffff'];for(let i=0;i<700*MAPA;i++){const x=R(0,WW),y=R(0,WH),col=pick(fl),n=2+(Math.random()*5|0);if(G.sand&&grassAt(x,y)<.5)continue;for(let j=0;j<n;j++){const fx=x+R(-7,7),fy=y+R(-5,5);c.globalAlpha=.6;c.strokeStyle='#3f6f2a';c.lineWidth=.7;c.beginPath();c.moveTo(fx,fy+3);c.lineTo(fx,fy);c.stroke();c.globalAlpha=.95;c.fillStyle=col;for(let q=0;q<4;q++){c.beginPath();c.arc(fx+Math.cos(q*1.57)*1.1,fy+Math.sin(q*1.57)*1.1,.9,0,7);c.fill()}c.fillStyle='#f4d34a';c.beginPath();c.arc(fx,fy,.6,0,7);c.fill()}}c.globalAlpha=1}
  if(G.shrooms){/* toadstools, glowing caps and fallen logs */
-  for(let i=0;i<45;i++){const x=R(0,WW),y=R(0,WH),L=R(30,60),a=R(-.5,.5);if(Math.hypot(x-k.x,y-k.y)<300)continue;c.save();c.translate(x,y);c.rotate(a);c.fillStyle='#0000003a';c.fillRect(-L/2+3,2,L,9);c.fillStyle='#4a3622';c.fillRect(-L/2,-5,L,10);c.fillStyle='#5f4630';c.fillRect(-L/2,-5,L,3);c.fillStyle='#3a5a2e';for(let q=0;q<5;q++){c.beginPath();c.arc(-L/2+R(0,L),-4,R(2,4),0,7);c.fill()}c.fillStyle='#8a6a48';c.beginPath();c.ellipse(L/2,0,3,5,0,0,7);c.fill();c.restore()}
-  for(let i=0;i<650;i++){const x=R(0,WW),y=R(0,WH),glow=Math.random()<.3,n=1+(Math.random()*3|0);for(let j=0;j<n;j++){const sx=x+R(-6,6),sy=y+R(-4,4),r0=R(1.5,3.2);if(glow){c.globalAlpha=.16;c.fillStyle='#6affd8';c.beginPath();c.arc(sx,sy-2,r0*2,0,7);c.fill()}c.globalAlpha=1;c.fillStyle='#e8dcc0';c.fillRect(sx-.6,sy-2,1.2,2.6);c.fillStyle=glow?'#7affe0':Math.random()<.6?'#c8382a':'#b08a5a';c.beginPath();c.ellipse(sx,sy-2,r0,r0*.6,0,Math.PI,0);c.fill();if(!glow){c.fillStyle='#fff';c.beginPath();c.arc(sx-r0*.3,sy-2.6,.5,0,7);c.fill()}}}c.globalAlpha=1}
- PROPS=[];for(let i=0;i<140;i++){const x=R(0,WW),y=R(0,WH);if(Math.hypot(x-k.x,y-k.y)<420||S.lairs.some(l=>Math.hypot(l.x-x,l.y-y)<l.r*2.2))continue;PROPS.push({kind:'prop',k:'rock',x,y,s:R(4,11),v:i%6})}
- const trees=[],tN=G.treeN,big=G.big?1.3:1;for(let i=0;i<tN;i++){const x=R(0,WW),y=R(0,WH);if(Math.hypot(x-k.x,y-k.y)<480+R(0,200))continue;if(S.lairs.some(l=>Math.hypot(l.x-x,l.y-y)<(l.type==='warren'?175:l.type==='nest'?120:95)))continue;if(pts.some(q=>Math.hypot(q[0]-x,q[1]-y)<38))continue;trees.push({x,y,s:R(11,19)*big,h:R(0,1)})}
+  for(let i=0;i<45*MAPA;i++){const x=R(0,WW),y=R(0,WH),L=R(30,60),a=R(-.5,.5);if(Math.hypot(x-k.x,y-k.y)<300)continue;c.save();c.translate(x,y);c.rotate(a);c.fillStyle='#0000003a';c.fillRect(-L/2+3,2,L,9);c.fillStyle='#4a3622';c.fillRect(-L/2,-5,L,10);c.fillStyle='#5f4630';c.fillRect(-L/2,-5,L,3);c.fillStyle='#3a5a2e';for(let q=0;q<5;q++){c.beginPath();c.arc(-L/2+R(0,L),-4,R(2,4),0,7);c.fill()}c.fillStyle='#8a6a48';c.beginPath();c.ellipse(L/2,0,3,5,0,0,7);c.fill();c.restore()}
+  for(let i=0;i<650*MAPA;i++){const x=R(0,WW),y=R(0,WH),glow=Math.random()<.3,n=1+(Math.random()*3|0);for(let j=0;j<n;j++){const sx=x+R(-6,6),sy=y+R(-4,4),r0=R(1.5,3.2);if(glow){c.globalAlpha=.16;c.fillStyle='#6affd8';c.beginPath();c.arc(sx,sy-2,r0*2,0,7);c.fill()}c.globalAlpha=1;c.fillStyle='#e8dcc0';c.fillRect(sx-.6,sy-2,1.2,2.6);c.fillStyle=glow?'#7affe0':Math.random()<.6?'#c8382a':'#b08a5a';c.beginPath();c.ellipse(sx,sy-2,r0,r0*.6,0,Math.PI,0);c.fill();if(!glow){c.fillStyle='#fff';c.beginPath();c.arc(sx-r0*.3,sy-2.6,.5,0,7);c.fill()}}}c.globalAlpha=1}
+ PROPS=[];for(let i=0;i<140*MAPA;i++){const x=R(0,WW),y=R(0,WH);if(Math.hypot(x-k.x,y-k.y)<420||S.lairs.some(l=>Math.hypot(l.x-x,l.y-y)<l.r*2.2))continue;PROPS.push({kind:'prop',k:'rock',x,y,s:R(4,11),v:i%6})}
+ const trees=[],tN=G.treeN*MAPA,big=G.big?1.3:1;for(let i=0;i<tN;i++){const x=R(0,WW),y=R(0,WH);if(Math.hypot(x-k.x,y-k.y)<480+R(0,200))continue;if(S.lairs.some(l=>Math.hypot(l.x-x,l.y-y)<(l.type==='warren'?175:l.type==='nest'?120:95)))continue;if(pts.some(q=>Math.hypot(q[0]-x,q[1]-y)<38))continue;trees.push({x,y,s:R(11,19)*big,h:R(0,1)})}
  for(const t of trees)PROPS.push({kind:'prop',k:'tree',x:t.x,y:t.y,s:t.s,v:(t.h*8)|0});PROPS.sort((p,q)=>p.y-q.y);PART=null;}
 
 /* upright props for the isometric view: trees and rocks are painted once per variant into small canvases and drawn standing
@@ -2657,7 +2661,7 @@ function bubble(h){g.font='12px "Alegreya Sans",sans-serif';const w=g.measureTex
 
 let VW=0,VH=0,dpr=1;
 function resize(){dpr=Math.min(2,window.devicePixelRatio||1);VW=stage.clientWidth;VH=stage.clientHeight;cv.width=Math.round(VW*dpr);cv.height=Math.round(VH*dpr)}
-function clampCam(){const c=S.cam,B=isoBounds(),zmin=Math.max(VW/(B.u1-B.u0),VH/(B.v1-B.v0),.45);c.z=clamp(c.z,zmin,2);const vw=VW/c.z,vh=VH/c.z;c.x=clamp(c.x,B.u0,B.u1-vw);c.y=clamp(c.y,B.v0,B.v1-vh)}
+function clampCam(){const c=S.cam,B=isoBounds(),zmin=Math.max(VW/(B.u1-B.u0),VH/(B.v1-B.v0),.3);c.z=clamp(c.z,zmin,3.5);const vw=VW/c.z,vh=VH/c.z;c.x=clamp(c.x,B.u0,B.u1-vw);c.y=clamp(c.y,B.v0,B.v1-vh)}
 function centerOn(x,y){const p=w2i(x,y);S.cam.x=p.u-VW/S.cam.z/2;S.cam.y=p.v-VH/S.cam.z/2;clampCam()}
 let LOWRES=0;
 function draw(){g=G0;if(stage.clientWidth!==VW||stage.clientHeight!==VH){resize();clampCam()}render(S.cam,VW,VH,true);drawPips()}
@@ -2665,10 +2669,11 @@ function draw(){g=G0;if(stage.clientWidth!==VW||stage.clientHeight!==VH){resize(
    The world stays a flat x/y plane; only drawing and input are isometric. A world point (x,y) appears at iso (u,v) with
    u = x - y and v = (x + y)/2 (2:1 isometric, the world turned 45 degrees into a diamond). Flat things (ground, fog, rings)
    are drawn through ISO_AFFINE; upright things (units, buildings, effects) keep their own drawing and are shifted to w2i. */
-const ISO_AFFINE=[1,.5,-1,.5,0,0];
-const w2i=(x,y)=>({u:x-y,v:(x+y)/2}),i2w=(u,v)=>({x:v+u/2,y:v-u/2});
+const ISO_AFFINE=[1,0,0,1,0,0];
+/* top-down preview: the world is drawn flat, with no isometric projection */
+const w2i=(x,y)=>({u:x,v:y}),i2w=(u,v)=>({x:u,y:v});
 const isoBounds=()=>({u0:-WH,u1:WW,v0:0,v1:(WW+WH)/2});
-const depth=e=>e.x+e.y;
+const depth=e=>e.y;
 function onGround(fn){g.save();g.transform(...ISO_AFFINE);try{fn()}finally{g.restore()}}
 function atIso(e,fn){const p=w2i(e.x,e.y);g.save();g.translate(p.u-e.x,p.v-e.y);try{fn()}finally{g.restore()}}
 /* screen box of each drawn building, so clicks on a tall roof select the building rather than the ground behind it */
