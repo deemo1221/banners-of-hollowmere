@@ -2,6 +2,10 @@
 
 All notable changes to Banners of Hollowmere, newest first. Each entry matches a published build.
 
+## 0.88.3 — Heroes learn by fighting
+- Every attack a hero makes on a monster or a lair (sword swing, arrow, spell) now gives 0.5 XP. Kills still give most of the XP: a sewer rat is worth 4 and bigger monsters 20 to 200. Heroes who spend a lot of time fighting level a little faster even when someone else lands the killing blow.
+- In a 5-minute headless game, heroes made 75 to 165 attacks in total, which works out to about 10 to 20 extra XP per hero, roughly one early level.
+
 ## 0.88.2 — First sewer with the first hero
 - The first sewer grate now opens in town as soon as you hire your first hero, so rats start coming early. Before, you only got one after the town had added 6 houses. After that, grates still come at one per 6 new houses (the first-hero grate counts as the first).
 - Grate placement searches a wider ring around houses, so it no longer fails when the town is still small and close to the Keep. If it can't find a spot, it tries again 2 seconds later.
