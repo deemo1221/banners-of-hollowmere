@@ -2,6 +2,11 @@
 
 All notable changes to Banners of Hollowmere, newest first. Each entry matches a published build.
 
+## 0.88.19 — Three times the wanderers at the start
+- A new game now starts with 12 wandering bands from lair kinds and 12 bands of true wanderers (was 4 and 4). The wanderer caps only limit later spawns, so the wilds start crowded and refill as monsters die.
+- In a test with no heroes, about 42 to 50 wanderers were out at the start of each region (was 10 to 16).
+- README updated.
+
 ## 0.88.18 — Temple of the Moon
 - The Temple of the Tides is now called the **Temple of the Moon**. It works the same and still hires Tidecallers.
 - README updated.
