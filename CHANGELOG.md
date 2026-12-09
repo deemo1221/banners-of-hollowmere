@@ -2,6 +2,12 @@
 
 All notable changes to Banners of Hollowmere, newest first. Each entry matches a published build.
 
+## 0.88 — Heroes defend the town
+- Heroes now usually stand and fight when a raid reaches the town, instead of fleeing the first wave. Near the Keep or the town's buildings they count the Keep, towers and buildings as allies, read the danger as smaller and get extra nerve. Heroes rushing in to meet monsters already in the town get the same courage.
+- A hero that decides to stand in town holds for 20 seconds instead of re-rolling the flee test every few seconds. Only a hopeless fight breaks it, and badly hurt heroes still fall back to heal.
+- Dutiful heroes get 50% more of this courage and Craven ones half. Green heroes facing a big raid still run sometimes.
+- Raid sim (60 raids per kind, 6 heroes of levels 1 to 4): heroes in town who fled went from 77% to 30% against a gnarling warband, 64% to 18% against two Bog Hulks, 40% to 8% against imps and 15% to 2% against risen dead. In 24 headless 15-minute games per build, flee events against monsters in town fell from 53 to 4 per game, while hero deaths (8.9 against 9.3) and how often the Keep held were the same within noise. No script errors.
+
 ## 0.87.1 — Eight lairs, spread out
 - Every region now has 8 lairs instead of 5. Three new lairs sit far out near the map's edge, about 1,600 to 2,300 px from the Keep. Vale adds a mire, an ash cairn and a gnarling town. Frostfang adds a troll den, a rime spire and a gnarling town. Emberscar adds a rift and two ash cairns. Gloomweald adds a spider nest and two mires.
 - Lair placement was reworked. Each lair gets its own slice of the compass around the Keep, so lairs ring the town instead of clumping on one side. The original five keep their old distances.

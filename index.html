@@ -391,12 +391,27 @@ function temper(h){const b=brave(h);return b>.85?'Fearless':b>.6?'Bold':b>.4?'St
 /* would this hero run from that foe? smarter heroes read danger better; braver ones ignore it */
 /* strength in numbers: heroes count the allies around them (other heroes count fully, Keep and tower guards half) and feel
    that much stronger when deciding to flee, retreat, drink a potion or take on a lair or bounty */
-function allies(h,r=160){let n=0;for(const o of S.her)if(o!==h&&!o.dead&&!o.inside&&dist(o,h)<r)n+=allyW(h,o);for(const u of S.town)if(u.kind==='guard'&&!u.dead&&dist(u,h)<r)n+=.5;return clamp(n,0,4)}
+function allies(h,r=160){let n=0;for(const o of S.her)if(o!==h&&!o.dead&&!o.inside&&dist(o,h)<r)n+=allyW(h,o);for(const u of S.town)if(u.kind==='guard'&&!u.dead&&dist(u,h)<r)n+=.5;
+ const hg=homeGround(h);if(hg){let w=0;for(const b of S.bld)if(b.done&&!b.dead&&!b.ruin&&dist(b,h)<r+b.r)w+=b.type==='keep'?1:b.type==='tower'||b.type==='bastion'?.5:.15;n+=Math.min(1.5,w)}
+ return clamp(n,0,4+2*hg)}
+/* home ground: near the Keep (1) or beside any other standing building (0.7) heroes are defending their own town, 0 out in the wilds.
+   There the Keep, towers and buildings count as allies too, and a raid on the town is met with more courage (see wantsFlee) */
+function homeGround(h){if(h.hgT>S.t)return h.hg;h.hgT=S.t+1;const k=keep();return h.hg=k&&dist(h,k)<HOME_R?1:S.bld.some(b=>b.done&&!b.dead&&!b.ruin&&dist(b,h)<b.r+160)?.7:0}
+const HOME_R=380;
 const allyX=h=>1+.25*allies(h);
 /* strength of the enemy group: a monster's threat plus that of the other visible monsters within 150 px of it (each at 85%, all scaled by their health),
    so a lone gnarling looks easy but the same gnarling with four friends behind it does not */
 function grpThr(m,r=150){let s=0;for(const o of S.mon){if(o.dead)continue;if(o===m){s+=o.thr*(o.hp/o.maxhp);continue}if(dist(o,m)<r&&seen(o.x,o.y))s+=.85*o.thr*(o.hp/o.maxhp)}return s}
-function wantsFlee(h,m){const d=(m.kind==='mon'?grpThr(m):m.thr*(m.hp/m.maxhp))/(power(h)*allyX(h)),hurt=1-h.hp/h.maxhp,sc=d*smart(h)*.9+hurt*.7-brave(h)+pz(h,'flee',0);return sc>.15&&Math.random()<Math.min(.9,sc)}
+/* defending the town: against monsters in the town, or raiders while the hero itself stands on home ground, a hero reads the danger as smaller (walls, guards and
+   friends at its back) and digs in with extra courage (Dutiful heroes more, Craven ones less). Once it decides to stand it holds for a
+   while instead of re-weighing the odds every few seconds, so only a truly hopeless fight breaks it; being badly hurt still sends it
+   to fall back as usual. Small or green heroes facing a big raid still run sometimes. */
+const HOLD={d:.4,brave:.35,hold:20,breakAt:.9};
+function wantsFlee(h,m){const hg=m.kind!=='mon'?0:Math.max(homeGround(m),m.raid||m.town||nearBld(m,240)?homeGround(h):0);
+ const d=(m.kind==='mon'?grpThr(m):m.thr*(m.hp/m.maxhp))/(power(h)*allyX(h))*(1-HOLD.d*hg),hurt=1-h.hp/h.maxhp,
+  sc=d*smart(h)*.9+hurt*.7-brave(h)+pz(h,'flee',0)-hg*HOLD.brave*(h.pers==='dutiful'?1.5:h.pers==='craven'?.5:1);
+ if(hg&&h.holdT>S.t&&sc<HOLD.breakAt)return false;
+ const run=sc>.15&&Math.random()<Math.min(.9,sc);if(hg&&!run)h.holdT=S.t+HOLD.hold;return run}
 function startFear(h,m){if(h.bag&&h.bag.draught>0){h.bag.draught--;h.buffT=10;h.buffAtk=.2;h.foe=m;say(h,'Liquid courage! I stand!');floatT(h.x,h.y-30,'Bravery Draught','#ffe28a');return}for(const o of S.her)if(o!==h&&!o.dead&&o.foe===m&&dist(o,h)<180)relAdd(o,h,pz(o,'pack',0)||o.pers==='dutiful'?-7:-4);h.fear={x:m.x,y:m.y,t:R(4,7)};h.foe=null;h.goal=null;h.bounty=null;h.follow=null;say(h,pick(m.thr/power(h)>1.3?['That thing will kill me!','Not worth dying for!','Run!']:['I would rather not, thank you.','Better safe than sorry.','I know when to leave.']))}
 /* ---------- relationships: every hero keeps a score from -100 to 100 for each other hero it has met ----------
    Scores are one-sided (A can like B while B can't stand A). They start from a first impression (personality fit, guildmates,

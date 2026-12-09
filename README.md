@@ -434,6 +434,20 @@ Heroes count the allies around them: every other hero within 160 px counts as 1 
 
 They count enemy numbers the same way. When a hero sizes up a monster (to fight or flee, take its bounty, or hunt it), it adds the threat of every other visible monster within 150 px of that monster at 85% each, all scaled by their remaining health. A lone gnarling looks easy; the same gnarling with four friends behind it does not. When judging a lair, a hero counts every monster within 200 px of it: the lair's own guards in full and other monsters (roamers from elsewhere, wanderers) at 85%. In a fight, monsters within 110 px that haven't joined in yet count at half weight towards the damage the hero expects to take.
 
+### Defending the town
+
+Heroes fight harder for their own town. A hero is on **home ground** within 380 px of the Keep (full strength) or within 160 px of the edge of any other standing building (70%). On home ground the Keep counts as 1 more ally, each watchtower or Bastion as 0.5 and every other building as 0.15 (buildings add at most 1.5 in all), and the ally cap rises from 4 to 6.
+
+When a hero weighs a monster that is in the town (near the Keep or a building), or a raider while the hero itself is on home ground, the flee test changes:
+
+- Danger is cut by up to 40% (walls, guards and friends at its back).
+- Nerve gets up to +0.35 on top (+0.53 for a Dutiful hero, +0.18 for a Craven one).
+- Once the hero decides to stand, it holds for 20 seconds instead of re-weighing the odds every few seconds. Only a hopeless fight (flee score 0.9 or more) breaks it. Being badly hurt still sends it home to heal as usual.
+
+Heroes rushing in from outside the walls to meet monsters already in the town get the same courage. Green heroes facing a big raid still run sometimes.
+
+In a headless test (60 raids of each kind on all four maps, 6 heroes of levels 1 to 4 in a town with four guild halls), the share of heroes in town that fled at least once went from 77% to 30% against a gnarling warband of 7 with its Warchief, from 64% to 18% against two Bog Hulks, from 40% to 8% against 7 imps and from 15% to 2% against 3 risen dead. Level 1 to 2 heroes still fled the warband about half the time.
+
 Each hero also has a hidden personality; see [Hidden personalities](#hidden-personalities).
 
 ### Key numbers behind every decision
@@ -477,6 +491,7 @@ If the score is above 0.15, the hero flees with probability equal to the score (
 - **Brave heroes (high nerve) subtract more**, so Sellswords and Bulwarks hold their ground.
 - **Hurt heroes are more likely to run**, and wounded foes look less scary.
 - A hero carrying a **Bravery Draught** drinks it instead of fleeing, and fights on with +20% damage for 10 seconds.
+- Against monsters in the town, heroes see less danger, get extra nerve and hold once they choose to stand; see [Defending the town](#defending-the-town).
 
 ### How heroes score bounties
 
@@ -537,9 +552,9 @@ The numbers it can change:
 | Personality | What it changes |
 |---|---|
 | **Reckless** | Flee score -0.10, retreats 5% of health later, hunts 40% more often, engages from 15% further away, drinks potions later (only when its odds drop below 0.85). |
-| **Craven** | Flee score +0.10, retreats 6% of health earlier, hunts 40% less often, engages only when monsters are 10% closer, values monster bounties 20% less. |
+| **Craven** | Flee score +0.10, gets only half the extra nerve when defending the town, retreats 6% of health earlier, hunts 40% less often, engages only when monsters are 10% closer, values monster bounties 20% less. |
 | **Greedy** | Values every bounty 30% more and scouting bounties a further 15% more. Keeps a cash reserve: only buys an item costing 70% of its gold or less. |
-| **Dutiful** | Rushes to defend the town from 50% further away (420 + 300 x courage px becomes 1.5 times that), values bounties 15% less, retreats 3% of health later. |
+| **Dutiful** | Rushes to defend the town from 50% further away (420 + 300 x courage px becomes 1.5 times that), gets 50% more extra nerve when defending the town, values bounties 15% less, retreats 3% of health later. |
 | **Glory-seeker** | Values monster bounties 30% more and scouting bounties 30% less, hunts 30% more often, flee score -0.05. |
 | **Wanderer** | 20% extra chance to explore unseen land each time it is idle (any class), 20% more likely to patrol out of town, values scouting bounties 30% more, hunts 10% more often. |
 | **Spendthrift** | Carries up to 3 of each potion instead of 2, values bounties 10% more. |
