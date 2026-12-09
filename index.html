@@ -338,7 +338,11 @@ function spawnMon(l){const t=MT[wpick(l.m||l.T.m)],mult=(1+S.t/1200)*(l.type==='
 function monStats(m){if(!m.P)aggr(m);const t=m.T,k=1+.15*(m.lvl-1),P=m.P;m.maxhp=t.hp*m.mult*k*P.hp;m.r=t.r;m.rng=t.rng+P.rng;m.cdMax=t.cd*P.cd;m.spd=t.spd*P.spd;m.thr=t.thr*k*(1+(m.mult-1)*.5)}
 /* wandering monsters: small bands that belong to no lair. They appear out in the wilds away from the town and lairs,
    drift slowly across the map in loose groups, and give exploring heroes something to find. Up to WILD_MAX alive at once. */
-const WILD_MAX=8,WILD_EVERY=[35,55];
+const WILD_MAX=14,WILD_EVERY=[22,38];
+/* 0.88.16: wandering bands are no longer tied to the region. Every lair kind in the game can send a band into any region,
+   but the kinds that have lairs on this map are much more likely (+1 weight per lair of that kind), so each region keeps its own feel */
+const WILD_KINDS={warren:1,mire:1,cairn:1,den:1,spire:1,rift:1,nest:1,grave:.6,grate:.6};
+function wildKinds(){const own={};for(const t of LV.lairs.concat(LAIR_FAR[LV.k]||[]))own[t]=(own[t]||0)+1;return Object.keys(WILD_KINDS).map(k=>[k,WILD_KINDS[k]+(own[k]||0)])}
 /* wanderers walk in from the map's edge: start where the line from the Keep through their target meets the border */
 function edgeFrom(p){const k=keep()||{x:WW/2,y:WH/2},dx=p.x-k.x,dy=p.y-k.y,L=Math.hypot(dx,dy)||1,ux=dx/L,uy=dy/L,I=50;
  const t=Math.min(ux>0?(WW-I-k.x)/ux:ux<0?(I-k.x)/ux:1e9,uy>0?(WH-I-k.y)/uy:uy<0?(I-k.y)/uy:1e9);return {x:clamp(k.x+ux*t+R(-60,60)*Math.abs(uy),I,WW-I),y:clamp(k.y+uy*t+R(-60,60)*Math.abs(ux),I,WH-I)}}
@@ -346,12 +350,12 @@ function walkIn(ms,p){const e=edgeFrom(p);for(const m of ms){m.x=e.x+R(-18,18);m
 function wildSpot(){const k=keep();for(let i=0;i<60;i++){const a=R(0,6.283),d=R(800,1600),x=k.x+Math.cos(a)*d,y=k.y+Math.sin(a)*d;
   if(x<80||y<80||x>WW-80||y>WH-80)continue;if(S.lairs.some(l=>!l.dead&&Math.hypot(l.x-x,l.y-y)<l.r+320))continue;if(S.bld.some(b=>!b.dead&&Math.hypot(b.x-x,b.y-y)<650))continue;
   if(S.her.some(h=>!h.dead&&Math.hypot(h.x-x,h.y-y)<260))continue;return{x,y}}return null}
-function spawnWild(){const p=wildSpot();if(!p)return 0;const lt=LT[pick(LV.lairs)];let tbl=lt.m.filter(e=>MT[e[0]]&&!MT[e[0]].aura);if(!tbl.length)return 0;
+function spawnWild(){const p=wildSpot();if(!p)return 0;const lt=LT[wpick(wildKinds())];let tbl=lt.m.filter(e=>MT[e[0]]&&!MT[e[0]].aura);if(!tbl.length)return 0;
  /* early on only the weaker kinds wander; after 15 minutes anything but a boss may */
  if(S.t<900){tbl=tbl.slice().sort((p,q)=>MT[p[0]].thr-MT[q[0]].thr).slice(0,2)}
  const key=wpick(tbl),n=Math.random()<.35?1:Math.random()<.7?2:3,camp={x:p.x,y:p.y,r:0,dead:false,wild:true,T:{n:'the wilds',m:tbl,town:false}};
  const ms=[];for(let i=0;i<n;i++){const m=spawnMon({x:p.x,y:p.y,r:6,type:'wild',m:[[key,1]],T:camp.T});m.home=camp;m.wild=true;m.role='roam';m.x=p.x+R(-20,20);m.y=p.y+R(-20,20);ms.push(m)}if(S.t>60)walkIn(ms,p);return n}
-function wildTick(dt){scentTick(dt);ownWildTick(dt);cairnTick(dt);if(S.wildT==null){S.wildT=R(20,30);for(let i=0;i<2;i++)spawnWild()}if((S.wildT-=dt)>0)return;S.wildT=R(...WILD_EVERY);
+function wildTick(dt){scentTick(dt);ownWildTick(dt);cairnTick(dt);if(S.wildT==null){S.wildT=R(15,25);for(let i=0;i<4;i++)spawnWild()}if((S.wildT-=dt)>0)return;S.wildT=R(...WILD_EVERY);
  if(S.mon.filter(m=>m.wild&&!m.dead).length<WILD_MAX+2*((S.keepTier||1)-1)+Math.min(4,Math.floor(S.t/600)))spawnWild()}
 /* the band follows its first living member; that leader drifts 150-400 px at a time, keeping clear of the town and of lairs */
 function wildThink(m){const lead=S.mon.find(o=>o.wild&&!o.dead&&o.home===m.home);
@@ -1419,13 +1423,15 @@ Object.assign(SK,{
   [['Rockfall',Ac('cleave',16,{at:'foe',r:80,m:1.2})],['Slow Fury',Pa({atk:1.2})],['Cairn Ward',Ac('shield',40,{w:.3,dr:.5,d:4})]],
   [['Mountain Step',Ac('cleave',20,{r:120,m:1.5,st:1})],['Old as Stone',Pa({hp:1.3})],['Rubble Hail',Ac('volley',12,{n:4,m:.8})]]]});
 /* which true wanderers can appear, from when (seconds), how likely, how many per band, and how many may be alive at once */
-const WILDK=[{k:'fetch',from:0,w:2,n:[1,1]},{k:'crawler',from:0,w:2,n:[1,2]},{k:'cairnback',from:0,w:0,n:[1,1],max:1,own:1}],OWN_EVERY=[40,70];
+const WILDK=[{k:'fetch',from:0,w:2,n:[1,1]},{k:'crawler',from:0,w:2,n:[1,2]},{k:'cairnback',from:0,w:0,n:[1,1],max:1,own:1}],OWN_EVERY=[30,50];
+/* each region favours some of the true wanderers (weight multiplier); every kind can still turn up anywhere */
+const WILD_FAV={vale:{rider:1.8,hound:1.5},frost:{hound:2.2,fetch:1.5},ember:{crawler:2,rider:1.6},gloom:{fetch:2.2,crawler:1.6}};
 /* true wanderers keep their own timer and cap, separate from the lair kinds that wander: up to 2 bands + 1 per Keep tier */
-function ownWildTick(dt){if(S.ownT==null){S.ownT=R(30,50);for(let i=0;i<3;i++)spawnWanderer()}if((S.ownT-=dt)>0)return;S.ownT=R(...OWN_EVERY)*Math.max(.45,1-S.t/2400);if(new Set(S.mon.filter(m=>!m.dead&&m.T.wander&&m.T.ai!=='colossus').map(m=>m.home)).size<2+(S.keepTier||1)+Math.min(3,Math.floor(S.t/420)))spawnWanderer()}
+function ownWildTick(dt){if(S.ownT==null){S.ownT=R(25,40);for(let i=0;i<4;i++)spawnWanderer()}if((S.ownT-=dt)>0)return;S.ownT=R(...OWN_EVERY)*Math.max(.45,1-S.t/2400);if(new Set(S.mon.filter(m=>!m.dead&&m.T.wander&&m.T.ai!=='colossus').map(m=>m.home)).size<3+(S.keepTier||1)+Math.min(4,Math.floor(S.t/360)))spawnWanderer()}
 /* the Cairnback has its own clock: the first walks in 15 to 17 minutes into the game, the next 4 to 7 minutes after the last one dies */
 function cairnTick(dt){if(S.t<90)return;if(S.mon.some(m=>!m.dead&&m.T.ai==='colossus')){S.cbT=R(240,420);return}if(S.cbT==null)S.cbT=R(0,60);if((S.cbT-=dt)<=0){S.cbT=30;spawnWanderer('cairnback')}}
 const isKind=(m,k)=>m.T===MT[k]||m.T.base===k||(k==='crawler'&&m.T===MT.wyrm);
-function spawnWanderer(force){const opts=WILDK.filter(o=>(force?o.k===force:o.w>0)&&S.t>=o.from&&!(o.max&&S.mon.some(m=>!m.dead&&isKind(m,o.k))));if(!opts.length)return 0;const o=force?opts[0]:wpick(opts.map(o=>[o,o.w*(S.mon.some(m=>!m.dead&&isKind(m,o.k))?.3:1)]));
+function spawnWanderer(force){const opts=WILDK.filter(o=>(force?o.k===force:o.w>0)&&S.t>=o.from&&!(o.max&&S.mon.some(m=>!m.dead&&isKind(m,o.k))));if(!opts.length)return 0;const o=force?opts[0]:wpick(opts.map(o=>[o,o.w*((WILD_FAV[LV.k]||{})[o.k]||1)*(S.mon.some(m=>!m.dead&&isKind(m,o.k))?.3:1)]));
  let p;if(o.k==='cairnback'){const rt=colRoute(R(0,6.283),Math.random()<.5?1:-1);p=rt.pts[0];if(S.her.some(h=>!h.dead&&dist(h,p)<300))return 0}else p=wildSpot();if(!p)return 0;
  const n=Math.round(R(o.n[0],o.n[1])),camp={x:p.x,y:p.y,r:0,dead:false,wild:true,T:{n:'the wilds',m:[[o.k,1]],town:false}};
  const ms=[];for(let i=0;i<n;i++){const m=spawnMon({x:p.x,y:p.y,r:6,type:'wild',m:[[o.k,1]],T:camp.T});m.home=camp;m.wild=true;m.role='roam';m.x=p.x+R(-20,20);m.y=p.y+R(-20,20);if(o.k==='cairnback'){m.x=p.x;m.y=p.y}ms.push(m)}camp.packN=n;if(o.k!=='cairnback'&&S.t>60)walkIn(ms,p);
