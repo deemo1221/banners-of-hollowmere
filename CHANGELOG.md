@@ -2,6 +2,11 @@
 
 All notable changes to Banners of Hollowmere, newest first. Each entry matches a published build.
 
+## 0.86.2 — Wanderers from the start
+- The new wanderers no longer wait 4 to 15 minutes. Three wanderer bands are out in the wilds when the game begins, and more walk in from the edge as it goes on.
+- The Cairnback now first appears 1.5 to 2.5 minutes in, instead of 15 to 17.
+- The start-of-game bands begin inland. Later ones walk in from the edge.
+
 ## 0.86.1 — Wanderers walk in from the edge
 - Wandering bands now walk in from the edge of the map toward a spot in the wilds. Before, they appeared out of nowhere. This applies to the true wanderers (Fetchling, Ossuary Crawler, Oathless Rider, Dirgehounds) and to lair kinds that wander. The bands at the start of a game still begin inland. The Cairnback keeps its slow loop around the Keep.
 - More of them come as the match goes on:
