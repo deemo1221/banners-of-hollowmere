@@ -2640,7 +2640,7 @@ function atIso(e,fn){const p=w2i(e.x,e.y);g.save();g.translate(p.u-e.x,p.v-e.y);
 function pickScreen(cx,cy){const r=cv.getBoundingClientRect(),u=S.cam.x+(cx-r.left)/S.cam.z,v=S.cam.y+(cy-r.top)/S.cam.z;let best=null;
  for(const b of S.bld){const q=b._sb;if(!q||b.dead||q.t!==FRAME)continue;if(u>=q.u0&&u<=q.u1&&v>=q.v0&&v<=q.v1&&(!best||depth(b)>depth(best)))best=b}return best}
 let FRAME=0;
-function render(c,VW,VH,main){const z=c.z,K=dpr*z/(LOWRES||1);g.setTransform(K,0,0,K,-c.x*K,-c.y*K);g.imageSmoothingEnabled=true;g.imageSmoothingQuality='high';g.lineCap='round';g.lineJoin='round';STYLE=z*dpr>.9?1:0;if(main)FRAME++;
+function render(c,VW,VH,main){const z=c.z,K=dpr*z/(LOWRES||1);if(main){g.setTransform(1,0,0,1,0,0);g.fillStyle='#10131a';g.fillRect(0,0,g.canvas.width,g.canvas.height)}g.setTransform(K,0,0,K,-c.x*K,-c.y*K);g.imageSmoothingEnabled=true;g.imageSmoothingQuality='high';g.lineCap='round';g.lineJoin='round';STYLE=z*dpr>.9?1:0;if(main)FRAME++;
  const vw=VW/z,vh=VH/z;
  /* the world rectangle under the view: the four view corners taken back to world space */
  const cor=[[c.x,c.y],[c.x+vw,c.y],[c.x,c.y+vh],[c.x+vw,c.y+vh]].map(([u,v])=>i2w(u,v)),wx0=Math.max(0,Math.min(...cor.map(p=>p.x))|0),wy0=Math.max(0,Math.min(...cor.map(p=>p.y))|0),wx1=Math.min(WW,Math.ceil(Math.max(...cor.map(p=>p.x)))+2),wy1=Math.min(WH,Math.ceil(Math.max(...cor.map(p=>p.y)))+2);

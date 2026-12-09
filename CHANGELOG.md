@@ -2,6 +2,9 @@
 
 All notable changes to Banners of Hollowmere, newest first. Each entry matches a published build.
 
+## 0.82.1 — Map edge fix
+- Fixed smeared streaks of trees and units past the edge of the map. The screen is now cleared every frame, so the area outside the map stays dark when the camera pans.
+
 ## 0.82 — Hand-painted models
 - Heroes, minions, monsters, buildings and lairs now use the hand-painted sheets in `art/painted/`. The sprites were cut out and keyed off their green backgrounds by `tools/slice_painted.py` and packed into the game as WebP.
 - **Heroes** show the look that fits them:
