@@ -2,7 +2,12 @@
 
 All notable changes to Banners of Hollowmere, newest first. Each entry matches a published build.
 
-<<<<<<< HEAD
+## 0.85 — Monsters turn on defenders
+- Monsters smashing a building no longer always keep at it until they die. When a hero, guard or pet hits one, it usually turns on its attacker within a second or two. A hero or guard who walks right up to it may also draw it off.
+- Some monsters are **single-minded** and still smash the building whatever hits them. Each monster rolls this once: 55% of the undead, 40% of trolls and giants, 35% of imps, 30% of bog hulks, 15% of gnarlings, 10% of the swarms and 20% of everything else. A single-minded monster says so in its info panel.
+- A monster shows a small "!" when it turns.
+- In 24 headless games per build (15 minutes, all four maps, 9 to 10 heroes), the share of building-attacking monsters that died still hitting a building fell from 70% to 40%. Hero deaths and how long the Keep held were the same within noise. No script errors.
+
 ## 0.84.1 — Click buildings by their art
 - Painted buildings are now hit only where their art is opaque, with a few pixels of give. A building behind the Keep can be clicked wherever it shows, including through the Keep's empty corners. When no art is hit, the old box is still used, so the guildhall, the bastion and near-misses work as before.
 
@@ -48,8 +53,6 @@ All notable changes to Banners of Hollowmere, newest first. Each entry matches a
   - ghosts float.
 - Sim, fuzz (4 maps), layout and draw-time checks pass (draw is about 12 ms a frame).
 
-=======
->>>>>>> origin/main
 ## 0.81.1 — Painted wanderers
 - The five true wanderers have painted SpriteCook sprites to match the other monsters: the Fetchling, Ossuary Crawler and Wyrm, Cairnback, Oathless Rider and Dirgehound (sheet C, `art/spritecook/sheetC.png`). They use the same motion as the other painted monsters.
 - A Fetchling that has copied a hero glows in that hero's class colour. The Cairnback shows a pale ring while it is in its shell.
