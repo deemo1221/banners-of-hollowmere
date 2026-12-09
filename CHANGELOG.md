@@ -2,6 +2,11 @@
 
 All notable changes to Banners of Hollowmere, newest first. Each entry matches a published build.
 
+## 0.88.15 — Choose your region
+- The start screen now has a region picker: Random, Hollowmere Vale, Frostfang Reach, Emberscar or Gloomweald. Each option shows a swatch of the region's ground colours and whether its monsters are standard or fewer and tougher. Picking one builds that map behind the card and shows its description. Random rolls a region when you raise the banners. Play again brings the picker back with your last choice selected.
+- The start screen now says "Destroy all eight lairs" (it still said five).
+- README updated with the picker and a screenshot.
+
 ## 0.88.14 — Guard and tower kills share XP
 - When a Keep guard, a watchtower or the Keep itself kills a monster, its XP now goes to the heroes within 200 px of the kill, split evenly. Before, that XP was lost. With no hero nearby, nobody gets it.
 - README updated.
