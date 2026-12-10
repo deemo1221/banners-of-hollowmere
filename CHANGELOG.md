@@ -2,6 +2,15 @@
 
 All notable changes to Banners of Hollowmere, newest first. Each entry matches a published build.
 
+## 0.88.24 — Mire Titan area attacks toned down
+- Bog Hulk and Mire Titan **Earthquake** now hits for 100% damage (was 200%) in a 90 px circle (was 110 px) and stuns for 1 s (was 1.5 s). **Belly Flop** hits for 90% (was 140%).
+- Before this, a level 6 Mire Titan 20 minutes in slammed for about 290 damage, more than most level 9 heroes have (150 to 260 health), so one Earthquake could kill a whole party. It now lands for about half that.
+- README: the Bog Hulks row notes the gentler slams.
+
+## 0.88.23 — Short class signatures
+- The class signature line in the hero panel is now one short sentence for every class, with no damage numbers or timings.
+- README: the signature column of the class table matches the shorter wording.
+
 ## 0.88.22 — Lairs send out stronger monsters over time
 - Every lair and town spawner now hatches higher-level monsters as the game goes on: +1 level every 8 minutes, rounded at random, up to level 5. New spawns average about level 2 at 8 minutes, 3 at 16, 4 at 24 and 5 by about 32 minutes. Since evolution depends on level, later spawns soon evolve into their stronger forms. Goblin villages use whichever is higher, this or their building-based level. Wandering bands are unchanged.
 - In 8 fifteen-minute test games with heroes (two per region), the Keep held every time and heroes still cleared the lairs. 37 heroes were alive at the end on average, against 39 before.

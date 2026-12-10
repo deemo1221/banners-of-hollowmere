@@ -220,21 +220,23 @@ Every class has a **signature mechanic** that no other class shares, and its ski
 
 ### Signatures and subclasses
 
+The hero panel describes each signature in one short sentence.
+
 | Class | Signature | Subclasses (key stat) |
 |---|---|---|
-| **Sellsword** | **Momentum:** each kill gives +6% damage and 4% faster attacks, up to 5 stacks, fading 8 s after the fight | **Blademaster** (STR) hits much harder and faster and cleaves crowds. **Bulwark** (CON) takes far less damage and pulls monsters onto itself. |
-| **Hexwright** | **Hex stacks:** the third hex on a target detonates for 120% magic damage within 45 px | **Stormcaller** (INT) has wider, deadlier storms and chain lightning. **Runeward** (WIS) is tougher and braver and wards its allies. |
-| **Pathfinder** | **Hunter's Mark:** its target takes +20% damage from everyone for 6 s. The best scout in the game | **Deadeye** (DEX) has more range and huge single hits. **Thornwarden** (CON) is tougher and fires a second arrow. |
-| **Thief** | **Backstab:** dagger hits on a monster fighting someone else deal +60%. Crossbow at range, daggers up close, extra loot from every kill | **Assassin** (STR) is a dagger specialist with bleeds and executes. **Shadowshot** (DEX) is a crossbow specialist with more range that backs away from melee. |
-| **Sun Friar** | **Radiance:** burns undead and wraiths within 90 px every second. Heals the most hurt hero within 140 px every 2.2 s | **Dawnkeeper** (WIS) heals everyone nearby at once. **Battle Friar** (STR) swings a heavy mace and is far tougher. |
-| **Tidecaller** | **Tides:** every 10 s the tide turns. At high tide its hits heal nearby heroes; at low tide they slow | **Stormtide** (INT) has bigger waves and wider splash. **Moonwell** (WIS) heals everyone nearby at once. |
-| **Starseer** | **Starfall:** every 5th attack drops a star for 200% damage within 70 px. The longest range of any hero | **Astromancer** (INT) has more range, meteors and the Big Bang. **Starward** (WIS) is tougher and shields its allies. |
-| **Stonewarden** | **Guardian:** takes 25% of the damage dealt to heroes within 90 px onto itself | **Mountainheart** (CON) is nearly unbreakable. **Quakefist** (STR) has earth-shaking blows. |
-| **Grovekeeper** | **Shapeshifting:** becomes a bear when monsters close in (+30% damage, 30% less damage taken). Calls spirit wolves and heals | **Packcaller** (WIS) keeps +2 beasts: dire wolves and treants. **Wildshaper** (STR) fights as a panther when healthy and a dire bear when hurt. |
-| **Gravebinder** | **Necromancy:** raises skeletons from corpses within 230 px. Its hits rot, wither, weaken and chill foes | **Bonecaller** (CHA) keeps +2 minions and raises archers and bone knights. **Plaguebringer** (INT) has stronger afflictions, and its rot spreads on death. |
-| **Deepcaller** | **Mutation:** every 40 s it gives itself or a nearby ally a permanent mutation (fins, shells, tentacles and more), each with a buff or a new skill | **Leviathan Spawn** (CON) is huge and holds one extra mutation. **Abyssal Maw** (STR) tears foes apart, and its mutations are 25% stronger. |
-| **Voidseer** | **Madness:** each hit has a 12% chance to drive a monster mad for 4 s, so it attacks other monsters | **Outer Herald** (INT) has rifts that swallow crowds. **Mindwarden** (WIS) is tougher and shields allies' minds. |
-| **Pallid Mask** | **Execution:** instantly kills monsters it hits below 12% health, gaining a burst of speed | **Masked Duelist** (DEX) is faster and deadlier. **Tattered Saint** (CHA) is tougher and heals and shelters allies. |
+| **Sellsword** | **Momentum:** each kill makes it hit harder and faster until the fight ends | **Blademaster** (STR) hits much harder and faster and cleaves crowds. **Bulwark** (CON) takes far less damage and pulls monsters onto itself. |
+| **Hexwright** | **Hex stacks:** hexes pile up on a target until they burst in a blast of magic | **Stormcaller** (INT) has wider, deadlier storms and chain lightning. **Runeward** (WIS) is tougher and braver and wards its allies. |
+| **Pathfinder** | **Hunter's Mark:** marks its target so every hero deals it more damage. The best scout in the game | **Deadeye** (DEX) has more range and huge single hits. **Thornwarden** (CON) is tougher and fires a second arrow. |
+| **Thief** | **Backstab:** strikes hardest at monsters busy fighting someone else. Crossbow at range, daggers up close, extra loot from every kill | **Assassin** (STR) is a dagger specialist with bleeds and executes. **Shadowshot** (DEX) is a crossbow specialist with more range that backs away from melee. |
+| **Sun Friar** | **Radiance:** burns nearby undead and wraiths while it heals the most hurt hero nearby | **Dawnkeeper** (WIS) heals everyone nearby at once. **Battle Friar** (STR) swings a heavy mace and is far tougher. |
+| **Tidecaller** | **Tides:** its hits heal allies at high tide and slow foes at low tide | **Stormtide** (INT) has bigger waves and wider splash. **Moonwell** (WIS) heals everyone nearby at once. |
+| **Starseer** | **Starfall:** every few attacks it calls down a falling star on the crowd. The longest range of any hero | **Astromancer** (INT) has more range, meteors and the Big Bang. **Starward** (WIS) is tougher and shields its allies. |
+| **Stonewarden** | **Guardian:** takes some of the damage meant for nearby heroes onto itself | **Mountainheart** (CON) is nearly unbreakable. **Quakefist** (STR) has earth-shaking blows. |
+| **Grovekeeper** | **Shapeshifting:** turns into a bear when monsters close in, calls spirit wolves and heals | **Packcaller** (WIS) keeps +2 beasts: dire wolves and treants. **Wildshaper** (STR) fights as a panther when healthy and a dire bear when hurt. |
+| **Gravebinder** | **Necromancy:** raises skeletons from corpses and curses foes with afflictions | **Bonecaller** (CHA) keeps +2 minions and raises archers and bone knights. **Plaguebringer** (INT) has stronger afflictions, and its rot spreads on death. |
+| **Deepcaller** | **Mutation:** grows permanent mutations (fins, shells, tentacles and more) on itself and nearby allies, each with a buff or a new skill | **Leviathan Spawn** (CON) is huge and holds one extra mutation. **Abyssal Maw** (STR) tears foes apart, and its mutations are 25% stronger. |
+| **Voidseer** | **Madness:** its hits can drive monsters mad so they attack each other | **Outer Herald** (INT) has rifts that swallow crowds. **Mindwarden** (WIS) is tougher and shields allies' minds. |
+| **Pallid Mask** | **Execution:** instantly kills badly wounded monsters and gains speed from each one | **Masked Duelist** (DEX) is faster and deadlier. **Tattered Saint** (CHA) is tougher and heals and shelters allies. |
 
 ### Minions
 
@@ -408,7 +410,7 @@ Each monster family has its own behaviour, skills and look.
 | Family | Behaviour |
 |---|---|
 | Gnarlings | Pack fighters. Hexers heal and a Warchief boosts damage. At most 4 gang up on one target at first, and more join over time. Villages grow and send warbands (see [Goblin villages](#goblin-villages-and-the-war-leader)). |
-| Bog Hulks | Lurk near the mire, hit hard, regenerate and sink back to heal. A hungry hulk sometimes leaves to smash a house. |
+| Bog Hulks | Lurk near the mire, hit hard, regenerate and sink back to heal. A hungry hulk sometimes leaves to smash a house. Their ground-slam skills (Belly Flop, Earthquake) hurt and stun a crowd but no longer one-shot mid-level heroes. |
 | Ash Wraiths | Strike from range, back away from attackers and hunt the weakest hero. During **ash storms** every wraith hunts your heroes. |
 | Frost Trolls | Charge from range, knocking foes down. They never retreat and rage below half health. A hungry troll sometimes smashes a house. |
 | Rime Wisps | Drift in flocks, slow heroes with frost bolts, blink away from fighters and burst when they die. During **blizzards** they hunt your heroes. |
