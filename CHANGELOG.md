@@ -2,6 +2,20 @@
 
 All notable changes to Banners of Hollowmere, newest first. Each entry matches a published build.
 
+## 0.88.28 — The Tavern and the collector slider
+- **Tavern:** a new building that opens on its own once the town has 10 houses (then one more per 25 houses, up to 3). Heroes with spare gold drop in for a drink instead of looking for work. Less loyal personalities go more often (Idlers 2.4×, Spendthrifts 2×, Reckless 1.4×, Wanderers 1.3×; Dutiful 0.25×, Prudent 0.6×). A visit lasts 8 to 14 seconds, heals 15% of the hero's health and costs it 25 to 50% of its purse. It gives no other bonus. 30% of the spending goes into the Tavern's coffer for tax collectors; the rest is lost. A wrecked Tavern becomes a ruin that peasants rebuild.
+- **Collector slider:** a tax collector's panel has a slider (50 to 600 gold, default 150) for how much collectors gather before walking back to the Keep. It applies to all collectors.
+- README: new Tavern section with a screenshot, plus the tavern share, the slider, the building table and the hero decision list.
+
+## 0.88.27 — Slower guild rest
+- Heroes resting inside their guild heal about 7% of their health per second (was 12%), so a rest takes about 70% longer. A full rest from near death now takes about 14 seconds instead of 8.
+- README: the hero decision list shows the new rate.
+
+## 0.88.26 — Big-bounty pull halved
+- The big-bounty boost from 0.88.25 is cut in half. A 400 gold monster bounty now lowers the strength a hero needs by up to about 22% (was 45%), and its effect on fleeing is halved as well.
+- Against a level 5 Mire Titan, a 400 gold bounty now draws about 60% of level 2 heroes (it was 93% in 0.88.25, and 25% before that). The small-bounty change is unchanged.
+- README: the Bounties section shows the new number.
+
 ## 0.88.25 — Heroes ignore small bounties and fight for big ones
 - Heroes now want a bigger bounty before they bother: the minimum score went from 26 to 40, plus 5% per hero level. In a test with 48 heroes, a 50 gold scouting bounty 300 px away drew 12 to 25% of them (was 60 to 90%), and a 100 gold bounty 800 px away drew 20 to 45% (was 75 to 90%).
 - A big bounty on a monster now pulls heroes into tougher fights. From 75 to 400 gold, the reward lowers the strength a hero needs before taking the bounty by up to 45%, and makes it less likely to flee from that monster. Against a level 5 Mire Titan, a 400 gold bounty drew about 93% of level 2 heroes (was 25%). A 100 gold bounty drew about 10% (was 25%).
