@@ -435,7 +435,7 @@ function tankRetreat(h){const t=TANK_RET[h.cls];if(!t)return false;if(h.hp>=h.ma
  if((h.tankRoll||0)<=S.t){h.tankRoll=S.t+1;if(Math.random()<TANK_RET_P)h.tankRet=1}return !!h.tankRet}
 function wantsFlee(h,m){const hg=m.kind!=='mon'?0:Math.max(homeGround(m),m.raid||m.town||nearBld(m,240)?homeGround(h):0);
  const d=(m.kind==='mon'?grpThr(m):m.thr*(m.hp/m.maxhp))/(power(h)*allyX(h))*(1-HOLD.d*hg),hurt=(1-h.hp/h.maxhp)*(1+(TANK_HURT[h.cls]||0)*(h.hp<h.maxhp*.5?1:0)),
-  sc=d*smart(h)*.9+hurt*.7-brave(h)+pz(h,'flee',0)-hg*HOLD.brave*(h.pers==='dutiful'?1.5:h.pers==='craven'?.5:1);
+  sc=d*smart(h)*.9+hurt*.7-brave(h)+pz(h,'flee',0)-hg*HOLD.brave*(h.pers==='dutiful'?1.5:h.pers==='craven'?.5:1)-BTY_LURE_FLEE*bLure(h,h.bounty&&h.bounty.target===m?h.bounty:null);
  if(hg&&h.holdT>S.t&&sc<HOLD.breakAt)return false;
  const run=sc>.15&&Math.random()<Math.min(.9,sc);if(hg&&!run)h.holdT=S.t+HOLD.hold;return run}
 function startFear(h,m){if(h.bag&&h.bag.draught>0){h.bag.draught--;h.buffT=10;h.buffAtk=.2;h.foe=m;say(h,'Liquid courage! I stand!');floatT(h.x,h.y-30,'Bravery Draught','#ffe28a');return}for(const o of S.her)if(o!==h&&!o.dead&&o.foe===m&&dist(o,h)<180)relAdd(o,h,pz(o,'pack',0)||o.pers==='dutiful'?-7:-4);h.fear={x:m.x,y:m.y,t:R(4,7)};h.foe=null;h.goal=null;h.bounty=null;h.follow=null;say(h,pick(m.thr/power(h)>1.3?['That thing will kill me!','Not worth dying for!','Run!']:['I would rather not, thank you.','Better safe than sorry.','I know when to leave.']))}
@@ -750,8 +750,13 @@ function die(f,src){if(f.dead)return;
 function fight(e,f,dt,spd){const d=dist(e,f)-(f.r||0)-e.r;if(d>e.rng){step(e,f.x,f.y,spd,dt);return}e.face=f.x<e.x?-1:1;if(e.cd<=0){e.cd=e.cdMax*(e.hasteT>0?.65:1)*(e.mom?1-.04*e.mom:1);attack(e,f)}}
 
 /* ---------- heroes ---------- */
+/* 0.88.25: bounty pull. Heroes want more before they bother with a bounty, and the bar rises as they level (a level 10 hero
+   wants about 45% more than a new one). A big monster bounty also lowers how strong a hero must feel before taking it on, and
+   makes it less likely to run from that monster once the fight starts. BTY_LURE_AT gold gives the full effect. */
+const BTY_BAR=40,BTY_BAR_LVL=.05,BTY_LURE_AT=400,BTY_LURE_GATE=.45,BTY_LURE_FLEE=.45;
+const bLure=(h,b)=>b&&b.target?clamp((b.reward-75)/(BTY_LURE_AT-75),0,1)*Math.min(1.3,h.C.greed*pz(h,'greed',1)):0;
 function scoreB(h,b){const tx=b.target?b.target.x:b.x,ty=b.target?b.target.y:b.y;const d=Math.hypot(tx-h.x,ty-h.y);let s=b.reward*h.C.greed*pz(h,'greed',1)*(b.target?pz(h,'big',1):pz(h,'scout',1))/(1+d/500);
- if(b.target){const need=b.target.kind==='mon'?grpThr(b.target):b.target.thr,pow=power(h)*allyX(h);if(pow<need*(1.25-brave(h)*.7)*(.6+smart(h)*.4))return 0;const rs=resist(b.target);s*=Math.min(1,pow/need)*(.7+brave(h)*.4)*(.5+(1-(h.C.magic?rs.mr:rs.ar)))}else if(h.cls==='path')s*=1.6;return s}
+ if(b.target){const need=b.target.kind==='mon'?grpThr(b.target):b.target.thr,pow=power(h)*allyX(h);if(pow<need*(1.25-brave(h)*.7)*(.6+smart(h)*.4)*(1-BTY_LURE_GATE*Math.min(1,bLure(h,b))))return 0;const rs=resist(b.target);s*=Math.min(1,pow/need)*(.7+brave(h)*.4)*(.5+(1-(h.C.magic?rs.mr:rs.ar)))}else if(h.cls==='path')s*=1.6;return s}
 function frontier(h){for(let i=0;i<40;i++){const x=clamp(h.x+R(-700,700),40,WW-40),y=clamp(h.y+R(-700,700),40,WH-40);if(!seen(x,y))return{x,y}}return null}
 const nearBld=(m,r)=>S.bld.some(b=>!b.dead&&dist(b,m)<b.r+r);
 function think(h){const C=h.C,pow=power(h)*allyX(h);
@@ -771,7 +776,7 @@ function think(h){const C=h.C,pow=power(h)*allyX(h);
  if(h.follow){const F=h.follow,L=F.o;if(L.dead||L.inside||L.fear||L.st==='flee'||L.brawl||F.t<=0||rel(h,L)<0){h.follow=null}else{const lf=L.foe;if(lf&&!lf.dead&&lf.kind!=='hero'&&(lf.kind!=='mon'||!wantsFlee(h,lf))){h.foe=lf;return}h.goal={x:L.x+R(-35,35),y:L.y+R(-35,35),k:'follow'};return}}
  if(brawlCheck(h))return;
  if(h.bounty){const b=h.bounty;if(b.target){if(dist(h,b.target)<aggro+60)h.foe=b.target;else h.goal={x:b.target.x,y:b.target.y,k:'bounty'}}else h.goal={x:b.x,y:b.y,k:'bounty'};return}
- let best=null,bs=26*pz(h,'bar',1);for(const b of S.bty){const s=scoreB(h,b);if(s>bs){bs=s;best=b}}
+ let best=null,bs=BTY_BAR*(1+BTY_BAR_LVL*(h.lvl-1))*pz(h,'bar',1);for(const b of S.bty){const s=scoreB(h,b);if(s>bs){bs=s;best=b}}
  if(best){h.bounty=best;h.goal=null;if(best.target)rally(h);say(h,best.target?`${best.reward} gold for that ${best.target.T.n}? Done.`:`${best.reward} gold to scout? Easy money.`);return}
  if(h.goal)return;
  {const id=wants(h);if(id){const b=nearest(S.bld,h,1e9,o=>o.type===IT[id].sh&&o.done);if(b){h.goal={x:b.x,y:b.y+b.r,k:'buy',b,id};say(h,`Off to the ${b.T.n} for a ${IT[id].n}.`);return}}}
