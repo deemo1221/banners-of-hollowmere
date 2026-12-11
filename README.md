@@ -251,7 +251,7 @@ Grovekeepers and Gravebinders keep minions that last until their summoner dies. 
 
 Each hero re-thinks every 1.2 to 2 seconds and takes the first thing on this list that applies:
 
-1. **Rest** inside its guild (healing 12% per second) until it is at full health.
+1. **Rest** inside its guild (healing about 7% per second, so a full rest from near death takes about 14 seconds) until it is at full health.
 2. **Flee** from something that scared it, drifting toward the Keep.
 3. **Retreat to heal** when its health drops below 45% − 25% × nerve. Sellswords and Stonewardens also have a 40% chance each second to fall back below 30% health. While falling back they take 35% less damage.
 4. **Heal** a hurt ally (healer classes).

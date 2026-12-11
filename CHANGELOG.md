@@ -2,6 +2,10 @@
 
 All notable changes to Banners of Hollowmere, newest first. Each entry matches a published build.
 
+## 0.88.27 — Slower guild rest
+- Heroes resting inside their guild heal about 7% of their health per second (was 12%), so a rest takes about 70% longer. A full rest from near death now takes about 14 seconds instead of 8.
+- README: the hero decision list shows the new rate.
+
 ## 0.88.26 — Big-bounty pull halved
 - The big-bounty boost from 0.88.25 is cut in half. A 400 gold monster bounty now lowers the strength a hero needs by up to about 22% (was 45%), and its effect on fleeing is halved as well.
 - Against a level 5 Mire Titan, a 400 gold bounty now draws about 60% of level 2 heroes (it was 93% in 0.88.25, and 25% before that). The small-bounty change is unchanged.

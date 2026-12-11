@@ -796,9 +796,11 @@ function think(h){const C=h.C,pow=power(h)*allyX(h);
  h.goal={x:clamp(base.x+Math.cos(a)*R(50,rad),40,WW-40),y:clamp(base.y+Math.sin(a)*R(50,rad),40,WH-40),k:'wander'};if(Math.random()<.25)say(h,pick(IDLE))}
 function arrive(h){const gl=h.goal;h.goal=null;if(!gl)return;
  if(gl.k==='buy')buy(h,gl.b,gl.id);else if(gl.k==='lair'){const l=nearest(S.lairs,h,140,l=>!l.dead&&!l.T.inv);if(l)h.foe=l}}
+/* 0.88.27: resting in the guild heals 7% of max health per second (was 12%), so a full rest takes about 70% longer */
+const REST_HEAL=.12/1.7;
 function upHero(h,dt){if(h.tmut&&h.tmut.length)tmutTick(h,dt);h.cd-=dt;h.think-=dt;h.thT-=dt;h.flash-=dt;if(h.aff&&!h.inside){affTick(h,dt);if(h.dead)return}if(h.inside&&h.aff)h.aff=null;
  if(!h.inside&&tick(h,dt))return;
- if(h.inside){h.hp=Math.min(h.maxhp,h.hp+h.maxhp*.12*dt);if(h.hp>=h.maxhp){h.inside=false;h.st='';say(h,'Patched up. Back out there.')}return}
+ if(h.inside){h.hp=Math.min(h.maxhp,h.hp+h.maxhp*REST_HEAL*dt);if(h.hp>=h.maxhp){h.inside=false;h.st='';say(h,'Patched up. Back out there.')}return}
  useItems(h,dt);summonTick(h,dt);sigTick(h,dt);if(h.follow)h.follow.t-=dt;
  if(h.brawl&&brawlTick(h,dt))return;
  if(h.fear){const f=h.fear,home=keep()||h;f.t-=dt;const dx=h.x-f.x,dy=h.y-f.y,d=Math.hypot(dx,dy)||1;
