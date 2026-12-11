@@ -2,6 +2,11 @@
 
 All notable changes to Banners of Hollowmere, newest first. Each entry matches a published build.
 
+## 0.88.28 — The Tavern and the collector slider
+- **Tavern:** a new building that opens on its own once the town has 10 houses (then one more per 25 houses, up to 3). Heroes with spare gold drop in for a drink instead of looking for work. Less loyal personalities go more often (Idlers 2.4×, Spendthrifts 2×, Reckless 1.4×, Wanderers 1.3×; Dutiful 0.25×, Prudent 0.6×). A visit lasts 8 to 14 seconds, heals 15% of the hero's health and costs it 25 to 50% of its purse. It gives no other bonus. 30% of the spending goes into the Tavern's coffer for tax collectors; the rest is lost. A wrecked Tavern becomes a ruin that peasants rebuild.
+- **Collector slider:** a tax collector's panel has a slider (50 to 600 gold, default 150) for how much collectors gather before walking back to the Keep. It applies to all collectors.
+- README: new Tavern section with a screenshot, plus the tavern share, the slider, the building table and the hero decision list.
+
 ## 0.88.27 — Slower guild rest
 - Heroes resting inside their guild heal about 7% of their health per second (was 12%), so a rest takes about 70% longer. A full rest from near death now takes about 14 seconds instead of 8.
 - README: the hero decision list shows the new rate.

@@ -86,8 +86,10 @@ Every region has its own ground, trees and weather, its own eight lairs and its 
 
 - **Coffers.** Every 30 seconds each taxed building pays a lump of tax into its own coffer, capped at 250 gold. A building's panel shows what is waiting in its coffer.
 - **Tax collectors** walk to the fullest coffers, collect everything and carry it back to the Keep. You get 1 collector, plus 1 per 10 buildings other than the Keep, up to 6. They are slow (speed 36), have 45 health and ignore monsters. A killed collector loses what it carried, and a replacement arrives 75 seconds later.
+- **Collector slider.** Select a tax collector to set how much gold collectors gather before walking back to the Keep, from 50 to 600 (default 150). It applies to every collector. A low limit means more, safer trips; a high one means fewer trips with more gold at risk.
 - **Guild tax.** Guild halls keep 25% of everything their heroes earn (loot, bounties and spoils), and resting heroes pay a 5 gold fee. Both go into the hall's coffer.
 - **Shop tax.** 40% of every item sale goes into the nearest Marketplace's coffer, or the shop's own coffer if there is no Marketplace.
+- **Tavern share.** 30% of what heroes spend at a Tavern goes into its coffer. The other 70% is simply gone.
 - **Bounties** are paid from your treasury when you post them. If you cancel one, or its target dies to something other than a hero, the gold comes back.
 
 | Building | Tax per second (paid every 30 s) |
@@ -120,6 +122,7 @@ You place buildings near your town, and **peasants build them**. A new building 
 | Shrine of Renewal | 350 | 500 | 3 | Heroes and townsfolk within 150 px heal 3% of their health per second |
 | Watchtower | 150 | 450 | 1 | Houses 2 guards. Shoots only after you pay to post archers |
 | House | — | 220 | — | Built by the town on its own. Pays most of your tax |
+| Tavern | — | 420 | — | Opens on its own as the town grows. Heroes drink their gold away here (see below) |
 
 - **Guild pricing.** Each guild you own makes every other guild type 20% dearer, and another guild of the same type 40% dearer. Demolishing a guild lowers prices again. Each guild houses at most 4 heroes.
 - **Watchtowers.** Each tower makes the next one 50% dearer (150, 230, 300 and so on). A finished tower houses **2 guards** who patrol about 130 px around it and chase monsters within about 280 px. Fallen guards are replaced after 60 s. **Archers** cost 120 gold. Once peasants post them, the tower fires a 9-damage bolt every 1.1 s at monsters within 190 px.
@@ -258,8 +261,19 @@ Each hero re-thinks every 1.2 to 2 seconds and takes the first thing on this lis
 5. **Fight** the nearest visible monster within its alert radius (90 + 110 × nerve px), or monsters raiding the town from further away. It runs the flee test before taking on a new foe.
 6. **Follow its bounty**, or pick the best bounty on offer.
 7. **Shop** if it can afford an upgrade it wants.
-8. **Attack a lair or hunt a monster** it thinks it can beat.
-9. **Scout** unexplored land (mostly Pathfinders), **patrol** past the town edge, or wander around town.
+8. **Visit the Tavern** now and then if it has spare gold (see below).
+9. **Attack a lair or hunt a monster** it thinks it can beat.
+10. **Scout** unexplored land (mostly Pathfinders), **patrol** past the town edge, or wander around town.
+
+### The Tavern
+
+![The Tavern](models/screenshot-tavern.png)
+
+The Tavern is there to distract heroes, not to make money.
+
+- **When it opens.** The first Tavern opens when the town has 10 houses, then one more for every 25 houses after that, up to 3. You can't build one yourself. A wrecked Tavern is left as a ruin for peasants to rebuild, like a house.
+- **Who goes.** A hero with at least 15 gold, at least half its health and no party or leader to follow sometimes heads for the nearest Tavern instead of looking for work. After a visit it won't go again for 45 to 90 seconds. Less loyal personalities go more often: Idlers 2.4× and Spendthrifts 2× as often as usual, Reckless heroes 1.4× and Wanderers 1.3×. Dutiful heroes go only a quarter as often, and Prudent ones 0.6×.
+- **What happens inside.** The hero stays 8 to 14 seconds, heals 15% of its health in total and spends 25 to 50% of its purse plus a few coins. It gets nothing else. 30% of what it spends goes into the Tavern's coffer for the tax collectors.
 
 ### Strength in numbers
 
