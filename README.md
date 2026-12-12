@@ -332,10 +332,10 @@ A Thief with low loyalty sometimes slips away to rob the town instead of working
 
 - **Targets.** The richest building coffer (other than the Keep and its own guild) or tax collector purse within 800 px, with at least 20 gold in it.
 - **How often.** About every 1.5 to 2.5 minutes at most. The chance falls with loyalty and rises with greed, so a disloyal, greedy Thief robs often and a loyal one almost never.
-- **The take.** 40 to 70% of a coffer (at most 150 gold), or 50 to 80% of what a collector carries. The collector runs for the Keep. The gold goes straight into the Thief's pocket, with no guild cut, and the log tells you who did it.
+- **The take.** A Thief only skims: 15 to 30% of a coffer or of what a collector carries, and never more than 60 gold at once. The rest stays put. The collector runs for the Keep. The gold goes straight into the Thief's pocket, with no guild cut, and the log tells you who did it.
 - **Witnesses.** Heroes within 220 px with loyalty of 0.6 or more see the robbery and think less of the Thief: −10 at loyalty 0.6, up to −50 at loyalty 1. That can sour into a fist fight.
 
-In test games with no bounties posted, Thieves stole about 5 to 9% of what the collectors banked. Posting bounties or building statues roughly halved that.
+In a 15-minute test game with no bounties posted, Thieves stole about 2% of what the collectors banked. Posting bounties or building statues cuts that further.
 
 ### Strength in numbers
 

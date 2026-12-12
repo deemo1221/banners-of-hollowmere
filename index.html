@@ -833,6 +833,7 @@ const tavLoyal=h=>.25+2.25*(1-loyal(h));
 function tavWant(h){if(h.gold<TAV_MIN_GOLD||(h.tavCd||0)>S.t||h.hp<h.maxhp*.5||h.party||h.follow)return false;return Math.random()<TAV_CHANCE*tavLoyal(h)}
 /* robbery: a Thief with low loyalty may slip off to empty a building's coffer or lift a tax collector's purse.
    The gold is simply gone from your realm into the Thief's pocket (no guild cut). Loyal heroes nearby see it. */
+const ROB_CUT=[.15,.3],ROB_CAP=60; /* 0.88.35: a robbery skims 15-30% of a coffer or purse, at most 60 gold */
 const ROB_CHANCE=.06,ROB_CD=[90,150],ROB_REACH=800,ROB_MIN=20,ROB_SEE=220,ROB_WITNESS=.6;
 function robWant(h){if(h.cls!=='thief'||(h.robCd||0)>S.t||h.hp<h.maxhp*.5||h.party||h.follow)return null;if(Math.random()>ROB_CHANCE*(1-loyal(h))*2*pz(h,'greed',1))return null;
  let best=null,bs=0;for(const b of S.bld){if(b.dead||b.ruin||!b.done||b.type==='keep'||b===h.home||(b.coffer||0)<ROB_MIN)continue;const d=dist(h,b);if(d>ROB_REACH)continue;const sc=b.coffer/(1+d/300);if(sc>bs){bs=sc;best=b}}
@@ -840,7 +841,7 @@ function robWant(h){if(h.cls!=='thief'||(h.robCd||0)>S.t||h.hp<h.maxhp*.5||h.par
 function robGo(h,t){h.robCd=S.t+R(ROB_CD[0],ROB_CD[1]);h.goal={x:t.x,y:t.y+(t.kind==='bld'?t.r:0),k:'rob',t,tries:0};say(h,pick(['Nobody will miss a few coins.','Time to collect my own taxes.','Easy pickings.','The Crown can spare it.']))}
 function robArrive(h,gl){const t=gl.t;if(!t||t.dead||t.ruin)return;const reach=(t.r||6)+(t.kind==='bld'?24:14);
  if(dist(h,t)>reach){if(gl.tries<6&&t.kind==='col'){h.goal={x:t.x,y:t.y,k:'rob',t,tries:gl.tries+1}}return}
- let amt=0;if(t.kind==='bld'){amt=Math.min(150,Math.floor((t.coffer||0)*R(.4,.7)));t.coffer-=amt}else{amt=Math.floor(t.carry*R(.5,.8));t.carry-=amt;t.scared=Math.max(t.scared||0,3)}
+ let amt=0;if(t.kind==='bld'){amt=Math.min(ROB_CAP,Math.floor((t.coffer||0)*R(ROB_CUT[0],ROB_CUT[1])));t.coffer-=amt}else{amt=Math.min(ROB_CAP,Math.floor(t.carry*R(ROB_CUT[0],ROB_CUT[1])));t.carry-=amt;t.scared=Math.max(t.scared||0,3)}
  if(amt<=0)return;h.gold+=amt;h.stole=(h.stole||0)+amt;S.stolen=(S.stolen||0)+amt;const what=t.kind==='bld'?`the ${t.T.n}`:`the tax collector ${esc(t.name)}`;
  logMsg(`<b>${esc(h.name)}</b> robbed ${what} of ${amt} gold.`);if(seen(h.x,h.y))floatT(t.x,t.y-(t.r||8)-14,`-${amt} stolen`,'#ff8f7a');say(h,pick(['Mine now.','Nobody saw that.','Thank you kindly.']));
  for(const o of S.her){if(o===h||o.dead||o.inside||dist(o,h)>ROB_SEE)continue;const L=loyal(o);if(L<ROB_WITNESS)continue;relAdd(o,h,-Math.round(10+40*(L-ROB_WITNESS)/(1-ROB_WITNESS)));if(Math.random()<.6)say(o,pick([`Thief! That's the Crown's gold, ${first(h)}!`,`I saw that, ${first(h)}.`,`Shameful, ${first(h)}.`]))}}

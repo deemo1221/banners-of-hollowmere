@@ -2,6 +2,10 @@
 
 All notable changes to Banners of Hollowmere, newest first. Each entry matches a published build.
 
+## 0.88.35 — Thieves only skim
+- A robbing Thief now takes 15 to 30% of a building's coffer or a collector's purse, at most 60 gold at once (was 40 to 70% of a coffer up to 150 gold, or 50 to 80% of a purse). In a 15-minute test game, Thieves stole 142 gold against 8,295 banked.
+- README: the Thieves section shows the new take.
+
 ## 0.88.34 — Party tabs, Recruit at the top, statues at Keep tier 3
 - Guild buildings show the **Recruit** button at the top of their panel, right under the health bar, so you no longer scroll to hire.
 - The **Statue of the Crown** now needs a tier 3 Keep and sits on the tier 3 page of the build bar.
