@@ -2,6 +2,10 @@
 
 All notable changes to Banners of Hollowmere, newest first. Each entry matches a published build.
 
+## 0.88.42 — Bigger scout bands
+- Goblin scout bands now have 5 or 6 goblins (was 3 or 4). The win and loss figures in the README come from the smaller bands and weren't remeasured.
+- README: the Goblin scouts section shows the new band size.
+
 ## 0.88.41 — Goblin scouts, monster feuds and guarded villages
 - **Goblins and other monsters are enemies.** A monster usually goes for heroes, town units and your buildings first, but about 1 time in 5 it picks a closer enemy monster instead. With nothing of yours in sight it attacks enemy monsters nearby. Town vermin, raiders and War Leader armies stay out of it.
 - **Monsters level from kills.** A monster now gains experience for killing another monster.
