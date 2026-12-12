@@ -757,10 +757,12 @@ function fight(e,f,dt,spd){const d=dist(e,f)-(f.r||0)-e.r;if(d>e.rng){step(e,f.x
 /* 0.88.25: bounty pull. Heroes want more before they bother with a bounty, and the bar rises as they level (a level 10 hero
    wants about 45% more than a new one). A big monster bounty also lowers how strong a hero must feel before taking it on, and
    makes it less likely to run from that monster once the fight starts. BTY_LURE_AT gold gives the full effect. */
-const BTY_BAR=40,BTY_BAR_LVL=.05,BTY_LURE_AT=400,BTY_LURE_GATE=.225,BTY_LURE_FLEE=.225; /* 0.88.26: halved (were .45 and .45) */
+const BTY_CROWD=.75,BTY_BAR=40,BTY_BAR_LVL=.05,BTY_LURE_AT=400,BTY_LURE_GATE=.225,BTY_LURE_FLEE=.225; /* 0.88.26: halved (were .45 and .45) */
 const bLure=(h,b)=>b&&b.target?clamp((b.reward-75)/(BTY_LURE_AT-75),0,1)*Math.min(1.3,h.C.greed*pz(h,'greed',1)):0;
 function scoreB(h,b){const tx=b.target?b.target.x:b.x,ty=b.target?b.target.y:b.y;const d=Math.hypot(tx-h.x,ty-h.y);let s=b.reward*h.C.greed*pz(h,'greed',1)*(b.target?pz(h,'big',1):pz(h,'scout',1))/(1+d/500);
- if(b.target){const need=b.target.kind==='mon'?grpThr(b.target):b.target.thr,pow=power(h)*allyX(h);if(pow<need*(1.25-brave(h)*.7)*(.6+smart(h)*.4)*(1-BTY_LURE_GATE*Math.min(1,bLure(h,b))))return 0;const rs=resist(b.target);s*=Math.min(1,pow/need)*(.7+brave(h)*.4)*(.5+(1-(h.C.magic?rs.mr:rs.ar)))}else if(h.cls==='path')s*=1.6;return s}
+ if(b.target){const need=b.target.kind==='mon'?grpThr(b.target):b.target.thr,pow=power(h)*allyX(h);if(pow<need*(1.25-brave(h)*.7)*(.6+smart(h)*.4)*(1-BTY_LURE_GATE*Math.min(1,bLure(h,b))))return 0;const rs=resist(b.target);s*=Math.min(1,pow/need)*(.7+brave(h)*.4)*(.5+(1-(h.C.magic?rs.mr:rs.ar)))}else if(h.cls==='path')s*=1.6;
+ /* 0.88.29: crowding. Every other hero already chasing this bounty makes it 25% less appealing (x0.75 each) */
+ let n=0;for(const o of S.her)if(o!==h&&!o.dead&&o.bounty===b)n++;if(n)s*=Math.pow(BTY_CROWD,n);return s}
 function frontier(h){for(let i=0;i<40;i++){const x=clamp(h.x+R(-700,700),40,WW-40),y=clamp(h.y+R(-700,700),40,WH-40);if(!seen(x,y))return{x,y}}return null}
 const nearBld=(m,r)=>S.bld.some(b=>!b.dead&&dist(b,m)<b.r+r);
 function think(h){const C=h.C,pow=power(h)*allyX(h);

@@ -307,6 +307,7 @@ If the score is above 0.15, the hero flees with that probability, up to 90%. Cle
 
 A bounty's score is **reward × greed ÷ (1 + distance ÷ 500)**. Heroes refuse targets that are too strong for them, and prefer targets their damage type is good against. Pathfinders like scouting bounties best. Higher rewards and closer targets attract more takers.
 
+- **Crowding.** Every other hero already chasing a bounty makes it 25% less appealing to the next one (×0.75 per hero), so takers spread across your bounties instead of piling onto one. Raising the reward is how you draw a crowd.
 - **Small bounties.** A bounty has to score at least 40 before a hero bothers with it, and that bar rises by 5% per hero level, so a level 10 hero wants about 45% more. A 50 gold bounty only tempts heroes who are close by, and veterans mostly ignore it.
 - **Big bounties.** A large reward on a monster talks heroes into fights they would normally refuse. From 75 gold up to 400 gold, the reward gradually lowers how strong a hero must feel to take the bounty (by up to about 22%) and makes it a little less likely to flee from that monster once the fight starts. Greedy heroes feel this more. A badly hurt hero still runs.
 
