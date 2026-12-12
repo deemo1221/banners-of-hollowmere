@@ -618,7 +618,7 @@ Goblins (every gnarling kind) and all other monsters are enemies.
 
 Every goblin village sends out a **scout band** about every 2½ to 4 minutes, from about 4 minutes into the game. Only one band per village is out at a time.
 
-- **The band.** 3 or 4 Cutters, Slingers and Hexers at 78% of normal health and damage.
+- **The band.** 5 or 6 Cutters, Slingers and Hexers at 78% of normal health and damage.
 - **The hunt.** Scouts patrol toward wandering monsters up to 1,500 px from their village and attack any enemy monster within 260 px. If they meet a hero they usually fight it instead.
 - **They avoid big beasts.** Scouts run home from trolls, bog hulks and the Cairnback (anything within 170 px) and never pick them as prey.
 - **Going home.** After 2½ to 3½ minutes, or when only one is left, the band goes home and rejoins the village garrison.

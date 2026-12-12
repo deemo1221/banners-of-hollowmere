@@ -314,7 +314,7 @@ function monRival(m,r){if(!feudOk(m)||m.raid)return null;const gh=gobHome(m);ret
    (from SCOUT_FIRST, one band out per town at a time). The band patrols toward wandering monsters within SCOUT_RANGE of its town,
    attacks enemy monsters it sees within SCOUT_SEE, and turns tail from trolls, bog hulks and the Cairnback. It heads home after
    SCOUT_LIFE seconds or when only one is left. Bands are meant to lose most fights, so wanderers slowly gain levels from them. */
-const SCOUT_FIRST=240,SCOUT_EVERY=[150,240],SCOUT_N=[3,4],SCOUT_POW=.78,SCOUT_LIFE=[150,220],SCOUT_SEE=260,SCOUT_FLEE=170,SCOUT_RANGE=1500,SCOUT_HERO=.8;
+const SCOUT_FIRST=240,SCOUT_EVERY=[150,240],SCOUT_N=[5,6],SCOUT_POW=.78,SCOUT_LIFE=[150,220],SCOUT_SEE=260,SCOUT_FLEE=170,SCOUT_RANGE=1500,SCOUT_HERO=.8;
 const SCOUT_KINDS=[['cutter',5],['slinger',4],['hexer',2]];
 const scoutAvoid=o=>o.T.fam==='hulk'||o.T.ai==='troll'||o.T.ai==='colossus';
 const scouts=B=>S.mon.filter(m=>!m.dead&&m.scout===B);
