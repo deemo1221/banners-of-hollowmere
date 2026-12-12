@@ -48,6 +48,10 @@ This sheet shows the Keep and the three shops at tiers 1 to 3, the Watchtower wi
 
 ![Buildings](models/buildings.png)
 
+**Town decorations** (0.89.2), which the town puts up on its own: a windmill, a town well, market stalls, a vegetable garden, a notice board and a bakery.
+
+![Town decorations](models/screenshot-town-decor.png)
+
 ## Lairs and settlements
 
 The Warchief's seat at the heart of each goblin settlement is upgraded through five sizes, and the settlement raises huts, watchtowers and war totems around it. The other lairs have one look each. Sewer grates and the Heroes' Graveyard can't be destroyed.

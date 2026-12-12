@@ -2,6 +2,24 @@
 
 All notable changes to Banners of Hollowmere, newest first. Each entry matches a published build.
 
+## 0.89.4 — A new look for peasants with coin
+- Peasants with coin no longer borrow the builders' hammer-carrying model. They are villagers drawn in code: a coloured smock or a long skirt and bodice (six colours), a straw hat, headscarf or cap, and a coin sack swinging at the side with a glint of gold. Each one's look is picked at random when it leaves home.
+- README: Gold describes how they look.
+
+## 0.89.3 — Peasants with coin
+- **A new townsperson: the peasant with coin.** Every 8 to 16 seconds one may leave a random house with 10 gold in a sack, walk to a building in town (a guild, shop, temple, tower or Tavern, usually one nearby, or the Keep if there are none) and drop the gold into its coffer for the tax collectors, then disappear indoors.
+- How many can be out at once grows with the town: 1, plus 1 for every 8 houses, up to 5. They have 30 health, run from monsters within 110 px and lose their gold if killed.
+- Selecting one shows where it is taking its gold.
+- In 4 headless test games (10 heroes, 40 houses, no player) they brought in about 700 gold each over 15 minutes (about 5% of banked gold), with about 1 out at a time on average and at most 4. No errors.
+- README: Gold explains peasants with coin, and Keep tiers and townsfolk calls the builders peasant builders.
+
+## 0.89.2 — Town decorations
+- **Six new buildings go up on their own as the town grows:** Vegetable Garden, Market Stalls, Town Well, Notice Board, Windmill and Bakery. All are scenery for now; heroes don't use them. Each kind appears once the town reaches a number of houses, with more as it grows, up to a cap (6 gardens, 3 stalls, 3 wells, 1 board, 2 windmills, 2 bakeries). One goes up every 18 to 28 seconds while the town is short of any. Windmills go up at the edge of town. They pay no tax, don't count toward the town's house target, can be wrecked by monsters and are rebuilt by peasants like houses.
+- Each has small animations: turning windmill sails, bakery chimney smoke and a swinging sign, swaying crops and scarecrow, flapping awnings, a bobbing well bucket.
+- Decorations don't show a coffer in their info panel and don't take on faith ornaments; their roofs still take the faith's colours.
+- In 6 headless test games (10 heroes, 40 houses, no player) there were no errors.
+- README: Buildings table, How the town grows and a new Town decorations section. MODELS.md shows the new models.
+
 ## 0.89.1 — Spiders and hounds pick their prey again
 - **Spiders hunt isolated heroes again.** Broodlings, Widow Hunters and the Broodmother go back to the most isolated hero in reach, and Web Spinners to the nearest hero not yet webbed, instead of the nearest enemy. They don't switch to a closer enemy on the way.
 - **Dirgehounds put their tracked hero first.** Once the hero they are trailing is within 260 px (and away from town), the whole pack goes for it, even past a nearer hero, and howls.

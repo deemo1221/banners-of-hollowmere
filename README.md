@@ -106,6 +106,7 @@ Every region has its own ground, trees and weather, its own eight lairs and its 
 - **Guild tax.** Guild halls keep 25% of everything their heroes earn (loot, bounties and spoils), and resting heroes pay a 5 gold fee. Both go into the hall's coffer.
 - **Shop tax.** 40% of every item sale goes into the nearest Marketplace's coffer, or the shop's own coffer if there is no Marketplace.
 - **Tavern share.** 30% of what heroes spend at a Tavern goes into its coffer. The other 70% is simply gone.
+- **Peasants with coin.** Every 8 to 16 seconds a peasant may leave a random house with 10 gold in a little coin sack. They look like villagers in a coloured smock or long skirt with a straw hat, headscarf or cap, so they're easy to tell from the builders. It walks (speed 34) to a finished building in town (a guild, shop, temple, tower or Tavern, not a house, a decoration or the Keep), usually one close by, drops the 10 gold into that building's coffer for the collectors and goes back indoors. If there is no such building yet, it takes the gold to the Keep. Only 1 peasant plus 1 for every 8 houses can be out at once, up to 5, so a 6-house town has 1 and a 32-house town up to 5. They have 30 health and run from monsters within 110 px. A killed peasant loses its gold and isn't replaced. In headless test games with a 40-house town, they brought in about 700 gold over 15 minutes, roughly 5% of all banked gold, with about 1 out at a time on average and never more than 4.
 - **Bounties** are paid from your treasury when you post them. If you cancel one, or its target dies to something other than a hero, the gold comes back.
 
 | Building | Tax per second (paid every 30 s) |
@@ -140,6 +141,7 @@ You place buildings near your town, and **peasants build them**. A new building 
 | Statue of the Crown | 200, +150 for each statue you already have | 400 | 3 | Makes every hero more loyal (see [Loyalty](#loyalty)) |
 | House | — | 220 | — | Built by the town on its own. Pays most of your tax |
 | Tavern | — | 420 | — | Opens on its own as the town grows. Heroes drink their gold away here (see below) |
+| Town decorations | — | 100–380 | — | Six kinds go up on their own as the town grows, just for show (see [Town decorations](#town-decorations)) |
 
 - **Guild pricing.** Each guild you own makes every other guild type 20% dearer, and another guild of the same type 40% dearer. Demolishing a guild lowers prices again. Each guild houses at most 4 heroes.
 - **Watchtowers.** Each tower makes the next one 50% dearer (150, 230, 300 and so on). A finished tower houses **2 guards** who patrol about 130 px around it and chase monsters within about 280 px. Fallen guards are replaced after 60 s. **Archers** cost 120 gold. Once peasants post them, the tower fires a 9-damage bolt every 1.1 s at monsters within 190 px.
@@ -161,7 +163,7 @@ You place buildings near your town, and **peasants build them**. A new building 
 | 2 | 3 | 3 | Hexwright Spire, Magic Store, Guild Hall, your faith's first two temples, shop tier 2 |
 | 3 | 4 | 4 | Shrine of Renewal, your faith's third temple, shop tier 3 |
 
-- **Peasants** are free and respawn 40 s after dying. They take the nearest job with the fewest workers: construction and upgrades first, then repairs, worst damage first. Each repairs 14 + 8 × Keep tier health per second. They ignore monsters.
+- **Peasants** (builders) are free and respawn 40 s after dying. They take the nearest job with the fewest workers: construction and upgrades first, then repairs, worst damage first. Each repairs 14 + 8 × Keep tier health per second. They ignore monsters.
 - **Keep guards** are free and respawn after 60 s. They have 80 + 30 × (tier − 1) health and 20% + 5% per tier armor, and hit for 6 × (1 + 0.2 × (tier − 1)). They patrol from house to house, each in its own slice of town. They fight monsters within 110 px of any house or the Keep, and never chase far outside town. They are there to buy time, not to win fights.
 
 ### How the town grows
@@ -169,6 +171,24 @@ You place buildings near your town, and **peasants build them**. A new building 
 - **Houses.** The town starts with 6. New ones go up every 22 to 32 seconds (slower as the town grows) while the town is below 6 + 0.9 × heroes + 0.7 × other buildings. Each goes in open ground 34 to 110 px from an existing building, so the town sprawls outward. Houses avoid lairs, unexplored land and the map edge.
 - **Ruins.** A destroyed house becomes a ruin that pays no tax and that monsters ignore. Peasants rebuild it.
 - **Sewer grates** open as the town grows (see [Town spawners](#town-spawners-and-the-heroes-graveyard)).
+- **Decorations** go up on their own as the town grows (see below).
+
+### Town decorations
+
+![The six town decorations around the Keep: a windmill, a well, market stalls, a vegetable garden, a notice board and a bakery](models/screenshot-town-decor.png)
+
+As the town grows, the townsfolk put up decorations of their own. They are scenery only: you can't build them yourself, they pay no tax and heroes don't use them. Every 18 to 28 seconds the town checks how many of each kind it should have for its number of houses and puts up one of the kind it is shortest of. Each goes in open ground near the rest of the town like a house, except the Windmill, which goes up at the edge of town. Monsters can wreck them like any building, and a wrecked one is left as a ruin for peasants to rebuild. They don't count toward the number of houses the town wants.
+
+| Decoration | Health | First at | One more every | At most | What it does |
+|---|---|---|---|---|---|
+| Vegetable Garden | 120 | 6 houses | 8 houses | 6 | Scenery: crop rows, a fence and a scarecrow |
+| Market Stalls | 200 | 7 houses | 14 houses | 3 | Scenery: two awninged stalls with produce |
+| Town Well | 300 | 8 houses | 16 houses | 3 | Scenery: a stone well with a little roof and a bobbing bucket |
+| Notice Board | 100 | 9 houses | — | 1 | Scenery: posters and notices under a small roof |
+| Windmill | 380 | 14 houses | 30 houses | 2 | Scenery: turning sails at the edge of town |
+| Bakery | 320 | 16 houses | 30 houses | 2 | Scenery: a smoking oven chimney, a pretzel sign and a bench of loaves |
+
+- Decorations don't give off light at night, except the Market Stalls, the Windmill and the Bakery.
 
 ## Faiths
 
