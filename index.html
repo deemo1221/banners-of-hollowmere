@@ -309,7 +309,7 @@ const FEUD_OVER=.2,FEUD_R=.9,MON_KILL_XP=25;
 const isGob=m=>m.T.fam==='gnar';
 const feudOk=o=>!o.dead&&!o.town&&!o.army&&!(o.T.inv);
 const foes2=(a,b)=>a!==b&&isGob(a)!==isGob(b)&&feudOk(b);
-function monRival(m,r){if(!feudOk(m)||m.raid)return null;return nearest(S.mon,m,r,o=>foes2(m,o)&&!(m.scout&&scoutAvoid(o)))}
+function monRival(m,r){if(!feudOk(m)||m.raid)return null;return nearest(S.mon,m,r,o=>foes2(m,o)&&!(m.scout&&scoutAvoid(o))&&!(m.wild&&!isGob(m)&&gobVilNear(o,GOBV_FLEE)))}
 /* 0.88.41: goblin scouts. Every gnarling town sends out a band of SCOUT_N weak gnarlings (health and damage x SCOUT_POW) every SCOUT_EVERY seconds
    (from SCOUT_FIRST, one band out per town at a time). The band patrols toward wandering monsters within SCOUT_RANGE of its town,
    attacks enemy monsters it sees within SCOUT_SEE, and turns tail from trolls, bog hulks and the Cairnback. It heads home after
@@ -477,6 +477,9 @@ const lairLoot=l=>Math.round((l.maxhp*.12+l.thr*40)*(1+S.t/1800)*R(.85,1.15));
 /* gnarling towns grow through 5 sizes: more huts, more health, more and tougher goblins, faster spawns */
 const GHALL=[null,"Warchief's Hut","Warchief's Longhouse","Warchief's Hall","Warchief's Stronghold","Warchief's Throne Hall"];
 /* outbuildings added at each size: huts raise the garrison and spawn goblins, watchtowers shoot heroes, war totems heal and embolden goblins */
+/* 0.88.41: every goblin village starts with GSTART (two watchtowers) on top of its size's buildings and rebuilds them like the rest.
+   They don't raise the hatch level (gobSpawnLvl leaves out two towers) */
+const GSTART=['gtower','gtower'];
 const GOUT=[null,['ghut'],['ghut','gtotem'],['ghut','gtower'],['ghut','gtower'],['ghut','ghut','gtotem']];
 const GTOWN=[null,{n:'Gnarling Camp',cap:6,sp:1,hp:450,m:[['cutter',5],['slinger',4],['hexer',2]]},{n:'Gnarling Village',cap:9,sp:1.3,hp:700,m:[['cutter',5],['slinger',4],['hexer',2],['brute',1]]},
  {n:'Gnarling Town',cap:12,sp:1.6,hp:1000,m:[['cutter',4],['slinger',3],['hexer',2],['brute',2],['sharpeye',1]]},{n:'Gnarling Stronghold',cap:15,sp:2,hp:1400,m:[['cutter',4],['slinger',3],['hexer',2],['brute',3],['sharpeye',2],['elder',1]]},
@@ -496,7 +499,7 @@ const GOB_LVL_PER_BLD=.4,GOB_LVL_MAX=5;
    rounded at random so the change is gradual, at most level 5. Goblin villages use whichever is higher, this or their buildings. */
 const LAIR_LVL_EVERY=480,LAIR_LVL_MAX=5;
 const lairSpawnLvl=()=>Math.min(LAIR_LVL_MAX,1+Math.floor(S.t/LAIR_LVL_EVERY+Math.random()));
-function gobSpawnLvl(l){const nb=(l.out||[]).filter(o=>!o.dead).length;return Math.min(GOB_LVL_MAX,1+Math.floor(nb*GOB_LVL_PER_BLD+Math.random()))}
+function gobSpawnLvl(l){const ob=(l.out||[]).filter(o=>!o.dead),nb=ob.length-Math.min(GSTART.length,ob.filter(o=>o.type==='gtower').length);return Math.min(GOB_LVL_MAX,1+Math.floor(nb*GOB_LVL_PER_BLD+Math.random()))}
 function setMonLvl(m,L){while(m.lvl<L){m.lvl++;const ti=MTIER.indexOf(m.lvl);if(ti>0)learn(m,ti)}monStats(m);m.hp=m.maxhp}
 function spawnMon(l){const t=MT[wpick(l.m||l.T.m)],mult=(1+S.t/1200)*(l.type==='grave'||l.type==='hgrave'?GRAVE_MULT:1)*(l.T.town?1:LV.pow||1);const a=R(0,6.283);
  const m={id:S.id++,kind:'mon',born:S.t,T:t,x:l.x+Math.cos(a)*(l.r+8),y:l.y+Math.sin(a)*(l.r+8),r:t.r,lvl:1,xp:0,maxhp:1,hp:1,mult,thr:t.thr,rng:t.rng,cdMax:t.cd,cd:0,home:l,raid:false,foe:null,goal:null,think:0,walk:0,face:1,flash:0,calm:0,flee:0,healT:2,town:!!l.T.town,sk:[]};learn(m,0);monStats(m);m.hp=m.maxhp;if(l.type!=='wild'){const L=Math.max(lairSpawnLvl(),l.type==='warren'?gobSpawnLvl(l):1);if(L>1)setMonLvl(m,L)}S.mon.push(m);return m}
@@ -525,14 +528,18 @@ function wildTick(dt){scentTick(dt);ownWildTick(dt);cairnTick(dt);if(S.wildT==nu
 /* the band follows its first living member; that leader drifts 150-400 px at a time, keeping clear of the town and of lairs */
 /* 0.88.41: wandering bands keep away from trolls, bog hulks and the Cairnback (unless they are such beasts themselves):
    a band that comes within BIG_FLEE of one heads directly away, and new roaming spots near one are skipped */
-const BIG_FLEE=200,BIG_AVOID=320;
+const BIG_FLEE=200,BIG_AVOID=320,GOBV_FLEE=420,GOBV_AVOID=600;
+/* 0.88.41: non-goblin wandering bands (hulks and trolls too) also keep away from goblin villages: the Warchief's seat and its outbuildings */
+const gobVil=l=>!l.dead&&(l.type==='warren'||l.T.sat);
+const gobVilNear=(p,r)=>S.lairs.find(l=>gobVil(l)&&Math.hypot(l.x-p.x,l.y-p.y)<l.r+r);
 const bigNear=(m,p,r)=>S.mon.some(o=>!o.dead&&o.home!==m.home&&scoutAvoid(o)&&Math.hypot(o.x-p.x,o.y-p.y)<r);
 function wildThink(m){const lead=S.mon.find(o=>o.wild&&!o.dead&&o.home===m.home);
+ if(lead===m&&!isGob(m)){const v=gobVilNear(m,GOBV_FLEE);if(v){const a=Math.atan2(m.y-v.y,m.x-v.x),x=clamp(m.x+Math.cos(a)*320,60,WW-60),y=clamp(m.y+Math.sin(a)*320,60,WH-60);m.goal={x,y};m.home.x=x;m.home.y=y;return}}
  if(lead===m&&!scoutAvoid(m)){const big=nearest(S.mon,m,BIG_FLEE,o=>!o.dead&&o.home!==m.home&&scoutAvoid(o));if(big){const a=Math.atan2(m.y-big.y,m.x-big.x),x=clamp(m.x+Math.cos(a)*260,60,WW-60),y=clamp(m.y+Math.sin(a)*260,60,WH-60);m.goal={x,y};m.home.x=x;m.home.y=y;return}}
  if(lead&&lead!==m){m.goal={x:lead.x+Math.cos(m.id*2.3)*24,y:lead.y+Math.sin(m.id*2.3)*18};return}
  if(m.goal&&Math.hypot(m.goal.x-m.x,m.goal.y-m.y)>10)return;
  for(let i=0;i<10;i++){const a=R(0,6.283),d=R(150,400),x=clamp(m.x+Math.cos(a)*d,60,WW-60),y=clamp(m.y+Math.sin(a)*d,60,WH-60);
-  if(S.bld.some(b=>!b.dead&&Math.hypot(b.x-x,b.y-y)<600))continue;if(S.lairs.some(l=>!l.dead&&Math.hypot(l.x-x,l.y-y)<l.r+200))continue;if(!scoutAvoid(m)&&bigNear(m,{x,y},BIG_AVOID))continue;m.goal={x,y};m.home.x=x;m.home.y=y;return}
+  if(S.bld.some(b=>!b.dead&&Math.hypot(b.x-x,b.y-y)<600))continue;if(S.lairs.some(l=>!l.dead&&Math.hypot(l.x-x,l.y-y)<l.r+200))continue;if(!scoutAvoid(m)&&bigNear(m,{x,y},BIG_AVOID))continue;if(!isGob(m)&&gobVilNear({x,y},GOBV_AVOID))continue;m.goal={x,y};m.home.x=x;m.home.y=y;return}
  m.goal={x:m.x+R(-60,60),y:m.y+R(-60,60)}}
 /* how far (px) each kind of monster will chase before giving up, before the per-monster random roll */
 const LEASH={ambush:220,web:200,stalker:260,troll:300,wisp:340,kite:380,swarm:420,pack:480,arson:520,relentless:750};
@@ -1539,6 +1546,7 @@ function monThink(m){if(m.foe&&m.foe.vanT>0)m.foe=null;if(m.mad>0){if(!m.foe||m.
  if(m.hunt){if(m.hunt.dead)m.hunt=null;else{if(m.foe)return;const hh=nearest(S.her,m,ag,h=>!h.inside);m.foe=hh||(dist(m,m.hunt)<m.hunt.r+40?m.hunt:null);if(!m.foe)m.goal={x:m.hunt.x,y:m.hunt.y};return}}
  if(m.wild&&m.foe&&!m.raid&&(m.foe.kind==='bld'||dist(m,m.home)>420)){m.foe=null;m.goal={x:m.home.x,y:m.home.y}}
  if(m.scout&&scoutThink(m,ag))return;
+ if(m.wild&&!isGob(m)&&!m.raid&&m.foe&&m.foe.kind==='mon'){const v=gobVilNear(m,GOBV_FLEE);if(v){const a=Math.atan2(m.y-v.y,m.x-v.x);m.home.x=clamp(m.x+Math.cos(a)*320,60,WW-60);m.home.y=clamp(m.y+Math.sin(a)*320,60,WH-60);m.foe=null;m.goal={x:m.home.x,y:m.home.y};return}}
  if(m.foe)return;
  let t=monTarget(m,ag);
  if(t&&t===m.ignore&&m.ignT>0)t=null;
@@ -1850,7 +1858,7 @@ function upLair(l,dt){l.flash-=dt;if(l.T.sat){satTick(l,dt);return}const T=l.T,m
  l.spawnT-=dt*(S.nightK?(()=>{const F=NIGHT_FAM[lairFam(l)];return F&&F.sp?1+(F.sp-1)*S.nightK:1})():1);if(l.spawnT<=0){l.spawnT=spawnGap(T)/diff()/(l.spMul||1);const cap=l.buried?2+Math.floor(l.buried.length/5):l.cap||T.cap;if(home.length<cap){spawnMon(l);if(Math.random()<.15&&home.length+1<cap)spawnMon(l)}}
  if(l.macroT===undefined)l.macroT=T.town?R(40,60):({warren:R(200,260),mire:R(240,300),cairn:R(260,320),den:R(240,300),spire:R(260,320),rift:R(220,280),nest:R(200,260)})[l.type]||R(200,300);l.macroT-=dt;if(l.calmTill>S.t&&l.macroT<5)l.macroT=5;if(l.calmTill&&S.t>=l.calmTill){l.calmTill=0;if(!S.farWoke){S.farWoke=1;logMsg('Ten minutes in: the <b>far lairs</b> stir and will now raid your town too.');toast('The far lairs stir!')}}const where=seen(l.x,l.y)?'the '+(l.name||T.n):'a hidden lair';
  switch(l.type){
- case'warren':{gtownGrow(l,dt);if(!l.out){l.out=[];gtownBuild(l,l.size||1)}l.rbT=(l.rbT??90)-dt;if(l.rbT<=0){l.rbT=R(80,110);const want=[];for(let z=1;z<=(l.size||1);z++)want.push(...GOUT[z]);const have=l.out.filter(o=>!o.dead).map(o=>o.type);for(const t of want){const i=have.indexOf(t);if(i>=0)have.splice(i,1);else{gtownOut(l,t);if(seen(l.x,l.y))logMsg(`The goblins rebuild a ${LT[t].n}.`);break}}}let chief=home.find(m=>m.T.aura);
+ case'warren':{gtownGrow(l,dt);if(!l.out){l.out=[];gtownBuild(l,l.size||1);for(const t of GSTART)gtownOut(l,t)}l.rbT=(l.rbT??90)-dt;if(l.rbT<=0){l.rbT=R(80,110);const want=[...GSTART];for(let z=1;z<=(l.size||1);z++)want.push(...GOUT[z]);const have=l.out.filter(o=>!o.dead).map(o=>o.type);for(const t of want){const i=have.indexOf(t);if(i>=0)have.splice(i,1);else{gtownOut(l,t);if(seen(l.x,l.y))logMsg(`The goblins rebuild a ${LT[t].n}.`);break}}}let chief=home.find(m=>m.T.aura);
   if(!chief&&home.length>=4&&l.macroT<=0){chief=home.slice().sort((a,b)=>b.lvl-a.lvl)[0];const f=chief.hp/chief.maxhp;chief.T=MT.chief;monStats(chief);chief.hp=chief.maxhp*Math.max(f,.8);l.macroT=R(60,90)/diff();
    logMsg(`A <b>Gnarling Warchief</b> rises at ${where} and starts gathering a warband.`);if(seen(l.x,l.y))toast('A Gnarling Warchief is gathering a warband!')}
   if(l.regroupT>0)l.regroupT-=dt;
