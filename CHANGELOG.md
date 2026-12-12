@@ -2,6 +2,10 @@
 
 All notable changes to Banners of Hollowmere, newest first. Each entry matches a published build.
 
+## 0.88.39 — End screen summary
+- The end screen now shows days survived (with time played), heroes hired and how many fell, the highest-level hero, the hero with the most kills and the hero who earned the most gold. Fallen heroes count and are marked.
+- README: an End screen note under Winning and losing, with a screenshot.
+
 ## 0.88.38 — Slower fog, and a game clock
 - Explored land now fades under the thin fog after **3 minutes** without a watcher (was 25 seconds).
 - The top bar has a **Time** clock showing how long the game has run. It follows game time, so it stops when paused and runs faster at 2x and 3x.

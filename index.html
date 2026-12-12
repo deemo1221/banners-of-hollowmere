@@ -55,6 +55,7 @@ button.on{background:#6b4b22;border-color:var(--gold);color:#fff}button:disabled
 .fbtn{display:block;width:100%;text-align:left;margin:8px 0;padding:10px 12px;border-radius:8px}.fbtn b{font-size:16px}.fbtn small{display:block;opacity:.85;margin-top:3px}
 .ov{position:absolute;inset:0;display:grid;place-items:center;background:#0e1412cc;padding:16px;overflow:auto}
 .ov[hidden]{display:none}
+.endst{display:grid;grid-template-columns:auto 1fr;gap:6px 14px;margin:4px 0 16px;font-size:15px}.endst span:nth-child(odd){color:#c8b890}.endst b{color:var(--gold)}.endst small{color:#a89c80}
 .card{max-width:560px;background:var(--wood);border:2px solid var(--gold);border-radius:12px;padding:20px 22px;box-shadow:0 12px 40px #000a}
 .card h2{font:700 28px/1.05 Cinzel,serif;color:var(--gold);margin:0 0 8px}.card ul{padding-left:20px;margin:8px 0 14px}.card li{margin:4px 0}
 .card .go{background:var(--gold);color:#22180f;font-weight:700;font-size:17px;padding:8px 22px;border:0}
@@ -117,7 +118,7 @@ button.on{background:#6b4b22;border-color:var(--gold);color:#fff}button:disabled
         </div>
       </div>
       <div class="ov" id="faith" hidden><div class="card"><h2>Choose a faith</h2><p>Your Keep has grown. Choose which gods Hollowmere will follow. This cannot be changed.</p><div id="faithL"></div></div></div>
-      <div class="ov" id="end" hidden><div class="card"><h2 id="endT"></h2><p id="endP"></p><button class="go" id="again">Play again</button></div></div>
+      <div class="ov" id="end" hidden><div class="card"><h2 id="endT"></h2><p id="endP"></p><div id="endS"></div><button class="go" id="again">Play again</button></div></div>
     </div>
     <aside class="side">
       <canvas id="mini" width="240" height="180" aria-label="Minimap"></canvas>
@@ -488,7 +489,7 @@ const PKEYS=Object.keys(PERS);
 const pz=(h,k,d)=>{const p=PERS[h.pers];return p&&p[k]!==undefined?p[k]:d};
 function mkHero(cls,home){const C=HC[cls];const rolls=STATS.map(roll4d6).sort((a,b)=>b-a),ord=[...C.order];for(let i=1;i<ord.length;i++)if(Math.random()<.2)[ord[i-1],ord[i]]=[ord[i],ord[i-1]];if(ord[0]!==C.order[0]&&Math.random()<.7)[ord[0],ord[1]]=[ord[1],ord[0]];const st={};ord.forEach((k,i)=>st[k]=rolls[i]);
  const h={id:S.id++,kind:'hero',cls,C,s:st,sub:null,name:pick(FIRST)+' '+pick(LAST),x:home.x+R(-8,8),y:home.y+home.r+6,r:8,lvl:1,xp:0,maxhp:1,hp:1,rng:C.rng,cdMax:C.cd,spd:C.spd,cd:0,gold:Math.round(R(10,30)),eq:{wpn:null,arm:null,off:null,rings:[]},bag:{},kills:0,think:0,home,foe:null,goal:null,bounty:null,fear:null,thought:'Reporting for work.',thT:3,inside:false,healT:2,face:1,walk:0,flash:0,st:''};
- h.pers=pick(PKEYS);h.sk=[];learn(h,0);refresh(h);h.hp=h.maxhp;S.her.push(h);return h}
+ h.pers=pick(PKEYS);h.sk=[];learn(h,0);refresh(h);h.hp=h.maxhp;S.her.push(h);(S.roll||(S.roll=[])).push(h);return h}
 /* derived numbers, all from stats + level + subclass */
 function refresh(h){if(!h.P)aggr(h);const C=h.C,s=h.s,u=h.sub||{},P=h.P;h.maxhp=Math.round(C.hp*Math.max(.5,1+bon(h,'con')*.04)*(1+.08*(h.lvl-1))*(u.hp||1)*P.hp+P.hpF);h.rng=C.rng+(u.rng||0)+P.rng;h.cdMax=C.cd*clamp(1-bon(h,'dex')*.015,.5,1.2)*(u.cd||1)*P.cd;h.spd=C.spd*clamp(1+bon(h,'dex')*.01,.85,1.35)*P.spd;if(h.form){h.rng=8;if(h.form==='cat'){h.cdMax*=.75;h.spd*=1.25}};if(h.dev)h.maxhp=Math.round(h.maxhp*(1+.02*h.dev));if(h.cls==='thief'&&!h.form){h.cdBase=h.cdMax;h.rngBase=h.rng;h.mode=h.mode||(h.sub&&h.sub.n==='Shadowshot'?'bow':'knife');thiefApply(h)}}
 const brave=h=>clamp(h.C.brave+(h.sub&&h.sub.brave||0)+(h.P?h.P.brave:0)+bon(h,'con')*.012+bon(h,'wis')*.008+bon(h,'cha')*.008,0,1.3);
@@ -1834,7 +1835,13 @@ function update(dt){S.t+=dt;S.inc=0;
  S.her=S.her.filter(e=>!e.dead);S.cols=S.cols.filter(e=>!e.dead);S.town=S.town.filter(e=>!e.dead);S.mon=S.mon.filter(e=>!e.dead);S.bld=S.bld.filter(e=>!e.dead);S.lairs=S.lairs.filter(e=>!e.dead);S.proj=S.proj.filter(e=>!e.dead);S.fl=S.fl.filter(f=>f.t>0);S.fx=S.fx.filter(f=>f.t>0)}
 
 function endGame(win){if(S.over)return;S.over=true;sfx(win?'win':'lose');$('endT').textContent=win?'The valley is free':'The Keep has fallen';
- $('endP').textContent=win?`Every lair is rubble. Hollowmere stands proud with ${houses().length} houses and ${S.her.length} heroes, on day ${Math.floor(S.t/60)+1}.`:`The Crown Keep burned on day ${Math.floor(S.t/60)+1}. Perhaps more heroes, more towers, and bigger bounties next time.`;$('end').hidden=false}
+ $('endP').textContent=win?`Every lair is rubble. Hollowmere stands proud with ${houses().length} houses and ${S.her.length} heroes, on day ${Math.floor(S.t/60)+1}.`:`The Crown Keep burned on day ${Math.floor(S.t/60)+1}. Perhaps more heroes, more towers, and bigger bounties next time.`;$('endS').innerHTML=endStats();$('end').hidden=false}
+/* 0.88.39: end-of-game summary. S.roll keeps every hero hired this game, living or fallen */
+function endStats(){const all=S.roll||[],t=Math.floor(S.t),clk=`${Math.floor(t/3600)?Math.floor(t/3600)+'h ':''}${Math.floor(t/60)%60}m ${t%60}s`;
+ const best=f=>all.reduce((a,h)=>!a||f(h)>f(a)?h:a,null),who=h=>h?`<b>${esc(h.name)}</b> <small>level ${h.lvl} ${h.sub?h.sub.n:h.C.n}${h.dead?', fallen':''}</small>`:'<small>none</small>';
+ const lv=best(h=>h.lvl*1e6+h.xp),k=best(h=>h.kills),g=best(h=>h.earned||0);
+ return `<div class="endst"><span>Days survived</span><span><b>${Math.floor(S.t/60)+1}</b> <small>(${clk})</small></span><span>Heroes hired</span><span><b>${all.length}</b> <small>(${S.fallen.length} fell)</small></span>
+ <span>Highest level</span><span>${who(lv)}</span><span>Most kills</span><span>${who(k)}${k?`<small>, ${k.kills} kills</small>`:''}</span><span>Most gold</span><span>${who(g)}${g?`<small>, earned ${g.earned||0} gold</small>`:''}</span></div>`}
 
 /* ---------- player actions ---------- */
 function placeErr(type,x,y,auto){const r=BT[type].r*BSC;if(x<r+20||y<r+20||x>WW-r-20||y>WH-r-20)return'Too close to the edge of the map.';if(!seen(x,y))return'That land is unexplored.';

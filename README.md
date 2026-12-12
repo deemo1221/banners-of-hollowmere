@@ -60,6 +60,16 @@ The whole game is a single HTML file. Heroes, monsters and buildings are hand-pa
 - **Win** by destroying all **eight wilderness lairs** in your region.
 - **Lose** if the **Crown Keep** falls.
 - Town spawners (sewer grates and graveyards) and goblin outbuildings don't count toward victory.
+- **End screen.** Win or lose, the end screen sums up the game:
+  - **Days survived**, with the time played.
+  - **Heroes hired** over the whole game, and how many fell.
+  - The **highest-level** hero.
+  - The hero with the **most kills**.
+  - The hero who **earned the most gold** (everything it earned, not just what is left in its purse).
+
+  Fallen heroes count too and are marked as fallen.
+
+![The end screen after a lost game](models/screenshot-end-screen.png)
 
 ## Regions
 
