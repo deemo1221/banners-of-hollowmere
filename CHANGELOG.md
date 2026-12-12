@@ -2,6 +2,10 @@
 
 All notable changes to Banners of Hollowmere, newest first. Each entry matches a published build.
 
+## 0.88.36 — Thieves skim a little more
+- A robbing Thief now takes 20 to 40% of a coffer or purse, at most 200 gold at once (0.88.35 was 15 to 30%, at most 60).
+- README: the Thieves section shows the new take.
+
 ## 0.88.35 — Thieves only skim
 - A robbing Thief now takes 15 to 30% of a building's coffer or a collector's purse, at most 60 gold at once (was 40 to 70% of a coffer up to 150 gold, or 50 to 80% of a purse). In a 15-minute test game, Thieves stole 142 gold against 8,295 banked.
 - README: the Thieves section shows the new take.

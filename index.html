@@ -833,7 +833,7 @@ const tavLoyal=h=>.25+2.25*(1-loyal(h));
 function tavWant(h){if(h.gold<TAV_MIN_GOLD||(h.tavCd||0)>S.t||h.hp<h.maxhp*.5||h.party||h.follow)return false;return Math.random()<TAV_CHANCE*tavLoyal(h)}
 /* robbery: a Thief with low loyalty may slip off to empty a building's coffer or lift a tax collector's purse.
    The gold is simply gone from your realm into the Thief's pocket (no guild cut). Loyal heroes nearby see it. */
-const ROB_CUT=[.15,.3],ROB_CAP=60; /* 0.88.35: a robbery skims 15-30% of a coffer or purse, at most 60 gold */
+const ROB_CUT=[.2,.4],ROB_CAP=200; /* 0.88.36: a robbery skims 20-40% of a coffer or purse, at most 200 gold (0.88.35 was 15-30%, 60) */
 const ROB_CHANCE=.06,ROB_CD=[90,150],ROB_REACH=800,ROB_MIN=20,ROB_SEE=220,ROB_WITNESS=.6;
 function robWant(h){if(h.cls!=='thief'||(h.robCd||0)>S.t||h.hp<h.maxhp*.5||h.party||h.follow)return null;if(Math.random()>ROB_CHANCE*(1-loyal(h))*2*pz(h,'greed',1))return null;
  let best=null,bs=0;for(const b of S.bld){if(b.dead||b.ruin||!b.done||b.type==='keep'||b===h.home||(b.coffer||0)<ROB_MIN)continue;const d=dist(h,b);if(d>ROB_REACH)continue;const sc=b.coffer/(1+d/300);if(sc>bs){bs=sc;best=b}}
