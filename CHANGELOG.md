@@ -2,6 +2,13 @@
 
 All notable changes to Banners of Hollowmere, newest first. Each entry matches a published build.
 
+## 0.88.43 — Heroes go for goblin towers
+- **Goblin Watchtowers are part of threat assessment.** When a hero sizes up a monster group, a lair or a bounty, every standing tower within 215 px adds 1 threat (scaled by its health). Goblins fighting under their towers now look as dangerous as they are.
+- **Heroes attack towers.** With no monster to fight, a hero goes for a Goblin Watchtower within its alert radius or just past the tower's range, and a hero shot by a tower fights back (both after the usual flee test). When picking a lair to attack, towers look 1.8 times as appealing. In headless test games (no player, 9 to 13 minutes each), heroes in tower range spent about half that time attacking a tower (about 1 in 6 before) and razed 14 towers in 4 games with villages (2 before).
+- **Goblin villages grow more slowly after size 2.** Each growth from size 2 on takes twice as long: size 3 at about 10 minutes, 4 at about 14 and 5 at about 18 (was about 7½, 10 and 12½).
+- **Goblin outbuildings take a minute longer to rebuild:** every 140 to 170 seconds, the first after 150 s (was 80 to 110, first after 90).
+- README: How heroes think, Strength in numbers, the flee test and Goblin villages are updated.
+
 ## 0.88.42 — Bigger scout bands
 - Goblin scout bands now have 5 or 6 goblins (was 3 or 4). The win and loss figures in the README come from the smaller bands and weren't remeasured.
 - README: the Goblin scouts section shows the new band size.
