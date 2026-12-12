@@ -2,6 +2,10 @@
 
 All notable changes to Banners of Hollowmere, newest first. Each entry matches a published build.
 
+## 0.89.4 — A new look for peasants with coin
+- Peasants with coin no longer borrow the builders' hammer-carrying model. They are villagers drawn in code: a coloured smock or a long skirt and bodice (six colours), a straw hat, headscarf or cap, and a coin sack swinging at the side with a glint of gold. Each one's look is picked at random when it leaves home.
+- README: Gold describes how they look.
+
 ## 0.89.3 — Peasants with coin
 - **A new townsperson: the peasant with coin.** Every 8 to 16 seconds one may leave a random house with 10 gold in a sack, walk to a building in town (a guild, shop, temple, tower or Tavern, usually one nearby, or the Keep if there are none) and drop the gold into its coffer for the tax collectors, then disappear indoors.
 - How many can be out at once grows with the town: 1, plus 1 for every 8 houses, up to 5. They have 30 health, run from monsters within 110 px and lose their gold if killed.
