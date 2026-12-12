@@ -10,6 +10,7 @@ All notable changes to Banners of Hollowmere, newest first. Each entry matches a
 - **Wandering bands avoid goblin villages.** Non-goblin bands, hulks and trolls included, walk away from goblin villages (within 420 px), drop fights with goblins there and don't roam within 600 px of one.
 - **Village goblins stay home.** Goblins that aren't scouts, raiders or War Leader armies roam within 260 px of their village (was up to 950 px) and only fight monsters that come near it. In tests, they spent all of their time within 350 px of home, against about 58% before.
 - **Goblin villages start with two watchtowers**, rebuilt like the other outbuildings. They don't raise the level goblins hatch at.
+- **The Goblin War Leader needs a level 7 Warchief.** A Warchief used to evolve at level 4 or when its village reached size 3; now only level 7 counts. In 25-minute test games, the War Leader used to rise at about 10 minutes, but now no Warchief got past level 5 or 6 without help, so he is much rarer.
 - Fix: Frost Trolls and Giants no longer got the frost family's night bonus.
 - README: new Goblins against the other monsters and Goblin scouts sections, a Wandering monsters note, and the night table note.
 

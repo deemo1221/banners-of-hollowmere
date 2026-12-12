@@ -229,7 +229,7 @@ const MT={
  brute:{ar:0.3,mr:0,n:'Gnarling Brute',fam:'gnar',ai:'pack',hp:110,atk:13,rng:7,cd:1.1,spd:55,r:10,xp:45,loot:18,thr:1.4,col:'#5f6a2c',evo:'chief',elv:6},
  sharpeye:{ar:0.1,mr:0.05,n:'Gnarling Sharpeye',fam:'gnar',ai:'pack',hp:60,atk:11,rng:150,cd:1.1,spd:60,r:7.5,xp:40,loot:16,thr:1.2,col:'#6d6a2c'},
  elder:{ar:0.05,mr:0.45,magic:1,n:'Gnarling Elder Hexer',fam:'gnar',ai:'pack',hp:80,atk:8,rng:100,cd:1.4,spd:52,r:8.5,xp:50,loot:20,thr:1.4,col:'#4f6a5a',heal:25},
- chief:{ar:0.3,mr:0.1,n:'Gnarling Warchief',fam:'gnar',ai:'pack',hp:260,atk:15,rng:8,cd:1.1,spd:56,r:12,xp:120,loot:60,thr:2.8,col:'#6a5a2a',aura:1,evo:'warlord',elv:4},
+ chief:{ar:0.3,mr:0.1,n:'Gnarling Warchief',fam:'gnar',ai:'pack',hp:260,atk:15,rng:8,cd:1.1,spd:56,r:12,xp:120,loot:60,thr:2.8,col:'#6a5a2a',aura:1,evo:'warlord',elv:7},
  warlord:{ar:0.4,mr:0.15,n:'Goblin War Leader',fam:'gnar',ai:'pack',hp:560,atk:24,rng:9,cd:1.1,spd:58,r:15,xp:320,loot:160,thr:5,col:'#8a6a1a',aura:1,spr:'chief',glow:'#ffcc44'},
  hulk:{ar:0.45,mr:0,n:'Bog Hulk',fam:'hulk',ai:'ambush',hp:190,atk:17,rng:8,cd:1.4,spd:34,r:14,xp:70,loot:30,thr:2.2,col:'#55603a',regen:.03,evo:'titan',elv:4},
  titan:{ar:0.55,mr:0.05,n:'Mire Titan',fam:'hulk',ai:'ambush',hp:480,atk:32,rng:10,cd:1.6,spd:30,r:19,xp:200,loot:90,thr:4.2,col:'#3f4a2a',regen:.03},
@@ -1593,7 +1593,7 @@ function upMon(m,dt){const T=m.T;affTick(m,dt);if(m.dead)return;if(m.markT>0)m.m
  else if(!m.foe)m.chA=null;
  if(m.ignT>0&&(m.ignT-=dt)<=0)m.ignore=null;
  if(T.regen&&!m.foe)m.hp=Math.min(m.maxhp,m.hp+m.maxhp*T.regen*dt*(m.flee>0?3:1));
- if(T.evo&&(m.lvl>=T.elv||T.evo==='warlord'&&m.home&&m.home.size>=3)&&!m.foe&&m.calm>EVO_CALM&&(T.evo!=='warlord'||wlCan(m)))monEvolve(m);
+ if(T.evo&&m.lvl>=T.elv&&!m.foe&&m.calm>EVO_CALM&&(T.evo!=='warlord'||wlCan(m)))monEvolve(m);
  if(T.heal){m.healT-=dt;if(m.healT<=0){m.healT=2.5;let tg=null,lo=.85;for(const o of S.mon){if(o.dead||o.T.fam!==T.fam||dist(o,m)>130)continue;const f=o.hp/o.maxhp;if(f<lo){lo=f;tg=o}}
   if(tg){const amt=Math.round(T.heal*m.mult*(1+.15*(m.lvl-1)));tg.hp=Math.min(tg.maxhp,tg.hp+amt);S.fx.push({k:'heal',x:m.x,y:m.y-10,x2:tg.x,y2:tg.y-6,t:.5,c:'#9fe07a'});monXp(m,2)}}}
  if(m.think<=0){m.think=R(.4,.8);monThink(m)}
