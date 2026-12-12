@@ -79,7 +79,7 @@ Every region has its own ground, trees and weather, its own eight lairs and its 
 - **Lair rings.** Swarm lairs (gnarlings, imps, spiders) sit closest to the Keep, brutes (hulks, trolls) in the middle ring and casters (wraiths, wisps) furthest out. Each lair gets its own slice of the compass, so the lairs ring the town instead of bunching on one side.
 - **Far lairs.** The three far lairs sit near the map edge, 1,850 to 2,300 px from the Keep. For the first **10 minutes** they don't raid and their lair events stay quiet, though they still defend themselves. A toast warns you when they stir.
 - **Map.** The map is 180 × 135 tiles (5,760 × 4,320 px) and starts hidden under fog. Heroes, guards and buildings reveal it.
-- **Fading fog.** Explored land that no hero or building has watched for **25 seconds** fades under a thin fog over the next few seconds. The ground, buildings, lairs, ruins and hamlets there stay visible, but monsters do not: you only see them where a hero or building is looking now. Hidden monsters also drop off the minimap and can't be clicked. Your town stays clear because every building watches the ground around it. Unexplored land stays fully black.
+- **Fading fog.** Explored land that no hero or building has watched for **3 minutes** fades under a thin fog over the next few seconds. The ground, buildings, lairs, ruins and hamlets there stay visible, but monsters do not: you only see them where a hero or building is looking now. Hidden monsters also drop off the minimap and can't be clicked. Your town stays clear because every building watches the ground around it. Unexplored land stays fully black.
 
 ![A Pathfinder out in the wilds: the land around it is clear, the land it has left behind is dimmed, and unexplored land is black](models/screenshot-fading-fog.png)
 
@@ -660,9 +660,12 @@ The Heroes' Graveyard lists every fallen hero with their class, level, the day t
 - **Follow** keeps the camera on the selected hero. **Pin camera** opens a small live view of a hero in the corner (up to 3).
 - **Minimap.** Shows the whole map. Click it to jump. Monsters only show where a hero or building can see them now.
 - **Bottom bar.** Two rows. The top row shows one page of buildings at a time, grouped by the Keep tier they need: tier 1 (Sellsword Hall, Pathfinder Lodge, Thieves' Guild, Blacksmith, Marketplace, Watchtower), tier 2 (Hexwright Spire, your faith's first two temples, Magic Store, Guild Hall) and tier 3 (your faith's third temple, the Shrine of Renewal and the Statue of the Crown). Use the arrows to page through them. The bottom row has the bounty tool and the **Powers** row with every god power your temples have unlocked.
+- **Top bar.** Shows your treasury, hero count, lairs left, the day (one per minute) and a **Time** clock with how long the game has run (minutes and seconds, then hours). The clock stops while the game is paused and speeds up at 2x and 3x.
 - **Log and toasts.** Report raids, evolutions, lair events and deaths.
 
 ![The Heroes tab of a Sellsword Hall](models/screenshot-guild-heroes.png)
+
+![The top bar with the game clock](models/screenshot-timer.png)
 
 ![The bottom bar on its tier 1 and tier 2 pages, with the Powers row](models/screenshot-toolbar.png)
 

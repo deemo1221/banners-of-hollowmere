@@ -88,6 +88,7 @@ button.on{background:#6b4b22;border-color:var(--gold);color:#fff}button:disabled
       <span>Heroes <b id="hc">0</b></span>
       <span>Lairs left <b id="lc">0</b></span>
       <span>Day <b id="day">1</b></span>
+      <span title="Time played">Time <b id="clk" style="font-variant-numeric:tabular-nums">0:00</b></span>
     </div>
     <div class="spd" id="spd">
       <button data-s="0">Pause</button><button data-s="1" class="on">1x</button><button data-s="2">2x</button><button data-s="3">3x</button>
@@ -299,9 +300,9 @@ const LAIR_FAR={vale:['mire','cairn','warren'],frost:['den','spire','warren'],em
 function placeLairs(){const list=LV.lairs.map(t=>[t,LRANGE[t],0]).concat((LAIR_FAR[LV.k]||[]).map(t=>[t,FAR_RANGE,1])),n=list.length,sec=6.283/n,ord=[...Array(n).keys()].sort(()=>Math.random()-.5),a0=R(0,6.283);
  list.forEach(([t,rg,far],i)=>{const base=a0+ord[i]*sec;for(let tries=0;tries<2000;tries++){const loose=tries>=800,sh=1-Math.floor(tries/400)*.08,a=loose?R(0,6.283):base+R(-.42,.42)*sec,d=R(rg[0]*sh,rg[1]*sh),x=WW/2+Math.cos(a)*d,y=WH/2+Math.sin(a)*d*(far?.72:1);
   if(x<150||y<150||x>WW-150||y>WH-150)continue;if(S.lairs.some(l=>Math.hypot(l.x-x,l.y-y)<(loose?420:520)*sh))continue;const l=mkLair(t,x,y)||S.lairs[S.lairs.length-1];if(far)l.calmTill=FAR_CALM;break}})}
-/* 0.88.37: semi fog of war. Explored land that no hero or building has watched for FOG_FADE seconds fades under a thin
+/* 0.88.37: semi fog of war. Explored land that no hero or building has watched for FOG_FADE seconds (3 minutes since 0.88.38) fades under a thin
    fog (alpha FOG_DIM of 255) over FOG_RAMP seconds. Ground, buildings, lairs and places stay visible there; monsters do not. */
-const FOG_FADE=25,FOG_RAMP=4,FOG_DIM=120;
+const FOG_FADE=180,FOG_RAMP=4,FOG_DIM=120;
 const lit=(x,y)=>S.t-S.lit[tileI(x,y)]<FOG_FADE+FOG_RAMP/2;
 function fogTick(dt){S.fogT=(S.fogT||0)-dt;if(S.fogT>0)return;S.fogT=.5;const L=S.lit,E=S.ex,D=fogD.data,t=S.t;let ch=false;
  for(let k=0;k<L.length;k++){if(!E[k])continue;const a=Math.round(clamp((t-L[k]-FOG_FADE)/FOG_RAMP,0,1)*FOG_DIM);if(D[k*4+3]!==a){D[k*4+3]=a;ch=true}}if(ch)fogDirty=true}
@@ -3234,7 +3235,7 @@ $('info').addEventListener('click',e=>{const b=e.target.closest('button');if(!b|
  else if(a==='kup')upKeepTier();else if(a==='faith')openFaith();else if(a==='arm')armTower(s);else if(a==='res')research(b.dataset.i);else if(a==='upg')upgradeShop(b.dataset.t,s);else if(a==='recruit')recruit(s);else if(a==='tab'){heroTab=b.dataset.t;infoKey=''}else if(a==='btab'){bldTab=b.dataset.t;infoKey=''}else if(a==='ghtab'){ghTab=+b.dataset.t;infoKey=''}else if(a==='goto'){const h=S.her.find(o=>o.id==b.dataset.i&&!o.dead);if(h){S.sel=h;heroTab='info';S.follow=true;S.cam.z=Math.max(S.cam.z,2.2);infoKey='';renderInfo();return}}else if(a==='follow'){S.follow=!S.follow}else if(a==='pin'){togglePin(s)}else if(a==='bounty')postBounty(s);else if(a==='tup')upTemple(s);else if(a==='spell'){spArm(s,+b.dataset.i);infoKey=''}
  else if(a==='raise'&&S.gold>=50){S.gold-=50;s.reward+=50;S.btyFlow=(S.btyFlow||0)+50}else if(a==='cancel'){S.gold+=s.reward;S.bty=S.bty.filter(o=>o!==s);S.sel=null;logMsg('A bounty was withdrawn.')}renderInfo()});
 function renderLog(){$('log').innerHTML=S.log.slice(0,12).map(l=>`<div>Day ${l.d}: ${l.s}</div>`).join('')}
-function renderTop(){$('gold').textContent=Math.floor(S.gold);$('hc').textContent=S.her.length;$('lc').textContent=S.lairs.filter(l=>!l.T.town&&!l.T.sat).length;$('day').textContent=Math.floor(S.t/60)+1;
+function renderTop(){$('gold').textContent=Math.floor(S.gold);$('hc').textContent=S.her.length;$('lc').textContent=S.lairs.filter(l=>!l.T.town&&!l.T.sat).length;$('day').textContent=Math.floor(S.t/60)+1;{const t=Math.floor(S.t),hh=Math.floor(t/3600),mm=Math.floor(t/60)%60,ss=String(t%60).padStart(2,'0'),c=hh?`${hh}:${String(mm).padStart(2,'0')}:${ss}`:`${mm}:${ss}`;const el=$('clk');if(el.textContent!==c)el.textContent=c}
  document.querySelectorAll('#bar [data-b]').forEach(e=>{const k=e.dataset.b;if(!BT[k])return;const lk=S.keepTier<ktOf(k);e.disabled=lk||(S.gold<costOf(k)&&S.tool!==k);const sm=e.querySelector('small');const tx=lk?`Keep tier ${ktOf(k)}`:`${costOf(k)} gold`;if(sm.textContent!==tx)sm.textContent=tx});renderPowers()}
 
 /* ---------- input ---------- */

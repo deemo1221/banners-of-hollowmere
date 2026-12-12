@@ -2,6 +2,11 @@
 
 All notable changes to Banners of Hollowmere, newest first. Each entry matches a published build.
 
+## 0.88.38 — Slower fog, and a game clock
+- Explored land now fades under the thin fog after **3 minutes** without a watcher (was 25 seconds).
+- The top bar has a **Time** clock showing how long the game has run. It follows game time, so it stops when paused and runs faster at 2x and 3x.
+- README: the Fading fog note and a new Top bar line under Interface, with a screenshot.
+
 ## 0.88.37 — Ruins, shrines and hamlets in the wilds, and a fading fog
 - **Places in the wilds:** each map has 12 to 16 spots to explore away from the Keep. Old Ruins hold 60 to 150 gold, Wayside Shrines fully heal a wounded hero and add a little loyalty (2-minute recharge), Sunken Libraries teach 40 to 60% of a level once, and Barrow Hoards hold 150 to 300 gold behind 2 or 3 guardians that rise when a hero comes near. Ruin and hoard gold grows with game time. Heroes go to places they have seen when they have nothing better to do.
 - **Hamlets:** 3 or 4 free villages per map, 900 to 1,700 px out, each held by a monster band. Clear the monsters and the heroes nearby split a fixed 200 gold reward. Hamlets pay no tax. A freed hamlet can be overrun again by a lingering band (after 2½ minutes) or a new band (after 5 to 8 minutes with no hero near), and freed again.
