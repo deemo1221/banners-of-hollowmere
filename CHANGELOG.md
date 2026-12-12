@@ -3,8 +3,8 @@
 All notable changes to Banners of Hollowmere, newest first. Each entry matches a published build.
 
 ## 0.89.8 — Bog mire fights back, idle heroes fixed
-- **Fix: the Bog Hulk Mire defends itself again.** Since 0.89.0, submerged hulks only woke for an enemy within 70 px of them, so heroes could attack the mire untouched. Now a hidden hulk also surfaces and lunges at anyone within 140 px of the mire's edge, and any lair that is hit calls its own monsters within 300 px (at most once every 2 s). In test games, a hulk was fighting a hero in about 90% of the moments a hero stood at a mire (was about 20 to 80%, and none in some games).
-- **Fix: heroes no longer stand idle.** A hero could pick a raider or prey further away than 420 px, the distance at which heroes give up a chase, then drop it on the next frame and pick it again, standing still until a monster came close. Targets further than 400 px are now walked toward first. In test games, idle spells of 6 seconds or more fell from a few per game to about 1 in 6 games.
+- **Fix: the Bog Hulk Mire defends itself again.** Since 0.89.0, submerged hulks only woke for an enemy within 70 px of them, so heroes could attack the mire untouched. Now a hidden hulk also surfaces and lunges at anyone within 140 px of the mire's edge, and any lair that is hit calls its own monsters within 300 px (at most once every 2 s). In test games, a hulk was fighting a hero in about 65 to 100% of the moments a hero stood at a mire (was 0 to 85%, and none at all in one game).
+- **Fix: heroes no longer stand idle.** A hero could pick a raider or prey further away than 420 px, the distance at which heroes give up a chase, then drop it on the next frame and pick it again, standing still until a monster came close. Targets further than 400 px are now walked toward first. Test games caught heroes stuck in this loop for 6 seconds or more; the remaining short idle spells come from other causes.
 - README: How heroes think and Monsters are updated.
 
 ## 0.89.6 — Peasants stroll before delivering
