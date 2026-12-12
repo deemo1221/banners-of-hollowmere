@@ -6,6 +6,12 @@ All notable changes to Banners of Hollowmere, newest first. Each entry matches a
 - **Every pure melee class guards its retreat.** Deepcallers, Pallid Masks and Sun Friars now take 35% less damage while falling back to heal, like Sellswords and Stonewardens already did. Thieves switch to a crossbow, so they are left out. The extra fall-back chance below 30% health stays Sellsword and Stonewarden only.
 - README: How heroes think (Retreat to heal) is updated.
 
+## Docs — Fresh model pictures
+- **MODELS.md redrawn from 0.89.4.** New sheets for buildings (now with the Bastion Tower and the six town decorations), heroes, gear, mutations, minions, all 38 monsters, lairs, places in the wilds, buildings under each faith, the four faith towns, the four regions, a grown town and a size 4 goblin settlement, plus a new townsfolk sheet with the peasants with coin and the tax collector. The old town picture `town-classic.png` is replaced by `town.png`.
+- **Old images removed:** 17 pictures no doc used any more (the isometric and art-style tests, the early flat and semi-3D unit tests, the first painted monster and wanderer sheets and an old goblins screenshot).
+- **New `tools/models/render.sh`** redraws every MODELS.md picture from `index.html`, so the sheets can be kept current after each change.
+- README: About this repository covers `models/`, `tools/models/` and `tools/sim/`.
+
 ## 0.89.4 — A new look for peasants with coin
 - Peasants with coin no longer borrow the builders' hammer-carrying model. They are villagers drawn in code: a coloured smock or a long skirt and bodice (six colours), a straw hat, headscarf or cap, and a coin sack swinging at the side with a glint of gold. Each one's look is picked at random when it leaves home.
 - README: Gold describes how they look.
