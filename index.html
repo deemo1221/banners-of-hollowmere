@@ -154,12 +154,13 @@ const BT={
  smithy:{n:'Blacksmith',cost:260,r:26,hp:600,roof:'#3e3a38',wall:'#8d8378',tax:.2,shop:1,desc:'Forges weapons, armor and shields for heroes. Research new gear and upgrade its tier to unlock better pieces.'},
  magic:{kt:2,n:'Magic Store',cost:300,r:24,hp:450,roof:'#2a6f7a',wall:'#b8c4c8',tax:.2,shop:1,desc:'Sells enchanted rings: magic resistance, stat boosts and rings with spells. Heroes wear up to two.'},
  bastion:{n:'Bastion Tower',kt:3,cost:400,r:20,hp:1000,roof:'#1f3a6a',wall:'#9aa3b0',tax:.1,desc:'A heavy stone tower with a ballista. Long range and big hits.'},
+ statue:{n:'Statue of the Crown',cost:200,r:13,hp:400,roof:'#d8c070',wall:'#cfc8b8',tax:0,desc:'A monument to the realm. Every statue makes all your heroes a little more loyal, so they drink less and Thieves rob less. Each new statue costs 150 gold more than the last.'},
  shrine:{n:'Shrine of Renewal',kt:3,cost:350,r:24,hp:500,roof:'#3f8a5a',wall:'#b8c0b0',tax:.1,desc:'Heroes and townsfolk near the shrine heal 3% of their health every second.'},
  tower:{n:'Watchtower',cost:150,r:16,hp:450,roof:'#2f4f86',wall:'#b8aa8c',tax:.1,desc:'Houses 2 guards who patrol around it. It only shoots at monsters once you pay to post archers in it. Each watchtower you own makes the next one 50% dearer.'},
  house:{n:'House',cost:0,r:14,hp:220,roof:'#8a5a3a',wall:'#d8c8a6',tax:.35,desc:'Townsfolk move in as the realm grows. Houses pay most of your taxes.'},
  tavern:{n:'Tavern',cost:0,r:20,hp:420,roof:'#7a3a2a',wall:'#b08458',tax:0,desc:'Opens on its own as the town grows. Heroes drink away their gold here instead of hunting, and the less loyal ones drop in more often. A drink heals them a little. 30% of what they spend goes into its coffer for the tax collectors.'},
 };
-const BUILD=['hall','lodge','thief','smithy','market','tower','spire','friary','tidetemple','observatory','earthhall','grove','ossuary','drowned','voidspire','pallid','magic','guildhall','shrine'];
+const BUILD=['hall','lodge','thief','smithy','market','tower','statue','spire','friary','tidetemple','observatory','earthhall','grove','ossuary','drowned','voidspire','pallid','magic','guildhall','shrine'];
 /* faiths: chosen once the Keep reaches tier 2. Each unlocks two temples at Keep tier 2 and a third at Keep tier 3. */
 const FAITH={star:{n:'The Star Gods',col:'#ffe28a',d:'Sun, Moon and Stars. Healing light, tidal magic and long-range starfire.',t:['friary','tidetemple','observatory']},
  earth:{n:'The Earth Gods',col:'#8fd06a',d:'Stone, Forest and Death. Unbreakable wardens, druids and necromancers.',t:['earthhall','grove','ossuary']},
@@ -167,7 +168,7 @@ const FAITH={star:{n:'The Star Gods',col:'#ffe28a',d:'Sun, Moon and Stars. Heali
 const faithOk=k=>!BT[k].rel||BT[k].rel===S.faith;
 const ktOf=k=>BT[k].kt||1;
 /* each standing guild makes other guilds 20% dearer and another of its own kind 40% dearer (of base cost) */
-const TOWER_ARM=120,GUILD_STEP=.2,GUILD_SAME=.4,sameCount=k=>S.bld.filter(b=>b.type===k).length,TOWER_STEP=.5,TOWER_GUARDS=2,guildCount=()=>S.bld.filter(b=>b.T.hero).length,towerCount=()=>S.bld.filter(b=>b.type==='tower').length,costOf=k=>k==='tower'?Math.round(BT[k].cost*(1+TOWER_STEP*towerCount())/10)*10:BT[k].hero?Math.round(BT[k].cost*(1+GUILD_STEP*(guildCount()-sameCount(k))+GUILD_SAME*sameCount(k))/10)*10:BT[k].cost;
+const TOWER_ARM=120,GUILD_STEP=.2,GUILD_SAME=.4,sameCount=k=>S.bld.filter(b=>b.type===k).length,TOWER_STEP=.5,TOWER_GUARDS=2,guildCount=()=>S.bld.filter(b=>b.T.hero).length,towerCount=()=>S.bld.filter(b=>b.type==='tower').length,costOf=k=>k==='statue'?BT.statue.cost+STATUE_STEP*S.bld.filter(b=>b.type==='statue'&&!b.dead).length:k==='tower'?Math.round(BT[k].cost*(1+TOWER_STEP*towerCount())/10)*10:BT[k].hero?Math.round(BT[k].cost*(1+GUILD_STEP*(guildCount()-sameCount(k))+GUILD_SAME*sameCount(k))/10)*10:BT[k].cost;
 /* order: the class's ability priority. On hire six scores are rolled D&D style (4d6, drop the lowest), sorted, and dealt
    best-first down that order, with a chance to swap neighbours, so every hero differs but fits the class. prim: stat that drives damage. brave: class nerve (higher stays to fight).
    sub: two level 10 paths, picked at random weighted by the named stat. */
@@ -786,6 +787,7 @@ function think(h){const C=h.C,pow=power(h)*allyX(h);
  if(best){h.bounty=best;h.goal=null;if(best.target)rally(h);say(h,best.target?`${best.reward} gold for that ${best.target.T.n}? Done.`:`${best.reward} gold to scout? Easy money.`);return}
  if(h.goal)return;
  {const id=wants(h);if(id){const b=nearest(S.bld,h,1e9,o=>o.type===IT[id].sh&&o.done);if(b){h.goal={x:b.x,y:b.y+b.r,k:'buy',b,id};say(h,`Off to the ${b.T.n} for a ${IT[id].n}.`);return}}}
+ {const rt=robWant(h);if(rt){robGo(h,rt);return}}
  if(tavWant(h)){const tv=nearest(S.bld,h,TAV_REACH,o=>o.type==='tavern'&&o.done&&!o.ruin&&!o.dead);if(tv){h.tavCd=S.t+R(TAV_CD[0],TAV_CD[1]);h.goal={x:tv.x,y:tv.y+tv.r,k:'tavern',b:tv};say(h,pick(TAV_SAY));return}}
  /* lairs: heroes size up a known lair by its own strength plus the monsters guarding it, and go for the weakly guarded ones */
  if(Math.random()<.5*pz(h,'hunt',1)){let lb=null,ls=0;const reach=450+h.lvl*120,nerve=.8+brave(h)*.4;
@@ -802,17 +804,46 @@ function think(h){const C=h.C,pow=power(h)*allyX(h);
  const pal=pz(h,'pack',0)?S.her.filter(o=>o!==h&&!o.dead&&!o.inside):[];const base=pal.length&&Math.random()<.6?pick(pal):S.bld.length?pick(S.bld):h,a=R(0,6.283),rad=(170+h.lvl*60)*(pz(h,'slow',1)>1?.6:1);
  h.goal={x:clamp(base.x+Math.cos(a)*R(50,rad),40,WW-40),y:clamp(base.y+Math.sin(a)*R(50,rad),40,WH-40),k:'wander'};if(Math.random()<.25)say(h,pick(IDLE))}
 function arrive(h){const gl=h.goal;h.goal=null;if(!gl)return;
- if(gl.k==='buy')buy(h,gl.b,gl.id);else if(gl.k==='tavern')tavEnter(h,gl.b);else if(gl.k==='lair'){const l=nearest(S.lairs,h,140,l=>!l.dead&&!l.T.inv);if(l)h.foe=l}}
+ if(gl.k==='buy')buy(h,gl.b,gl.id);else if(gl.k==='tavern')tavEnter(h,gl.b);else if(gl.k==='rob')robArrive(h,gl);else if(gl.k==='lair'){const l=nearest(S.lairs,h,140,l=>!l.dead&&!l.T.inv);if(l)h.foe=l}}
 /* 0.88.27: resting in the guild heals 7% of max health per second (was 12%), so a full rest takes about 70% longer */
 const REST_HEAL=.12/1.7;
-/* 0.88.28: the tavern. Heroes with spare gold sometimes stop in for a drink instead of looking for work. Loyalty comes from
-   personality (TAV_LOYAL): dutiful heroes rarely go, idlers and spendthrifts often. A visit lasts TAV_STAY seconds, heals
+/* 0.88.28: the tavern. Heroes with spare gold sometimes stop in for a drink instead of looking for work. How often depends on the hero's
+   hidden loyalty (see tavLoyal, 0.88.32): loyal heroes rarely go. A visit lasts TAV_STAY seconds, heals
    TAV_HEAL of max health in total and gives nothing else. The hero spends a share of its purse; TAV_CUT of that goes into
    the tavern's coffer for the tax collectors, the rest is simply gone. */
 const TAV_FIRST=10,TAV_PER=25,TAV_MAX=3,TAV_REACH=900,TAV_CHANCE=.08,TAV_MIN_GOLD=15,TAV_CD=[45,90],TAV_STAY=[8,14],TAV_HEAL=.15,TAV_CUT=.3;
-const TAV_LOYAL={dutiful:.25,prudent:.6,companion:.8,craven:.9,greedy:.7,glory:.9,reckless:1.4,wanderer:1.3,spendthrift:2,idler:2.4};
 const TAV_SAY=['I could use a drink.','First round is on me!','The hunt can wait. Ale cannot.','Off to the tavern.','Just one drink.'];
-function tavWant(h){if(h.gold<TAV_MIN_GOLD||(h.tavCd||0)>S.t||h.hp<h.maxhp*.5||h.party||h.follow)return false;return Math.random()<TAV_CHANCE*(TAV_LOYAL[h.pers]||1)}
+/* 0.88.32: loyalty, a hidden stat from 0 to 1. Each class has a base (CLS_LOYAL), each personality shifts it (PERS_LOYAL),
+   and every hero rolls a little either way. Low loyalty means more tavern visits and, for Thieves, robbing your own town.
+   Very loyal heroes who catch a Thief robbing the kingdom think less of it. */
+const CLS_LOYAL={sword:.55,path:.55,thief:.2,hex:.5,friar:.85,tide:.65,star:.6,stone:.85,grove:.6,grave:.4,deep:.35,void:.3,pallid:.3};
+const PERS_LOYAL={dutiful:.3,prudent:.1,companion:.05,glory:.05,craven:0,wanderer:-.05,reckless:-.1,spendthrift:-.1,greedy:-.15,idler:-.15};
+/* 0.88.33: loyalty also moves. Each standing Statue of the Crown adds STATUE_LOY to every hero (up to STATUE_MAX in all).
+   A personal drift (h.loyD, -0.3 to +0.3) rises while you keep posting bounties, falls while you post none, and rises
+   whenever one of your god powers helps that hero. */
+const STATUE_STEP=150,STATUE_LOY=.05,STATUE_MAX=.3,LOY_DRIFT=.3,BTY_TAU=180,LOY_EVERY=10,SP_AID=.03;
+let stBonT=-9,stBon=0;const statueBonus=()=>{if(S.t-stBonT>1||S.t<stBonT){stBonT=S.t;stBon=Math.min(STATUE_MAX,STATUE_LOY*S.bld.filter(b=>b.type==='statue'&&b.done&&!b.dead&&!b.ruin).length)}return stBon};
+function loyal(h){if(h.loyB==null)h.loyB=clamp((CLS_LOYAL[h.cls]??.5)+(PERS_LOYAL[h.pers]||0)+R(-.08,.08),0,1);return h.loyal=clamp(h.loyB+(h.loyD||0)+statueBonus(),0,1)}
+const loyAdd=(h,d)=>{h.loyD=clamp((h.loyD||0)+d,-LOY_DRIFT,LOY_DRIFT)};
+/* bounty flow: gold posted in bounties, fading over about 3 minutes. Checked every 10 seconds */
+function loyTick(dt){S.btyFlow=(S.btyFlow||0)*Math.exp(-dt/BTY_TAU);S.loyT=(S.loyT||0)+dt;if(S.loyT<LOY_EVERY)return;S.loyT=0;
+ const f=S.btyFlow,d=f>=300?.006:f>=120?.003:f<40&&!S.bty.length?-.003:0;S.loyMood=d;if(d)for(const h of S.her)if(!h.dead)loyAdd(h,d)}
+/* tavern pull: about 2.5x as often at loyalty 0, about 0.25x at loyalty 1 */
+const tavLoyal=h=>.25+2.25*(1-loyal(h));
+function tavWant(h){if(h.gold<TAV_MIN_GOLD||(h.tavCd||0)>S.t||h.hp<h.maxhp*.5||h.party||h.follow)return false;return Math.random()<TAV_CHANCE*tavLoyal(h)}
+/* robbery: a Thief with low loyalty may slip off to empty a building's coffer or lift a tax collector's purse.
+   The gold is simply gone from your realm into the Thief's pocket (no guild cut). Loyal heroes nearby see it. */
+const ROB_CHANCE=.06,ROB_CD=[90,150],ROB_REACH=800,ROB_MIN=20,ROB_SEE=220,ROB_WITNESS=.6;
+function robWant(h){if(h.cls!=='thief'||(h.robCd||0)>S.t||h.hp<h.maxhp*.5||h.party||h.follow)return null;if(Math.random()>ROB_CHANCE*(1-loyal(h))*2*pz(h,'greed',1))return null;
+ let best=null,bs=0;for(const b of S.bld){if(b.dead||b.ruin||!b.done||b.type==='keep'||b===h.home||(b.coffer||0)<ROB_MIN)continue;const d=dist(h,b);if(d>ROB_REACH)continue;const sc=b.coffer/(1+d/300);if(sc>bs){bs=sc;best=b}}
+ for(const c of S.cols){if(c.dead||c.carry<ROB_MIN)continue;const d=dist(h,c);if(d>ROB_REACH)continue;const sc=c.carry*1.2/(1+d/300);if(sc>bs){bs=sc;best=c}}return best}
+function robGo(h,t){h.robCd=S.t+R(ROB_CD[0],ROB_CD[1]);h.goal={x:t.x,y:t.y+(t.kind==='bld'?t.r:0),k:'rob',t,tries:0};say(h,pick(['Nobody will miss a few coins.','Time to collect my own taxes.','Easy pickings.','The Crown can spare it.']))}
+function robArrive(h,gl){const t=gl.t;if(!t||t.dead||t.ruin)return;const reach=(t.r||6)+(t.kind==='bld'?24:14);
+ if(dist(h,t)>reach){if(gl.tries<6&&t.kind==='col'){h.goal={x:t.x,y:t.y,k:'rob',t,tries:gl.tries+1}}return}
+ let amt=0;if(t.kind==='bld'){amt=Math.min(150,Math.floor((t.coffer||0)*R(.4,.7)));t.coffer-=amt}else{amt=Math.floor(t.carry*R(.5,.8));t.carry-=amt;t.scared=Math.max(t.scared||0,3)}
+ if(amt<=0)return;h.gold+=amt;h.stole=(h.stole||0)+amt;S.stolen=(S.stolen||0)+amt;const what=t.kind==='bld'?`the ${t.T.n}`:`the tax collector ${esc(t.name)}`;
+ logMsg(`<b>${esc(h.name)}</b> robbed ${what} of ${amt} gold.`);if(seen(h.x,h.y))floatT(t.x,t.y-(t.r||8)-14,`-${amt} stolen`,'#ff8f7a');say(h,pick(['Mine now.','Nobody saw that.','Thank you kindly.']));
+ for(const o of S.her){if(o===h||o.dead||o.inside||dist(o,h)>ROB_SEE)continue;const L=loyal(o);if(L<ROB_WITNESS)continue;relAdd(o,h,-Math.round(10+40*(L-ROB_WITNESS)/(1-ROB_WITNESS)));if(Math.random()<.6)say(o,pick([`Thief! That's the Crown's gold, ${first(h)}!`,`I saw that, ${first(h)}.`,`Shameful, ${first(h)}.`]))}}
 function tavEnter(h,b){if(!b||b.dead||b.ruin||dist(h,b)>b.r+30)return;h.inside=true;h.drink={b,t:R(TAV_STAY[0],TAV_STAY[1])};h.drink.T=h.drink.t;h.x=b.x;h.y=b.y+b.r+4;h.foe=null;h.bounty=null}
 function tavTick(h,dt){const d=h.drink,b=d.b;h.hp=Math.min(h.maxhp,h.hp+h.maxhp*TAV_HEAL*dt/d.T);d.t-=dt;if(d.t>0&&!b.dead&&!b.ruin)return;
  const spend=Math.min(h.gold,Math.round(R(.25,.5)*h.gold+R(4,10)));h.gold-=spend;h.drank=(h.drank||0)+spend;const cut=Math.round(spend*TAV_CUT);b.coffer=(b.coffer||0)+cut;b.taken=(b.taken||0)+cut;b.spent=(b.spent||0)+spend;
@@ -1698,7 +1729,7 @@ function oops(err,e){try{const k=(err&&err.message)||String(err);if(!ERRSEEN.has
  if(e&&typeof e==='object'){e.errN=(e.errN||0)+1;if(e.kind==='hero'||e.kind==='peas'||e.kind==='guard'||e.kind==='pet'){e.foe=null;e.goal=null;e.fear=null;if(e.kind==='hero')e.bounty=null}if(e.errN>40&&e.type!=='keep'&&e.kind!=='hero')e.dead=true}}catch(_){}}
 const SAFE=(f,e,dt)=>{try{f(e,dt)}catch(x){oops(x,e)}};
 function update(dt){S.t+=dt;S.inc=0;
- for(const b of S.bld)SAFE(upBld,b,dt);if((S.roadT=(S.roadT||0)-dt)<=0){S.roadT=1;SAFE(townRoads)}SAFE(colGrowth,dt);SAFE(wildTick,dt);SAFE(wlTick,dt);SAFE(spellTick,dt);for(const c of S.cols)if(!c.dead)SAFE(upCol,c,dt);SAFE(townCrew,dt);SAFE(researchTick,dt);for(const u of S.town)if(!u.dead)SAFE(u.kind==='pet'?upPet:u.kind==='guard'?upGuard:upPeas,u,dt);
+ for(const b of S.bld)SAFE(upBld,b,dt);if((S.roadT=(S.roadT||0)-dt)<=0){S.roadT=1;SAFE(townRoads)}SAFE(colGrowth,dt);SAFE(wildTick,dt);SAFE(wlTick,dt);SAFE(spellTick,dt);SAFE(loyTick,dt);for(const c of S.cols)if(!c.dead)SAFE(upCol,c,dt);SAFE(townCrew,dt);SAFE(researchTick,dt);for(const u of S.town)if(!u.dead)SAFE(u.kind==='pet'?upPet:u.kind==='guard'?upGuard:upPeas,u,dt);
  SAFE(townGrowth,dt);
  if(S.corpses){for(const c of S.corpses)c.t-=dt;S.corpses=S.corpses.filter(c=>c.t>0)}for(const l of S.lairs)SAFE(upLair,l,dt);
  for(const h of S.her)if(!h.dead)SAFE(upHero,h,dt);
@@ -1725,7 +1756,7 @@ function demolish(b){if(b.type==='keep'||b.dead)return;b.dead=true;S.fx.push({k:
 function place(type,x,y){if(S.keepTier<ktOf(type)){toast(`Needs the Crown Keep at tier ${ktOf(type)}.`);return}const e=placeErr(type,x,y);if(e){toast(e);return}S.gold-=costOf(type);sfx('build');const b=mkBld(type,x,y,false);S.sel=b;S.tool=null;syncTools();logMsg(`Builders begin a ${BT[type].n}.`)}
 function postBounty(target,x,y){if(target&&target.T.inv){toast(`The ${target.T.n} cannot be destroyed. Post bounties on the monsters it spawns instead.`);return}const amt=S.reward;if(S.gold<amt){toast('Not enough gold for that bounty.');return}
  let b=target?S.bty.find(o=>o.target===target):S.bty.find(o=>!o.target&&Math.hypot(o.x-x,o.y-y)<40);
- S.gold-=amt;if(b)b.reward+=amt;else{b={id:S.id++,kind:'bounty',target,x,y,reward:amt};S.bty.push(b)}
+ S.gold-=amt;S.btyFlow=(S.btyFlow||0)+amt;if(b)b.reward+=amt;else{b={id:S.id++,kind:'bounty',target,x,y,reward:amt};S.bty.push(b)}
  logMsg(target?`A ${b.reward} gold bounty is posted on the ${target.T.n}.`:`A ${b.reward} gold bounty is posted to scout new land.`);S.sel=b;S.tool=null;syncTools()}
 function recruit(b){const cls=b.T.hero,C=HC[cls];if(!b.done)return;const n=S.her.filter(h=>h.home===b).length+(b.q||0);if(n>=4){toast('This hall is full (4 heroes).');return}
  if(S.gold<C.cost){toast('Not enough gold.');return}S.gold-=C.cost;b.q=(b.q||0)+1;if(!(b.qt>0))b.qt=TRAIN;toast(`A ${C.n} is training (${TRAIN}s).`)}
@@ -1743,10 +1774,10 @@ const UNDEAD=new Set(['bone','wraith']);
 const monsIn=(x,y,r)=>S.mon.filter(m=>!m.dead&&!m.T.inv&&Math.hypot(m.x-x,m.y-y)<r+(m.r||0));
 const herosIn=(x,y,r)=>S.her.filter(h=>!h.dead&&!h.inside&&Math.hypot(h.x-x,h.y-y)<r+8);
 function spDmg(m,d){if(m.dead||m.T&&m.T.inv)return;d=Math.round(d);m.hp-=d;m.flash=.15;m.calm=0;if(seen(m.x,m.y))floatT(m.x+R(-4,4),m.y-(m.r||10)-8,d,'#ffe9a8');if(m.hp<=0)die(m,null)}
-function spHeal(h,f){const a=Math.round(h.maxhp*f);h.hp=Math.min(h.maxhp,h.hp+a);floatT(h.x,h.y-22,'+'+a,'#8fd06a')}
+function spHeal(h,f){loyAdd(h,SP_AID);const a=Math.round(h.maxhp*f);h.hp=Math.min(h.maxhp,h.hp+a);floatT(h.x,h.y-22,'+'+a,'#8fd06a')}
 function spStun(m,t){if(stunable(m))m.stun=Math.max(m.stun||0,t)}
 function spMark(m,v,t){const on=m.markT>0;m.markV=Math.max(on?m.markV||0:0,v);m.markT=Math.max(m.markT||0,t)}
-function spBuff(h,v,t){const on=h.buffT>0;h.buffAtk=Math.max(on?h.buffAtk||0:0,v);if(!on)h.buffDr=0;h.buffT=Math.max(h.buffT||0,t)}
+function spBuff(h,v,t){loyAdd(h,SP_AID);const on=h.buffT>0;h.buffAtk=Math.max(on?h.buffAtk||0:0,v);if(!on)h.buffDr=0;h.buffT=Math.max(h.buffT||0,t)}
 function spZone(o){(S.zones=S.zones||[]).push(o)}
 function spFx(x,y,r,st,c,t=1.1){S.fx.push({k:'spell',x,y,r,st,c,t,d:t})}
 const SPELLS={
@@ -1763,7 +1794,7 @@ const SPELLS={
   {n:'Undertow',lv:2,cost:420,cd:75,r:170,st:'wave',c:'#6ac8ff',d:'A rushing tide drags monsters to the middle of the area and chills them so they move slowly.',
    fn(x,y,r){monsIn(x,y,r).forEach(m=>{m.x+=(x-m.x)*.7;m.y+=(y-m.y)*.7;afflict(m,'chill',.5,6,null)})}},
   {n:'High Tide',lv:3,cost:850,cd:120,r:170,st:'tide',c:'#4aa8e8',d:'The sea rises for 12 seconds: heroes standing in it heal, monsters in it are battered.',
-   fn(x,y,r){spZone({x,y,r,t:12,d:12,st:'tide',c:'#4aa8e8',tick:z=>{herosIn(z.x,z.y,z.r).forEach(h=>h.hp=Math.min(h.maxhp,h.hp+h.maxhp*.05));monsIn(z.x,z.y,z.r).forEach(m=>spDmg(m,40*spPow()))}})}}],
+   fn(x,y,r){spZone({x,y,r,t:12,d:12,st:'tide',c:'#4aa8e8',tick:z=>{herosIn(z.x,z.y,z.r).forEach(h=>{h.hp=Math.min(h.maxhp,h.hp+h.maxhp*.05);loyAdd(h,SP_AID/6)});monsIn(z.x,z.y,z.r).forEach(m=>spDmg(m,40*spPow()))}})}}],
  observatory:[
   {n:'Starsight',lv:1,cost:150,cd:40,r:220,st:'star',c:'#c8d8ff',fog:1,d:'Reveals the area and marks every monster in it, so heroes deal them 25% more damage for 12 seconds.',
    fn(x,y,r){reveal(x,y,11);monsIn(x,y,r).forEach(m=>spMark(m,.25,12))}},
@@ -1773,7 +1804,7 @@ const SPELLS={
    fn(x,y,r){herosIn(x,y,r).forEach(h=>spBuff(h,.6,20))}}],
  earthhall:[
   {n:'Stoneskin',lv:1,cost:200,cd:45,r:130,st:'stone',c:'#c8b48c',d:'Heroes in the area grow a skin of stone and take 30% less damage for 10 seconds.',
-   fn(x,y,r){herosIn(x,y,r).forEach(h=>{h.shDr=Math.max(h.shT>0?h.shDr||0:0,.3);h.shT=Math.max(h.shT||0,10)})}},
+   fn(x,y,r){herosIn(x,y,r).forEach(h=>{loyAdd(h,SP_AID);h.shDr=Math.max(h.shT>0?h.shDr||0:0,.3);h.shT=Math.max(h.shT||0,10)})}},
   {n:'Tremor',lv:2,cost:450,cd:75,r:140,st:'quake',c:'#a08a64',d:'The ground heaves: monsters in the area are knocked off their feet and hurt.',
    fn(x,y,r){monsIn(x,y,r).forEach(m=>{spStun(m,2.5);spDmg(m,60*spPow())})}},
   {n:"Mountain's Mend",lv:3,cost:850,cd:150,r:260,st:'stone',c:'#e0d0a8',d:'The earth itself rebuilds the town: every building in the area is fully repaired and ruins rise again.',
@@ -1791,7 +1822,7 @@ const SPELLS={
   {n:'Soul Harvest',lv:2,cost:480,cd:80,r:130,st:'soul',c:'#5aff8a',d:'Reaps the souls in the area: badly wounded monsters die at once, the rest are drained.',
    fn(x,y,r){monsIn(x,y,r).forEach(m=>{if(m.hp<m.maxhp*.35)spDmg(m,m.hp+1);else spDmg(m,90*spPow())})}},
   {n:'Deathless',lv:3,cost:950,cd:150,r:200,st:'skull',c:'#c8ffd0',d:'Death turns away from the heroes in the area: for 12 seconds nothing can kill them.',
-   fn(x,y,r){herosIn(x,y,r).forEach(h=>{h.undyT=S.t+12;floatT(h.x,h.y-30,'Deathless','#c8ffd0')})}}],
+   fn(x,y,r){herosIn(x,y,r).forEach(h=>{h.undyT=S.t+12;loyAdd(h,SP_AID);floatT(h.x,h.y-30,'Deathless','#c8ffd0')})}}],
  drowned:[
   {n:'Brine Surge',lv:1,cost:200,cd:45,r:130,st:'wave',c:'#3a9a8a',d:'A wave of black brine bursts outward, hurling monsters away from the spot and stinging them.',
    fn(x,y,r){monsIn(x,y,r).forEach(m=>{const a=Math.atan2(m.y-y,m.x-x),d=Math.hypot(m.x-x,m.y-y);m.x=x+Math.cos(a)*(d+70);m.y=y+Math.sin(a)*(d+70);spDmg(m,30*spPow())})}},
@@ -1810,9 +1841,9 @@ const SPELLS={
   {n:'Royal Decree',lv:1,cost:200,cd:45,r:160,st:'mask',c:'#e8d870',d:'The Pallid King commands courage: heroes in the area stop running and fight 20% harder for 10 seconds.',
    fn(x,y,r){herosIn(x,y,r).forEach(h=>{h.fear=null;if(h.st==='flee'&&h.hp>h.maxhp*.3)h.st='';spBuff(h,.2,10)})}},
   {n:"King's Bargain",lv:2,cost:550,cd:90,r:16,st:'mask',c:'#ffe28a',tgt:'hero',d:'Click a hero: the King grants them a whole level of experience at once.',
-   fn(x,y,r,t){if(t)gainXp(t,xpNeed(t)-t.xp+1)}},
+   fn(x,y,r,t){if(t){loyAdd(t,SP_AID*3);gainXp(t,xpNeed(t)-t.xp+1)}}},
   {n:'Masque of Blood',lv:3,cost:900,cd:130,r:200,st:'blood',c:'#c83a4a',d:'Heroes in the area join the King\'s masque: for 20 seconds they heal 50% of the damage they deal.',
-   fn(x,y,r){herosIn(x,y,r).forEach(h=>h.lsT=S.t+20)}}]};
+   fn(x,y,r){herosIn(x,y,r).forEach(h=>{h.lsT=S.t+20;loyAdd(h,SP_AID)})}}]};
 function spReady(b,i){const sp=SPELLS[b.type][i];if(!b.done||b.ruin)return'Temple not finished';if((b.tlv||1)<sp.lv)return`Needs temple level ${sp.lv}`;const cd=(b.spCd&&b.spCd[i]||0)-S.t;if(cd>0)return`Ready in ${Math.ceil(cd)}s`;if(S.gold<sp.cost)return'Not enough gold';return''}
 function spArm(b,i){const why=spReady(b,i);if(why){toast(why);return}S.cast={b,i};const sp=SPELLS[b.type][i];toast(sp.tgt==='hero'?`Click a hero to cast ${sp.n}. Esc cancels.`:sp.tgt==='mon'?`Click a monster to cast ${sp.n}. Esc cancels.`:`Click the map to cast ${sp.n}. Esc cancels.`)}
 function castAt(x,y){const {b,i}=S.cast,sp=SPELLS[b.type][i],p={x,y};const why=spReady(b,i);if(why){toast(why);S.cast=null;return}
@@ -2368,6 +2399,12 @@ const ISO_BLD={
   isoGable(20,14,12,9,R_,ax,Wd);
   if(b.id%5===0)at(-5,-3,ax==='x'?16:14,()=>isoBox(3.5,3.5,7,M('#8a8378','stone')));
   if(b.done)isoYard(b.id)},
+ statue(b,c){const St=M('#b8b0a0','stone'),Br=M(b.flash>0?'#fff':'#c8a040','stone'),tm=c.tm;isoShadow(16,16,12);
+  isoBox(16,16,5,St,false);at(0,0,5,()=>isoBox(10,10,8,M('#cfc8b8','stone'),false));
+  {const p=IP(0,0,13);const x=p[0],y=p[1];g.fillStyle='#9a7a2a';g.beginPath();g.moveTo(x-5,y);g.lineTo(x-3.5,y-13);g.lineTo(x+3.5,y-13);g.lineTo(x+5,y);g.closePath();g.fill();g.fillStyle='#c8a040';g.fillRect(x-3.2,y-12.5,3.2,12.5);
+   circ(x,y-16,3.3,'#c8a040');circ(x-1,y-16.6,1.4,'#e8cf80');poly('#ffe28a',x-3.4,y-19,x-3.4,y-22,x-1.7,y-20.4,x,y-23,x+1.7,y-20.4,x+3.4,y-22,x+3.4,y-19);
+   line('#9a7a2a',1.4,x+3.5,y-11,x+8,y-21);poly('#e8b94a',x+6,y-21,x+10,y-21,x+8,y-25)}
+  if(b.done){for(let i=0;i<3;i++){const q=(tm*.4+i/3)%1,p=IP(0,0,22+q*14);g.globalAlpha=.5*(1-q);circ(p[0]+Math.sin(tm+i)*3,p[1],1.4,'#ffe28a')}g.globalAlpha=1}},
  tavern(b,c){const Wd=M(b.flash>0?'#fff':c.W,'wood'),St=M('#8a8378','stone'),R_=M(c.R,'roof'),tm=c.tm,lit=b.done&&!b.ruin;isoShadow(32,22,30);
   isoBox(30,20,9,St,false);
   onFace('L',10,()=>{RF('#4a3222',-4,0,6,8);RF('#2e1f14',-1.2,0,.5,8);win(-10,4,5,4,1);win(8,4,5,4,1)});
@@ -3049,7 +3086,7 @@ $('bar').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)r
 $('spd').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;setSpeed(+b.dataset.s)});
 function setSpeed(s){S.speed=s;document.querySelectorAll('#spd button').forEach(e=>e.classList.toggle('on',+e.dataset.s===s))}
 function status(h){if(h.inside)return h.drink?'Drinking at the Tavern':'Resting and healing at home';if(h.fear)return'Running away';if(h.brawl)return(h.brawl.death?'Fighting to the death with ':'Brawling with ')+h.brawl.o.name;if(h.st==='flee')return'Retreating to heal';if(h.foe)return'Fighting the '+(h.foe.T?h.foe.T.n:'foe');if(h.bounty)return`Chasing a ${h.bounty.reward} gold bounty`;if(h.follow&&!h.follow.o.dead)return'Following '+h.follow.o.name;if(h.party&&h.party.state==='gather')return'Meeting '+h.party.name+' at the Guild Hall';if(pFollows(h))return'Adventuring with '+h.party.name;if(h.party&&h.party.lead===h&&h.party.state==='out')return'Leading '+h.party.name;
- if(h.goal&&h.goal.k==='buy')return`Shopping for a ${IT[h.goal.id].n}`;if(h.goal&&h.goal.k==='tavern')return'Heading to the Tavern';return h.cls==='path'?'Scouting':'Patrolling'}
+ if(h.goal&&h.goal.k==='buy')return`Shopping for a ${IT[h.goal.id].n}`;if(h.goal&&h.goal.k==='tavern')return'Heading to the Tavern';if(h.goal&&h.goal.k==='rob')return'Up to no good';return h.cls==='path'?'Scouting':'Patrolling'}
 function shopPanel(t){const tr=S.tier[t],busy=S.bld.some(o=>o.type===t&&o.upg),rb=S.rsch[t];return`<p class="th" data-k="rsp" hidden></p><p><b>Tier ${tr} of 3</b>${tr<3?busy?' <span class="sub">(peasants are upgrading it)</span>':(S.keepTier>tr?` <button data-a="upg" data-t="${t}">Upgrade to tier ${tr+1} (${TIERCOST[tr+1]})</button>`:` <span class="sub">(tier ${tr+1} needs Keep tier ${tr+1})</span>`):''}</p><div class="shop">${Object.entries(IT).filter(([,it])=>it.sh===t).map(([id,it])=>`<div class="it${it.tier>tr?' lock':''}"><b>${it.n}</b> <span class="sub">tier ${it.tier}, sells for ${it.cost}</span><br>${it.d}<br>${S.res.has(id)?'<span class="ok">On sale</span>':it.tier>tr?`<span class="sub">Needs tier ${it.tier}</span>`:rb&&rb.id===id?'<span class="ok">Researching...</span>':`<button data-a="res" data-i="${id}"${rb?' disabled':''}>Research (${it.res}, ${RES_TIME(it)}s)</button>`}</div>`).join('')}</div>`}
 
 /* 0.88.13: guild halls get two tabs: Recruit & upgrade (the usual panel) and Heroes (each hero's health and task; click a name to fly to them) */
@@ -3092,7 +3129,7 @@ $('info').addEventListener('input',e=>{const r=e.target.closest('[data-r="colcap
 $('info').addEventListener('click',e=>{const b=e.target.closest('button');if(!b||!S.sel)return;const s=S.sel,a=b.dataset.a,g0=S.gold;setTimeout(()=>{if(S.gold<g0)sfx(a==='bounty'||a==='raise'?'bounty':'chime')});
  if(a==='demo'){if(b.dataset.sure){demolish(s);return}b.dataset.sure=1;b.textContent='Click again to demolish';return}
  else if(a==='kup')upKeepTier();else if(a==='faith')openFaith();else if(a==='arm')armTower(s);else if(a==='res')research(b.dataset.i);else if(a==='upg')upgradeShop(b.dataset.t,s);else if(a==='recruit')recruit(s);else if(a==='tab'){heroTab=b.dataset.t;infoKey=''}else if(a==='btab'){bldTab=b.dataset.t;infoKey=''}else if(a==='goto'){const h=S.her.find(o=>o.id==b.dataset.i&&!o.dead);if(h){S.sel=h;heroTab='info';S.follow=true;S.cam.z=Math.max(S.cam.z,2.2);infoKey='';renderInfo();return}}else if(a==='follow'){S.follow=!S.follow}else if(a==='pin'){togglePin(s)}else if(a==='bounty')postBounty(s);else if(a==='tup')upTemple(s);else if(a==='spell'){spArm(s,+b.dataset.i);infoKey=''}
- else if(a==='raise'&&S.gold>=50){S.gold-=50;s.reward+=50}else if(a==='cancel'){S.gold+=s.reward;S.bty=S.bty.filter(o=>o!==s);S.sel=null;logMsg('A bounty was withdrawn.')}renderInfo()});
+ else if(a==='raise'&&S.gold>=50){S.gold-=50;s.reward+=50;S.btyFlow=(S.btyFlow||0)+50}else if(a==='cancel'){S.gold+=s.reward;S.bty=S.bty.filter(o=>o!==s);S.sel=null;logMsg('A bounty was withdrawn.')}renderInfo()});
 function renderLog(){$('log').innerHTML=S.log.slice(0,12).map(l=>`<div>Day ${l.d}: ${l.s}</div>`).join('')}
 function renderTop(){$('gold').textContent=Math.floor(S.gold);$('hc').textContent=S.her.length;$('lc').textContent=S.lairs.filter(l=>!l.T.town&&!l.T.sat).length;$('day').textContent=Math.floor(S.t/60)+1;
  document.querySelectorAll('#bar [data-b]').forEach(e=>{const k=e.dataset.b;if(!BT[k])return;const lk=S.keepTier<ktOf(k);e.disabled=lk||(S.gold<costOf(k)&&S.tool!==k);const sm=e.querySelector('small');const tx=lk?`Keep tier ${ktOf(k)}`:`${costOf(k)} gold`;if(sm.textContent!==tx)sm.textContent=tx});renderPowers()}
