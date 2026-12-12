@@ -720,6 +720,7 @@ The Heroes' Graveyard lists every fallen hero with their class, level, the day t
 - **Bottom bar.** Two rows. The top row shows one page of buildings at a time, grouped by the Keep tier they need: tier 1 (Sellsword Hall, Pathfinder Lodge, Thieves' Guild, Blacksmith, Marketplace, Watchtower), tier 2 (Hexwright Spire, your faith's first two temples, Magic Store, Guild Hall) and tier 3 (your faith's third temple, the Shrine of Renewal and the Statue of the Crown). Use the arrows to page through them. The bottom row has the bounty tool and the **Powers** row with every god power your temples have unlocked.
 - **Top bar.** Shows your treasury, hero count, lairs left, the day (one per 3-minute day and night cycle) with a sun or moon for the time of day, and a **Time** clock with how long the game has run (minutes and seconds, then hours). The clock stops while the game is paused and speeds up at 2x and 3x.
 - **Log and toasts.** Report raids, evolutions, lair events and deaths.
+- **Caught errors.** If a bug throws an error, the game keeps going and the log shows a red "Error caught" line with the message and the last three places in the code it came through, so it can be tracked down. A circle drawn with a missing position or size is skipped quietly instead of raising an error.
 
 ![The Heroes tab of a Sellsword Hall](models/screenshot-guild-heroes.png)
 

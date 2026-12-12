@@ -2,6 +2,11 @@
 
 All notable changes to Banners of Hollowmere, newest first. Each entry matches a published build.
 
+## 0.88.44 — Drawing error fix
+- Fix: a circle with a missing position or size (NaN) no longer throws "createRadialGradient ... non-finite" in the drawing code. It is skipped, and the browser console notes it once with where it came from. The bad value's source couldn't be reproduced in headless test games.
+- The red "Error caught" log line now shows the last three places in the code the error came through (was one), so the cause of future errors is easier to find.
+- README: Interface explains the caught-error line.
+
 ## 0.88.43 — Heroes go for goblin towers
 - **Goblin Watchtowers are part of threat assessment.** When a hero sizes up a monster group, a lair or a bounty, every standing tower within 215 px adds 1 threat (scaled by its health). Goblins fighting under their towers now look as dangerous as they are.
 - **Heroes attack towers.** With no monster to fight, a hero goes for a Goblin Watchtower within its alert radius or just past the tower's range, and a hero shot by a tower fights back (both after the usual flee test). When picking a lair to attack, towers look 1.8 times as appealing. In headless test games (no player, 9 to 13 minutes each), heroes in tower range spent about half that time attacking a tower (about 1 in 6 before) and razed 14 towers in 4 games with villages (2 before).

@@ -1911,7 +1911,7 @@ function upProj(p,dt){if(p.t.dead){p.dead=1;return}const ty=p.t.y-(p.t.kind==='b
 /* safety net: an error in one unit, building or the renderer must never stop the whole game. The faulty piece is reset
    (or removed after repeated errors) and the first time each error happens it is written to the log so it can be reported. */
 const ERRSEEN=new Set();
-function oops(err,e){try{const k=(err&&err.message)||String(err);if(!ERRSEEN.has(k)){ERRSEEN.add(k);console.error(err);const at=((err&&err.stack)||'').split('\n')[1]||'';logMsg(`<span style="color:#ff9a8a">Error caught, the game kept going: ${esc(k)} ${esc(at.trim().replace(/^at /,'').replace(/\(.*\//,'(').slice(0,60))}</span>`)}
+function oops(err,e){try{const k=(err&&err.message)||String(err);if(!ERRSEEN.has(k)){ERRSEEN.add(k);console.error(err);const at=((err&&err.stack)||'').split('\n').slice(1,4).map(l=>l.trim().replace(/^at /,'').replace(/\(.*\//,'(').slice(0,50)).join(' < ');logMsg(`<span style="color:#ff9a8a">Error caught, the game kept going: ${esc(k)} ${esc(at)}</span>`)}
  if(e&&typeof e==='object'){e.errN=(e.errN||0)+1;if(e.kind==='hero'||e.kind==='peas'||e.kind==='guard'||e.kind==='pet'){e.foe=null;e.goal=null;e.fear=null;if(e.kind==='hero')e.bounty=null}if(e.errN>40&&e.type!=='keep'&&e.kind!=='hero')e.dead=true}}catch(_){}}
 const SAFE=(f,e,dt)=>{try{f(e,dt)}catch(x){oops(x,e)}};
 function update(dt){S.t+=dt;S.inc=0;
@@ -2262,7 +2262,9 @@ function ell(x,y,rx,ry,col){if(FLATU){if(typeof col==='string'&&col.length===9&&
   if(shadeOk(col,Math.min(rx,ry))){const P=new Path2D();P.ellipse(x,y,rx,ry,0,0,7);celFill(P,col,rx*2,ry*2,[x-rx*.4,y-ry*.42]);return}}g.beginPath();g.ellipse(x,y,rx,ry,0,0,7);const sz=Math.min(rx,ry);
  if(shadeOk(col,sz)){const gr=g.createRadialGradient(x-rx*.35,y-ry*.45,0,x,y,Math.max(rx,ry)*1.1);gr.addColorStop(0,tint(col,.28));gr.addColorStop(.55,col);gr.addColorStop(1,tint(col,-.3));g.fillStyle=gr;g.fill();ink(col,sz)}
  else{g.fillStyle=col;g.fill()}}
-function circ(x,y,r,col){if(FLATU&&shadeOk(col,r)){const P=new Path2D();P.arc(x,y,r,0,7);celFill(P,col,r*2,r*2,[x-r*.4,y-r*.42]);return}g.beginPath();g.arc(x,y,r,0,7);
+/* 0.88.44: a circle with a missing position or size (NaN) is skipped instead of throwing, and reported once with the code that asked for it */
+let CIRC_BAD=0;
+function circ(x,y,r,col){if(!(Number.isFinite(x)&&Number.isFinite(y)&&Number.isFinite(r))){if(!CIRC_BAD){CIRC_BAD=1;console.warn('circ skipped a non-finite circle',x,y,r,new Error().stack)}return}if(FLATU&&shadeOk(col,r)){const P=new Path2D();P.arc(x,y,r,0,7);celFill(P,col,r*2,r*2,[x-r*.4,y-r*.42]);return}g.beginPath();g.arc(x,y,r,0,7);
  if(shadeOk(col,r)){const gr=g.createRadialGradient(x-r*.38,y-r*.42,r*.05,x,y,r*1.05);gr.addColorStop(0,tint(col,.32));gr.addColorStop(.6,col);gr.addColorStop(1,tint(col,-.32));g.fillStyle=gr;g.fill();if(r>2.2)ink(col,r)}
  else{g.fillStyle=col;g.fill()}}
 function poly(col,...p){if(FLATU&&shadeOk(col,2)){const P=new Path2D();P.moveTo(p[0],p[1]);let x0=p[0],x1=p[0],y0=p[1],y1=p[1];for(let i=2;i<p.length;i+=2){P.lineTo(p[i],p[i+1]);x0=Math.min(x0,p[i]);x1=Math.max(x1,p[i]);y0=Math.min(y0,p[i+1]);y1=Math.max(y1,p[i+1])}P.closePath();
