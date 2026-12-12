@@ -2,6 +2,10 @@
 
 All notable changes to Banners of Hollowmere, newest first. Each entry matches a published build.
 
+## 0.89.5 — Melee heroes guard their retreat
+- **Every pure melee class guards its retreat.** Deepcallers, Pallid Masks and Sun Friars now take 35% less damage while falling back to heal, like Sellswords and Stonewardens already did. Thieves switch to a crossbow, so they are left out. The extra fall-back chance below 30% health stays Sellsword and Stonewarden only.
+- README: How heroes think (Retreat to heal) is updated.
+
 ## 0.89.4 — A new look for peasants with coin
 - Peasants with coin no longer borrow the builders' hammer-carrying model. They are villagers drawn in code: a coloured smock or a long skirt and bodice (six colours), a straw hat, headscarf or cap, and a coin sack swinging at the side with a glint of gold. Each one's look is picked at random when it leaves home.
 - README: Gold describes how they look.

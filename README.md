@@ -318,7 +318,7 @@ Each hero re-thinks every 1.2 to 2 seconds and takes the first thing on this lis
 
 1. **Rest** inside its guild (healing about 7% per second, so a full rest from near death takes about 14 seconds) until it is at full health.
 2. **Flee** from something that scared it, drifting toward the Keep.
-3. **Retreat to heal** when its health drops below 45% − 25% × nerve. Sellswords and Stonewardens also have a 40% chance each second to fall back below 30% health. While falling back they take 35% less damage.
+3. **Retreat to heal** when its health drops below 45% − 25% × nerve. Sellswords and Stonewardens also have a 40% chance each second to fall back below 30% health. Every pure melee hero (Sellsword, Stonewarden, Deepcaller, Pallid Mask and Sun Friar) takes 35% less damage while falling back. Thieves, who switch to a crossbow, do not.
 4. **Heal** a hurt ally (healer classes).
 5. **Fight** the nearest visible monster within its alert radius (90 + 110 × nerve px), or monsters raiding the town from further away. With no monster to fight, it goes for a **Goblin Watchtower** within its alert radius or within 195 px (just past the tower's range), and a hero shot by a tower fights back. It runs the flee test before taking on a new foe.
 6. **Follow its bounty**, or pick the best bounty on offer.
