@@ -2,6 +2,13 @@
 
 All notable changes to Banners of Hollowmere, newest first. Each entry matches a published build.
 
+## 0.88.40 — Day and night
+- A **day and night cycle**: each day lasts 3 minutes (about 1¾ minutes of daylight, dusk, about 45 seconds of night, dawn). The Day counter now counts these days instead of minutes, and the top bar shows a sun or moon.
+- At night the map darkens, with pools of light around buildings, heroes, guards and ready shrines. Heroes see up to 35% less far, and wandering bands appear up to twice as fast.
+- **Night creatures:** undead and wraiths hit harder, spiders and Dirgehounds notice heroes from much further, vermin get faster, and undead, wraith, spider and vermin lairs spawn faster. Gnarlings and goblins grow drowsy: weaker, slower and slower to spawn.
+- The log warns you at dusk and marks each dawn.
+- README: new Day and night section with a table of night behaviour and a screenshot; the Top bar line is updated.
+
 ## 0.88.39 — End screen summary
 - The end screen now shows days survived (with time played), heroes hired and how many fell, the highest-level hero, the hero with the most kills and the hero who earned the most gold. Fallen heroes count and are marked.
 - README: an End screen note under Winning and losing, with a screenshot.

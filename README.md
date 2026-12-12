@@ -29,9 +29,10 @@ The whole game is a single HTML file. Heroes, monsters and buildings are hand-pa
 17. [Goblin villages and the War Leader](#goblin-villages-and-the-war-leader)
 18. [Wandering monsters](#wandering-monsters)
 19. [Places in the wilds](#places-in-the-wilds)
-20. [Town spawners and the Heroes' Graveyard](#town-spawners-and-the-heroes-graveyard)
-21. [Interface](#interface)
-22. [About this repository](#about-this-repository)
+20. [Day and night](#day-and-night)
+21. [Town spawners and the Heroes' Graveyard](#town-spawners-and-the-heroes-graveyard)
+22. [Interface](#interface)
+23. [About this repository](#about-this-repository)
 
 ## Getting started
 
@@ -651,6 +652,29 @@ Hamlets are free villages in the wilds. They pay **no tax**.
 
 ![A hamlet held by wraiths, its roofs burning (left), and a freed hamlet flying your banner (right)](models/screenshot-hamlets.png)
 
+## Day and night
+
+Each **day lasts 3 minutes** and the Day counter in the top bar counts them. A day is about 1¾ minutes of daylight, then dusk, about 45 seconds of night and dawn. The top bar shows a sun, a half moon at dusk and dawn, or a moon at night. The log warns you at dusk.
+
+- **Darkness.** At night the map darkens. Pools of light stay around your buildings (most around the Keep), heroes, guards and ready shrines, and lit buildings glow warm.
+- **Heroes see less.** A hero's vision is up to 35% shorter at night, so the fog clears more slowly and fewer monsters show.
+- **More wanderers.** Wandering bands appear up to twice as fast at night.
+- **Night creatures.** Some monster families change at night. Changes build up through dusk and fade at dawn.
+
+| Family | At night |
+|---|---|
+| **Skeletons and other undead** | Hit 25% harder, move 15% faster, their lairs spawn 50% faster |
+| **Wraiths** | Hit 30% harder, notice heroes from 40% further, their lairs spawn 50% faster |
+| **Spiders** | Move 20% faster, notice heroes from 50% further, their nests spawn 30% faster |
+| **Dirgehounds** | Move 15% faster, notice heroes from 50% further |
+| **Sewer vermin** | Move 20% faster, their grates spawn 50% faster |
+| **Frost creatures (wisps)** | Notice heroes from 30% further |
+| **Gnarlings and goblins** | Drowsy: hit 15% softer, move 15% slower, notice heroes from 30% less far, their warrens spawn 40% slower |
+
+Trolls, hulks, imps and the true wanderers (Fetchlings, Ossuary Crawlers, Oathless Riders, Cairnbacks) behave the same day and night.
+
+![The same town by day (left) and by night (right)](models/screenshot-day-night.png)
+
 ## Town spawners and the Heroes' Graveyard
 
 These spawners appear inside your town in every region. They can't be destroyed, so the only answer is to kill what comes out.
@@ -670,7 +694,7 @@ The Heroes' Graveyard lists every fallen hero with their class, level, the day t
 - **Follow** keeps the camera on the selected hero. **Pin camera** opens a small live view of a hero in the corner (up to 3).
 - **Minimap.** Shows the whole map. Click it to jump. Monsters only show where a hero or building can see them now.
 - **Bottom bar.** Two rows. The top row shows one page of buildings at a time, grouped by the Keep tier they need: tier 1 (Sellsword Hall, Pathfinder Lodge, Thieves' Guild, Blacksmith, Marketplace, Watchtower), tier 2 (Hexwright Spire, your faith's first two temples, Magic Store, Guild Hall) and tier 3 (your faith's third temple, the Shrine of Renewal and the Statue of the Crown). Use the arrows to page through them. The bottom row has the bounty tool and the **Powers** row with every god power your temples have unlocked.
-- **Top bar.** Shows your treasury, hero count, lairs left, the day (one per minute) and a **Time** clock with how long the game has run (minutes and seconds, then hours). The clock stops while the game is paused and speeds up at 2x and 3x.
+- **Top bar.** Shows your treasury, hero count, lairs left, the day (one per 3-minute day and night cycle) with a sun or moon for the time of day, and a **Time** clock with how long the game has run (minutes and seconds, then hours). The clock stops while the game is paused and speeds up at 2x and 3x.
 - **Log and toasts.** Report raids, evolutions, lair events and deaths.
 
 ![The Heroes tab of a Sellsword Hall](models/screenshot-guild-heroes.png)
