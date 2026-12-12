@@ -876,16 +876,23 @@ function townGrowth(dt){walkGrowth(dt);S.decoT=(S.decoT??R(10,20))-dt;if(S.decoT
    At most 1 + houses/WALK_PER are out at once (up to WALK_MAX). With no such building yet, they take the gold to the Keep.
    They run from monsters within WALK_FLEE and can be killed, losing the gold. */
 const WALK_T=[8,16],WALK_GOLD=10,WALK_PER=8,WALK_MAX=5,WALK_SPD=34,WALK_FLEE=110;
+/* 0.89.6: a peasant steps out of its house's front door and first strolls around town: WALK_STOPS stops (random in that range), each
+   at a building in town, pausing WALK_PAUSE seconds at each, before heading for the building it brings the gold to. */
+const WALK_STOPS=[1,3],WALK_PAUSE=[1,2],WALK_STROLL=.8,WALK_ROAM=220;
 const walkMax=()=>Math.min(WALK_MAX,1+Math.floor(houses().filter(h=>h.done&&!h.ruin).length/WALK_PER));
 function walkGrowth(dt){S.walkT=(S.walkT??R(WALK_T[0],WALK_T[1]))-dt;if(S.walkT>0)return;S.walkT=R(WALK_T[0],WALK_T[1]);
  if(S.town.filter(u=>u.kind==='walk'&&!u.dead).length>=walkMax())return;const hs=houses().filter(h=>h.done&&!h.ruin&&!h.dead);if(!hs.length)return;const h=pick(hs);
- const tg=walkTarget(h);if(!tg)return;const u={id:S.id++,kind:'walk',name:pick(FIRST),home:h,tgt:tg,x:h.x+R(-6,6),y:h.y+h.r*.6,r:6,maxhp:30,hp:30,rng:0,cdMax:1,cd:0,foe:null,goal:null,think:0,walk:0,face:1,flash:0,scared:0,job:null,working:null};S.town.push(u);return u}
+ const tg=walkTarget(h);if(!tg)return;const u={id:S.id++,kind:'walk',name:pick(FIRST),home:h,tgt:tg,stops:Math.round(R(WALK_STOPS[0],WALK_STOPS[1])),wp:null,wait:0,born:S.t,x:h.x-h.r*.45,y:h.y+h.r*.55,r:6,maxhp:30,hp:30,rng:0,cdMax:1,cd:0,foe:null,goal:null,think:0,walk:0,face:1,flash:0,scared:0,job:null,working:null};S.town.push(u);if(seen(u.x,u.y))S.fx.push({k:'puff',x:u.x,y:u.y,t:.4,r:7});return u}
 function walkTarget(h){const L=S.bld.filter(b=>b.done&&!b.ruin&&!b.dead&&b.type!=='house'&&b.type!=='keep'&&!b.T.deco);if(!L.length)return keep();
  let best=null,bs=-1;for(const b of L){const sc=R(0,1)/(1+dist(h,b)/400);if(sc>bs){bs=sc;best=b}}return best}
 function upWalk(u,dt){if(tick(u,dt))return;u.flash-=dt;const k=keep();if(!k){u.dead=true;return}
  const m=nearest(S.mon,u,WALK_FLEE,o=>!o.dead);if(m){u.scared=2}
  if(u.scared>0){u.scared-=dt;const src=m||k,dx=u.x-src.x,dy=u.y-src.y,d=Math.hypot(dx,dy)||1;step(u,m?u.x+dx/d*40:k.x,m?u.y+dy/d*40:k.y+k.r,WALK_SPD*1.8,dt);return}
  if(!u.tgt||u.tgt.dead||u.tgt.ruin){u.tgt=walkTarget(u);if(!u.tgt){u.dead=true;return}}
+ if(u.stops>0){if(u.wait>0){u.wait-=dt;return}
+  if(!u.wp){const L=S.bld.filter(o=>o.done&&!o.ruin&&!o.dead&&o!==u.home&&dist(o,u)<WALK_ROAM);const o=L.length?pick(L):u.home;const a=R(0,6.283),d=o.r+R(10,30);u.wp={x:o.x+Math.cos(a)*d,y:o.y+Math.abs(Math.sin(a))*d*.8+4}}
+  if(Math.hypot(u.wp.x-u.x,u.wp.y-u.y)<6){u.wp=null;u.stops--;u.wait=R(WALK_PAUSE[0],WALK_PAUSE[1]);return}
+  step(u,u.wp.x,u.wp.y,WALK_SPD*WALK_STROLL,dt);return}
  const b=u.tgt;if(dist(u,b)<b.r+8){b.coffer=(b.coffer||0)+WALK_GOLD;b.walkIn=(b.walkIn||0)+WALK_GOLD;S.walkGold=(S.walkGold||0)+WALK_GOLD;if(seen(u.x,u.y))floatT(u.x,u.y-24,'+'+WALK_GOLD,'#e8b94a');S.fx.push({k:'puff',x:u.x,y:u.y,t:.4,r:8});u.dead=true;if(S.sel===u)S.sel=null;return}
  step(u,b.x,b.y+b.r*.6,WALK_SPD,dt)}
 const DECO_T=[18,28],DECO={garden:{first:6,per:8,max:6},stalls:{first:7,per:14,max:3},well:{first:8,per:16,max:3},board:{first:9,per:40,max:1},
@@ -1353,7 +1360,8 @@ function drawTown(u){if(u.kind==='walk'){drawWalk(u);return}const {x,y}=u,bob=Ma
 /* 0.89.4: peasants with coin have their own look, drawn in code: a villager in a coloured smock or long skirt, with a straw hat,
    headscarf or cap picked by id, carrying a coin sack at the side. Facing and stride follow the walk like other townsfolk. */
 const WALK_CLOTH=['#5f7a3a','#8a4030','#3f5f86','#8a6a3a','#6a4a72','#2f6a5a'],WALK_SKIN=['#f1c9a0','#e0b088','#c89068','#a87050'],WALK_HAIR=['#3a2a1a','#6a4a2a','#a8783a','#2a2420','#8a8a80'];
-function drawWalk(u){const {x,y}=u,id=u.id,f=u.face,st=Math.sin(u.walk*12),bob=st*1.4,lift=Math.abs(st)*.5,W=u.flash>0?'#fff':null;
+function drawWalk(u){const fa=Math.min(1,(S.t-(u.born??-9))/.5),A0=g.globalAlpha;g.globalAlpha=A0*fa;try{drawWalk0(u)}finally{g.globalAlpha=A0}}
+function drawWalk0(u){const {x,y}=u,id=u.id,f=u.face,st=Math.sin(u.walk*12),bob=st*1.4,lift=Math.abs(st)*.5,W=u.flash>0?'#fff':null;
  const cl=W||WALK_CLOTH[id%6],dk=tint(hexN(WALK_CLOTH[id%6]),-.32),lt=tint(hexN(WALK_CLOTH[id%6]),.18),sk=WALK_SKIN[(id>>1)%4],hr=WALK_HAIR[(id>>2)%5],skirt=id%2===1,hat=(id>>1)%3,yb=y-lift;
  ell(x,y+6,5.5,2.3,'#0000004a');
  /* legs and shoes */
@@ -3527,7 +3535,7 @@ function renderInfo(){const s=S.sel,el=$('info');const key=(S.faith||'-')+S.keep
    if(s.T.hero){const hs=S.her.filter(h=>h.home===s);set('hn',hs.length+' / 4'+(s.q?`, ${s.q} training (next in ${Math.ceil(s.qt)}s)`:''));set('roster',hs.map(h=>`${h.name} (lv ${h.lvl})`).join(', ')||'No heroes yet.');const r=el.querySelector('[data-a="recruit"]');if(r)r.disabled=!s.done||hs.length+(s.q||0)>=4||S.gold<HC[s.T.hero].cost}}
  else if(s.kind==='mon'||s.kind==='lair'){bar(s.hp/s.maxhp);set('dng',s.thr<1?'Low':s.thr<2?'Moderate':s.thr<3.2?'High':'Deadly');if(s.kind==='mon')set('mlv',`${s.lvl} (${Math.floor(s.xp)} / ${MXP(s)} xp)`);set('hp',`${Math.ceil(s.hp)} / ${Math.round(s.maxhp)}`);const b=S.bty.find(o=>o.target===s);set('bty',b?b.reward+' gold':'None');const btn=el.querySelector('[data-a="bounty"]');if(btn){btn.textContent=`Post ${S.reward} gold bounty`;btn.disabled=S.gold<S.reward}}
  else if(s.kind==='pet'){bar(s.hp/s.maxhp);set('hp',`${Math.ceil(s.hp)} / ${s.maxhp}`);}
- else if(s.kind==='walk'){bar(s.hp/s.maxhp);set('hp',`${Math.ceil(s.hp)} / ${s.maxhp}`);set('st',s.scared>0?'Running from monsters':s.tgt?`Taking ${WALK_GOLD} gold to the ${s.tgt.T.n}`:'Heading home')}
+ else if(s.kind==='walk'){bar(s.hp/s.maxhp);set('hp',`${Math.ceil(s.hp)} / ${s.maxhp}`);set('st',s.scared>0?'Running from monsters':s.stops>0?'Strolling around town':s.tgt?`Taking ${WALK_GOLD} gold to the ${s.tgt.T.n}`:'Heading home')}
  else if(s.kind==='guard'||s.kind==='peas'){bar(s.hp/s.maxhp);set('hp',`${Math.ceil(s.hp)} / ${s.maxhp}`);set('st',s.kind==='guard'?(s.foe?'Fighting the '+s.foe.T.n:(s.post?'Guarding a watchtower':'Patrolling the town')):s.scared>0?'Running from monsters':s.working?(s.working.upg?'Upgrading a ':s.working.done?'Repairing a ':'Building a ')+s.working.T.n:s.job?'Walking to a '+s.job.T.n:'Idle')}
  else if(s.kind==='col'){bar(s.hp/s.maxhp);set('hp',`${Math.ceil(s.hp)} / ${s.maxhp}`);set('car',s.carry+' gold');set('cap',S.colCap||COL_CAP);set('st',s.scared>0?'Fleeing to the Keep':s.tgt?'Collecting from a '+s.tgt.T.n:s.carry?'Returning to the Keep':'Waiting for coffers to fill')}
  else if(s.kind==='bounty'){set('rw',s.reward+' gold');set('tk',S.her.filter(h=>h.bounty===s).length+' heroes');const r=el.querySelector('[data-a="raise"]');if(r)r.disabled=S.gold<50}}

@@ -2,6 +2,11 @@
 
 All notable changes to Banners of Hollowmere, newest first. Each entry matches a published build.
 
+## 0.89.6 — Peasants stroll before delivering
+- **Peasants with coin take a stroll first.** They now step out of their house's front door (fading in with a puff of dust) and wander to 1 to 3 buildings within 220 px, pausing 1 to 2 seconds at each, before heading to the building they bring the gold to. Their panel reads "Strolling around town" meanwhile.
+- In 4 headless test games (10 heroes, 40 houses, no player) about 2 were out at a time on average (about 1 before) and they brought in 310 to 710 gold per game. No errors.
+- README: Gold describes the stroll.
+
 ## 0.89.5 — Melee heroes guard their retreat
 - **Every pure melee class guards its retreat.** Deepcallers, Pallid Masks and Sun Friars now take 35% less damage while falling back to heal, like Sellswords and Stonewardens already did. Thieves switch to a crossbow, so they are left out. The extra fall-back chance below 30% health stays Sellsword and Stonewarden only.
 - README: How heroes think (Retreat to heal) is updated.
