@@ -2,6 +2,14 @@
 
 All notable changes to Banners of Hollowmere, newest first. Each entry matches a published build.
 
+## 0.88.37 — Ruins, shrines and hamlets in the wilds, and a fading fog
+- **Places in the wilds:** each map has 12 to 16 spots to explore away from the Keep. Old Ruins hold 60 to 150 gold, Wayside Shrines fully heal a wounded hero and add a little loyalty (2-minute recharge), Sunken Libraries teach 40 to 60% of a level once, and Barrow Hoards hold 150 to 300 gold behind 2 or 3 guardians that rise when a hero comes near. Ruin and hoard gold grows with game time. Heroes go to places they have seen when they have nothing better to do.
+- **Hamlets:** 3 or 4 free villages per map, 900 to 1,700 px out, each held by a monster band. Clear the monsters and the heroes nearby split a fixed 200 gold reward. Hamlets pay no tax. A freed hamlet can be overrun again by a lingering band (after 2½ minutes) or a new band (after 5 to 8 minutes with no hero near), and freed again.
+- **Fading fog:** explored land that nobody has watched for 25 seconds fades under a thin fog. Ground, buildings, lairs and places stay visible there, but monsters are hidden, including on the minimap.
+- New art for all five places, minimap dots, info panels, and new buildings can't be placed on top of them.
+- In 15-minute test games across the four regions, heroes searched 3 to 5 ruins, opened 1 to 3 hoards, prayed at shrines up to 5 times and freed hamlets 3 to 8 times.
+- README: new Places in the wilds section with Hamlets, a Fading fog note under Regions, and the Minimap line; three new screenshots.
+
 ## 0.88.36 — Thieves skim a little more
 - A robbing Thief now takes 20 to 40% of a coffer or purse, at most 200 gold at once (0.88.35 was 15 to 30%, at most 60).
 - README: the Thieves section shows the new take.
