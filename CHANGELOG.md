@@ -2,6 +2,11 @@
 
 All notable changes to Banners of Hollowmere, newest first. Each entry matches a published build.
 
+## 0.89.8 — Bog mire fights back, idle heroes fixed
+- **Fix: the Bog Hulk Mire defends itself again.** Since 0.89.0, submerged hulks only woke for an enemy within 70 px of them, so heroes could attack the mire untouched. Now a hidden hulk also surfaces and lunges at anyone within 140 px of the mire's edge, and any lair that is hit calls its own monsters within 300 px (at most once every 2 s). In test games, a hulk was fighting a hero in about 90% of the moments a hero stood at a mire (was about 20 to 80%, and none in some games).
+- **Fix: heroes no longer stand idle.** A hero could pick a raider or prey further away than 420 px, the distance at which heroes give up a chase, then drop it on the next frame and pick it again, standing still until a monster came close. Targets further than 400 px are now walked toward first. In test games, idle spells of 6 seconds or more fell from a few per game to about 1 in 6 games.
+- README: How heroes think and Monsters are updated.
+
 ## 0.89.6 — Peasants stroll before delivering
 - **Peasants with coin take a stroll first.** They now step out of their house's front door (fading in with a puff of dust) and wander to 1 to 3 buildings within 220 px, pausing 1 to 2 seconds at each, before heading to the building they bring the gold to. Their panel reads "Strolling around town" meanwhile.
 - In 4 headless test games (10 heroes, 40 houses, no player) about 2 were out at a time on average (about 1 before) and they brought in 310 to 710 gold per game. No errors.
