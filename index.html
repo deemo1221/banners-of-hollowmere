@@ -13,7 +13,7 @@
    PICTURE: the living map itself, heroes and monsters moving under fog.
    COLOUR and TYPE: meadow green map, walnut frame, heraldic gold accent; Cinzel titles, Alegreya Sans text.
    LAYOUT: title strip, map with side ledger, toolbar of builds and bounties below; stacks under 860px. */
-.gods .it.sp{margin:.35em 0}.gods .it.lock{opacity:.5}.colcap{margin:.5em 0}.colcap input{width:100%;accent-color:var(--gold)}.colcap label{display:block}
+.bar{flex-direction:column;align-items:stretch}.bar .brow{display:flex;gap:4px;align-items:stretch;flex-wrap:nowrap;overflow-x:auto;scrollbar-width:thin}.bar .brow>*{flex:none}.bar .pg{min-width:30px;font-size:22px;line-height:1;padding:0 6px}.bar .lbl.tier small{display:block;color:var(--gold);font-size:12px}.bar .pgn{align-self:center;color:var(--dim);font-size:12px;margin:0 4px}.bar .pws{display:flex;gap:4px;align-items:stretch}.bar .pws .sub{align-self:center}.gods .it.sp{margin:.35em 0}.gods .it.lock{opacity:.5}.colcap{margin:.5em 0}.colcap input{width:100%;accent-color:var(--gold)}.colcap label{display:block}
 :root{color-scheme:dark;--bg:#1d1611;--wood:#33251a;--wood2:#45321f;--line:#6b4f33;--ink:#f3e8d2;--dim:#c7b69a;--gold:#e8b94a;--red:#d0533c;--ok:#8fd06a}
 :root[data-theme=light]{--bg:#2a2017}
 *{box-sizing:border-box;min-width:0}
@@ -714,7 +714,7 @@ const pct=v=>Math.round(v*100)+'%';
 function weakTo(f){const r=resist(f);return r.ar-r.mr>.15?'Weak to magic: Hexwrights and Friars do well.':r.mr-r.ar>.15?'Weak to weapons: Sellswords and Pathfinders do well.':'No clear weakness.'}
 function hit(f,dmg,src){if(f.dead||f.ruin||(f.T&&f.T.inv))return;const dg=(f.kind==='mon'&&f.T.dodge||0)+(f.P?f.P.dodge:0);if(dg&&Math.random()<dg){floatT(f.x,f.y-f.r-8,'miss','#cbbbe8');return}if(src&&src.kind==='mon'&&!src.dead)monXp(src,dmg*(f.kind==='bld'?.06:.35));const mg=isMagic(src),rs=resist(f);dmg*=1-(mg?rs.mr:rs.ar);if(f.kind==='hero'&&f.sub&&f.sub.dr)dmg*=1-f.sub.dr;if(f.kind==='hero'&&f.st==='flee'&&TANK_CARE[f.cls])dmg*=1-TANK_GUARD;if(f.buffT>0&&f.buffDr)dmg*=1-f.buffDr;if(f.shT>0)dmg*=1-f.shDr;if(f.aff&&f.aff.frail)dmg*=1+f.aff.frail.v;if(f.markT>0&&src&&(src.kind==='hero'||src.kind==='pet'))dmg*=1+f.markV;if(f.form==='bear')dmg*=.7;
  if(f.kind==='hero'&&f.cls!=='stone'){const w=S.her.find(o=>o.cls==='stone'&&o!==f&&!o.dead&&!o.inside&&dist(o,f)<90);if(w){const sh=dmg*Math.min(.6,(w.bastT>0?.6:.25)+sp(w,'guard'));dmg-=sh;w.hp-=sh*(w.shT>0?1-w.shDr:1);if(w.hp<=0)die(w,src)}}
- f.hp-=dmg;if(src&&src.kind==='hero'&&!src.dead)sigHit(src,f,dmg);if(src&&src.kind==='hero'&&src.cls==='grave'&&!src.dead)graveHit(src,f,dmg);if(f.kind==='bld'){sfxAt('thud',f.x,f.y);if(src&&src.kind==='mon')sfx('alarm')}else sfxAt(mg?'zap':resist(f).ar>.3?'clang':'hit',f.x,f.y);if(src&&src.P&&src.P.ls&&!src.dead)src.hp=Math.min(src.maxhp,src.hp+dmg*src.P.ls);if(src&&src.lsT>S.t&&!src.dead)src.hp=Math.min(src.maxhp,src.hp+dmg*.3);f.flash=.12;floatT(f.x+R(-4,4),f.y-(f.r||10)-8,Math.round(dmg),f.kind==='hero'||f.kind==='bld'?'#ff8f7a':mg?'#d7b8ff':'#fff');
+ f.hp-=dmg;if(src&&src.kind==='hero'&&!src.dead)sigHit(src,f,dmg);if(src&&src.kind==='hero'&&src.cls==='grave'&&!src.dead)graveHit(src,f,dmg);if(f.kind==='bld'){sfxAt('thud',f.x,f.y);if(src&&src.kind==='mon')sfx('alarm')}else sfxAt(mg?'zap':resist(f).ar>.3?'clang':'hit',f.x,f.y);if(src&&src.P&&src.P.ls&&!src.dead)src.hp=Math.min(src.maxhp,src.hp+dmg*src.P.ls);if(src&&src.lsT>S.t&&!src.dead)src.hp=Math.min(src.maxhp,src.hp+dmg*.5);f.flash=.12;floatT(f.x+R(-4,4),f.y-(f.r||10)-8,Math.round(dmg),f.kind==='hero'||f.kind==='bld'?'#ff8f7a':mg?'#d7b8ff':'#fff');
  if(f.kind==='mon'){f.calm=0;if(src&&!src.dead&&src.kind!=='bld'){f.hitBy=src;f.hitAt=S.t;if(!f.foe)f.foe=src}}
  if(f.kind==='hero'&&f.brawl&&src&&src.kind==='mon')endBrawl(f,f.brawl.o,null,'mon');
  if(f.kind==='hero'&&!f.foe&&!f.fear&&src&&src.kind==='mon'&&f.st!=='flee'){if(wantsFlee(f,src))startFear(f,src);else f.foe=src}
@@ -1751,68 +1751,68 @@ function spZone(o){(S.zones=S.zones||[]).push(o)}
 function spFx(x,y,r,st,c,t=1.1){S.fx.push({k:'spell',x,y,r,st,c,t,d:t})}
 const SPELLS={
  friary:[
-  {n:"Dawn's Mercy",lv:1,cost:60,cd:30,r:150,st:'sun',c:'#ffe28a',d:'Warm dawn light heals every hero in the area for 40% of their health.',
-   fn(x,y,r){herosIn(x,y,r).forEach(h=>spHeal(h,.4))}},
-  {n:'Blinding Noon',lv:2,cost:140,cd:45,r:130,st:'sun',c:'#fff6c8',d:'A flash of noon light stuns every monster in the area for 3 seconds and sears the undead.',
-   fn(x,y,r){monsIn(x,y,r).forEach(m=>{spStun(m,3);if(UNDEAD.has(m.T.fam))spDmg(m,70*spPow())})}},
-  {n:'Solar Lance',lv:3,cost:300,cd:75,r:90,st:'beam',c:'#ffcf4a',d:'A pillar of sunlight crashes down and scorches every monster in a small area.',
-   fn(x,y,r){monsIn(x,y,r).forEach(m=>spDmg(m,(UNDEAD.has(m.T.fam)?320:220)*spPow()))}}],
+  {n:"Dawn's Mercy",lv:1,cost:200,cd:45,r:150,st:'sun',c:'#ffe28a',d:'Warm dawn light heals every hero in the area for 30% of their health.',
+   fn(x,y,r){herosIn(x,y,r).forEach(h=>spHeal(h,.3))}},
+  {n:'Blinding Noon',lv:2,cost:450,cd:75,r:130,st:'sun',c:'#fff6c8',d:'A flash of noon light stuns every monster in the area for 3 seconds and sears the undead.',
+   fn(x,y,r){monsIn(x,y,r).forEach(m=>{spStun(m,3);if(UNDEAD.has(m.T.fam))spDmg(m,120*spPow())})}},
+  {n:'Solar Lance',lv:3,cost:900,cd:120,r:110,st:'beam',c:'#ffcf4a',d:'A pillar of sunlight crashes down and scorches every monster in a small area.',
+   fn(x,y,r){monsIn(x,y,r).forEach(m=>spDmg(m,(UNDEAD.has(m.T.fam)?600:400)*spPow()))}}],
  tidetemple:[
-  {n:'Moonlit Path',lv:1,cost:40,cd:20,r:260,st:'moon',c:'#cfe0ff',fog:1,d:'Moonlight reveals a wide stretch of land, even under the fog.',
+  {n:'Moonlit Path',lv:1,cost:120,cd:30,r:260,st:'moon',c:'#cfe0ff',fog:1,d:'Moonlight reveals a wide stretch of land, even under the fog.',
    fn(x,y){reveal(x,y,13)}},
-  {n:'Undertow',lv:2,cost:140,cd:45,r:170,st:'wave',c:'#6ac8ff',d:'A rushing tide drags monsters to the middle of the area and chills them so they move slowly.',
+  {n:'Undertow',lv:2,cost:420,cd:75,r:170,st:'wave',c:'#6ac8ff',d:'A rushing tide drags monsters to the middle of the area and chills them so they move slowly.',
    fn(x,y,r){monsIn(x,y,r).forEach(m=>{m.x+=(x-m.x)*.7;m.y+=(y-m.y)*.7;afflict(m,'chill',.5,6,null)})}},
-  {n:'High Tide',lv:3,cost:280,cd:80,r:150,st:'tide',c:'#4aa8e8',d:'The sea rises for 12 seconds: heroes standing in it heal, monsters in it are battered.',
-   fn(x,y,r){spZone({x,y,r,t:12,d:12,st:'tide',c:'#4aa8e8',tick:z=>{herosIn(z.x,z.y,z.r).forEach(h=>h.hp=Math.min(h.maxhp,h.hp+h.maxhp*.05));monsIn(z.x,z.y,z.r).forEach(m=>spDmg(m,18*spPow()))}})}}],
+  {n:'High Tide',lv:3,cost:850,cd:120,r:170,st:'tide',c:'#4aa8e8',d:'The sea rises for 12 seconds: heroes standing in it heal, monsters in it are battered.',
+   fn(x,y,r){spZone({x,y,r,t:12,d:12,st:'tide',c:'#4aa8e8',tick:z=>{herosIn(z.x,z.y,z.r).forEach(h=>h.hp=Math.min(h.maxhp,h.hp+h.maxhp*.05));monsIn(z.x,z.y,z.r).forEach(m=>spDmg(m,40*spPow()))}})}}],
  observatory:[
-  {n:'Starsight',lv:1,cost:50,cd:25,r:220,st:'star',c:'#c8d8ff',fog:1,d:'Reveals the area and marks every monster in it, so heroes deal them 25% more damage for 12 seconds.',
+  {n:'Starsight',lv:1,cost:150,cd:40,r:220,st:'star',c:'#c8d8ff',fog:1,d:'Reveals the area and marks every monster in it, so heroes deal them 25% more damage for 12 seconds.',
    fn(x,y,r){reveal(x,y,11);monsIn(x,y,r).forEach(m=>spMark(m,.25,12))}},
-  {n:'Falling Star',lv:2,cost:160,cd:50,r:90,st:'meteor',c:'#ffffff',delay:1.2,d:'Calls down a star that lands a moment later, crushing and dazing monsters where it falls.',
-   fn(x,y,r){monsIn(x,y,r).forEach(m=>{spDmg(m,170*spPow());spStun(m,1)})}},
-  {n:'Constellation',lv:3,cost:300,cd:80,r:200,st:'stars',c:'#a8b8ff',d:'The stars align over the heroes in the area: they deal 40% more damage for 15 seconds.',
-   fn(x,y,r){herosIn(x,y,r).forEach(h=>spBuff(h,.4,15))}}],
+  {n:'Falling Star',lv:2,cost:480,cd:75,r:90,st:'meteor',c:'#ffffff',delay:1.2,d:'Calls down a star that lands a moment later, crushing and dazing monsters where it falls.',
+   fn(x,y,r){monsIn(x,y,r).forEach(m=>{spDmg(m,260*spPow());spStun(m,1.5)})}},
+  {n:'Constellation',lv:3,cost:900,cd:120,r:220,st:'stars',c:'#a8b8ff',d:'The stars align over the heroes in the area: they deal 60% more damage for 20 seconds.',
+   fn(x,y,r){herosIn(x,y,r).forEach(h=>spBuff(h,.6,20))}}],
  earthhall:[
-  {n:'Stoneskin',lv:1,cost:60,cd:30,r:130,st:'stone',c:'#c8b48c',d:'Heroes in the area grow a skin of stone and take 40% less damage for 12 seconds.',
-   fn(x,y,r){herosIn(x,y,r).forEach(h=>{h.shDr=Math.max(h.shT>0?h.shDr||0:0,.4);h.shT=Math.max(h.shT||0,12)})}},
-  {n:'Tremor',lv:2,cost:150,cd:45,r:140,st:'quake',c:'#a08a64',d:'The ground heaves: monsters in the area are knocked off their feet and hurt.',
+  {n:'Stoneskin',lv:1,cost:200,cd:45,r:130,st:'stone',c:'#c8b48c',d:'Heroes in the area grow a skin of stone and take 30% less damage for 10 seconds.',
+   fn(x,y,r){herosIn(x,y,r).forEach(h=>{h.shDr=Math.max(h.shT>0?h.shDr||0:0,.3);h.shT=Math.max(h.shT||0,10)})}},
+  {n:'Tremor',lv:2,cost:450,cd:75,r:140,st:'quake',c:'#a08a64',d:'The ground heaves: monsters in the area are knocked off their feet and hurt.',
    fn(x,y,r){monsIn(x,y,r).forEach(m=>{spStun(m,2.5);spDmg(m,60*spPow())})}},
-  {n:"Mountain's Mend",lv:3,cost:300,cd:90,r:260,st:'stone',c:'#e0d0a8',d:'The earth itself rebuilds the town: every building in the area is fully repaired and ruins rise again.',
+  {n:"Mountain's Mend",lv:3,cost:850,cd:150,r:260,st:'stone',c:'#e0d0a8',d:'The earth itself rebuilds the town: every building in the area is fully repaired and ruins rise again.',
    fn(x,y,r){for(const b of S.bld){if(b.dead||Math.hypot(b.x-x,b.y-y)>r+b.r)continue;if(b.ruin){b.ruin=false;b.done=true;b.prog=1}b.hp=b.maxhp;S.fx.push({k:'puff',x:b.x,y:b.y,t:.6,r:b.r})}}}],
  grove:[
-  {n:'Bloom',lv:1,cost:50,cd:25,r:130,st:'leaf',c:'#9fe07a',d:'Flowers burst open around the heroes in the area, healing 25% of their health and curing their afflictions.',
+  {n:'Bloom',lv:1,cost:180,cd:45,r:130,st:'leaf',c:'#9fe07a',d:'Flowers burst open around the heroes in the area, healing 25% of their health and curing their afflictions.',
    fn(x,y,r){herosIn(x,y,r).forEach(h=>{spHeal(h,.25);h.aff=null})}},
-  {n:'Grasping Roots',lv:2,cost:140,cd:45,r:130,st:'roots',c:'#6a9a3a',d:'Roots burst from the ground and hold every monster in the area in place for 4 seconds.',
+  {n:'Grasping Roots',lv:2,cost:420,cd:75,r:130,st:'roots',c:'#6a9a3a',d:'Roots burst from the ground and hold every monster in the area in place for 4 seconds.',
    fn(x,y,r){monsIn(x,y,r).forEach(m=>spStun(m,4))}},
-  {n:'Thornstorm',lv:3,cost:280,cd:80,r:130,st:'thorn',c:'#4f8a3a',d:'A whirl of thorns rages for 10 seconds, shredding and slowing every monster inside.',
-   fn(x,y,r){spZone({x,y,r,t:10,d:10,st:'thorn',c:'#4f8a3a',tick:z=>monsIn(z.x,z.y,z.r).forEach(m=>{spDmg(m,24*spPow());afflict(m,'chill',.4,1.5,null)})})}}],
+  {n:'Thornstorm',lv:3,cost:850,cd:120,r:130,st:'thorn',c:'#4f8a3a',d:'A whirl of thorns rages for 12 seconds, shredding and slowing every monster inside.',
+   fn(x,y,r){spZone({x,y,r,t:12,d:12,st:'thorn',c:'#4f8a3a',tick:z=>monsIn(z.x,z.y,z.r).forEach(m=>{spDmg(m,45*spPow());afflict(m,'chill',.4,1.5,null)})})}}],
  ossuary:[
-  {n:'Grave Whisper',lv:1,cost:60,cd:30,r:150,st:'skull',c:'#9a9aa8',d:'Voices of the dead whisper to the monsters in the area, and they flee home in terror.',
+  {n:'Grave Whisper',lv:1,cost:200,cd:45,r:150,st:'skull',c:'#9a9aa8',d:'Voices of the dead whisper to the monsters in the area, and they flee home in terror.',
    fn(x,y,r){monsIn(x,y,r).forEach(m=>{if(m.T.aura&&Math.random()<.5)return;m.flee=6;m.foe=null;m.goal=null})}},
-  {n:'Soul Harvest',lv:2,cost:170,cd:55,r:130,st:'soul',c:'#5aff8a',d:'Reaps the souls in the area: badly wounded monsters die at once, the rest are drained.',
-   fn(x,y,r){monsIn(x,y,r).forEach(m=>{if(m.hp<m.maxhp*.35)spDmg(m,m.hp+1);else spDmg(m,50*spPow())})}},
-  {n:'Deathless',lv:3,cost:340,cd:100,r:180,st:'skull',c:'#c8ffd0',d:'Death turns away from the heroes in the area: for 10 seconds nothing can kill them.',
-   fn(x,y,r){herosIn(x,y,r).forEach(h=>{h.undyT=S.t+10;floatT(h.x,h.y-30,'Deathless','#c8ffd0')})}}],
+  {n:'Soul Harvest',lv:2,cost:480,cd:80,r:130,st:'soul',c:'#5aff8a',d:'Reaps the souls in the area: badly wounded monsters die at once, the rest are drained.',
+   fn(x,y,r){monsIn(x,y,r).forEach(m=>{if(m.hp<m.maxhp*.35)spDmg(m,m.hp+1);else spDmg(m,90*spPow())})}},
+  {n:'Deathless',lv:3,cost:950,cd:150,r:200,st:'skull',c:'#c8ffd0',d:'Death turns away from the heroes in the area: for 12 seconds nothing can kill them.',
+   fn(x,y,r){herosIn(x,y,r).forEach(h=>{h.undyT=S.t+12;floatT(h.x,h.y-30,'Deathless','#c8ffd0')})}}],
  drowned:[
-  {n:'Brine Surge',lv:1,cost:60,cd:25,r:130,st:'wave',c:'#3a9a8a',d:'A wave of black brine bursts outward, hurling monsters away from the spot and stinging them.',
+  {n:'Brine Surge',lv:1,cost:200,cd:45,r:130,st:'wave',c:'#3a9a8a',d:'A wave of black brine bursts outward, hurling monsters away from the spot and stinging them.',
    fn(x,y,r){monsIn(x,y,r).forEach(m=>{const a=Math.atan2(m.y-y,m.x-x),d=Math.hypot(m.x-x,m.y-y);m.x=x+Math.cos(a)*(d+70);m.y=y+Math.sin(a)*(d+70);spDmg(m,30*spPow())})}},
-  {n:'Deep Hunger',lv:2,cost:170,cd:50,r:150,st:'tentacle',c:'#2a7a6a',d:'A great tentacle rises and seizes the strongest monster in the area, tearing away a third of its health.',
-   fn(x,y,r){const m=monsIn(x,y,r).sort((a,b)=>b.thr*b.hp-a.thr*a.hp)[0];if(!m)return;spFx(m.x,m.y,30,'tentacle','#2a7a6a',1.2);spDmg(m,m.maxhp*.33);spStun(m,3)}},
-  {n:'Drowning Dream',lv:3,cost:320,cd:90,r:160,st:'dream',c:'#7ac8b8',d:'Monsters in the area sink into the Sleeper\'s dream: they sleep for 6 seconds and take 50% more damage from heroes.',
-   fn(x,y,r){monsIn(x,y,r).forEach(m=>{spStun(m,6);spMark(m,.5,8);if(seen(m.x,m.y))floatT(m.x,m.y-m.r-10,'Zzz','#7ac8b8')})}}],
+  {n:'Deep Hunger',lv:2,cost:480,cd:80,r:150,st:'tentacle',c:'#2a7a6a',d:'A great tentacle rises and seizes the strongest monster in the area, tearing away 40% of its health.',
+   fn(x,y,r){const m=monsIn(x,y,r).sort((a,b)=>b.thr*b.hp-a.thr*a.hp)[0];if(!m)return;spFx(m.x,m.y,30,'tentacle','#2a7a6a',1.2);spDmg(m,m.maxhp*.4);spStun(m,3)}},
+  {n:'Drowning Dream',lv:3,cost:900,cd:130,r:180,st:'dream',c:'#7ac8b8',d:'Monsters in the area sink into the Sleeper\'s dream: they sleep for 7 seconds and take 60% more damage from heroes for 10 seconds.',
+   fn(x,y,r){monsIn(x,y,r).forEach(m=>{spStun(m,7);spMark(m,.6,10);if(seen(m.x,m.y))floatT(m.x,m.y-m.r-10,'Zzz','#7ac8b8')})}}],
  voidspire:[
-  {n:'Whispers',lv:1,cost:70,cd:30,r:140,st:'void',c:'#b070ff',d:'Whispers from the Outer Dark drive up to five monsters in the area mad, and they turn on each other.',
+  {n:'Whispers',lv:1,cost:220,cd:45,r:140,st:'void',c:'#b070ff',d:'Whispers from the Outer Dark drive up to five monsters in the area mad, and they turn on each other.',
    fn(x,y,r){monsIn(x,y,r).slice(0,5).forEach(m=>maddenM(m,6))}},
-  {n:'Unmaking',lv:2,cost:170,cd:55,r:24,st:'void',c:'#ff5aff',tgt:'mon',d:'Click a monster: the void unmakes half of whatever health it has left.',
+  {n:'Unmaking',lv:2,cost:500,cd:80,r:24,st:'void',c:'#ff5aff',tgt:'mon',d:'Click a monster: the void unmakes half of whatever health it has left.',
    fn(x,y,r,t){if(t)spDmg(t,t.hp*.5)}},
-  {n:'Star-Eater',lv:3,cost:320,cd:90,r:170,st:'hole',c:'#6a3aa8',d:'Opens a hungry rift for 6 seconds that drags monsters toward its heart and devours them.',
-   fn(x,y,r){spZone({x,y,r,t:6,d:6,st:'hole',c:'#6a3aa8',tick:z=>monsIn(z.x,z.y,z.r).forEach(m=>{const d=Math.hypot(z.x-m.x,z.y-m.y)||1,k=Math.min(1,40/d);m.x+=(z.x-m.x)*k;m.y+=(z.y-m.y)*k;spDmg(m,30*spPow())})})}}],
+  {n:'Star-Eater',lv:3,cost:900,cd:130,r:170,st:'hole',c:'#6a3aa8',d:'Opens a hungry rift for 7 seconds that drags monsters toward its heart and devours them.',
+   fn(x,y,r){spZone({x,y,r,t:7,d:7,st:'hole',c:'#6a3aa8',tick:z=>monsIn(z.x,z.y,z.r).forEach(m=>{const d=Math.hypot(z.x-m.x,z.y-m.y)||1,k=Math.min(1,40/d);m.x+=(z.x-m.x)*k;m.y+=(z.y-m.y)*k;spDmg(m,55*spPow())})})}}],
  pallid:[
-  {n:'Royal Decree',lv:1,cost:60,cd:30,r:160,st:'mask',c:'#e8d870',d:'The Pallid King commands courage: heroes in the area stop running and fight 20% harder for 10 seconds.',
+  {n:'Royal Decree',lv:1,cost:200,cd:45,r:160,st:'mask',c:'#e8d870',d:'The Pallid King commands courage: heroes in the area stop running and fight 20% harder for 10 seconds.',
    fn(x,y,r){herosIn(x,y,r).forEach(h=>{h.fear=null;if(h.st==='flee'&&h.hp>h.maxhp*.3)h.st='';spBuff(h,.2,10)})}},
-  {n:"King's Bargain",lv:2,cost:200,cd:60,r:16,st:'mask',c:'#ffe28a',tgt:'hero',d:'Click a hero: the King grants them a whole level of experience at once.',
+  {n:"King's Bargain",lv:2,cost:550,cd:90,r:16,st:'mask',c:'#ffe28a',tgt:'hero',d:'Click a hero: the King grants them a whole level of experience at once.',
    fn(x,y,r,t){if(t)gainXp(t,xpNeed(t)-t.xp+1)}},
-  {n:'Masque of Blood',lv:3,cost:320,cd:90,r:180,st:'blood',c:'#c83a4a',d:'Heroes in the area join the King\'s masque: for 15 seconds they heal 30% of the damage they deal.',
-   fn(x,y,r){herosIn(x,y,r).forEach(h=>h.lsT=S.t+15)}}]};
+  {n:'Masque of Blood',lv:3,cost:900,cd:130,r:200,st:'blood',c:'#c83a4a',d:'Heroes in the area join the King\'s masque: for 20 seconds they heal 50% of the damage they deal.',
+   fn(x,y,r){herosIn(x,y,r).forEach(h=>h.lsT=S.t+20)}}]};
 function spReady(b,i){const sp=SPELLS[b.type][i];if(!b.done||b.ruin)return'Temple not finished';if((b.tlv||1)<sp.lv)return`Needs temple level ${sp.lv}`;const cd=(b.spCd&&b.spCd[i]||0)-S.t;if(cd>0)return`Ready in ${Math.ceil(cd)}s`;if(S.gold<sp.cost)return'Not enough gold';return''}
 function spArm(b,i){const why=spReady(b,i);if(why){toast(why);return}S.cast={b,i};const sp=SPELLS[b.type][i];toast(sp.tgt==='hero'?`Click a hero to cast ${sp.n}. Esc cancels.`:sp.tgt==='mon'?`Click a monster to cast ${sp.n}. Esc cancels.`:`Click the map to cast ${sp.n}. Esc cancels.`)}
 function castAt(x,y){const {b,i}=S.cast,sp=SPELLS[b.type][i],p={x,y};const why=spReady(b,i);if(why){toast(why);S.cast=null;return}
@@ -3029,10 +3029,23 @@ function drawMini(){const M=MINI(),{W,H}=M;mg.setTransform(1,0,0,1,0,0);mg.fillS
 /* ---------- UI ---------- */
 function openFaith(){if(S.faith||S.over)return;S.paused=true;$('faithL').innerHTML=Object.entries(FAITH).map(([k,F])=>`<button class="fbtn" data-f="${k}" style="border:2px solid ${F.col}"><b style="color:${F.col}">${F.n}</b><small>${F.d}</small><small>Temples: ${F.t.map(b=>BT[b].n+' ('+BT[HC[BT[b].hero]?b:b].kt+')').join(', ').replace(/\((\d)\)/g,'(Keep tier $1)')}</small></button>`).join('');$('faith').hidden=false}
 function pickFaith(k){if(S.faith||!FAITH[k])return;S.faith=k;$('faith').hidden=true;S.paused=false;buildBar();infoKey='';logMsg(`Hollowmere now follows <b>${FAITH[k].n}</b>. New temples can be built.`);toast(`You follow ${FAITH[k].n}!`);sfx('evolve')}
-function buildBar(){const bar=$('bar');bar.innerHTML='<span class="lbl">Build</span>'+BUILD.filter(faithOk).map(k=>`<button class="bb" data-b="${k}" title="${esc(BT[k].desc)}"><span class="sw" style="background:${BT[k].roof}"></span><span>${BT[k].n}<small data-c="${k}">${BT[k].cost} gold</small></span></button>`).join('')+
- `<span class="lbl">Bounty</span><button class="bb bty" data-b="bounty"><span class="sw" style="background:#e8b94a"></span><span>Post bounty<small>click a target</small></span></button><span class="chips">${[50,100,200,400].map(v=>`<button data-r="${v}" class="${v===S.reward?'on':''}">${v}</button>`).join('')}</span>`;syncTools()}
+/* 0.88.31: the toolbar is two rows. The top row shows one page of buildings at a time, one page per Keep tier, with arrows to
+   page through them. The bottom row holds the bounty tool and the god powers of every temple you have raised. */
+let barPg=0,pwKey='';
+function barPages(){const ks=BUILD.filter(faithOk);return [1,2,3].map(t=>({t,ks:ks.filter(k=>ktOf(k)===t)})).filter(p=>p.ks.length)}
+function buildBar(){const bar=$('bar'),P=barPages();barPg=((barPg%P.length)+P.length)%P.length;const pg=P[barPg];pwKey='';
+ bar.innerHTML=`<div class="brow"><button class="pg" data-pg="-1" aria-label="Previous buildings" title="Previous tier">&lsaquo;</button><span class="lbl tier">Build<small>Keep tier ${pg.t}${S.keepTier<pg.t?' (locked)':''}</small></span>`+pg.ks.map(k=>`<button class="bb" data-b="${k}" title="${esc(BT[k].desc)}"><span class="sw" style="background:${BT[k].roof}"></span><span>${BT[k].n}<small data-c="${k}">${BT[k].cost} gold</small></span></button>`).join('')+
+ `<button class="pg" data-pg="1" aria-label="Next buildings" title="Next tier">&rsaquo;</button><span class="pgn">${barPg+1} / ${P.length}</span></div>`+
+ `<div class="brow"><span class="lbl">Bounty</span><button class="bb bty" data-b="bounty"><span class="sw" style="background:#e8b94a"></span><span>Post bounty<small>click a target</small></span></button><span class="chips">${[50,100,200,400].map(v=>`<button data-r="${v}" class="${v===S.reward?'on':''}">${v}</button>`).join('')}</span><span class="lbl">Powers</span><span class="pws" id="pws"></span></div>`;syncTools();renderPowers()}
+/* the spells on offer: every unlocked spell of every finished temple, once per temple kind */
+function powerList(){const out=[],seenT=new Set();for(const b of S.bld){if(!isTemple(b)||!b.done||b.ruin||b.dead||seenT.has(b.type))continue;seenT.add(b.type);const lv=Math.max(...S.bld.filter(o=>o.type===b.type&&o.done&&!o.ruin&&!o.dead).map(o=>o.tlv||1));SPELLS[b.type].forEach((sp,i)=>{if(sp.lv<=lv)out.push({t:b.type,i,sp})})}return out.sort((a,b)=>a.sp.lv-b.sp.lv||a.sp.cost-b.sp.cost)}
+/* of several temples of one kind, cast from the one that is ready (or nearest to ready) */
+function pwTemple(t,i){let best=null,bw=1e9;for(const b of S.bld){if(b.type!==t||!b.done||b.ruin||b.dead||(b.tlv||1)<SPELLS[t][i].lv)continue;const w=(b.spCd&&b.spCd[i]||0)-S.t;if(w<bw){bw=w;best=b}}return best}
+function renderPowers(){const el=$('pws');if(!el)return;const L=powerList(),key=L.map(p=>p.t+p.i).join(',');if(key!==pwKey){pwKey=key;
+  el.innerHTML=L.length?L.map(p=>`<button class="bb pw" data-sp="${p.t}:${p.i}" title="${esc(p.sp.n+': '+p.sp.d)}"><span class="sw" style="background:${p.sp.c}"></span><span>${p.sp.n}<small>${p.sp.cost} gold</small></span></button>`).join(''):`<span class="sub">${S.faith?'Build a temple to unlock god powers.':'Choose a faith and build a temple to unlock god powers.'}</span>`}
+ el.querySelectorAll('[data-sp]').forEach(e=>{const [t,i]=e.dataset.sp.split(':'),b=pwTemple(t,+i),sp=SPELLS[t][+i],why=b?spReady(b,+i):'No temple';const on=!!(S.cast&&S.cast.b.type===t&&S.cast.i===+i);e.disabled=!!why&&!on;e.classList.toggle('on',on);const sm=e.querySelector('small'),tx=on?'choose a target':/^Ready in/.test(why)?why.replace('Ready in ','ready in '):`${sp.cost} gold`;if(sm.textContent!==tx)sm.textContent=tx})}
 function syncTools(){document.querySelectorAll('#bar [data-b]').forEach(e=>e.classList.toggle('on',e.dataset.b===S.tool));document.querySelectorAll('#bar [data-r]').forEach(e=>e.classList.toggle('on',+e.dataset.r===S.reward))}
-$('bar').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;sfx('click');if(b.dataset.r){S.reward=+b.dataset.r;syncTools();return}const k=b.dataset.b;S.tool=S.tool===k?null:k;syncTools();if(S.tool==='bounty')toast('Click a monster, a lair, or unexplored land.');else if(S.tool)toast('Click near your town to place the '+BT[k].n+'.')});
+$('bar').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;sfx('click');if(b.dataset.pg){barPg+=+b.dataset.pg;buildBar();return}if(b.dataset.sp){const [t,i]=b.dataset.sp.split(':');if(S.cast&&S.cast.b.type===t&&S.cast.i===+i){S.cast=null;renderPowers();return}const tb=pwTemple(t,+i);if(tb){S.tool=null;syncTools();spArm(tb,+i);renderPowers()}return}if(b.dataset.r){S.reward=+b.dataset.r;syncTools();return}const k=b.dataset.b;S.tool=S.tool===k?null:k;syncTools();if(S.tool==='bounty')toast('Click a monster, a lair, or unexplored land.');else if(S.tool)toast('Click near your town to place the '+BT[k].n+'.')});
 $('spd').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;setSpeed(+b.dataset.s)});
 function setSpeed(s){S.speed=s;document.querySelectorAll('#spd button').forEach(e=>e.classList.toggle('on',+e.dataset.s===s))}
 function status(h){if(h.inside)return h.drink?'Drinking at the Tavern':'Resting and healing at home';if(h.fear)return'Running away';if(h.brawl)return(h.brawl.death?'Fighting to the death with ':'Brawling with ')+h.brawl.o.name;if(h.st==='flee')return'Retreating to heal';if(h.foe)return'Fighting the '+(h.foe.T?h.foe.T.n:'foe');if(h.bounty)return`Chasing a ${h.bounty.reward} gold bounty`;if(h.follow&&!h.follow.o.dead)return'Following '+h.follow.o.name;if(h.party&&h.party.state==='gather')return'Meeting '+h.party.name+' at the Guild Hall';if(pFollows(h))return'Adventuring with '+h.party.name;if(h.party&&h.party.lead===h&&h.party.state==='out')return'Leading '+h.party.name;
@@ -3082,7 +3095,7 @@ $('info').addEventListener('click',e=>{const b=e.target.closest('button');if(!b|
  else if(a==='raise'&&S.gold>=50){S.gold-=50;s.reward+=50}else if(a==='cancel'){S.gold+=s.reward;S.bty=S.bty.filter(o=>o!==s);S.sel=null;logMsg('A bounty was withdrawn.')}renderInfo()});
 function renderLog(){$('log').innerHTML=S.log.slice(0,12).map(l=>`<div>Day ${l.d}: ${l.s}</div>`).join('')}
 function renderTop(){$('gold').textContent=Math.floor(S.gold);$('hc').textContent=S.her.length;$('lc').textContent=S.lairs.filter(l=>!l.T.town&&!l.T.sat).length;$('day').textContent=Math.floor(S.t/60)+1;
- document.querySelectorAll('#bar [data-b]').forEach(e=>{const k=e.dataset.b;if(!BT[k])return;const lk=S.keepTier<ktOf(k);e.disabled=lk||(S.gold<costOf(k)&&S.tool!==k);const sm=e.querySelector('small');const tx=lk?`Keep tier ${ktOf(k)}`:`${costOf(k)} gold`;if(sm.textContent!==tx)sm.textContent=tx})}
+ document.querySelectorAll('#bar [data-b]').forEach(e=>{const k=e.dataset.b;if(!BT[k])return;const lk=S.keepTier<ktOf(k);e.disabled=lk||(S.gold<costOf(k)&&S.tool!==k);const sm=e.querySelector('small');const tx=lk?`Keep tier ${ktOf(k)}`:`${costOf(k)} gold`;if(sm.textContent!==tx)sm.textContent=tx});renderPowers()}
 
 /* ---------- input ---------- */
 let ptr=null;

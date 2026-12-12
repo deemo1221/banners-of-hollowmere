@@ -2,6 +2,12 @@
 
 All notable changes to Banners of Hollowmere, newest first. Each entry matches a published build.
 
+## 0.88.31 — Powers bar, paged buildings and costlier spells
+- The bottom bar is now two rows. The top row shows one page of buildings at a time, one page per Keep tier, with arrows to page through them. The bottom row has the bounty tool and a new **Powers** row: every god power your temples have unlocked, with its cost, or how long until it is ready.
+- God powers cost far more, so they back up your heroes instead of replacing them: level 1 spells about 150 to 220 gold (were 40 to 70), level 2 about 420 to 550 (were 140 to 200) and level 3 about 850 to 950 (were 280 to 340). Cooldowns are longer too.
+- Level 3 spells hit much harder than before and level 1 spells a little softer, so each level is a clear step up. For example, Solar Lance deals 400 damage in a wider area (was 220), High Tide 40 per second (was 18), Thornstorm 45 per second for 12 seconds, Star-Eater 55 per second, Constellation +60% damage for 20 seconds and Masque of Blood heals 50% of damage dealt for 20 seconds. Dawn's Mercy heals 30% (was 40%) and Stoneskin blocks 30% (was 40%).
+- README: the God powers table shows the new costs and effects, and the Interface section describes the new bar with a screenshot.
+
 ## 0.88.30 — God powers
 - Every temple now has three spells from its god, 27 in all. The player casts them for gold, on a cooldown, by clicking the map, a hero or a monster.
 - Temples have levels 1 to 3. Raise them from the temple's panel (250 and 500 gold, done by peasants, needs the Keep at that tier). Each level unlocks the next spell.
