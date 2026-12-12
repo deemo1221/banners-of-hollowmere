@@ -106,6 +106,7 @@ Every region has its own ground, trees and weather, its own eight lairs and its 
 - **Guild tax.** Guild halls keep 25% of everything their heroes earn (loot, bounties and spoils), and resting heroes pay a 5 gold fee. Both go into the hall's coffer.
 - **Shop tax.** 40% of every item sale goes into the nearest Marketplace's coffer, or the shop's own coffer if there is no Marketplace.
 - **Tavern share.** 30% of what heroes spend at a Tavern goes into its coffer. The other 70% is simply gone.
+- **Peasants with coin.** Every 8 to 16 seconds a peasant may leave a random house carrying 10 gold, carrying a little coin sack. It walks (speed 34) to a finished building in town (a guild, shop, temple, tower or Tavern, not a house, a decoration or the Keep), usually one close by, drops the 10 gold into that building's coffer for the collectors and goes back indoors. If there is no such building yet, it takes the gold to the Keep. Only 1 peasant plus 1 for every 8 houses can be out at once, up to 5, so a 6-house town has 1 and a 32-house town up to 5. They have 30 health and run from monsters within 110 px. A killed peasant loses its gold and isn't replaced. In headless test games with a 40-house town, they brought in about 700 gold over 15 minutes, roughly 5% of all banked gold, with about 1 out at a time on average and never more than 4.
 - **Bounties** are paid from your treasury when you post them. If you cancel one, or its target dies to something other than a hero, the gold comes back.
 
 | Building | Tax per second (paid every 30 s) |
@@ -162,7 +163,7 @@ You place buildings near your town, and **peasants build them**. A new building 
 | 2 | 3 | 3 | Hexwright Spire, Magic Store, Guild Hall, your faith's first two temples, shop tier 2 |
 | 3 | 4 | 4 | Shrine of Renewal, your faith's third temple, shop tier 3 |
 
-- **Peasants** are free and respawn 40 s after dying. They take the nearest job with the fewest workers: construction and upgrades first, then repairs, worst damage first. Each repairs 14 + 8 × Keep tier health per second. They ignore monsters.
+- **Peasants** (builders) are free and respawn 40 s after dying. They take the nearest job with the fewest workers: construction and upgrades first, then repairs, worst damage first. Each repairs 14 + 8 × Keep tier health per second. They ignore monsters.
 - **Keep guards** are free and respawn after 60 s. They have 80 + 30 × (tier − 1) health and 20% + 5% per tier armor, and hit for 6 × (1 + 0.2 × (tier − 1)). They patrol from house to house, each in its own slice of town. They fight monsters within 110 px of any house or the Keep, and never chase far outside town. They are there to buy time, not to win fights.
 
 ### How the town grows
