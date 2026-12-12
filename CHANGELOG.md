@@ -3,8 +3,8 @@
 All notable changes to Banners of Hollowmere, newest first. Each entry matches a published build.
 
 ## 0.89.7 — Longer strolls
-- **Peasants with coin stroll 5 times as long:** 5 to 15 stops before delivering (was 1 to 3), with the same pauses.
-- With trips this long the town is nearly always at its cap of peasants out at once, so they deliver less often. In 4 headless test games (10 heroes, 40 houses, no player) 4 to 5 were out on average and they brought in 150 to 380 gold per game (310 to 710 before). No errors.
+- **Peasants with coin stroll 5 times as long:** 5 to 15 stops before delivering (was 1 to 3), and they wait a random 1 to 8 seconds at each building (was 1 to 2).
+- With trips this long the town is nearly always at its cap of peasants out at once, so they deliver less often. In 4 headless test games (10 heroes, 40 houses, no player) 4 to 5 were out on average and they brought in 120 to 270 gold per game (310 to 710 before). No errors.
 - README: Gold is updated.
 
 ## 0.89.6 — Peasants stroll before delivering
