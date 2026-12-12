@@ -259,7 +259,7 @@ const MT={
  mother:{ar:0.3,mr:0.15,n:'Broodmother',fam:'spider',ai:'stalker',hp:270,atk:15,rng:8,cd:1.2,spd:48,r:13,xp:120,loot:60,thr:2.6,col:'#24181e',aura:1},
  knight:{ar:0.55,mr:0.15,n:'Grave Knight',fam:'bone',ai:'relentless',hp:220,atk:20,rng:8,cd:1.2,spd:44,r:11,xp:100,loot:40,thr:2.6,col:'#cfd3d8',rise:.5},
 };
-const AIDESC={troll:'Guards its den but chases further than a hulk. Charges at foes from range, knocking them down, and never retreats: when badly hurt it flies into a rage and attacks faster.',wisp:'Drifts in a flock with other wisps. Its frost bolts slow heroes, it blinks away when a fighter gets close, and it bursts in a chilling blast when destroyed.',arson:'Goes for your buildings rather than your heroes and sets them on fire. Scatters from heroes unless the imps outnumber them.',web:'Keeps its distance and spits webs that badly slow heroes, setting them up for the rest of the brood.',stalker:'Hunts the most isolated hero in reach and rushes webbed or slowed heroes much faster. Broodlings lie still near the nest until something comes close.',pack:'Fights in packs. Alone it regroups before facing heroes; a nearby Warchief makes the pack hit harder and Hexers heal it.',ambush:'Lurks near its mire and will not stray far. Hits hard, regenerates, and sinks back to heal when badly hurt.',kite:'Strikes from range, backs away from anyone who closes in, and hunts the weakest hero. Hard to hit.',swarm:'Swarms in numbers and scatters when its friends fall. A Rat King rallies the swarm.',relentless:'Never retreats. Marches on buildings, and may pull itself back together when destroyed.'};
+const AIDESC={troll:'Guards its den but chases further than a hulk. Charges at foes from range, knocking them down, and never retreats: when badly hurt it flies into a rage and attacks faster.',wisp:'Drifts in a flock with other wisps. Its frost bolts slow heroes, it blinks to a flock-mate\'s side when a fighter gets close, and it bursts in a chilling blast when destroyed.',arson:'Goes for your buildings rather than your heroes and sets them on fire, picking ones that are not burning yet and stand close to others. Fights a defender who comes within 60 px, and melee imps guard Flamecallers. When it loses heart it runs to a different building.',web:'The only monster that keeps its distance: it backs away from fighters and spits webs that badly slow heroes, setting them up for the rest of the brood.',stalker:'Goes for the nearest enemy and rushes webbed or slowed heroes much faster. Broodlings lie still near the nest until something comes close, and the Broodmother lets her brood strike first.',pack:'Fights in packs, at most 4 on one enemy at first. Alone it regroups before facing heroes; a nearby Warchief makes the pack hit harder and Hexers heal it, the Warchief first.',ambush:'Lurks submerged near its mire, unseen, and lunges at anyone who comes within 70 px for a heavy first hit. Will not stray far, regenerates, and sinks back to heal when badly hurt.',kite:'Strikes from range and hunts the weakest hero. Hard to hit.',swarm:'Swarms in numbers, ringing its target, and scatters when its friends fall. A Rat King rallies the swarm, and rats rush to defend a hurt king.',relentless:'Never retreats. Marches on buildings with archers behind the front rank, and may pull itself back together when destroyed.'};
 const LT={
  ghut:{ar:0.15,mr:0,n:'Goblin Hut',hp:220,m:[['cutter',1]],cap:0,every:999,thr:.6,r:13,sat:1},
  gtower:{ar:0.25,mr:0,n:'Goblin Watchtower',hp:300,m:[['cutter',1]],cap:0,every:999,thr:1,r:12,sat:1},
@@ -302,8 +302,8 @@ function placeLairs(){const list=LV.lairs.map(t=>[t,LRANGE[t],0]).concat((LAIR_F
  list.forEach(([t,rg,far],i)=>{const base=a0+ord[i]*sec;for(let tries=0;tries<2000;tries++){const loose=tries>=800,sh=1-Math.floor(tries/400)*.08,a=loose?R(0,6.283):base+R(-.42,.42)*sec,d=R(rg[0]*sh,rg[1]*sh),x=WW/2+Math.cos(a)*d,y=WH/2+Math.sin(a)*d*(far?.72:1);
   if(x<150||y<150||x>WW-150||y>WH-150)continue;if(S.lairs.some(l=>Math.hypot(l.x-x,l.y-y)<(loose?420:520)*sh))continue;const l=mkLair(t,x,y)||S.lairs[S.lairs.length-1];if(far)l.calmTill=FAR_CALM;break}})}
 /* 0.88.41: monster feuds. Goblins (the gnarling family) and every other kind of monster are enemies. A monster with a hero,
-   town unit or building in sight still goes for that first, except FEUD_OVER of the time, when a closer enemy monster
-   catches its eye instead. With nothing else to fight it attacks enemy monsters within FEUD_R of its usual notice range.
+   town unit or building in sight still goes for that first, unless an enemy monster is closer (0.89.0: always; it was
+   FEUD_OVER of the time before). With nothing else to fight it attacks enemy monsters within FEUD_R of its usual notice range.
    Town vermin, raiders and War Leader armies stay out of it. Monsters gain experience for every monster they kill. */
 const FEUD_OVER=.2,FEUD_R=.9,MON_KILL_XP=25;
 const isGob=m=>m.T.fam==='gnar';
@@ -703,7 +703,7 @@ function memberThink(h){const P=h.party,L=P.lead,hall=ghall();
  if(L.fear){h.fear={x:L.fear.x,y:L.fear.y,t:R(3,5)};h.foe=null;h.goal=null;h.bounty=null;say(h,pick(['Fall back!',`${first(L)} says run!`]));return true}
  const lf=L.foe;if(lf&&!lf.dead&&lf.kind!=='hero'&&dist(h,lf)<480){h.foe=lf;return true}
  if(h.foe&&!h.foe.dead)return true;
- const th=nearest(S.mon,h,(90+110*brave(h))*pz(h,'aggro',1),m=>seen(m.x,m.y));if(th){if(wantsFlee(h,th)){startFear(h,th);return true}h.foe=th;return true} /* a fight the leader didn't pick: the member judges it alone */
+ const th=nearest(S.mon,h,(90+110*brave(h))*pz(h,'aggro',1),m=>seen(m.x,m.y)&&!m.sub);if(th){if(wantsFlee(h,th)){startFear(h,th);return true}h.foe=th;return true} /* a fight the leader didn't pick: the member judges it alone */
  h.bounty=null;
  if(P.state==='gather'&&hall){h.goal={x:hall.x+R(-40,40),y:hall.y+hall.r+R(10,40),k:'party'};return true}
  if(dist(h,L)>45||Math.random()<.3)h.goal={x:L.x+R(-40,40),y:L.y+R(-40,40),k:'party'};return true}
@@ -873,7 +873,7 @@ function bury(h,src){const cause=!src?'Died of their wounds':src.T?`Slain by ${/
 /* ---------- combat ---------- */
 /* 0.88.3: heroes learn by doing: each swing, shot or spell at a monster or lair gives a little XP (a sewer rat kill gives 4) */
 const ATK_XP=.5;
-function attack(e,f){e.atkAt=S.t;if(e.kind==='hero'&&(f.kind==='mon'||f.kind==='lair'))gainXp(e,ATK_XP);if(e.kind==='mon'){const ai=e.T.ai;if(ai==='wisp')afflict(f,'chill',.25,2.5,e);else if(ai==='web')afflict(f,'chill',.45,3,e);else if(ai==='arson'&&f.kind==='bld'&&!f.ruin)f.burnT=Math.max(f.burnT||0,6);else if(ai==='tracker')rider(e,f,{bleed:.25,sd:4})}if(e.cls==='star'&&f.kind==='mon'){e.starN=(e.starN||0)+1;if(e.starN>=5){e.starN=0;starFall(e,f)}}{const dd=dist(e,f)||1;e.atkDx=(f.x-e.x)/dd;e.atkDy=(f.y-e.y)/dd}let dmg=atkOf(e)*R(.85,1.15);if(e.P&&e.P.crit&&Math.random()<e.P.crit){dmg*=2;if(seen(e.x,e.y))floatT(e.x,e.y-30,'Critical!','#ffe28a')}
+function attack(e,f){e.atkAt=S.t;if(e.kind==='hero'&&(f.kind==='mon'||f.kind==='lair'))gainXp(e,ATK_XP);if(e.kind==='mon'){const ai=e.T.ai;if(ai==='wisp')afflict(f,'chill',.25,2.5,e);else if(ai==='web')afflict(f,'chill',.45,3,e);else if(ai==='arson'&&f.kind==='bld'&&!f.ruin)f.burnT=Math.max(f.burnT||0,6);else if(ai==='tracker')rider(e,f,{bleed:.25,sd:4})}if(e.cls==='star'&&f.kind==='mon'){e.starN=(e.starN||0)+1;if(e.starN>=5){e.starN=0;starFall(e,f)}}{const dd=dist(e,f)||1;e.atkDx=(f.x-e.x)/dd;e.atkDy=(f.y-e.y)/dd}let dmg=atkOf(e)*R(.85,1.15);if(e.lungeB){dmg*=1.6;e.lungeB=0}if(e.P&&e.P.crit&&Math.random()<e.P.crit){dmg*=2;if(seen(e.x,e.y))floatT(e.x,e.y-30,'Critical!','#ffe28a')}
  if(e.cls==='thief'){const u=e.sub||{};if(e.mode==='bow')dmg*=u.batk||1;else{dmg*=u.katk||1;if(f.kind==='mon'&&(f.foe!==e||e.nextStab)){dmg*=(1.6+sp(e,'stab'))*(e.nextStab?2:1);e.nextStab=false;if(seen(f.x,f.y))floatT(f.x,f.y-f.r-12,'Backstab!','#e8e0ff')}}}
  if(e.rng>40){sfxAt(isMagic(e)?'cast':'bow',e.x,e.y);const sp=e.C&&e.C.splash?e.C.splash*(e.sub&&e.sub.splash||1):0;S.proj.push({x:e.x,y:e.y-8,t:f,dmg,src:e,sp:e.cls==='hex'?260:e.C&&e.C.proj?300:360,k:e.cls==='hex'?'hex':e.C&&e.C.proj?e.C.proj:e.kind==='mon'?(e.T.fam==='wraith'?'ash':'stone'):'arrow',splash:sp});
   if(e.sub&&e.sub.multi){const f2=nearest(S.mon,f,120);if(f2)S.proj.push({x:e.x,y:e.y-8,t:f2,dmg,src:e,sp:360,k:'arrow'})}}
@@ -886,7 +886,7 @@ function weakTo(f){const r=resist(f);return r.ar-r.mr>.15?'Weak to magic: Hexwri
 function hit(f,dmg,src){if(f.dead||f.ruin||(f.T&&f.T.inv))return;const dg=(f.kind==='mon'&&f.T.dodge||0)+(f.P?f.P.dodge:0);if(dg&&Math.random()<dg){floatT(f.x,f.y-f.r-8,'miss','#cbbbe8');return}if(src&&src.kind==='mon'&&!src.dead)monXp(src,dmg*(f.kind==='bld'?.06:.35));const mg=isMagic(src),rs=resist(f);dmg*=1-(mg?rs.mr:rs.ar);if(f.kind==='hero'&&f.sub&&f.sub.dr)dmg*=1-f.sub.dr;if(f.kind==='hero'&&f.st==='flee'&&TANK_CARE[f.cls])dmg*=1-TANK_GUARD;if(f.buffT>0&&f.buffDr)dmg*=1-f.buffDr;if(f.shT>0)dmg*=1-f.shDr;if(f.aff&&f.aff.frail)dmg*=1+f.aff.frail.v;if(f.markT>0&&src&&(src.kind==='hero'||src.kind==='pet'))dmg*=1+f.markV;if(f.form==='bear')dmg*=.7;
  if(f.kind==='hero'&&f.cls!=='stone'){const w=S.her.find(o=>o.cls==='stone'&&o!==f&&!o.dead&&!o.inside&&dist(o,f)<90);if(w){const sh=dmg*Math.min(.6,(w.bastT>0?.6:.25)+sp(w,'guard'));dmg-=sh;w.hp-=sh*(w.shT>0?1-w.shDr:1);if(w.hp<=0)die(w,src)}}
  f.hp-=dmg;if(src&&src.kind==='hero'&&!src.dead)sigHit(src,f,dmg);if(src&&src.kind==='hero'&&src.cls==='grave'&&!src.dead)graveHit(src,f,dmg);if(f.kind==='bld'){sfxAt('thud',f.x,f.y);if(src&&src.kind==='mon')sfx('alarm')}else sfxAt(mg?'zap':resist(f).ar>.3?'clang':'hit',f.x,f.y);if(src&&src.P&&src.P.ls&&!src.dead)src.hp=Math.min(src.maxhp,src.hp+dmg*src.P.ls);if(src&&src.lsT>S.t&&!src.dead)src.hp=Math.min(src.maxhp,src.hp+dmg*.5);f.flash=.12;floatT(f.x+R(-4,4),f.y-(f.r||10)-8,Math.round(dmg),f.kind==='hero'||f.kind==='bld'?'#ff8f7a':mg?'#d7b8ff':'#fff');
- if(f.kind==='mon'){f.calm=0;if(src&&!src.dead&&src.kind!=='bld'){f.hitBy=src;f.hitAt=S.t;if(!f.foe)f.foe=src}}
+ if(f.kind==='mon'){f.calm=0;if(src&&!src.dead&&src.kind!=='bld'){f.hitBy=src;f.hitAt=S.t;if(!f.foe)f.foe=src;if(src.kind!=='mon'&&isUnit(src)){if(f.T.ai==='duelist')thrAdd(f,src,dmg);callHelp(f)}}}
  if(f.kind==='hero'&&f.brawl&&src&&src.kind==='mon')endBrawl(f,f.brawl.o,null,'mon');
  if(f.kind==='hero'&&!f.foe&&!f.fear&&src&&(src.kind==='mon'||isGTow(src))&&f.st!=='flee'){if(wantsFlee(f,src))startFear(f,src);else f.foe=src}
  if(f.hp<=0)die(f,src)}
@@ -903,7 +903,7 @@ function gainXp(h,n){if(h.dead)return;h.xp+=n;while(h.xp>=xpNeed(h)){h.xp-=xpNee
 /* level 10: pick one of two subclasses, odds weighted by the squared stats that each favors */
 function evolve(h){const [a,b]=h.C.sub,wa=h.s[a.k]**2,wb=h.s[b.k]**2;h.sub=Math.random()<wa/(wa+wb)?a:b;
  say(h,`I am a ${h.sub.n} now!`);logMsg(`<b>${esc(h.name)}</b> has become a <b>${h.sub.n}</b>.`);toast(`${h.name} evolved into a ${h.sub.n}!`);sfx('evolve');S.fx.push({k:'puff',x:h.x,y:h.y,t:.8,r:20});if(S.sel===h)infoKey=''}
-function die(f,src){if(f.dead)return;if(f.kind==='hero'&&f.undyT>S.t){f.hp=1;return}
+function die(f,src){if(f.dead)return;if(f.kind==='mon'&&f.T.aura){S.leadDie=(S.leadDie||[]).filter(d=>S.t-d.t<12);S.leadDie.push({fam:f.T.fam,x:f.x,y:f.y,t:S.t})}if(f.kind==='hero'&&f.undyT>S.t){f.hp=1;return}
  /* a destroyed house is left as a ruin: it earns nothing and monsters ignore it until peasants rebuild it */
  if(f.kind==='bld'&&(f.type==='house'||f.type==='tavern')){if(src&&src.kind==='mon'&&!src.dead)monXp(src,20);f.ruin=true;f.done=false;f.prog=0;f.hp=1;f.coffer=0;f.flash=0;S.fx.push({k:'puff',x:f.x,y:f.y,t:.6,r:f.r});logMsg('A house was destroyed. Peasants will need to rebuild it.');for(const m of S.mon)if(m.foe===f||m.hunt===f){m.foe=null;m.hunt=null}if(S.sel===f)infoKey='';return}
  if(f.kind==='hero'&&f.bag&&f.bag.elixir>0){f.bag.elixir--;f.hp=f.maxhp*.5;f.foe=null;floatT(f.x,f.y-30,'Elixir of Life!','#ffe28a');say(f,'Not today!');return}
@@ -922,7 +922,7 @@ function die(f,src){if(f.dead)return;if(f.kind==='hero'&&f.undyT>S.t){f.hp=1;ret
  else if(f.kind==='hero'){for(const o of S.her)if(!o.dead&&o!==f&&o!==src&&!o.inside&&dist(o,f)<400&&o.rel&&o.rel[f.id]>=50)say(o,`${first(f)}! No!`);bury(f,src);(S.corpses||(S.corpses=[])).push({x:f.x,y:f.y,t:30,id:f.id,hero:1});logMsg(`<b>${esc(f.name)}</b> the ${f.C.n} has fallen.`);toast(f.name+' has fallen');}
  else if(f.kind==='bld'){logMsg(`A ${f.T.n} was destroyed.`);if(f.type==='keep')endGame(false);S.her.forEach(h=>{if(h.home===f)h.home=keep()})}
  if(S.sel===f)S.sel=null}
-function fight(e,f,dt,spd){const d=dist(e,f)-(f.r||0)-e.r;if(d>e.rng){step(e,f.x,f.y,spd,dt);return}e.face=f.x<e.x?-1:1;if(e.cd<=0){e.cd=e.cdMax*(e.hasteT>0?.65:1)*(e.mom?1-.04*e.mom:1);attack(e,f)}}
+function fight(e,f,dt,spd){const d=dist(e,f)-(f.r||0)-e.r;if(d>e.rng){if(e.kind==='mon'&&e.rng<=40&&isUnit(f)){const p=surPt(e,f);if(p){step(e,p.x,p.y,spd,dt);return}}step(e,f.x,f.y,spd,dt);return}e.face=f.x<e.x?-1:1;if(e.cd<=0){e.cd=e.cdMax*(e.hasteT>0?.65:1)*(e.mom?1-.04*e.mom:1);attack(e,f)}}
 
 /* ---------- heroes ---------- */
 /* 0.88.25: bounty pull. Heroes want more before they bother with a bounty, and the bar rises as they level (a level 10 hero
@@ -940,10 +940,10 @@ function think(h){const C=h.C,pow=power(h)*allyX(h);
  if(h.bounty&&!S.bty.includes(h.bounty))h.bounty=null;
  const aggro=(90+110*brave(h))*pz(h,'aggro',1);
  if(pFollows(h)){if(memberThink(h))return}
- if(h.party&&h.party.lead===h&&h.party.state==='gather'&&!h.foe){const hall=ghall();if(hall){if(dist(h,hall)>hall.r+50)h.goal={x:hall.x,y:hall.y+hall.r+20,k:'party'};else h.goal=null;const th0=nearest(S.mon,h,(90+110*brave(h))*pz(h,'aggro',1),m=>seen(m.x,m.y));if(th0&&!wantsFlee(h,th0))h.foe=th0;return}}
+ if(h.party&&h.party.lead===h&&h.party.state==='gather'&&!h.foe){const hall=ghall();if(hall){if(dist(h,hall)>hall.r+50)h.goal={x:hall.x,y:hall.y+hall.r+20,k:'party'};else h.goal=null;const th0=nearest(S.mon,h,(90+110*brave(h))*pz(h,'aggro',1),m=>seen(m.x,m.y)&&!m.sub);if(th0&&!wantsFlee(h,th0))h.foe=th0;return}}
  if(h.foe&&h.foe.kind==='mon'&&Math.random()<.12&&wantsFlee(h,h.foe)){startFear(h,h.foe);return}
- let th=nearest(S.mon,h,aggro,m=>seen(m.x,m.y));
- if(!th)th=nearest(S.mon,h,(420+300*brave(h))*pz(h,'duty',1),m=>(m.raid||m.town)&&nearBld(m,220)&&seen(m.x,m.y));
+ let th=nearest(S.mon,h,aggro,m=>seen(m.x,m.y)&&!m.sub);
+ if(!th)th=nearest(S.mon,h,(420+300*brave(h))*pz(h,'duty',1),m=>(m.raid||m.town)&&nearBld(m,220)&&seen(m.x,m.y)&&!m.sub);
  if(th){if(h.foe!==th){if(wantsFlee(h,th)){startFear(h,th);return}h.foe=th;if(Math.random()<.5)say(h,pick(FIGHT))}return}
  /* 0.88.43: a goblin watchtower within reach (or one that can shoot the hero) is a threat like any monster: fight it or run from it */
  {const tw=nearest(S.lairs,h,Math.max(aggro,GTOW_RNG+20),l=>isGTow(l)&&seen(l.x,l.y));if(tw){if(h.foe!==tw){if(wantsFlee(h,tw)){startFear(h,tw);return}h.foe=tw;h.goal=null;if(Math.random()<.5)say(h,pick(['Bring down that tower!','Those archers are first.','Burn the watchtower!']))}return}}
@@ -967,7 +967,7 @@ function think(h){const C=h.C,pow=power(h)*allyX(h);
    def+=towThr(l,l); /* 0.88.43: and the goblin watchtowers that cover it */
    const need=l.thr*.5*(l.hp/l.maxhp+.3)+def;if(pow*nerve<need)continue;const sc=(1+pow/need)/(1+d/400)*(l.type==='gtower'?GTOW_PICK:1);if(sc>ls){ls=sc;lb=l}}
   if(lb){if(dist(h,lb)<380){h.foe=lb;h.goal=null}else{const a=Math.atan2(h.y-lb.y,h.x-lb.x);h.goal={x:lb.x+Math.cos(a)*(lb.r+20),y:lb.y+Math.sin(a)*(lb.r+20),k:'lair'}}rally(h);say(h,pick([lb.type==='gtower'?'That watchtower has to come down first.':`That ${lb.T.n} looks poorly guarded. Let's tear it down.`,`Time to burn out that ${lb.T.n}.`,'A lair, barely guarded. Now is the time.']));return}}
- if(Math.random()<.35*pz(h,'hunt',1)){const prey=nearest(S.mon,h,260+h.lvl*90,m=>seen(m.x,m.y)&&grpThr(m)<=pow*1.1);if(prey){h.foe=prey;rally(h);say(h,'Spotted something worth hunting.');return}}
+ if(Math.random()<.35*pz(h,'hunt',1)){const prey=nearest(S.mon,h,260+h.lvl*90,m=>seen(m.x,m.y)&&!m.sub&&grpThr(m)<=pow*1.1);if(prey){h.foe=prey;rally(h);say(h,'Spotted something worth hunting.');return}}
  if(S.pois&&Math.random()<POI_CHANCE+pz(h,'roam',0)){const p=poiPick(h,pow);if(p){h.goal={x:p.x+R(-10,10),y:p.y+p.r*.7,k:'poi',p};say(h,p.T.say);return}}
  if(Math.random()<(h.cls==='path'?.7:0)+pz(h,'roam',0)){const p=frontier(h);if(p){h.goal={x:p.x,y:p.y,k:'wander'};say(h,'What lies past those trees?');return}}
  /* party leaders: once the outing has run its course, lead everyone home */
@@ -1523,13 +1523,67 @@ function trySkill(e,a){const f=e.foe,dm=atkOf(e),col=e.kind==='hero'?(isMagic(e)
  return false}
 function tick(e,dt){if(e.buffT>0)e.buffT-=dt;if(e.hasteT>0)e.hasteT-=dt;if(e.shT>0)e.shT-=dt;if(e.P&&e.P.regen&&e.hp<e.maxhp)e.hp=Math.min(e.maxhp,e.hp+e.maxhp*e.P.regen*dt);if(e.stun>0){e.stun-=dt;return true}return false}
 /* ---------- monsters, lairs, buildings ---------- */
+/* 0.89.0: closest enemy first. Almost every monster goes for the nearest hero, guard, pet or townsfolk (pets and townsfolk
+   count from a little closer in, as before). Ash Wraiths still hunt the weakest hero; imps and undead still go for buildings
+   unless a defender is within 60 px. The Oathless Rider, Cairnback, Crawler and Dirgehounds pick targets in their own code */
+function closestFoe(m,r,def){let best=null,bd=1e9;const chk=(o,rr)=>{if(o.dead||o.inside||o.vanT>0||(m.ignore===o&&m.ignT>0))return;const d=Math.hypot(o.x-m.x,o.y-m.y)-(o.r||0);if(d<rr&&d<bd){bd=d;best=o}};
+ for(const h of S.her)chk(h,r);if(!def)for(const o of S.cols)chk(o,r*.8);for(const o of S.town)if(!def||o.kind==='guard'||o.kind==='pet')chk(o,r*.8);return best}
+/* imps spread the fire: a building that is already burning counts as 400 px further away, and each other standing building
+   within 120 px of it counts as 40 px closer. A building an imp was just chased away from is skipped for 15 s */
+function impBld(m,r){let best=null,bs=1e9;for(const b of S.bld){if(b.dead||b.ruin||!b.done||(m.avoidB===b&&m.avoidT>S.t))continue;const d=dist(b,m)-(b.r||0);if(d>r)continue;
+  let nb=0;for(const o of S.bld)if(o!==b&&!o.dead&&!o.ruin&&dist(o,b)<120)nb++;const sc=d+(b.burnT>0?400:0)-40*nb;if(sc<bs){bs=sc;best=b}}return best}
 function monTarget(m,ag){const ai=m.T.ai;
- if(ai==='arson'){const near=nearest(S.her,m,50,h=>!h.inside);if(near)return near;const b=nearest(S.bld,m,ag*1.6,b=>!b.ruin&&b.done);if(b)return b}
- if(ai==='stalker'){let best=null,bs=-1e9;for(const h of S.her){if(h.dead||h.inside)continue;const d=dist(h,m);if(d>ag*1.5)continue;const pals=S.her.filter(o=>o!==h&&!o.dead&&!o.inside&&dist(o,h)<120).length,sc=-pals*120-d*.5+(h.aff&&h.aff.chill?200:0);if(sc>bs){bs=sc;best=h}}if(best)return best}
- if(ai==='web'){let best=null,lo=1e9;for(const h of S.her){if(h.dead||h.inside)continue;const d=dist(h,m);if(d<ag*1.3&&!(h.aff&&h.aff.chill)&&d<lo){lo=d;best=h}}if(best)return best}
- if(ai==='kite'){let best=null,lo=1e9;for(const h of S.her){if(h.dead||h.inside)continue;const d=dist(h,m);if(d<ag*1.3&&h.hp<lo){lo=h.hp;best=h}}if(best)return best}
- if(ai==='relentless'){const b=nearest(S.bld,m,ag*1.4,b=>!b.ruin);if(b)return b}
- return nearest(S.her,m,ag,h=>!h.inside&&!(h.vanT>0))||nearest(S.cols,m,ag*.8)||nearest(S.town,m,ag*.8)||nearest(S.bld,m,m.raid||m.town?230:110,b=>!b.ruin)}
+ if(ai==='arson'){const near=closestFoe(m,60,1);if(near)return near;
+  /* melee imps hold off defenders who come near a Flamecaller, so the caller can keep burning */
+  if(m.rng<=40){let best=null,bd=ag;for(const c of S.mon){if(c===m||c.dead||c.T.ai!=='arson'||c.rng<=40||dist(c,m)>ag)continue;const d0=closestFoe(c,120);if(d0){const d=dist(d0,m);if(d<bd){bd=d;best=d0}}}if(best)return best}
+  const b=impBld(m,ag*1.6);if(b)return b}
+ if(ai==='kite'){let best=null,lo=1e9;for(const h of S.her){if(h.dead||h.inside||h.vanT>0||(m.ignore===h&&m.ignT>0))continue;const d=dist(h,m);if(d<ag*1.3&&h.hp<lo){lo=h.hp;best=h}}if(best)return best}
+ if(ai==='relentless'){const near=closestFoe(m,60,1);if(near)return near;const b=nearest(S.bld,m,ag*1.4,b=>!b.ruin);if(b)return b}
+ return closestFoe(m,ag)||nearest(S.bld,m,m.raid||m.town?230:110,b=>!b.ruin)}
+/* 0.89.0: morale. One score replaces the old one-off flee rules (imps outnumbered, a lone rat, a hulk below 30%).
+   morale = health fraction x (0.5 + share of fighting strength within 140 px), +0.1 near a leader of the family,
+   -0.15 for 12 s after a leader of the family dies within 300 px. Below the family's threshold the monster falls back
+   for 3 to 6 s (hulks 6 s), then may fight again; it can't break again for 6 s after. Undead, trolls, the Rider, the
+   Cairnback and goblin warbands don't use it (warbands rout as a group) */
+const MORALE={pack:.3,swarm:.45,arson:.45,ambush:.3,kite:.25,wisp:.25,web:.3,stalker:.3,mimic:.3,scav:.4};
+const pwM=o=>o.maxhp*o.T.atk*(o.mult||1)*(1+.12*((o.lvl||1)-1))/(o.cdMax||1.2);
+function morale(m){const F=m.T.fam;let al=0,fo=0,lead=0;
+ for(const o of S.mon){if(o.dead||o.T.fam!==F||o.sub||dist(o,m)>160)continue;if(dist(o,m)<140)al+=pwM(o)*(o.hp/o.maxhp);if(o!==m&&o.T.aura)lead=.1}
+ for(const h of S.her)if(!h.dead&&!h.inside&&dist(h,m)<140)fo+=pw(h)*(h.hp/h.maxhp);for(const u of S.town)if(u.kind==='guard'&&!u.dead&&dist(u,m)<140)fo+=pw(u)*(u.hp/u.maxhp);
+ const lost=(S.leadDie||[]).some(d=>d.fam===F&&S.t-d.t<12&&Math.hypot(d.x-m.x,d.y-m.y)<300)?.15:0;
+ return m.hp/m.maxhp*(.5+al/((al+fo)||1))+lead-lost}
+function moraleBreak(m){const th=MORALE[m.T.ai];if(th==null||m.army||m.scout||(m.raid&&isGob(m))||m.T===MT.warlord||m.morT>S.t||m.mad>0)return false;
+ if(morale(m)>=th)return false;const f=m.foe;
+ if(m.T.ai==='arson'){let best=null,bs=1e9;for(const b of S.bld){if(b.dead||b.ruin||!b.done||dist(b,m)<200||dist(b,m)>600)continue;const sc=dist(b,m)-(f?dist(b,f):0)*.6+(b.burnT>0?200:0);if(sc<bs){bs=sc;best=b}}
+  if(best){m.fleeTo={x:best.x,y:best.y};m.avoidB=f&&f.kind==='bld'?f:m.avoidB;m.avoidT=S.t+15}}
+ if(!m.fleeTo&&!(m.home&&!m.home.dead))return false;
+ m.flee=m.T.ai==='ambush'?6:R(3,6);m.morT=S.t+m.flee+6;m.foe=null;m.chA=null;if(m.T.ai==='ambush')m.hunt=null;
+ if(seen(m.x,m.y)&&(m.T.aura||Math.random()<.25))floatT(m.x,m.y-m.r-12,m.T.ai==='arson'?'Scatters!':'Falls back!','#d8d2c4');return true}
+/* 0.89.0: call for help. A monster hit by a hero, guard, pet or townsfolk calls lair-mates (same lair, or same wandering band)
+   within 180 px at most once every 2 s; each idle one picks its own nearest enemy within 260 px (goblins keep the 4 at a time cap) */
+function callHelp(f){if(f.helpT>S.t||!f.home||f.home.dead||f.scout||f.T.ai==='colossus'||f.T.ai==='duelist')return;f.helpT=S.t+2;
+ for(const o of S.mon){if(o===f||o.dead||o.home!==f.home||o.foe||o.flee>0||o.scout||o.mad>0||o.T.ai==='colossus'||dist(o,f)>180)continue;
+  let t=closestFoe(o,260);if(t&&isGob(o))t=gobFoe(o,t,260);if(t&&gobHome(o)&&dist(t,o.home)>GOB_HOME_R+GOB_FEUD_PAD)t=null;if(t){o.foe=t;o.chA=null}}}
+/* 0.89.0: threat memory, Oathless Rider only. It keeps a tally of the damage each attacker dealt it, halving every 8 s */
+const thrV=e=>e?e.v*Math.pow(.5,(S.t-e.at)/8):0;
+function thrAdd(f,src,dmg){const M=f.thrM||(f.thrM=new Map());M.set(src,{v:thrV(M.get(src))+dmg,at:S.t})}
+function thrTop(m){if(!m.thrM)return null;let best=null,bv=0;for(const [o,e] of m.thrM){const v=thrV(e);if(v<1||o.dead){m.thrM.delete(o);continue}if(o.inside||o.vanT>0||dist(o,m)>300)continue;if(v>bv){bv=v;best=o}}return best?{o:best,v:bv}:null}
+/* 0.89.0: melee monsters surround. Within 140 px of its target (Dirgehounds 320 px) a melee monster takes a spot on a ring
+   around it, spread from the others already there, walking first to a point just outside the ring so it doesn't cut across */
+function surPt(e,f){const cd=dist(e,f);if(cd>(e.T.ai==='tracker'?320:140))return null;
+ if(e.surF!==f){let k=0;for(const o of S.mon)if(o!==e&&!o.dead&&o.surF===f&&o.foe===f)k++;e.surF=f;e.surA=Math.atan2(e.y-f.y,e.x-f.x)+(k%2?1:-1)*Math.ceil(k/2)*.8}
+ const rr=(f.r||8)+e.r+e.rng*.5,ox=f.x+Math.cos(e.surA)*(rr+30),oy=f.y+Math.sin(e.surA)*(rr+30);
+ if(cd>rr+10&&Math.hypot(e.x-ox,e.y-oy)>14)return{x:ox,y:oy};return{x:f.x+Math.cos(e.surA)*rr,y:f.y+Math.sin(e.surA)*rr}}
+/* 0.89.0: bog hulk ambush. An idle hulk within 180 px of its mire's edge, calm for 4 s and above 60% health, submerges:
+   it is drawn as ripples and heroes can't see or target it. It surfaces when hit or called, or lunges at the nearest
+   enemy who comes within 70 px, closing at 2.5x speed with +60% damage on its first hit */
+function hulkLurk(m){if(m.T.ai!=='ambush'||m.wild||m.raid||m.hunt||m.role==='roam'||!m.home||m.home.dead||m.flee>0||m.mad>0){m.sub=0;return false}
+ if(!m.sub){if(!m.foe&&m.calm>4&&dist(m,m.home)<(m.home.r||30)+180&&m.hp>m.maxhp*.6){m.sub=1;m.goal=null;if(seen(m.x,m.y))S.fx.push({k:'puff',x:m.x,y:m.y,t:.6,r:m.r})}return false}
+ const h=m.foe&&!m.foe.dead?m.foe:closestFoe(m,70);if(h){m.sub=0;m.foe=h;m.lungeB=1;m.chA=null;if(seen(m.x,m.y)){S.fx.push({k:'puff',x:m.x,y:m.y,t:.7,r:m.r*1.6});floatT(m.x,m.y-m.r-14,'Lunges!','#b8c890');sfxAt('thud',m.x,m.y)}return false}
+ return true}
+/* 0.89.0: undead march in order: on a raid, a Bone Archer waits until some Bonewalker, Ghoul or Grave Knight of its wave
+   (within 300 px) is at least 60 px closer to the target than it is */
+function boneHold(m){const my=Math.hypot(m.goal.x-m.x,m.goal.y-m.y);let any=0;for(const o of S.mon){if(o===m||o.dead||o.home!==m.home||!o.raid||o.T.ai!=='relentless'||o.rng>40||dist(o,m)>300)continue;any=1;if(Math.hypot(m.goal.x-o.x,m.goal.y-o.y)<my-60)return false}return !!any}
 /* turning on defenders (0.85): a monster smashing a building used to keep at it until it died. Now most monsters turn on a hero,
    guard or pet that hits them (45% each think while the hits keep coming), or on a hero or guard who walks right up to them (20%).
    Some are single-minded and keep smashing whatever hits them: rolled once per monster, likelier for skeletons, trolls, imps and hulks. */
@@ -1553,27 +1607,31 @@ function monThink(m){if(m.foe&&m.foe.vanT>0)m.foe=null;if(m.mad>0){if(!m.foe||m.
  if(m.foe&&m.foe.kind==='bld'&&!m.wild){let t=siegeTurn(m);if(t&&m.T.fam==='gnar')t=gobFoe(m,t,ag);if(t){m.foe=t;m.chA=null;if(seen(m.x,m.y))floatT(m.x,m.y-m.r-12,'!','#ffd27a')}}
  if(ai==='colossus'){colThink(m);return}if(ai==='scav'){scavThink(m);return}if(ai==='duelist'){riderThink(m);return}if(ai==='tracker'){houndThink(m);return}
  if(ai==='mimic'&&!m.mimic){const h=m.foe&&m.foe.kind==='hero'?m.foe:nearest(S.her,m,220,h=>!h.inside&&!(h.vanT>0));if(h)fetchCopy(m,h)}
- if(ai==='arson'&&m.foe&&m.foe.kind==='hero'&&!m.T.aura){const pals=S.mon.filter(o=>o!==m&&o.T.ai==='arson'&&!o.dead&&dist(o,m)<100).length,foes=S.her.filter(h=>!h.dead&&!h.inside&&dist(h,m)<100).length;if(pals+1<foes*2){m.flee=2.5;m.foe=null;return}}
- if(ai==='swarm'&&m.foe){const pals=S.mon.filter(o=>o!==m&&o.T.fam===m.T.fam&&!o.dead&&dist(o,m)<90).length;const king=S.mon.some(o=>o.T.aura&&o.T.fam===m.T.fam&&dist(o,m)<160);if(!king&&pals<1&&m.hp<m.maxhp*.7){m.flee=3;m.foe=null;return}}
- if(ai==='ambush'&&m.hp<m.maxhp*.3&&m.home&&!m.home.dead){m.flee=6;m.foe=null;m.hunt=null;return}
+ if(m.foe&&isUnit(m.foe)&&moraleBreak(m))return;
+ /* 0.89.0: a hurt Rat King (below 60%) pulls the rats within 160 px onto whoever he is fighting */
+ if(ai==='swarm'&&!m.T.aura){const k=S.mon.find(o=>!o.dead&&o.T.aura&&o.T.fam===m.T.fam&&o.hp<o.maxhp*.6&&o.foe&&!o.foe.dead&&isUnit(o.foe)&&dist(o,m)<160);if(k&&m.foe!==k.foe){m.foe=k.foe;m.chA=null;return}}
  if(m.haunt>0){if(m.foe&&m.foe.kind!=='hero')m.foe=null;if(!m.foe){let best=null,lo=1e9;for(const h of S.her){if(h.dead||h.inside||dist(h,m)>800)continue;if(h.hp<lo){lo=h.hp;best=h}}m.foe=best}if(m.foe)return}
  if(m.hunt){if(m.hunt.dead)m.hunt=null;else{if(m.foe)return;const hh=nearest(S.her,m,ag,h=>!h.inside);m.foe=hh||(dist(m,m.hunt)<m.hunt.r+40?m.hunt:null);if(!m.foe)m.goal={x:m.hunt.x,y:m.hunt.y};return}}
  if(m.wild&&m.foe&&!m.raid&&(m.foe.kind==='bld'||dist(m,m.home)>420)){m.foe=null;m.goal={x:m.home.x,y:m.home.y}}
  if(m.scout&&scoutThink(m,ag))return;
  if(m.foe&&m.foe.kind==='mon'&&gobHome(m)&&dist(m.foe,m.home)>GOB_HOME_R+GOB_FEUD_PAD){m.foe=null;m.goal={x:m.home.x+R(-60,60),y:m.home.y+R(-60,60)};return}
  if(m.wild&&!isGob(m)&&!m.raid&&m.foe&&m.foe.kind==='mon'){const v=gobVilNear(m,GOBV_FLEE);if(v){const a=Math.atan2(m.y-v.y,m.x-v.x);m.home.x=clamp(m.x+Math.cos(a)*320,60,WW-60);m.home.y=clamp(m.y+Math.sin(a)*320,60,WH-60);m.foe=null;m.goal={x:m.home.x,y:m.home.y};return}}
+ /* 0.89.0: a monster still walking up to its target switches to an enemy at most 60% as far away (not wraiths, haunts or hunts) */
+ if(m.foe&&isUnit(m.foe)&&ai!=='kite'&&!(m.haunt>0)&&!m.hunt&&!m.scout){const f=m.foe,df=dist(m,f);if(df>m.rng+m.r+(f.r||8)+30){let c=closestFoe(m,df*.6);if(c&&isGob(m))c=gobFoe(m,c,df);if(c&&c!==f&&!(gobHome(m)&&dist(c,m.home)>GOB_HOME_R+GOB_FEUD_PAD)){m.foe=c;m.chA=null}}}
  if(m.foe)return;
  let t=monTarget(m,ag);
  if(t&&t===m.ignore&&m.ignT>0)t=null;
  if(t&&m.wild&&!m.raid&&(t.kind==='bld'||dist(t,m.home)>300&&dist(t,m)>60))t=null; /* wanderers don't chase far from their band's ground */
  if(t&&(ai==='ambush'||ai==='troll')&&m.role!=='roam'&&m.home&&!m.home.dead&&!m.raid&&!m.hunt&&dist(t,m.home)>(ai==='troll'?380:280))t=null;
- {const rv=monRival(m,ag*FEUD_R);if(rv&&(!t||t.kind!=='bld'&&Math.random()<FEUD_OVER&&dist(rv,m)<dist(t,m)))t=rv}
+ {const rv=monRival(m,ag*FEUD_R);if(rv&&(!t||t.kind!=='bld'&&dist(rv,m)<dist(t,m)))t=rv}
  if(t&&ai==='pack'){const pack=S.mon.filter(o=>!o.dead&&o.T.fam==='gnar'&&dist(o,m)<220);
   if(pack.length<3&&!m.raid&&t.kind==='hero'&&!pack.some(o=>o.T.aura)&&m.home&&!m.home.dead){m.flee=2.5;return}
   if(t.kind!=='bld'){let n=gobOn(t);const cap=gobCap(t);for(const o of pack){if(n>=cap)break;if(o!==m&&!o.foe&&!o.flee&&!(o.ignore===t&&o.ignT>0)&&dist(o,t)<GOB_RALLY){o.foe=t;n++}}}}
  if(t&&t.kind!=='bld'&&m.T.fam==='gnar')t=gobFoe(m,t,ag);
  if(t&&t.kind==='bld'&&m.band)t=bandBld(m,t);
+ if(t&&ai==='mimic'&&m.mimic&&t.kind==='hero'&&pw(t)>pw(m)*1.25)t=null; /* 0.89.0: a Fetchling only starts fights it can win */
  if(t){m.foe=t;return}
+ if(ai==='mimic'&&m.mimic&&m.mimic.h&&!m.mimic.h.dead&&!m.mimic.h.inside&&dist(m,m.mimic.h)<220){const h=m.mimic.h,a=Math.atan2(m.y-h.y,m.x-h.x);m.goal={x:clamp(m.x+Math.cos(a)*200,40,WW-40),y:clamp(m.y+Math.sin(a)*200,40,WH-40)};if(m.home){m.home.x=m.goal.x;m.home.y=m.goal.y}return}
  if(m.scout){scoutMove(m);return}
  if(m.army&&!m.raid){if(m.army.dead||m.army.T!==MT.warlord){m.army=null;m.band=null}else{m.goal=bandSlot(m);return}}
  if(m.T===MT.warlord&&!m.raid&&m.wl){const v=m.wl.to;if(v&&!v.dead){m.goal={x:v.x+Math.cos(m.id)*(v.r+30),y:v.y+Math.sin(m.id)*(v.r+30)*.7}}else if(!m.goal||Math.hypot(m.goal.x-m.x,m.goal.y-m.y)<10){const a=R(0,6.283);m.goal={x:m.home.x+Math.cos(a)*R(60,140),y:m.home.y+Math.sin(a)*R(60,140)}}return}
@@ -1604,21 +1662,31 @@ function upMon(m,dt){const T=m.T;affTick(m,dt);if(m.dead)return;if(m.markT>0)m.m
  if(m.ignT>0&&(m.ignT-=dt)<=0)m.ignore=null;
  if(T.regen&&!m.foe)m.hp=Math.min(m.maxhp,m.hp+m.maxhp*T.regen*dt*(m.flee>0?3:1));
  if(T.evo&&m.lvl>=T.elv&&!m.foe&&m.calm>EVO_CALM&&(T.evo!=='warlord'||wlCan(m)))monEvolve(m);
- if(T.heal){m.healT-=dt;if(m.healT<=0){m.healT=2.5;let tg=null,lo=.85;for(const o of S.mon){if(o.dead||o.T.fam!==T.fam||dist(o,m)>130)continue;const f=o.hp/o.maxhp;if(f<lo){lo=f;tg=o}}
+ if(T.heal){m.healT-=dt;if(m.healT<=0){m.healT=2.5;let tg=null,lo=.85;for(const o of S.mon){if(o.dead||o.T.fam!==T.fam||dist(o,m)>130)continue;const f=o.hp/o.maxhp-(T.fam==='gnar'&&o.T.aura&&o.hp<o.maxhp*.85?.5:0);if(f<lo){lo=f;tg=o}}
   if(tg){const amt=Math.round(T.heal*m.mult*(1+.15*(m.lvl-1)));tg.hp=Math.min(tg.maxhp,tg.hp+amt);S.fx.push({k:'heal',x:m.x,y:m.y-10,x2:tg.x,y2:tg.y-6,t:.5,c:'#9fe07a'});monXp(m,2)}}}
+ if(m.recov)m.hp=Math.min(m.maxhp,m.hp+m.maxhp*.04*dt);
+ if(m.routT&&S.t>=m.routT){m.routT=0;m.foe=null;m.flee=14}
+ if(hulkLurk(m))return;
  if(m.think<=0){m.think=R(.4,.8);monThink(m)}
  if(T.ai==='scav'){if(!m.foe&&m.meal&&dist(m,m.meal)<m.r+10){scavEat(m,dt);return}m.eatT=0}
- if(m.flee>0){m.flee-=dt;const h=m.home&&!m.home.dead?m.home:null;if(h)step(m,h.x,h.y,T.spd,dt);else m.flee=0;return}
+ if(!(m.flee>0))m.fleeTo=null;
+ if(m.flee>0){m.flee-=dt;const h=m.fleeTo||(m.home&&!m.home.dead?m.home:null);if(h)step(m,h.x,h.y,T.spd,dt);else m.flee=0;return}
  const spd=m.spd*(m.aff&&m.aff.chill?1-m.aff.chill.v:1);useSkills(m,dt);
  if(T.ai==='colossus'){colTick(m,dt,spd);return}if(T.ai==='duelist')riderTick(m,dt);
  if(m.foe&&T.ai==='troll'){const f=m.foe,d=dist(m,f);if(!(m.chT>0)&&d>60&&d<200){m.chT=10;m.chargeT=1.4;if(seen(m.x,m.y))floatT(m.x,m.y-m.r-14,'Charge!','#bfe6ff')}
   if(m.chargeT>0){if(d<m.r+(f.r||8)+10){m.chargeT=0;hit(f,atkOf(m)*1.2,m);if(stunable(f))f.stun=Math.max(f.stun||0,.8);rider(m,f,{kb:30});S.fx.push({k:'ring',x:f.x,y:f.y,r:18,t:.5,c:'#e8f0f8'});m.cd=m.cdMax;return}step(m,f.x,f.y,spd*2.3,dt);return}}
- if(m.foe&&T.ai==='wisp'){const f=m.foe;if(f.kind==='hero'&&f.rng<40&&dist(m,f)<45&&!(m.blinkT>0)){m.blinkT=6;const dx=m.x-f.x,dy=m.y-f.y,d=Math.hypot(dx,dy)||1;S.fx.push({k:'puff',x:m.x,y:m.y,t:.5,r:m.r});m.x=clamp(m.x+dx/d*90,20,WW-20);m.y=clamp(m.y+dy/d*90,20,WH-20);S.fx.push({k:'ring',x:m.x,y:m.y,r:14,t:.5,c:'#bfe6ff'})}}
+ if(m.foe&&T.ai==='wisp'){const f=m.foe;if(f.kind==='hero'&&f.rng<40&&dist(m,f)<45&&!(m.blinkT>0)){m.blinkT=6;const dx=m.x-f.x,dy=m.y-f.y,d=Math.hypot(dx,dy)||1;S.fx.push({k:'puff',x:m.x,y:m.y,t:.5,r:m.r});const mate=nearest(S.mon,m,260,o=>o.T.ai==='wisp'&&dist(o,f)>110);if(mate){m.x=clamp(mate.x+R(-16,16),20,WW-20);m.y=clamp(mate.y+R(-12,12),20,WH-20)}else{m.x=clamp(m.x+dx/d*90,20,WW-20);m.y=clamp(m.y+dy/d*90,20,WH-20)}S.fx.push({k:'ring',x:m.x,y:m.y,r:14,t:.5,c:'#bfe6ff'})}}
  if(m.foe&&T.ai==='stalker'&&m.foe.aff&&m.foe.aff.chill&&dist(m,m.foe)>m.rng+12){step(m,m.foe.x,m.foe.y,spd*1.5,dt);return}
- if(m.foe){const f=m.foe;if((T.ai==='kite'||T.ai==='web')&&f.kind==='hero'&&f.rng<40&&dist(m,f)<50){const dx=m.x-f.x,dy=m.y-f.y,d=Math.hypot(dx,dy)||1;step(m,m.x+dx/d*30,m.y+dy/d*30,spd*.7,dt);if(m.cd<=0){m.cd=m.cdMax;attack(m,f)}return}
+ if(m.foe&&m.lungeB&&!reach(m,m.foe)){step(m,m.foe.x,m.foe.y,spd*2.5,dt);return}
+ /* 0.89.0: the Broodmother lets her brood go first: with 2 or more brood within 200 px she holds 110 px off until 2 of them are on her target */
+ if(m.foe&&T.ai==='stalker'&&T.aura&&isUnit(m.foe)&&!(m.hitBy===m.foe&&S.t-m.hitAt<2)){const f=m.foe;let near=0,on=0;for(const o of S.mon){if(o===m||o.dead||o.T.fam!==T.fam||o.T.aura)continue;if(dist(o,m)<200)near++;if(o.foe===f&&reach(o,f,20))on++}
+  if(near>=2&&on<2){const d=dist(m,f);if(d>110)step(m,f.x,f.y,spd,dt);else m.face=f.x<m.x?-1:1;return}}
+ /* 0.89.0: only Web Spinners kite: they back away from a melee hero inside 60% of their range, still shooting */
+ if(m.foe){const f=m.foe;if(T.ai==='web'&&f.kind==='hero'&&f.rng<40&&dist(m,f)<m.rng*.6){const dx=m.x-f.x,dy=m.y-f.y,d=Math.hypot(dx,dy)||1;step(m,m.x+dx/d*40,m.y+dy/d*40,spd*.8,dt);if(m.cd<=0){m.cd=m.cdMax;attack(m,f)}return}
   fight(m,f,dt,spd);return}
  /* keep wander goals inside the map, and give up on a goal that can't be reached (stops monsters pinned against the map edge) */
  if(m.goal){m.goal.x=clamp(m.goal.x,40,WW-40);m.goal.y=clamp(m.goal.y,40,WH-40);if(m.gObj!==m.goal){m.gObj=m.goal;m.gT=0}else if((m.gT+=dt)>12&&!m.raid){m.goal=null;m.gObj=null}}
+ if(m.goal&&T.ai==='relentless'&&m.raid&&m.rng>40&&boneHold(m))return;
  if(m.goal&&Math.hypot(m.goal.x-m.x,m.goal.y-m.y)>6)step(m,m.goal.x,m.goal.y,spd*(m.raid?(m.band&&!m.band.dead?(m.band===m?.85:Math.hypot(m.goal.x-m.x,m.goal.y-m.y)>50?1.3:.95):1):T.ai==='tracker'&&m.track?.9:.55),dt)}
 const diff=()=>1+S.t/420;
 /* a goblin village is threatened when a hero, guard or pet stands within 320 px of its heart; checked at most twice a second per village */
@@ -1649,7 +1717,7 @@ const gobOn=t=>S.mon.filter(o=>!o.dead&&o.foe===t&&o.T.fam==='gnar').length;
 function gobCap(t){const n=gobOn(t);if(!n||t.gobSince==null)t.gobSince=S.t;return GOB_PER_FOE+Math.floor((S.t-t.gobSince)/GOB_JOIN)}
 function gobFoe(m,t,ag){if(m.foe===t||gobOn(t)<gobCap(t))return t;let best=null,bs=1e9;
  for(const a of [S.her,S.town,S.cols])for(const o of a){if(o.dead||o.inside||o===t||(o.vanT>0))continue;const dd=dist(m,o);if(dd>ag||gobOn(o)>=gobCap(o))continue;if(dd<bs){bs=dd;best=o}}return best}
-function gnRout(l,why){const b=l.band;if(!b)return;for(const m of b.mem)if(!m.dead){m.raid=false;m.band=null;m.army=null;m.foe=null;m.goal=null;m.hunt=null;m.flee=14;if(m.wl)m.wl={phase:'rest',t:R(70,100),tours:0}}
+function gnRout(l,why){const b=l.band;if(!b)return;for(const m of b.mem)if(!m.dead){m.raid=false;m.band=null;m.army=null;m.goal=null;m.hunt=null;if(m.foe&&isUnit(m.foe)&&!m.foe.dead)m.routT=S.t+R(1,3);else{m.foe=null;m.flee=14}if(m.wl)m.wl={phase:'rest',t:R(70,100),tours:0}}
  l.band=null;l.regroupT=R(70,100);logMsg(`The gnarling warband ${why} and flees back to its warren!`);toast('The gnarling warband is routed!')}
 /* ---------- 0.88.20: the Goblin War Leader ----------
    A Warchief at level 4, or one whose village has reached size 3, may evolve into the Goblin War Leader once it is calm at home.
@@ -1686,7 +1754,7 @@ Object.assign(MT,{
  crawler:{ar:.35,mr:.1,n:'Ossuary Crawler',fam:'ossuary',ai:'scav',hp:120,atk:10,rng:7,cd:1.2,spd:45,r:11,xp:55,loot:24,thr:1.6,col:'#d9cfb4',evo:'wyrm',elv:5,wander:1},
  wyrm:{ar:.45,mr:.15,n:'Ossuary Wyrm',fam:'ossuary',ai:'scav',hp:320,atk:18,rng:110,cd:1.3,spd:42,r:15,xp:160,loot:70,thr:3.4,col:'#cbbf9e',wander:1},
  cairnback:{ar:.6,mr:.3,n:'Cairnback',fam:'colossus',ai:'colossus',hp:1200,atk:40,rng:12,cd:2,spd:24,r:24,xp:400,loot:30,thr:6,col:'#7a7a6a',spoils:1,wander:1}});
-Object.assign(AIDESC,{mimic:'Has no shape of its own. It copies the first hero it meets: that hero\'s reach, damage type, armor and one of its skills, and keeps the form after that hero leaves.',
+Object.assign(AIDESC,{mimic:'Has no shape of its own. It copies the first hero it meets: that hero\'s reach, damage type, armor and one of its skills, and keeps the form after that hero leaves. Once copied it only starts fights it can win and keeps away from the hero it copied.',
  scav:'Follows battles and eats corpses, healing and gaining a level with each one. It never starts a fight, but bites anyone who attacks it or stands over its meal.',
  colossus:'Walks a long route around the map and never stops. It only fights back when attacked: every 6 seconds it slams the ground and stuns everyone nearby, and the first time it is badly hurt it pulls into its shell.'});
 Object.assign(MACRO,{fetch:'A true wanderer: it belongs to no lair and can turn up in any region.',ossuary:'A true wanderer: it belongs to no lair. Left alone near a busy lair it grows into an Ossuary Wyrm.',colossus:'A true wanderer: at most one roams the map at a time. Killing it pays spoils like a destroyed lair.'});
@@ -1726,13 +1794,13 @@ function spawnWanderer(force){const opts=WILDK.filter(o=>(force?o.k===force:o.w>
 const MIMIC_OK=['strike','cleave','volley','selfheal','shield','buff','blink'];
 function fetchCopy(m,h){const C=h.C,L=h.lvl,f=m.hp/m.maxhp;
  m.T=Object.assign({},MT.fetch,{base:'fetch',n:'Fetchling ('+C.n+')',ar:C.ar,mr:C.mr,magic:C.magic,rng:C.rng,cd:C.cd,spd:Math.max(55,C.spd*.95),hp:Math.round(90*(1+.12*(L-1))),atk:+(C.atk*.8*(1+.05*(L-1))).toFixed(1),thr:1.6*(1+.1*(L-1)),xp:60+L*6,loot:26+L*2});
- m.mimic={cls:h.cls,col:C.col,ranged:C.rng>40,magic:!!C.magic,of:h.name};
+ m.mimic={cls:h.cls,col:C.col,ranged:C.rng>40,magic:!!C.magic,of:h.name,h};
  const acts=(h.sk||[]).filter(s=>s.d.a&&MIMIC_OK.includes(s.d.a.t));
  if(acts.length){const s=pick(acts),a=Object.assign({},s.d.a);if(a.m)a.m*=.6;m.sk.push({n:s.n,d:{a},tier:0,cd:R(1,3)});aggr(m)}
  monStats(m);m.hp=m.maxhp*f;m.flash=.3;S.fx.push({k:'puff',x:m.x,y:m.y,t:.7,r:m.r*2});
  if(seen(m.x,m.y)){floatT(m.x,m.y-m.r-18,'Copies '+C.n+'!','#c9b8ff');logMsg(`A <b>Fetchling</b> has taken the shape of ${esc(h.name)} the ${C.n}.`)}if(S.sel===m)infoKey=''}
 /* Ossuary Crawler: goes for corpses within 400 px (never inside the town), follows fights it can sense, and otherwise drifts like any wanderer */
-function scavThink(m){if(m.foe&&!m.foe.dead){if(m.foe.kind==='bld'||dist(m,m.foe)>260)m.foe=null;else return}m.foe=null;
+function scavThink(m){if(m.foe&&isUnit(m.foe)&&moraleBreak(m))return;if(m.foe&&!m.foe.dead){if(m.foe.kind==='bld'||dist(m,m.foe)>260)m.foe=null;else return}m.foe=null;
  if(m.meal&&!(S.corpses||[]).includes(m.meal))m.meal=null;
  if(!m.meal){let best=null,bd=400;for(const c of S.corpses||[]){const d=dist(c,m);if(d<bd&&!nearBld(c,450)&&!S.mon.some(o=>o!==m&&!o.dead&&o.meal===c)){bd=d;best=c}}m.meal=best}
  if(m.meal){const c=m.meal,h=nearest(S.her,c,45,h=>!h.inside&&!(h.vanT>0));if(h&&!(m.ignore===h&&m.ignT>0)){m.foe=h;return}m.goal={x:c.x,y:c.y};m.home.x=c.x;m.home.y=c.y;return}
@@ -1767,7 +1835,7 @@ function wanderSpoils(f,hero){const tot=Math.round((f.T.hp*.12+f.T.thr*25)*(1+S.
 Object.assign(MT,{
  rider:{ar:.4,mr:.1,n:'Oathless Rider',fam:'rider',ai:'duelist',hp:220,atk:15,rng:8,cd:1.2,spd:78,r:13,xp:150,loot:40,thr:3,col:'#6a5a4a',wander:1},
  hound:{ar:.1,mr:0,n:'Dirgehound',fam:'hound',ai:'tracker',hp:50,atk:6,rng:5,cd:.9,spd:88,r:7,xp:20,loot:8,thr:.8,col:'#8a8a86',wander:1}});
-Object.assign(AIDESC,{duelist:'Challenges the highest-level hero it can see and rides it down, ignoring the usual wanderer leash. Every 8 seconds it shoves away other heroes who join in. A hero who escapes makes it angrier (+10% damage), and it comes back for them.',
+Object.assign(AIDESC,{duelist:'Challenges the highest-level hero it can see and rides it down, ignoring the usual wanderer leash. Every 8 seconds it shoves away other heroes who join in. A hero who escapes makes it angrier (+10% damage), and it comes back for them. It remembers who hurts it most and turns on them if they outdo its prey, and below 40% health it rides off to recover, then returns angrier.',
  tracker:'Tracks heroes by scent: it follows the trail a hero left in the last minute, even out of sight. When the pack catches up, a hound howls and every wanderer within 500 px joins the fight. Bites cause bleeding. If half the pack dies, the rest scatter.'});
 Object.assign(MACRO,{rider:'A true wanderer: it belongs to no lair. Killing it gives a large amount of experience.',hound:'A true wanderer: hounds roam in packs of 3 or 4 and belong to no lair.'});
 Object.assign(LEASH,{duelist:600,tracker:500});
@@ -1786,12 +1854,21 @@ WILDK.push({k:'rider',from:0,w:1.5,n:[1,1],max:2},{k:'hound',from:0,w:1.5,n:[3,4
 /* heroes leave a scent trail outside town: one mark a second, lasting 60 s */
 function scentTick(dt){S.scentT=(S.scentT||0)-dt;if(S.scentT>0)return;S.scentT=1;const sc=S.scent||(S.scent=[]);
  for(const h of S.her)if(!h.dead&&!h.inside&&!nearBld(h,300))sc.push({x:h.x,y:h.y,h,b:S.t});S.scent=sc.filter(p=>S.t-p.b<60&&!p.h.dead)}
-function riderThink(m){const pick1=()=>{let best=null,bl=-1;for(const h of S.her){if(h.dead||h.inside||h.vanT>0||dist(h,m)>500||nearBld(h,350))continue;const v=h.lvl+(h===m.nemesis?100:0);if(v>bl){bl=v;best=h}}return best};
+function riderThink(m){
+ /* 0.89.0: below 40% health the Rider rides off to recover (4% health a second, at most once every 45 s), then returns for the same hero with its grudge raised */
+ if(m.recov){m.foe=null;m.haunt=0;if(m.hp>=m.maxhp*.8||S.t>m.recov){m.recov=0;m.grudge=(m.grudge||0)+1;if(m.grudge<=3)m.T=Object.assign({},m.T,{base:'rider',atk:m.T.atk*1.1});if(seen(m.x,m.y))floatT(m.x,m.y-m.r-18,'It returns for the duel!','#ff9a7a')}
+  else{const h=m.mark||m.nemesis;if(h&&!h.dead){const a=Math.atan2(m.y-h.y,m.x-h.x);m.goal={x:clamp(m.x+Math.cos(a)*200,40,WW-40),y:clamp(m.y+Math.sin(a)*200,40,WH-40)}}m.home.x=m.x;m.home.y=m.y;return}}
+ if(m.hp<m.maxhp*.4&&!(m.recCD>S.t)){m.recov=S.t+20;m.recCD=S.t+45;m.foe=null;m.haunt=0;if(seen(m.x,m.y))floatT(m.x,m.y-m.r-18,'Rides off to recover...','#ff9a7a');return}
+ const pick1=()=>{let best=null,bl=-1;for(const h of S.her){if(h.dead||h.inside||h.vanT>0||dist(h,m)>500||nearBld(h,350))continue;const v=h.lvl+(h===m.nemesis?100:0);if(v>bl){bl=v;best=h}}return best};
  if(m.mark&&m.mark.dead){m.mark=null;m.foe=null;m.haunt=0;m.restT=S.t+30;if(seen(m.x,m.y))floatT(m.x,m.y-m.r-18,'The duel is won.','#ff9a7a')}
  if(m.mark&&(m.mark.dead||m.mark.inside||m.mark.vanT>0||dist(m,m.mark)>850||nearBld(m.mark,200))){const h=m.mark;m.mark=null;m.foe=null;m.haunt=0;
   if(!h.dead){m.nemesis=h;m.grudge=(m.grudge||0)+1;if(m.grudge<=3){m.T=Object.assign({},m.T,{base:'rider',atk:m.T.atk*1.1})}if(seen(m.x,m.y))floatT(m.x,m.y-m.r-18,'It will find you...','#ff9a7a');logMsg(`${esc(h.name)} escaped the <b>Oathless Rider</b>. It will be back for them, angrier.`)}}
  if(!m.mark&&!(m.restT>S.t)){const h=pick1();if(h){m.mark=h;if(seen(m.x,m.y)){floatT(m.x,m.y-m.r-18,'I challenge you!','#ff9a7a');logMsg(`The <b>Oathless Rider</b> challenges ${esc(h.name)} the ${h.C.n} to a duel!`);sfxAt('horn',m.x,m.y)}say(h,'A rider... it is coming for me!')}}
- if(m.mark){m.foe=m.mark;m.haunt=2;m.home.x=m.x;m.home.y=m.y;return}
+ /* threat memory: the Rider turns from its prey to whoever has hurt it most lately, if that is over 1.5x its prey's tally and over 12% of its health */
+ const top=thrTop(m);
+ if(m.mark){let tf=m.mark;if(top&&top.o!==m.mark&&top.v>Math.max(thrV(m.thrM.get(m.mark))*1.5,m.maxhp*.12))tf=top.o;
+  if(tf!==m.foe&&tf!==m.mark&&seen(m.x,m.y))floatT(m.x,m.y-m.r-18,'You first!','#ff9a7a');m.foe=tf;m.haunt=2;m.home.x=m.x;m.home.y=m.y;return}
+ if(top){m.foe=top.o;return}
  if(m.foe&&!m.foe.dead&&dist(m,m.foe)<300)return;m.foe=null;wildThink(m)}
 function riderTick(m,dt){m.shoveT=(m.shoveT??4)-dt;if(m.shoveT>0||!m.foe)return;const near=S.her.filter(h=>h!==m.mark&&!h.dead&&!h.inside&&dist(h,m)<m.r+45);if(!near.length)return;m.shoveT=8;
  for(const h of near){hit(h,atkOf(m)*.5,m);rider(m,h,{kb:60});if(h.foe===m&&h!==m.mark)h.foe=null}S.fx.push({k:'ring',x:m.x,y:m.y,r:m.r+45,t:.5,c:'#ff9a7a'});if(seen(m.x,m.y))floatT(m.x,m.y-m.r-18,'Stand aside!','#ff9a7a')}
@@ -2943,7 +3020,7 @@ function drawMut(h,back){const {x,y}=h,f=h.face,t=S.t,id=h.id,Q=MST[h.cls]||MST.
  case'eyes':{const E=[[3.5,-2,1.1],[-3,-4,.9],[5.5,-7,.8]];for(const [ox,oy,r] of E){const ex=x+ox*f,ey=y+oy,blink=Math.sin(t*1.3+ox*3+id)>.96;circ(ex,ey,r,blink?c:'#f3f0d8');if(!blink)circ(ex+.25*f,ey,r*.55,mat==='void'?'#b070ff':mat==='silk'?'#c8a020':mat==='holy'?'#c8902a':mat==='crystal'?'#3a6aff':'#1a2a20')}break}
  case'ink':{for(const sd of [-1,1]){const ix=x+sd*5.5,iy=hem-2;circ(ix,iy,1.9,mat==='holy'?'#e8b94a':mat==='silk'?'#8a7a20':mat==='bark'?'#5a7a2a':d);circ(ix-.5,iy-.6,.6,hl)}if(Math.sin(t*3+id)>.7){g.globalAlpha=.5;circ(x+5.5,hem+1+((t*8)%3),.7,d);g.globalAlpha=1}break}}}}
 /* ---------- monsters: each kind has its own body, gear and idle motion ---------- */
-function drawMon(m){const r=m.r,q=(S.t-(m.atkAt??-9))/.3,sw=q>=0&&q<1?Math.sin(q*Math.PI):0,ranged=m.rng>40,k=ranged?-1.5:5,dx=(m.atkDx||0)*sw*k,dy=(m.atkDy||0)*sw*k*.6,age=S.t-(m.born??-9),sp=age>=0&&age<.6?Math.max(.08,age/.6):1,br=m.foe?1:1+Math.sin(S.t*3+m.id)*.035,sq=m.flash>0?.88:1,fy=m.y+r*.7;
+function drawMon(m){if(m.sub){g.strokeStyle='#a8b88a';g.lineWidth=1.2;for(let i=0;i<2;i++){const q=(S.t*.6+i*.5+m.id*.13)%1;g.globalAlpha=(1-q)*.7;g.beginPath();g.ellipse(m.x,m.y+m.r*.4,m.r*(.5+q),m.r*(.25+q*.5),0,0,7);g.stroke()}g.globalAlpha=1;return}const r=m.r,q=(S.t-(m.atkAt??-9))/.3,sw=q>=0&&q<1?Math.sin(q*Math.PI):0,ranged=m.rng>40,k=ranged?-1.5:5,dx=(m.atkDx||0)*sw*k,dy=(m.atkDy||0)*sw*k*.6,age=S.t-(m.born??-9),sp=age>=0&&age<.6?Math.max(.08,age/.6):1,br=m.foe?1:1+Math.sin(S.t*3+m.id)*.035,sq=m.flash>0?.88:1,fy=m.y+r*.7;
  g.save();g.translate(m.x+dx,fy+dy);g.scale(sp*(2-sq),sp*br*sq);g.translate(-m.x,-fy);if(sp<1)g.globalAlpha=sp;drawMonBody(m,q>=0&&q<1?q:0);g.restore();g.globalAlpha=1;if(m.aff)drawAff(m);if(m.markT>0){const yy=m.y-m.r*1.6-18;g.strokeStyle='#ff4a3a';g.lineWidth=1.2;g.beginPath();g.arc(m.x,yy,4,0,7);g.stroke();line('#ff4a3a',1.2,m.x-6,yy,m.x-2,yy);line('#ff4a3a',1.2,m.x+2,yy,m.x+6,yy);line('#ff4a3a',1.2,m.x,yy-6,m.x,yy-2)}if(m.mad>0){for(let i=0;i<3;i++){const a=S.t*5+i*2.1;circ(m.x+Math.cos(a)*7,m.y-m.r*1.6-10+Math.sin(a)*2,1.3,'#ff5aff')}}if(m.hexN){for(let i=0;i<m.hexN;i++){g.fillStyle='#c9a2ff';g.fillRect(m.x-5+i*4,m.y+m.r*.7+3,3,3)}}
  if(m.lvl>1&&seen(m.x,m.y)){g.fillStyle='#ff9a7a';g.font='bold 9px sans-serif';g.textAlign='center';g.fillText(m.lvl,m.x-r-6,m.y-r-6)}
  if(m.hp<m.maxhp||S.sel===m)hpBar(m.x,m.y-r*(m.T.fam==='hulk'?1.5:1.6)-10,r*2+6,m.hp/m.maxhp,'#e0553e')}
@@ -3256,7 +3333,7 @@ function drawMini(){const M=MINI(),{W,H}=M;mg.setTransform(1,0,0,1,0,0);mg.fillS
  mg.setTransform(M.sc,0,0,M.sc,M.ox-M.B.u0*M.sc,M.oy-M.B.v0*M.sc);mg.transform(...ISO_AFFINE);mg.drawImage(miniBase(),0,0,WW,WH);mg.drawImage(fogC,0,0,WW,WH);
  const dot=(o,c,s)=>{mg.fillStyle=c;const k=s/M.sc/1.4;mg.fillRect(o.x-k/2,o.y-k/2,k,k)};
  for(const l of S.lairs)if(seen(l.x,l.y))dot(l,'#c55ad9',l.T.town?4:7);for(const b of S.bld)dot(b,b.type==='house'?'#d8c8a6':'#4f7fd0',b.type==='keep'?8:b.type==='house'?3:5);
- for(const p of S.pois||[])if(seen(p.x,p.y))dot(p,p.type==='hamlet'?(p.held?'#e07050':'#e8d090'):p.used?'#6a7a76':'#8fe0d0',p.type==='hamlet'?6:4);for(const m of S.mon)if(seen(m.x,m.y)&&lit(m.x,m.y))dot(m,'#ff4a3a',3);for(const h of S.her)if(!h.inside)dot(h,'#fff',3);for(const u of S.town)dot(u,u.kind==='guard'?'#6fa0ff':u.kind==='pet'?'#7aff8a':'#d8c070',2);for(const c of S.cols)dot(c,'#ffe28a',3);for(const b of S.bty){const q=bPos(b);dot(q,'#ffe28a',4)}
+ for(const p of S.pois||[])if(seen(p.x,p.y))dot(p,p.type==='hamlet'?(p.held?'#e07050':'#e8d090'):p.used?'#6a7a76':'#8fe0d0',p.type==='hamlet'?6:4);for(const m of S.mon)if(seen(m.x,m.y)&&!m.sub&&lit(m.x,m.y))dot(m,'#ff4a3a',3);for(const h of S.her)if(!h.inside)dot(h,'#fff',3);for(const u of S.town)dot(u,u.kind==='guard'?'#6fa0ff':u.kind==='pet'?'#7aff8a':'#d8c070',2);for(const c of S.cols)dot(c,'#ffe28a',3);for(const b of S.bty){const q=bPos(b);dot(q,'#ffe28a',4)}
  const c=S.cam;mg.setTransform(M.sc,0,0,M.sc,M.ox-M.B.u0*M.sc,M.oy-M.B.v0*M.sc);mg.strokeStyle='#fff';mg.lineWidth=1/M.sc;mg.strokeRect(c.x,c.y,VW/c.z,VH/c.z);mg.setTransform(1,0,0,1,0,0)}
 
 /* ---------- UI ---------- */

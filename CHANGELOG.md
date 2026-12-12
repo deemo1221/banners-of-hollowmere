@@ -2,6 +2,25 @@
 
 All notable changes to Banners of Hollowmere, newest first. Each entry matches a published build.
 
+## 0.89.0 — Smarter monsters
+- **Closest enemy first.** Almost every monster now goes for the nearest hero, guard, pet or townsfolk, instead of each family's own pick (spiders went for the most isolated hero, Web Spinners for one not yet webbed). A monster still walking up to its target switches to an enemy at most 60% as far away. A closer enemy monster now always wins over your units (it was about 1 time in 5). Exceptions: Ash Wraiths still hunt the weakest hero, imps and undead still go for buildings unless a hero, guard or pet is within 60 px, and the Oathless Rider, Cairnback, Ossuary Crawler and Dirgehounds keep their own rules.
+- **Goblins keep the 4 at a time cap** with the new targeting: a goblin takes the nearest enemy with room, then the next nearest.
+- **Morale.** One nerve score (health, strength of friends against foes within 140 px, a leader nearby or just fallen) decides when a monster falls back. It replaces the old one-off rules for imps, lone rats and hurt hulks. Undead, trolls, the Rider, the Cairnback and warbands are fearless.
+- **Calling for help.** A monster hit by one of your units calls lair-mates within 180 px, who each join against their own nearest enemy.
+- **Surrounding.** Melee monsters spread around their target in a ring instead of piling onto one side. Dirgehounds start closing in from different sides at 320 px.
+- **Kiting removed, except Web Spinners.** Ash Wraiths no longer back away from attackers. Spinners now back away from melee heroes inside 60% of their range (was 50 px).
+- **Threat memory for the Oathless Rider only.** It tallies the damage each attacker deals it and turns on the biggest threat if they outdo its prey. Below 40% health it rides off to recover, then returns for the same hero, angrier.
+- **Bog Hulks lie in ambush.** Idle hulks near the mire submerge (ripples only; heroes can't see them) and lunge at anyone within 70 px for +60% damage on the first hit.
+- **Gnarlings.** Hexers heal the Warchief first. A routed warband withdraws while fighting: goblins in a fight keep at it 1 to 3 s before running.
+- **Rime Wisps** blink to a flock-mate's side instead of straight back.
+- **Imps spread the fire:** they prefer buildings that aren't burning and stand close to others, melee imps guard Flamecallers, and a scared imp runs to another building instead of home.
+- **Spiders.** The Broodmother waits for 2 of her brood to engage first.
+- **Sewer vermin** rush to defend a Rat King below 60% health.
+- **Undead** march with Bone Archers behind the front rank.
+- **Fetchlings** only start fights they can win once they have copied a hero, and keep away from the hero they copied.
+- Monster info panels describe the new behaviour. Not playtested or balance-simulated, so monsters may be harder than before.
+- README: Monsters, Goblins against the other monsters, Goblin villages and True wanderers are updated.
+
 ## 0.88.44 — Drawing error fix
 - Fix: a circle with a missing position or size (NaN) no longer throws "createRadialGradient ... non-finite" in the drawing code. It is skipped, and the browser console notes it once with where it came from. The bad value's source couldn't be reproduced in headless test games.
 - The red "Error caught" log line now shows the last three places in the code the error came through (was one), so the cause of future errors is easier to find.
