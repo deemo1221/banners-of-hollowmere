@@ -2,6 +2,33 @@
 
 All notable changes to Banners of Hollowmere, newest first. Each entry matches a published build.
 
+## 0.88.36 — Thieves skim a little more
+- A robbing Thief now takes 20 to 40% of a coffer or purse, at most 200 gold at once (0.88.35 was 15 to 30%, at most 60).
+- README: the Thieves section shows the new take.
+
+## 0.88.35 — Thieves only skim
+- A robbing Thief now takes 15 to 30% of a building's coffer or a collector's purse, at most 60 gold at once (was 40 to 70% of a coffer up to 150 gold, or 50 to 80% of a purse). In a 15-minute test game, Thieves stole 142 gold against 8,295 banked.
+- README: the Thieves section shows the new take.
+
+## 0.88.34 — Party tabs, Recruit at the top, statues at Keep tier 3
+- Guild buildings show the **Recruit** button at the top of their panel, right under the health bar, so you no longer scroll to hire.
+- The **Statue of the Crown** now needs a tier 3 Keep and sits on the tier 3 page of the build bar.
+- Each **Guild Hall** holds **4 parties** (was 2). Its panel has an All tab plus one tab per party, showing the party's name, leader, what it is doing, its total health and every member's level, class, health and task.
+- README: the Parties and Interface sections, the building table and the Loyalty section are updated, with a screenshot of a party tab.
+
+## 0.88.33 — Statues of the Crown, and loyalty that moves
+- New building, **Statue of the Crown** (Keep tier 1): each finished statue makes every hero 0.05 more loyal, up to 0.30. The first costs 200 gold and every statue after costs 150 more.
+- Loyalty now drifts. Keep posting bounties and every hero slowly gains loyalty; post none and leave no bounty standing and they slowly lose it (up to ±0.30 per hero).
+- God powers that help a hero (heals, shields, buffs, Deathless, Masque of Blood) raise its loyalty by 0.03; King's Bargain by 0.09.
+- In 10-minute test games, average hero loyalty ended at about 0.25 with no bounties, 0.55 with three statues and 0.67 with a bounty posted every 30 seconds.
+
+## 0.88.32 — Thieves rob the town, and hidden loyalty
+- Every hero has a hidden **loyalty** from 0 to 1, set by class (Sun Friars and Stonewardens most loyal, Thieves least) and shifted by personality (Dutiful most, Greedy and Idler least).
+- Tavern visits now depend on loyalty instead of personality alone: about 2.5x as often at loyalty 0, a quarter as often at loyalty 1.
+- **Thieves rob the town:** a disloyal Thief may slip off to empty a building's coffer (40 to 70%, at most 150 gold) or lift a tax collector's purse (50 to 80%). The gold goes into the Thief's pocket and the log names it.
+- Loyal heroes (0.6 or more) who see a robbery within 220 px think less of the Thief, by 10 to 50 points.
+- README: new Loyalty and Thieves robbing the town sections, and the Tavern section points to loyalty.
+
 ## 0.88.31 — Powers bar, paged buildings and costlier spells
 - The bottom bar is now two rows. The top row shows one page of buildings at a time, one page per Keep tier, with arrows to page through them. The bottom row has the bounty tool and a new **Powers** row: every god power your temples have unlocked, with its cost, or how long until it is ready.
 - God powers cost far more, so they back up your heroes instead of replacing them: level 1 spells about 150 to 220 gold (were 40 to 70), level 2 about 420 to 550 (were 140 to 200) and level 3 about 850 to 950 (were 280 to 340). Cooldowns are longer too.

@@ -122,6 +122,7 @@ You place buildings near your town, and **peasants build them**. A new building 
 | Guild Hall | 300 | 800 | 2 | Lets heroes form parties (see [Parties](#parties)) |
 | Shrine of Renewal | 350 | 500 | 3 | Heroes and townsfolk within 150 px heal 3% of their health per second |
 | Watchtower | 150 | 450 | 1 | Houses 2 guards. Shoots only after you pay to post archers |
+| Statue of the Crown | 200, +150 for each statue you already have | 400 | 3 | Makes every hero more loyal (see [Loyalty](#loyalty)) |
 | House | — | 220 | — | Built by the town on its own. Pays most of your tax |
 | Tavern | — | 420 | — | Opens on its own as the town grows. Heroes drink their gold away here (see below) |
 
@@ -298,8 +299,43 @@ Each hero re-thinks every 1.2 to 2 seconds and takes the first thing on this lis
 The Tavern is there to distract heroes, not to make money.
 
 - **When it opens.** The first Tavern opens when the town has 10 houses, then one more for every 25 houses after that, up to 3. You can't build one yourself. A wrecked Tavern is left as a ruin for peasants to rebuild, like a house.
-- **Who goes.** A hero with at least 15 gold, at least half its health and no party or leader to follow sometimes heads for the nearest Tavern instead of looking for work. After a visit it won't go again for 45 to 90 seconds. Less loyal personalities go more often: Idlers 2.4× and Spendthrifts 2× as often as usual, Reckless heroes 1.4× and Wanderers 1.3×. Dutiful heroes go only a quarter as often, and Prudent ones 0.6×.
+- **Who goes.** A hero with at least 15 gold, at least half its health and no party or leader to follow sometimes heads for the nearest Tavern instead of looking for work. After a visit it won't go again for 45 to 90 seconds. How often depends on its hidden [loyalty](#loyalty): a hero with no loyalty goes about 2.5 times as often as usual, a fully loyal one only a quarter as often.
 - **What happens inside.** The hero stays 8 to 14 seconds, heals 15% of its health in total and spends 25 to 50% of its purse plus a few coins. It gets nothing else. 30% of what it spends goes into the Tavern's coffer for the tax collectors.
+
+### Loyalty
+
+Every hero has a hidden **loyalty** from 0 to 1. Loyal heroes rarely visit the Tavern, and loyal Thieves rarely rob you.
+
+- **Starting loyalty** comes from the hero's class, shifted by its personality, plus a small random roll.
+
+| Class | Base | | Personality | Shift |
+|---|---|---|---|---|
+| Sun Friar, Stonewarden | 0.85 | | Dutiful | +0.30 |
+| Tidecaller | 0.65 | | Prudent | +0.10 |
+| Starseer, Grovekeeper | 0.60 | | Companion, Glory-seeker | +0.05 |
+| Sellsword, Pathfinder | 0.55 | | Craven | 0 |
+| Hexwright | 0.50 | | Wanderer | −0.05 |
+| Gravebinder | 0.40 | | Reckless, Spendthrift | −0.10 |
+| Deepcaller | 0.35 | | Greedy, Idler | −0.15 |
+| Voidseer, Pallid Mask | 0.30 | | | |
+| Thief | 0.20 | | | |
+
+- **Statues.** The Statue of the Crown needs a tier 3 Keep. Each finished statue adds 0.05 to every hero's loyalty, up to 0.30 from six statues. The first statue costs 200 gold and each one after costs 150 more.
+- **Bounties.** Every 10 seconds the game looks at how much gold you have put into bounties over the last few minutes. Keep posting (300 gold or more recently) and every hero gains 0.006; a steadier trickle (120 or more) gives 0.003. Post nothing and leave no bounty standing, and every hero loses 0.003. This drift is capped at ±0.30 per hero.
+- **God powers.** A power that helps a hero (heals, shields, buffs, Deathless, Masque of Blood) raises that hero's loyalty by 0.03. King's Bargain gives 0.09.
+
+![Statues of the Crown](models/screenshot-statue.png)
+
+### Thieves robbing the town
+
+A Thief with low loyalty sometimes slips away to rob the town instead of working.
+
+- **Targets.** The richest building coffer (other than the Keep and its own guild) or tax collector purse within 800 px, with at least 20 gold in it.
+- **How often.** About every 1.5 to 2.5 minutes at most. The chance falls with loyalty and rises with greed, so a disloyal, greedy Thief robs often and a loyal one almost never.
+- **The take.** A Thief only skims: 20 to 40% of a coffer or of what a collector carries, and never more than 200 gold at once. The rest stays put. The collector runs for the Keep. The gold goes straight into the Thief's pocket, with no guild cut, and the log tells you who did it.
+- **Witnesses.** Heroes within 220 px with loyalty of 0.6 or more see the robbery and think less of the Thief: −10 at loyalty 0.6, up to −50 at loyalty 1. That can sour into a fist fight.
+
+In 15-minute test games with no bounties posted, Thieves stole a few percent of what the collectors banked. Posting bounties or building statues cuts that further.
 
 ### Strength in numbers
 
@@ -383,7 +419,9 @@ Every hero keeps a hidden opinion of each other hero, from −100 to 100. The he
 
 ## Parties
 
-The **Guild Hall** lets heroes form parties of up to **4**. Each Guild Hall holds **2 parties** at a time. Its panel lists every party, its leader and what it is doing.
+The **Guild Hall** lets heroes form parties of up to **4**. Each Guild Hall holds **4 parties** at a time. Its panel has an **All** tab with a summary of every party and one tab per party (**Party 1** to **Party 4**). A party's tab shows its name and leader, what it is doing (gathering, resting in town, fighting, chasing a bounty or heading for a lair), the party's total health and each member's level, class, health bar and current task. Click a name to fly to that hero.
+
+![A party's tab in the Guild Hall](models/screenshot-party-tab.png)
 
 - **Joining.** Heroes near the Keep look for a party now and then. Companions, Dutiful heroes, Friars and Stonewardens are keen; Thieves, Greedy heroes and Idlers aren't. A hero joins the party it likes best, or starts one with a friend if the hall has room.
 - **The leader** is picked at random, weighted toward high CHA and members' approval. Leaders rarely change unless disliked.
@@ -588,10 +626,10 @@ The Heroes' Graveyard lists every fallen hero with their class, level, the day t
 
 - **Side panel.** Select anything to see its details.
   - **Heroes** have an **Overview** tab (health, experience, gold, kills, current task, thoughts, skills, friends and rivals) and an **Inventory & stats** tab (gear, ability scores and combat numbers).
-  - **Guild buildings** have a **Recruit & upgrade** tab and a **Heroes** tab. The Heroes tab lists every hero from that guild with a live health bar and what they are doing. Click a name to fly to that hero and select them.
+  - **Guild buildings** have a **Recruit & upgrade** tab and a **Heroes** tab. The **Recruit** button sits at the top, right under the health bar, so you never have to scroll for it. The Heroes tab lists every hero from that guild with a live health bar and what they are doing. Click a name to fly to that hero and select them.
 - **Follow** keeps the camera on the selected hero. **Pin camera** opens a small live view of a hero in the corner (up to 3).
 - **Minimap.** Shows the whole map. Click it to jump.
-- **Bottom bar.** Two rows. The top row shows one page of buildings at a time, grouped by the Keep tier they need: tier 1 (Sellsword Hall, Pathfinder Lodge, Thieves' Guild, Blacksmith, Marketplace, Watchtower), tier 2 (Hexwright Spire, your faith's first two temples, Magic Store, Guild Hall) and tier 3 (your faith's third temple and the Shrine of Renewal). Use the arrows to page through them. The bottom row has the bounty tool and the **Powers** row with every god power your temples have unlocked.
+- **Bottom bar.** Two rows. The top row shows one page of buildings at a time, grouped by the Keep tier they need: tier 1 (Sellsword Hall, Pathfinder Lodge, Thieves' Guild, Blacksmith, Marketplace, Watchtower), tier 2 (Hexwright Spire, your faith's first two temples, Magic Store, Guild Hall) and tier 3 (your faith's third temple, the Shrine of Renewal and the Statue of the Crown). Use the arrows to page through them. The bottom row has the bounty tool and the **Powers** row with every god power your temples have unlocked.
 - **Log and toasts.** Report raids, evolutions, lair events and deaths.
 
 ![The Heroes tab of a Sellsword Hall](models/screenshot-guild-heroes.png)
