@@ -2,6 +2,11 @@
 
 All notable changes to Banners of Hollowmere, newest first. Each entry matches a published build.
 
+## 0.88.40 (docs) — Model sheets refreshed
+- Regenerated the hero, monster, minion, building and lair sheets from the current game. The building sheet now includes the Tavern, Statue of the Crown, Shrine of Renewal and house, with art that fits its cells.
+- New **Places in the wilds** sheet (`models/wilds.png`): every ruin, shrine, library and barrow hoard, unused and used, and a hamlet held and freed.
+- MODELS.md and the README's repository notes are updated.
+
 ## 0.88.40 — Day and night
 - A **day and night cycle**: each day lasts 3 minutes (about 1¾ minutes of daylight, dusk, about 45 seconds of night, dawn). The Day counter now counts these days instead of minutes, and the top bar shows a sun or moon.
 - At night the map darkens, with pools of light around buildings, heroes, guards and ready shrines. Heroes see up to 35% less far, and wandering bands appear up to twice as fast.

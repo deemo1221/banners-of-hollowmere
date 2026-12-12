@@ -707,5 +707,5 @@ The Heroes' Graveyard lists every fallen hero with their class, level, the day t
 
 - `index.html` is the whole game.
 - [CHANGELOG.md](CHANGELOG.md) has the full history of changes, one entry per published build.
-- [MODELS.md](MODELS.md) has pictures of every hero, monster, building and lair.
+- [MODELS.md](MODELS.md) has pictures of every hero, monster, building, lair and place in the wilds.
 - `models/` holds the screenshots and model sheets used in these docs.

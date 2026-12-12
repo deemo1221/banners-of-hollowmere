@@ -1,6 +1,6 @@
 # Models
 
-Every hero, monster, building and lair in Banners of Hollowmere. The pictures are drawn by the game's own drawing code (rendered headlessly), so they match what you see in play. All art is drawn in code; there are no image files in the game itself.
+Every hero, monster, building, lair and place in the wilds in Banners of Hollowmere. The pictures are drawn by the game's own drawing code (rendered headlessly), so they match what you see in play. All art is drawn in code; there are no image files in the game itself.
 
 - [In game](#in-game)
 - [Heroes](#heroes)
@@ -8,6 +8,7 @@ Every hero, monster, building and lair in Banners of Hollowmere. The pictures ar
 - [Minions](#minions)
 - [Buildings](#buildings)
 - [Lairs and settlements](#lairs-and-settlements)
+- [Places in the wilds](#places-in-the-wilds)
 
 ## In game
 
@@ -43,7 +44,7 @@ Summoned by Grovekeepers (wolves and treants) and Gravebinders (the risen dead),
 
 ## Buildings
 
-This sheet shows the Keep and the three shops at tiers 1 to 3, the Watchtower with and without archers, every guild and every faith temple.
+This sheet shows the Keep and the three shops at tiers 1 to 3, the Watchtower with and without archers, every guild, every faith temple, the Guild Hall, the Statue of the Crown, the Shrine of Renewal, a house and the Tavern.
 
 ![Buildings](models/buildings.png)
 
@@ -52,6 +53,12 @@ This sheet shows the Keep and the three shops at tiers 1 to 3, the Watchtower wi
 The Warchief's seat at the heart of each goblin settlement is upgraded through five sizes, and the settlement raises huts, watchtowers and war totems around it. The other lairs have one look each. Sewer grates and the Heroes' Graveyard can't be destroyed.
 
 ![Lairs](models/lairs.png)
+
+## Places in the wilds
+
+Ruins, shrines, libraries and barrow hoards scattered through the wilds, each shown unused and used, and a hamlet held by monsters (roofs burning) and freed (flying your banner).
+
+![Places in the wilds](models/wilds.png)
 
 ## Deepcaller mutations
 
