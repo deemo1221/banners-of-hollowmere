@@ -55,6 +55,7 @@ button.on{background:#6b4b22;border-color:var(--gold);color:#fff}button:disabled
 .fbtn{display:block;width:100%;text-align:left;margin:8px 0;padding:10px 12px;border-radius:8px}.fbtn b{font-size:16px}.fbtn small{display:block;opacity:.85;margin-top:3px}
 .ov{position:absolute;inset:0;display:grid;place-items:center;background:#0e1412cc;padding:16px;overflow:auto}
 .ov[hidden]{display:none}
+.endst{display:grid;grid-template-columns:auto 1fr;gap:6px 14px;margin:4px 0 16px;font-size:15px}.endst span:nth-child(odd){color:#c8b890}.endst b{color:var(--gold)}.endst small{color:#a89c80}
 .card{max-width:560px;background:var(--wood);border:2px solid var(--gold);border-radius:12px;padding:20px 22px;box-shadow:0 12px 40px #000a}
 .card h2{font:700 28px/1.05 Cinzel,serif;color:var(--gold);margin:0 0 8px}.card ul{padding-left:20px;margin:8px 0 14px}.card li{margin:4px 0}
 .card .go{background:var(--gold);color:#22180f;font-weight:700;font-size:17px;padding:8px 22px;border:0}
@@ -87,7 +88,8 @@ button.on{background:#6b4b22;border-color:var(--gold);color:#fff}button:disabled
       <span class="g">Treasury <b id="gold">0</b></span>
       <span>Heroes <b id="hc">0</b></span>
       <span>Lairs left <b id="lc">0</b></span>
-      <span>Day <b id="day">1</b></span>
+      <span>Day <b id="day">1</b> <b id="phase" title="Time of day">☀</b></span>
+      <span title="Time played">Time <b id="clk" style="font-variant-numeric:tabular-nums">0:00</b></span>
     </div>
     <div class="spd" id="spd">
       <button data-s="0">Pause</button><button data-s="1" class="on">1x</button><button data-s="2">2x</button><button data-s="3">3x</button>
@@ -116,7 +118,7 @@ button.on{background:#6b4b22;border-color:var(--gold);color:#fff}button:disabled
         </div>
       </div>
       <div class="ov" id="faith" hidden><div class="card"><h2>Choose a faith</h2><p>Your Keep has grown. Choose which gods Hollowmere will follow. This cannot be changed.</p><div id="faithL"></div></div></div>
-      <div class="ov" id="end" hidden><div class="card"><h2 id="endT"></h2><p id="endP"></p><button class="go" id="again">Play again</button></div></div>
+      <div class="ov" id="end" hidden><div class="card"><h2 id="endT"></h2><p id="endP"></p><div id="endS"></div><button class="go" id="again">Play again</button></div></div>
     </div>
     <aside class="side">
       <canvas id="mini" width="240" height="180" aria-label="Minimap"></canvas>
@@ -299,11 +301,121 @@ const LAIR_FAR={vale:['mire','cairn','warren'],frost:['den','spire','warren'],em
 function placeLairs(){const list=LV.lairs.map(t=>[t,LRANGE[t],0]).concat((LAIR_FAR[LV.k]||[]).map(t=>[t,FAR_RANGE,1])),n=list.length,sec=6.283/n,ord=[...Array(n).keys()].sort(()=>Math.random()-.5),a0=R(0,6.283);
  list.forEach(([t,rg,far],i)=>{const base=a0+ord[i]*sec;for(let tries=0;tries<2000;tries++){const loose=tries>=800,sh=1-Math.floor(tries/400)*.08,a=loose?R(0,6.283):base+R(-.42,.42)*sec,d=R(rg[0]*sh,rg[1]*sh),x=WW/2+Math.cos(a)*d,y=WH/2+Math.sin(a)*d*(far?.72:1);
   if(x<150||y<150||x>WW-150||y>WH-150)continue;if(S.lairs.some(l=>Math.hypot(l.x-x,l.y-y)<(loose?420:520)*sh))continue;const l=mkLair(t,x,y)||S.lairs[S.lairs.length-1];if(far)l.calmTill=FAR_CALM;break}})}
+/* 0.88.40: day and night. One full cycle is DAY_LEN seconds, and the Day counter counts cycles: day, then dusk, night and dawn
+   (fractions of the cycle in DAY_PH). S.nightK runs from 0 (full day) to 1 (deep night). At night some monster families change
+   their behaviour (NIGHT_FAM: atk = damage, spd = speed, ag = how far they notice heroes, sp = how fast their lairs spawn),
+   wandering bands appear faster, and heroes see less far (NIGHT_VIS). */
+const DAY_LEN=180,DAY_PH=[.58,.67,.92],NIGHT_A=.62,NIGHT_VIS=.35,NIGHT_WILD=1;
+const dayN=()=>Math.floor(S.t/DAY_LEN)+1;
+const NIGHT_FAM={bone:{atk:1.25,spd:1.15,sp:1.5},wraith:{atk:1.3,ag:1.4,sp:1.5},spider:{spd:1.2,ag:1.5,sp:1.3},hound:{spd:1.15,ag:1.5},rat:{spd:1.2,sp:1.5},frost:{ag:1.3},gnar:{atk:.85,spd:.85,ag:.7,sp:.6}};
+function darkAt(t){const c=(t%DAY_LEN)/DAY_LEN,[a,b,d]=DAY_PH,sm=x=>x*x*(3-2*x);return c<a?0:c<b?sm((c-a)/(b-a)):c<d?1:sm(1-(c-d)/(1-d))}
+const nf=(e,k)=>{const F=e.T&&NIGHT_FAM[e.T.fam];return F&&F[k]?1+(F[k]-1)*S.nightK:1};
+const lairFam=l=>{const e=l.T.m&&l.T.m[0];return e&&MT[e[0]]?MT[e[0]].fam:null};
+const phase=()=>{const c=(S.t%DAY_LEN)/DAY_LEN;return c<DAY_PH[0]?'day':c<DAY_PH[1]?'dusk':c<DAY_PH[2]?'night':'dawn'};
+function dayTick(dt){S.nightK=darkAt(S.t);const ph=phase();if(ph===S.phase)return;const old=S.phase;S.phase=ph;if(old==null)return;
+ if(ph==='dusk'){logMsg('Dusk falls. The undead, wraiths, spiders and hounds grow bolder at night, and the goblins grow drowsy.');toast('Night is coming')}
+ else if(ph==='dawn')logMsg(`Dawn breaks on day ${dayN()+(S.t%DAY_LEN>DAY_LEN*.5?1:0)}.`)}
+/* night overlay, drawn in screen space over the map: a dark blue wash with soft holes of light around buildings, heroes and guards,
+   and a faint warm glow from finished buildings */
+function drawNight(c,K,inV){const k=S.nightK||0;if(k<.02)return;const cv2=g.canvas,W=cv2.width,H=cv2.height;const NC=drawNight.c||(drawNight.c={}),nk=W+'x'+H;let N=NC[nk];if(!N){N=NC[nk]=document.createElement('canvas');N.width=W;N.height=H}
+ const x=N.getContext('2d');x.globalCompositeOperation='source-over';x.clearRect(0,0,W,H);x.fillStyle=`rgba(8,14,42,${(NIGHT_A*k).toFixed(3)})`;x.fillRect(0,0,W,H);
+ const L=[];for(const b of S.bld)if(!b.dead&&!b.ruin&&b.done&&inV(b,300))L.push([b,b.type==='keep'?230:b.type==='house'?60:b.r*1.5+50,b.r*.5,b.type==='house'?.75:1]);
+ for(const h of S.her)if(!h.dead&&!h.inside&&inV(h,120))L.push([h,80,8,.9]);for(const u of S.town)if(!u.dead&&inV(u,80))L.push([u,45,6,.7]);for(const p of S.pois||[])if(p.type==='shrine'&&p.cd<=S.t&&inV(p,80))L.push([p,60,20,.8]);
+ x.globalCompositeOperation='destination-out';
+ for(const [o,r,up,a] of L){const p=w2i(o.x,o.y),sx=(p.u-c.x)*K,sy=(p.v-up-c.y)*K,rr=r*K,gr=x.createRadialGradient(sx,sy,0,sx,sy,rr);gr.addColorStop(0,`rgba(0,0,0,${a})`);gr.addColorStop(.55,`rgba(0,0,0,${a*.6})`);gr.addColorStop(1,'rgba(0,0,0,0)');x.fillStyle=gr;x.fillRect(sx-rr,sy-rr,rr*2,rr*2)}
+ g.save();g.setTransform(1,0,0,1,0,0);g.drawImage(N,0,0);g.globalCompositeOperation='lighter';
+ for(const [o,r,up] of L){if(o.kind!=='bld')continue;const p=w2i(o.x,o.y),sx=(p.u-c.x)*K,sy=(p.v-up-c.y)*K,rr=r*.7*K,gr=g.createRadialGradient(sx,sy,0,sx,sy,rr);gr.addColorStop(0,`rgba(255,170,80,${(.16*k).toFixed(3)})`);gr.addColorStop(1,'rgba(255,170,80,0)');g.fillStyle=gr;g.fillRect(sx-rr,sy-rr,rr*2,rr*2)}
+ g.restore()}
+/* 0.88.37: semi fog of war. Explored land that no hero or building has watched for FOG_FADE seconds (3 minutes since 0.88.38) fades under a thin
+   fog (alpha FOG_DIM of 255) over FOG_RAMP seconds. Ground, buildings, lairs and places stay visible there; monsters do not. */
+const FOG_FADE=180,FOG_RAMP=4,FOG_DIM=120;
+const lit=(x,y)=>S.t-S.lit[tileI(x,y)]<FOG_FADE+FOG_RAMP/2;
+function fogTick(dt){S.fogT=(S.fogT||0)-dt;if(S.fogT>0)return;S.fogT=.5;const L=S.lit,E=S.ex,D=fogD.data,t=S.t;let ch=false;
+ for(let k=0;k<L.length;k++){if(!E[k])continue;const a=Math.round(clamp((t-L[k]-FOG_FADE)/FOG_RAMP,0,1)*FOG_DIM);if(D[k*4+3]!==a){D[k*4+3]=a;ch=true}}if(ch)fogDirty=true}
+/* 0.88.37: places in the wilds. Each map scatters POI_N spots to explore well away from the Keep: ruins with a gold cache,
+   wayside shrines that fully heal and steady a hero's loyalty (usable again after SHRINE_CD seconds), sunken libraries that
+   teach a one-time chunk of experience, and barrow hoards with a big purse whose guardians rise when a hero comes close.
+   Heroes head for spots they know about when they have nothing better to do. */
+const POI_N=[12,16],POI_KEEP=750,POI_GAP=280,POI_LAIR=220,POI_CHANCE=.3,POI_REACH=500,POI_WAKE=170,SHRINE_CD=120,SHRINE_LOY=.05;
+const POI_W=[['ruin',4],['shrine',3],['library',2],['hoard',3]];
+const POI={ruin:{n:'Old Ruin',r:24,d:'Broken walls of a forgotten hall. Someone may have left gold behind.',say:'Those old stones might hide something.'},
+ shrine:{n:'Wayside Shrine',r:18,d:'A standing stone that heals a hero fully and makes it a little more loyal to the crown. Recharges after two minutes.',say:'I could use a blessing.'},
+ library:{n:'Sunken Library',r:22,d:'A half-buried tower full of old books. The first hero to read them learns a great deal.',say:'Old books. Let me have a look.'},
+ hoard:{n:'Barrow Hoard',r:26,d:'A burial mound with a treasure chest. Its guardians rise when a hero comes close.',say:'A barrow. There will be treasure, and trouble.'},
+ hamlet:{n:'Hamlet',r:40,d:'A free village in the wilds. When monsters hold it, the heroes who drive them out split a reward from the villagers.',say:'Those villagers need help.'}};
+/* 0.88.37: neutral hamlets. HAM_N per map, HAM_D from the Keep. Each starts held by a monster band. Once no monster stands within
+   HAM_CLEAR and a hero is close, the hamlet is freed and the heroes within HAM_PAYR split HAM_PAY gold. Hamlets pay no tax.
+   A freed hamlet can be overrun again: after HAM_CALM seconds by a passing band that lingers, or a new band after HAM_RETAKE seconds while no hero is near. */
+const HAM_N=[3,4],HAM_D=[900,1700],HAM_CLEAR=260,HAM_PAYR=420,HAM_PAY=200,HAM_RETAKE=[300,480],HAM_CALM=150;
+function mkPoi(type,x,y){const p={id:S.id++,kind:'poi',type,T:POI[type],x,y,r:POI[type].r,used:false,cd:0,v:Math.random()*1e3|0};S.pois.push(p);return p}
+function placeWilds(){S.pois=[];const k=keep(),ok=(x,y,gap)=>x>140&&y>140&&x<WW-140&&y<WH-140&&!S.lairs.some(l=>Math.hypot(l.x-x,l.y-y)<l.r+POI_LAIR)&&!S.pois.some(p=>Math.hypot(p.x-x,p.y-y)<p.r+gap);
+ const nh=Math.round(R(...HAM_N));for(let i=0,t=0;i<nh&&t<800;t++){const a=R(0,6.283),d=R(...HAM_D),x=k.x+Math.cos(a)*d,y=k.y+Math.sin(a)*d*.8;if(!ok(x,y,700))continue;const p=mkPoi('hamlet',x,y);p.held=true;wildPack(p,Math.round(R(2,3)+d/900),0);i++}
+ const n=Math.round(R(...POI_N));for(let i=0,t=0;i<n&&t<3000;t++){const x=R(140,WW-140),y=R(140,WH-140);if(Math.hypot(x-k.x,y-k.y)<POI_KEEP||!ok(x,y,POI_GAP))continue;mkPoi(wpick(POI_W),x,y);i++}}
+/* a band of the region's wild monsters tied to a spot: they loiter there instead of wandering (see monThink) */
+function wildPack(p,n,strong){const lt=LT[wpick(wildKinds())];let tbl=lt.m.filter(e=>MT[e[0]]&&!MT[e[0]].aura);if(!tbl.length)return[];
+ if(!strong||S.t<600)tbl=tbl.slice().sort((a,b)=>MT[a[0]].thr-MT[b[0]].thr).slice(0,2);
+ const key=wpick(tbl),camp={x:p.x,y:p.y,r:0,dead:false,wild:true,T:{n:'the wilds',m:tbl,town:false}},ms=[];
+ for(let i=0;i<n;i++){const m=spawnMon({x:p.x,y:p.y,r:6,type:'wild',m:[[key,1]],T:camp.T});m.home=camp;m.wild=true;m.role='roam';m.poi=p;const a=R(0,6.283),d=R(20,70);m.x=p.x+Math.cos(a)*d;m.y=p.y+Math.sin(a)*d;ms.push(m)}return ms}
+const poiGuards=p=>S.mon.filter(m=>!m.dead&&m.poi===p);
+const threatNear=(p,r)=>{let t=0;for(const m of S.mon)if(!m.dead&&dist(m,p)<r)t+=m.thr*(m.hp/m.maxhp);return t};
+function poiState(p){return p.type==='hamlet'?(p.held?'held':'free'):p.type==='shrine'?(p.cd>S.t?'rest':'ready'):p.used?'used':p.woke&&poiGuards(p).length?'guarded':'open'}
+function poiTick(dt){if(!S.pois)return;S.poiT=(S.poiT||0)-dt;if(S.poiT>0)return;S.poiT=.5;
+ for(const p of S.pois){
+  if(p.type==='hoard'&&!p.woke&&!p.used){const h=nearest(S.her,p,POI_WAKE,h=>!h.inside);if(h){p.woke=1;wildPack(p,Math.round(R(2,3.4)),1).forEach(m=>m.foe=h);logMsg(`Guardians rise from the <b>${p.T.n}</b> as <b>${esc(h.name)}</b> comes near!`);floatT(p.x,p.y-40,'Guardians!','#ff9a7a')}}
+  if(p.type==='hamlet')hamTick(p)}}
+function hamTick(p){
+ if(p.held){if(S.mon.some(m=>!m.dead&&dist(m,p)<HAM_CLEAR))return;const hs=S.her.filter(h=>!h.dead&&!h.inside&&dist(h,p)<HAM_PAYR);if(!hs.length)return;
+  p.held=false;p.freed=(p.freed||0)+1;p.freeT=S.t;p.retake=S.t+R(...HAM_RETAKE);const each=Math.round(HAM_PAY/hs.length);for(const h of hs){earn(h,each);floatT(h.x,h.y-34,'+'+each+' reward','#ffe28a');say(h,pick(['The village is safe!','Glad to help.','Pay up, friends.']))}
+  floatT(p.x,p.y-50,'Freed!','#9aff9a');logMsg(`${hs.map(h=>'<b>'+esc(h.name)+'</b>').join(', ')} freed a hamlet in the wilds and split ${HAM_PAY} gold from the villagers.`);return}
+ const ms=S.mon.filter(m=>!m.dead&&!m.raid&&dist(m,p)<150),guard=S.her.some(h=>!h.dead&&!h.inside&&dist(h,p)<300);
+ if(ms.length>=2&&!guard&&S.t>p.freeT+HAM_CALM){p.held=true;for(const m of ms)m.poi=p}
+ else if(S.t>p.retake&&!S.her.some(h=>!h.dead&&dist(h,p)<700)){p.held=true;wildPack(p,Math.round(R(2,4)),1)}
+ else return;
+ if(seen(p.x,p.y))logMsg('Monsters have overrun a hamlet in the wilds. Its villagers will pay whoever frees it again.')}
+/* what a hero would go to: known spots in reach, worth more the closer they are. Others' targets are skipped, except hamlets */
+function poiPick(h,pow){let best=null,bs=0;const reach=POI_REACH+h.lvl*100;
+ for(const p of S.pois||[]){if(!seen(p.x,p.y))continue;const d=dist(h,p);if(d>reach)continue;let v;
+  if(p.type==='hamlet'){if(!p.held||threatNear(p,HAM_CLEAR)>pow*1.1)continue;v=HAM_PAY}
+  else{if(S.her.some(o=>o!==h&&!o.dead&&o.goal&&o.goal.p===p))continue;
+   if(p.type==='shrine'){if(p.cd>S.t||h.hp>h.maxhp*.75)continue;v=140}
+   else{if(p.used)continue;if(p.type==='hoard'&&p.woke&&threatNear(p,200)>pow*1.1)continue;v=p.type==='hoard'?220:p.type==='library'?150:110}}
+  const s=v/(250+d);if(s>bs){bs=s;best=p}}return best}
+function poiUse(h,p){if(!p||dist(h,p)>p.r+50)return;const sc=1+S.t/1800;
+ if(p.type==='hamlet')return;
+ if(p.type==='shrine'){if(p.cd>S.t)return;h.hp=h.maxhp;loyAdd(h,SHRINE_LOY);p.cd=S.t+SHRINE_CD;S.fx.push({k:'ring',x:p.x,y:p.y,r:40,t:.8,c:'#8fe0ff'});floatT(h.x,h.y-34,'Blessed','#8fe0ff');logMsg(`<b>${esc(h.name)}</b> prayed at a wayside shrine and was healed.`);return}
+ if(p.used)return;
+ if(p.type==='hoard'){const gs=poiGuards(p);if(gs.length){h.foe=nearest(gs,h,1e9);return}}
+ p.used=true;
+ if(p.type==='library'){const xp=Math.round(xpNeed(h)*R(.4,.6));gainXp(h,xp);floatT(h.x,h.y-34,'+'+xp+' xp','#c8b8ff');logMsg(`<b>${esc(h.name)}</b> studied the old books of a sunken library.`);say(h,'So that is how it is done.');return}
+ const gd=Math.round((p.type==='hoard'?R(150,300):R(60,150))*sc);earn(h,gd);floatT(h.x,h.y-34,'+'+gd+'g','#ffe28a');
+ logMsg(`<b>${esc(h.name)}</b> found ${gd} gold in ${p.type==='hoard'?'a barrow hoard':'an old ruin'}.`);say(h,pick(['Treasure!','Finders keepers.','Look at this!']))}
+function poiPanel(p){const st=poiState(p),S2={held:'Held by monsters. The heroes who free it split '+HAM_PAY+' gold.',free:'Free. The villagers are going about their work.',rest:`Recharging, ready in ${Math.ceil(p.cd-S.t)} seconds.`,ready:'Ready to bless a hero.',used:'Already searched.',guarded:'Its guardians are awake.',open:'Not yet searched.'}[st];
+ return `<h2>${p.T.n}</h2><div class="sub">${S2}</div><p>${p.T.d}</p>${p.type==='hamlet'&&p.freed?`<p class="sub">Freed ${p.freed} time${p.freed>1?'s':''}.</p>`:''}`}
+function drawPoi(p){const {x,y}=p,st=poiState(p),dim=st==='used';if(dim)g.globalAlpha=.6;const rnd=i=>((p.v*9301+i*49297)%233280)/233280;
+ ell(x,y+3,p.r*1.15,p.r*.5,'#00000022');
+ if(p.type==='ruin'){ell(x,y+2,p.r,p.r*.45,'#9a907c');g.fillStyle='#b9b0a0';for(const [dx,dy,hh] of [[-14,-3,22],[-4,-7,12],[8,-4,26],[16,2,8]]){g.fillStyle='#b9b0a0';fr(x+dx-3,y+dy-hh,7,hh);g.fillStyle='#d8d0c0';fr(x+dx-4,y+dy-hh-3,9,3)}
+  g.fillStyle='#a8a090';fr(x-14,y-20,24,4);for(let i=0;i<5;i++)circ(x+(rnd(i)-.5)*40,y+(rnd(i+9)-.5)*14+4,2+rnd(i+3)*2,'#8f887a');ell(x+2,y+8,9,3,'#b0a898')}
+ else if(p.type==='shrine'){const on=st==='ready',gl=.5+.3*Math.sin(S.t*3);ell(x,y+2,p.r,p.r*.45,'#8a8a80');g.fillStyle='#9a9a94';fr(x-9,y-6,18,6);
+  poly('#7c7f88',x-6,y-6,x-5,y-34,x,y-40,x+5,y-34,x+6,y-6);poly('#00000022',x,y-40,x+5,y-34,x+6,y-6,x,y-6);
+  if(on){g.globalAlpha=gl*.5;circ(x,y-24,12,'#8fe0ff');g.globalAlpha=dim?.6:1}line(on?'#bff2ff':'#55585e',1.6,x,y-31,x,y-16);line(on?'#bff2ff':'#55585e',1.6,x-3,y-26,x+3,y-21);
+  for(let i=0;i<4;i++)circ(x+(i-1.5)*9,y+4,1.8,'#e8d8a0')}
+ else if(p.type==='library'){ell(x,y+2,p.r,p.r*.45,'#7f7462');g.fillStyle='#8f8676';fr(x-12,y-34,24,34);g.fillStyle='#00000024';fr(x,y-34,12,34);
+  g.fillStyle='#8f8676';for(let i=0;i<4;i++)fr(x-12+i*7,y-39+(i%2)*3,4,6);g.fillStyle='#2a2218';fr(x-4,y-14,8,14);g.fillStyle='#4a3a24';fr(x-7,y-28,4,6);fr(x+4,y-26,4,6);
+  if(!dim)for(let i=0;i<3;i++){g.fillStyle='#efe6cf';fr(x+8+i*5,y+2+rnd(i)*4,4,3)}poly('#6f8a4a',x-16,y,x-12,y-10,x-6,y);}
+ else if(p.type==='hoard'){ell(x,y-2,p.r,p.r*.62,'#6f7a46');ell(x-4,y-8,p.r*.7,p.r*.4,'#7f8a52');g.fillStyle='#8a8578';fr(x-8,y-14,16,14);g.fillStyle='#1c1812';fr(x-5,y-11,10,11);
+  if(!dim){g.fillStyle='#7a4a22';fr(x+10,y-2,12,8);g.fillStyle='#e8b94a';fr(x+10,y-3,12,2);fr(x+15,y-1,2,3);g.globalAlpha=.4+.3*Math.sin(S.t*4+p.v);circ(x+16,y-6,3,'#fff3b0');g.globalAlpha=1}}
+ else if(p.type==='hamlet'){const held=st==='held';ell(x,y+2,p.r*1.15,p.r*.55,'#8f7f58');
+  for(const [dx,dy,w] of [[-26,10,18],[22,12,18],[-4,22,22]]){ell(x+dx,y+dy,w*.8,w*.32,held?'#7a6a3a':'#c8b050');g.strokeStyle='#a8963a';g.lineWidth=.8;for(let i=-2;i<=2;i++){g.beginPath();g.moveTo(x+dx-w*.6,y+dy+i*2);g.lineTo(x+dx+w*.6,y+dy+i*2);g.stroke()}}
+  for(const [dx,dy,w,hh] of [[-14,-8,18,12],[12,-12,16,11],[0,4,20,13]])house(x+dx,y+dy,w,hh,held?'#9a8a6a':'#d4c29a',held?'#4a3a2a':'#8a5a32',8);
+  g.strokeStyle='#6a5030';g.lineWidth=1.2;g.beginPath();for(let i=0;i<7;i++){const a=2.4+i*.22,px=x+Math.cos(a)*p.r*1.05,py=y+Math.sin(a)*p.r*.5;g.moveTo(px,py);g.lineTo(px,py-6)}g.stroke();
+  if(held){for(let i=0;i<2;i++){const fx=x+(i?12:-14),fy=y+(i?-24:-20),f=.6+.4*Math.sin(S.t*9+i*2);g.globalAlpha=.85;circ(fx,fy,3+f*2,'#ff7a2a');circ(fx,fy-2,1.5+f,'#ffd36a');g.globalAlpha=.25;circ(fx+2,fy-12-f*4,5,'#3a3a3a')}g.globalAlpha=1}
+  else{line('#5a4028',1.4,x+4,y-6,x+4,y-30);poly('#4f7fd0',x+4,y-30,x+16,y-26,x+4,y-22);g.globalAlpha=.3;circ(x-14,y-28-((S.t*6)%10),3,'#d8d2c4');g.globalAlpha=1}}
+ g.globalAlpha=1}
 function newGame(){
- S={gold:1000,t:0,speed:1,paused:true,over:false,bld:[],her:[],mon:[],lairs:[],proj:[],fl:[],fx:[],bty:[],sel:null,tool:null,reward:100,log:[],ex:new Uint8Array(MW*MH),id:1,cam:{x:0,y:0,z:1},follow:false,houseT:6,revT:0,inc:0,tombs:[],fallen:[],res:new Set(['tonic']),rsch:{},tier:{smithy:1,market:1,magic:1},cols:[],colWait:[],town:[],townWait:[],keepTier:1,colT:2,banked:0};
+ S={gold:1000,t:0,speed:1,paused:true,over:false,bld:[],her:[],mon:[],lairs:[],proj:[],fl:[],fx:[],bty:[],sel:null,tool:null,reward:100,log:[],ex:new Uint8Array(MW*MH),lit:new Float32Array(MW*MH).fill(-1e9),id:1,cam:{x:0,y:0,z:1},follow:false,houseT:6,revT:0,inc:0,tombs:[],fallen:[],res:new Set(['tonic']),rsch:{},tier:{smithy:1,market:1,magic:1},cols:[],colWait:[],town:[],townWait:[],keepTier:1,colT:2,banked:0};
  const k=mkBld('keep',WW/2,WH/2,true);
  LV=window.FORCE_LV?LEVELS.find(v=>v.k===window.FORCE_LV):pick(LEVELS);S.lv=LV.k;
- placeLairs();
+ placeLairs();placeWilds();
  S.streets=null; /* 0.75: no roads */buildGround();gradeGround();
  fogC=document.createElement('canvas');fogC.width=MW;fogC.height=MH;fogX=fogC.getContext('2d');fogD=fogX.createImageData(MW,MH);
  const fc=LV.g.fog;for(let i=0;i<MW*MH;i++){fogD.data[i*4]=fc[0];fogD.data[i*4+1]=fc[1];fogD.data[i*4+2]=fc[2];fogD.data[i*4+3]=255}
@@ -369,8 +481,8 @@ function spawnWild(){const p=wildSpot();if(!p)return 0;const lt=LT[wpick(wildKin
  if(S.t<900){tbl=tbl.slice().sort((p,q)=>MT[p[0]].thr-MT[q[0]].thr).slice(0,2)}
  const key=wpick(tbl),n=Math.random()<.35?1:Math.random()<.7?2:3,camp={x:p.x,y:p.y,r:0,dead:false,wild:true,T:{n:'the wilds',m:tbl,town:false}};
  const ms=[];for(let i=0;i<n;i++){const m=spawnMon({x:p.x,y:p.y,r:6,type:'wild',m:[[key,1]],T:camp.T});m.home=camp;m.wild=true;m.role='roam';m.x=p.x+R(-20,20);m.y=p.y+R(-20,20);ms.push(m)}if(S.t>60)walkIn(ms,p);return n}
-function wildTick(dt){scentTick(dt);ownWildTick(dt);cairnTick(dt);if(S.wildT==null){S.wildT=R(15,25);for(let i=0;i<WILD_START;i++)spawnWild()}if((S.wildT-=dt)>0)return;S.wildT=R(...WILD_EVERY);
- if(S.mon.filter(m=>m.wild&&!m.dead).length<WILD_MAX+2*((S.keepTier||1)-1)+Math.min(4,Math.floor(S.t/600)))spawnWild()}
+function wildTick(dt){scentTick(dt);ownWildTick(dt);cairnTick(dt);if(S.wildT==null){S.wildT=R(15,25);for(let i=0;i<WILD_START;i++)spawnWild()}if((S.wildT-=dt*(1+NIGHT_WILD*(S.nightK||0)))>0)return;S.wildT=R(...WILD_EVERY);
+ if(S.mon.filter(m=>m.wild&&!m.dead&&!m.poi).length<WILD_MAX+2*((S.keepTier||1)-1)+Math.min(4,Math.floor(S.t/600)))spawnWild()}
 /* the band follows its first living member; that leader drifts 150-400 px at a time, keeping clear of the town and of lairs */
 function wildThink(m){const lead=S.mon.find(o=>o.wild&&!o.dead&&o.home===m.home);
  if(lead&&lead!==m){m.goal={x:lead.x+Math.cos(m.id*2.3)*24,y:lead.y+Math.sin(m.id*2.3)*18};return}
@@ -402,7 +514,7 @@ const PKEYS=Object.keys(PERS);
 const pz=(h,k,d)=>{const p=PERS[h.pers];return p&&p[k]!==undefined?p[k]:d};
 function mkHero(cls,home){const C=HC[cls];const rolls=STATS.map(roll4d6).sort((a,b)=>b-a),ord=[...C.order];for(let i=1;i<ord.length;i++)if(Math.random()<.2)[ord[i-1],ord[i]]=[ord[i],ord[i-1]];if(ord[0]!==C.order[0]&&Math.random()<.7)[ord[0],ord[1]]=[ord[1],ord[0]];const st={};ord.forEach((k,i)=>st[k]=rolls[i]);
  const h={id:S.id++,kind:'hero',cls,C,s:st,sub:null,name:pick(FIRST)+' '+pick(LAST),x:home.x+R(-8,8),y:home.y+home.r+6,r:8,lvl:1,xp:0,maxhp:1,hp:1,rng:C.rng,cdMax:C.cd,spd:C.spd,cd:0,gold:Math.round(R(10,30)),eq:{wpn:null,arm:null,off:null,rings:[]},bag:{},kills:0,think:0,home,foe:null,goal:null,bounty:null,fear:null,thought:'Reporting for work.',thT:3,inside:false,healT:2,face:1,walk:0,flash:0,st:''};
- h.pers=pick(PKEYS);h.sk=[];learn(h,0);refresh(h);h.hp=h.maxhp;S.her.push(h);return h}
+ h.pers=pick(PKEYS);h.sk=[];learn(h,0);refresh(h);h.hp=h.maxhp;S.her.push(h);(S.roll||(S.roll=[])).push(h);return h}
 /* derived numbers, all from stats + level + subclass */
 function refresh(h){if(!h.P)aggr(h);const C=h.C,s=h.s,u=h.sub||{},P=h.P;h.maxhp=Math.round(C.hp*Math.max(.5,1+bon(h,'con')*.04)*(1+.08*(h.lvl-1))*(u.hp||1)*P.hp+P.hpF);h.rng=C.rng+(u.rng||0)+P.rng;h.cdMax=C.cd*clamp(1-bon(h,'dex')*.015,.5,1.2)*(u.cd||1)*P.cd;h.spd=C.spd*clamp(1+bon(h,'dex')*.01,.85,1.35)*P.spd;if(h.form){h.rng=8;if(h.form==='cat'){h.cdMax*=.75;h.spd*=1.25}};if(h.dev)h.maxhp=Math.round(h.maxhp*(1+.02*h.dev));if(h.cls==='thief'&&!h.form){h.cdBase=h.cdMax;h.rngBase=h.rng;h.mode=h.mode||(h.sub&&h.sub.n==='Shadowshot'?'bow':'knife');thiefApply(h)}}
 const brave=h=>clamp(h.C.brave+(h.sub&&h.sub.brave||0)+(h.P?h.P.brave:0)+bon(h,'con')*.012+bon(h,'wis')*.008+bon(h,'cha')*.008,0,1.3);
@@ -568,7 +680,7 @@ const keep=()=>S.bld.find(b=>b.type==='keep'&&!b.dead);
 const houses=()=>S.bld.filter(b=>b.type==='house');
 const MAXBUB=4,LAIR_GUARDS=2;
 function say(h,s){h.thought=s;h.thT=2.8}
-function logMsg(s){S.log.unshift({d:Math.floor(S.t/60)+1,s});S.log.length=Math.min(S.log.length,30);renderLog()}
+function logMsg(s){S.log.unshift({d:dayN(),s});S.log.length=Math.min(S.log.length,30);renderLog()}
 let toastT;
 /* ---------- sound: everything is synthesised with Web Audio, no files ---------- */
 const SND={vol:.6,on:true,ctx:null,out:null,last:{},nb:null};
@@ -627,12 +739,12 @@ function toast(s){const e=$('toast');e.textContent=s;e.classList.add('show');cle
 function floatT(x,y,s,c){S.fl.push({x,y,s:String(s),c,t:1})}
 const tileI=(x,y)=>clamp(Math.floor(y/T),0,MH-1)*MW+clamp(Math.floor(x/T),0,MW-1);
 const seen=(x,y)=>S.ex[tileI(x,y)]===1;
-function reveal(x,y,rt){const tx=Math.floor(x/T),ty=Math.floor(y/T);for(let j=-rt;j<=rt;j++)for(let i=-rt;i<=rt;i++){if(i*i+j*j>rt*rt)continue;const a=tx+i,b=ty+j;if(a<0||b<0||a>=MW||b>=MH)continue;const k=b*MW+a;if(!S.ex[k]){S.ex[k]=1;fogD.data[k*4+3]=0;fogDirty=true}}}
+function reveal(x,y,rt){const tx=Math.floor(x/T),ty=Math.floor(y/T);for(let j=-rt;j<=rt;j++)for(let i=-rt;i<=rt;i++){if(i*i+j*j>rt*rt)continue;const a=tx+i,b=ty+j;if(a<0||b<0||a>=MW||b>=MH)continue;const k=b*MW+a;S.lit[k]=S.t;S.ex[k]=1;if(fogD.data[k*4+3]){fogD.data[k*4+3]=0;fogDirty=true}}}
 function nearest(list,e,maxd,pred){let best=null,bd=maxd;for(const o of list){if(o.dead||o===e)continue;const d=Math.hypot(o.x-e.x,o.y-e.y)-(o.r||0);if(d<bd&&(!pred||pred(o))){bd=d;best=o}}return best}
 const power=h=>h.lvl*Math.max(.5,1+(bon(h,h.C.prim)+bon(h,'con'))*.025)*(1+(h.eq?eqScore(h):0)*.05)*(h.sub?1.3:1);
 const atkOf=e=>baseAtk(e)*(e.mom?1+.06*e.mom:1)*(e.aff&&e.aff.wither?1-e.aff.wither.v:1)*(e.form?(e.form==='cat'?1.5:1.3)+(e.P?e.P.formp:0):1)*(e.P?e.P.atk:1)*(e.buffT>0?1+(e.buffAtk||0):1);
-const baseAtk=e=>e.kind==='guard'?6*(1+.2*(S.keepTier-1)):e.kind==='hero'?e.C.atk*Math.max(.5,1+bon(e,e.C.prim)*.05)*(1+.04*(e.lvl-1))*(e.sub&&e.sub.atk||1)+(e.P&&e.P.atkF||0):e.kind==='bld'?8:e.T.atk*e.mult*(1+.12*(e.lvl-1))*(S.mon.some(o=>o!==e&&!o.dead&&o.T.aura&&o.T.fam===e.T.fam&&dist(o,e)<160)?1.25:1);
-function step(e,tx,ty,spd,dt){if(e.kind!=='mon'&&e.aff&&e.aff.chill)spd*=1-e.aff.chill.v;const dx=tx-e.x,dy=ty-e.y,d=Math.hypot(dx,dy);if(d<1)return;const m=Math.min(d,spd*dt);e.x=clamp(e.x+dx/d*m,10,WW-10);e.y=clamp(e.y+dy/d*m,10,WH-10);e.face=dx<0?-1:1;e.walk+=dt}
+const baseAtk=e=>e.kind==='guard'?6*(1+.2*(S.keepTier-1)):e.kind==='hero'?e.C.atk*Math.max(.5,1+bon(e,e.C.prim)*.05)*(1+.04*(e.lvl-1))*(e.sub&&e.sub.atk||1)+(e.P&&e.P.atkF||0):e.kind==='bld'?8:e.T.atk*e.mult*(S.nightK?nf(e,'atk'):1)*(1+.12*(e.lvl-1))*(S.mon.some(o=>o!==e&&!o.dead&&o.T.aura&&o.T.fam===e.T.fam&&dist(o,e)<160)?1.25:1);
+function step(e,tx,ty,spd,dt){if(e.kind!=='mon'&&e.aff&&e.aff.chill)spd*=1-e.aff.chill.v;if(e.kind==='mon'&&S.nightK)spd*=nf(e,'spd');const dx=tx-e.x,dy=ty-e.y,d=Math.hypot(dx,dy);if(d<1)return;const m=Math.min(d,spd*dt);e.x=clamp(e.x+dx/d*m,10,WW-10);e.y=clamp(e.y+dy/d*m,10,WH-10);e.face=dx<0?-1:1;e.walk+=dt}
 
 /* ---------- town growth ---------- */
 /* houses fill a loose street grid around the Keep: lots are 62 x 54 px, filled roughly from the centre outward,
@@ -696,7 +808,7 @@ function placeHG(){const k=keep();if(!k)return null;for(let i=0;i<300;i++){const
  if(x<80||y<80||x>WW-80||y>WH-80)continue;if(S.bld.some(b=>Math.hypot(b.x-x,b.y-y)<b.r+50)||S.lairs.some(l=>Math.hypot(l.x-x,l.y-y)<l.r+80))continue;
  const l=mkLair('hgrave',x,y);l.buried=[];reveal(x,y,3);logMsg("Too many heroes have died. A <b>Heroes' Graveyard</b> now stands at the edge of town, and the restless dead will rise from it.");toast("A Heroes' Graveyard has appeared. The dead will rise.");return l}return null}
 function bury(h,src){const cause=!src?'Died of their wounds':src.T?`Slain by ${/^[AEIOU]/.test(src.T.n)?'an':'a'} ${src.T.n}${src.lvl>1?' (level '+src.lvl+')':''}`:src.kind==='bld'?'Killed in a collapse':src.kind==='hero'?`Killed by ${src.name} in a feud`:'Died in battle';
- const rec={name:h.name,cls:h.sub?h.sub.n:h.C.n,lvl:h.lvl,cause,day:Math.floor(S.t/60)+1};S.fallen.push(rec);
+ const rec={name:h.name,cls:h.sub?h.sub.n:h.C.n,lvl:h.lvl,cause,day:dayN()};S.fallen.push(rec);
  let gy=S.lairs.find(l=>l.type==='hgrave'&&l.buried.length<20);
  if(!gy&&S.fallen.length>=5){gy=placeHG();if(gy&&S.fallen.length===5){gy.buried.push(...S.fallen.slice(0,4))}}
  if(gy){gy.buried.push(rec);if(S.sel===gy)infoKey=''}else S.tombs.push({x:h.x,y:h.y})}
@@ -795,6 +907,7 @@ function think(h){const C=h.C,pow=power(h)*allyX(h);
    const need=l.thr*.5*(l.hp/l.maxhp+.3)+def;if(pow*nerve<need)continue;const sc=(1+pow/need)/(1+d/400);if(sc>ls){ls=sc;lb=l}}
   if(lb){if(dist(h,lb)<380){h.foe=lb;h.goal=null}else{const a=Math.atan2(h.y-lb.y,h.x-lb.x);h.goal={x:lb.x+Math.cos(a)*(lb.r+20),y:lb.y+Math.sin(a)*(lb.r+20),k:'lair'}}rally(h);say(h,pick([`That ${lb.T.n} looks poorly guarded. Let's tear it down.`,`Time to burn out that ${lb.T.n}.`,'A lair, barely guarded. Now is the time.']));return}}
  if(Math.random()<.35*pz(h,'hunt',1)){const prey=nearest(S.mon,h,260+h.lvl*90,m=>seen(m.x,m.y)&&grpThr(m)<=pow*1.1);if(prey){h.foe=prey;rally(h);say(h,'Spotted something worth hunting.');return}}
+ if(S.pois&&Math.random()<POI_CHANCE+pz(h,'roam',0)){const p=poiPick(h,pow);if(p){h.goal={x:p.x+R(-10,10),y:p.y+p.r*.7,k:'poi',p};say(h,p.T.say);return}}
  if(Math.random()<(h.cls==='path'?.7:0)+pz(h,'roam',0)){const p=frontier(h);if(p){h.goal={x:p.x,y:p.y,k:'wander'};say(h,'What lies past those trees?');return}}
  /* party leaders: once the outing has run its course, lead everyone home */
  {const P=h.party,kp=keep();if(P&&P.lead===h&&P.state==='out'&&P.t<=0&&kp){h.goal={x:kp.x+R(-60,60),y:kp.y+kp.r+R(30,80),k:'party'};if(Math.random()<.3)say(h,'Back to town, everyone.');return}}
@@ -804,7 +917,7 @@ function think(h){const C=h.C,pow=power(h)*allyX(h);
  const pal=pz(h,'pack',0)?S.her.filter(o=>o!==h&&!o.dead&&!o.inside):[];const base=pal.length&&Math.random()<.6?pick(pal):S.bld.length?pick(S.bld):h,a=R(0,6.283),rad=(170+h.lvl*60)*(pz(h,'slow',1)>1?.6:1);
  h.goal={x:clamp(base.x+Math.cos(a)*R(50,rad),40,WW-40),y:clamp(base.y+Math.sin(a)*R(50,rad),40,WH-40),k:'wander'};if(Math.random()<.25)say(h,pick(IDLE))}
 function arrive(h){const gl=h.goal;h.goal=null;if(!gl)return;
- if(gl.k==='buy')buy(h,gl.b,gl.id);else if(gl.k==='tavern')tavEnter(h,gl.b);else if(gl.k==='rob')robArrive(h,gl);else if(gl.k==='lair'){const l=nearest(S.lairs,h,140,l=>!l.dead&&!l.T.inv);if(l)h.foe=l}}
+ if(gl.k==='buy')buy(h,gl.b,gl.id);else if(gl.k==='tavern')tavEnter(h,gl.b);else if(gl.k==='rob')robArrive(h,gl);else if(gl.k==='poi')poiUse(h,gl.p);else if(gl.k==='lair'){const l=nearest(S.lairs,h,140,l=>!l.dead&&!l.T.inv);if(l)h.foe=l}}
 /* 0.88.27: resting in the guild heals 7% of max health per second (was 12%), so a full rest takes about 70% longer */
 const REST_HEAL=.12/1.7;
 /* 0.88.28: the tavern. Heroes with spare gold sometimes stop in for a drink instead of looking for work. How often depends on the hero's
@@ -1371,7 +1484,7 @@ function roamSpot(m){let best=null,bs=-1;for(let i=0;i<7;i++){const a=R(0,6.283)
   let sc=1e9;for(const l of S.lairs)if(!l.dead)sc=Math.min(sc,Math.hypot(l.x-x,l.y-y));for(const o of S.mon)if(!o.dead&&o!==m&&!o.town)sc=Math.min(sc,Math.hypot(o.x-x,o.y-y)*1.5);
   for(const b of S.bld)if(!b.dead&&Math.hypot(b.x-x,b.y-y)<420){sc=-1;break}if(sc>bs){bs=sc;best={x,y}}}
  return best&&bs>=0?best:{x:m.home.x+R(-150,150),y:m.home.y+R(-150,150)}}
-function monThink(m){if(m.foe&&m.foe.vanT>0)m.foe=null;if(m.mad>0){if(!m.foe||m.foe.kind!=='mon'||m.foe.dead){const o=nearest(S.mon,m,220,x=>x!==m&&!x.dead);if(o)m.foe=o}return}const ai=m.T.ai,ag=(m.raid||m.town?190:140)*(ai==='ambush'?.8:ai==='stalker'&&m.T.r<6&&!m.raid?.6:1);
+function monThink(m){if(m.foe&&m.foe.vanT>0)m.foe=null;if(m.mad>0){if(!m.foe||m.foe.kind!=='mon'||m.foe.dead){const o=nearest(S.mon,m,220,x=>x!==m&&!x.dead);if(o)m.foe=o}return}const ai=m.T.ai,ag=(m.raid||m.town?190:140)*(ai==='ambush'?.8:ai==='stalker'&&m.T.r<6&&!m.raid?.6:1)*(S.nightK?nf(m,'ag'):1);
  if(m.foe&&m.foe.kind==='bld'&&!m.wild){let t=siegeTurn(m);if(t&&m.T.fam==='gnar')t=gobFoe(m,t,ag);if(t){m.foe=t;m.chA=null;if(seen(m.x,m.y))floatT(m.x,m.y-m.r-12,'!','#ffd27a')}}
  if(ai==='colossus'){colThink(m);return}if(ai==='scav'){scavThink(m);return}if(ai==='duelist'){riderThink(m);return}if(ai==='tracker'){houndThink(m);return}
  if(ai==='mimic'&&!m.mimic){const h=m.foe&&m.foe.kind==='hero'?m.foe:nearest(S.her,m,220,h=>!h.inside&&!(h.vanT>0));if(h)fetchCopy(m,h)}
@@ -1395,6 +1508,7 @@ function monThink(m){if(m.foe&&m.foe.vanT>0)m.foe=null;if(m.mad>0){if(!m.foe||m.
  if(m.army&&!m.raid){if(m.army.dead||m.army.T!==MT.warlord){m.army=null;m.band=null}else{m.goal=bandSlot(m);return}}
  if(m.T===MT.warlord&&!m.raid&&m.wl){const v=m.wl.to;if(v&&!v.dead){m.goal={x:v.x+Math.cos(m.id)*(v.r+30),y:v.y+Math.sin(m.id)*(v.r+30)*.7}}else if(!m.goal||Math.hypot(m.goal.x-m.x,m.goal.y-m.y)<10){const a=R(0,6.283);m.goal={x:m.home.x+Math.cos(a)*R(60,140),y:m.home.y+Math.sin(a)*R(60,140)}}return}
  if(m.raid&&m.band&&!m.band.dead&&m.band!==m){m.goal=bandSlot(m);return}
+ if(m.poi&&!m.raid){if(!m.goal||Math.hypot(m.goal.x-m.x,m.goal.y-m.y)<10){const a=R(0,6.283),d=R(25,110);m.goal={x:m.poi.x+Math.cos(a)*d,y:m.poi.y+Math.sin(a)*d*.8}}return}
  if(m.wild&&!m.raid){wildThink(m);return}
  if(m.raid&&m.home&&!m.home.dead&&m.home.calmTill>S.t){m.raid=false;m.band=null;m.goal={x:m.home.x,y:m.home.y};return}
  if(m.raid||!m.home||m.home.dead){m.raid=true;const b=nearest(S.bld,m,1e9,b=>!b.ruin);if(b)m.goal={x:b.x,y:b.y};return}
@@ -1686,7 +1800,7 @@ function satTick(l,dt){const P=l.par;if(!P||P.dead){l.dead=true;S.fx.push({k:'pu
  else if(l.type==='gtower'){if(l.t1<=0){const t=nearest(S.her,l,175,h=>!h.inside&&!h.dead);if(t){l.t1=1.7;S.proj.push({x:l.x,y:l.y-26,t,dmg:8+3*sz,src:l,sp:340,k:'arrow'});sfxAt('bow',l.x,l.y)}else l.t1=.5}}
  else if(l.type==='gtotem'){if(l.t1<=0){l.t1=1;for(const m of S.mon)if(!m.dead&&m.T.fam==='gnar'&&dist(m,l)<130){m.hp=Math.min(m.maxhp,m.hp+m.maxhp*.02);if(!(m.buffT>.5)){m.buffT=1.2;m.buffAtk=.15}}}}}
 function upLair(l,dt){l.flash-=dt;if(l.T.sat){satTick(l,dt);return}const T=l.T,mine=S.mon.filter(m=>m.home===l&&!m.dead),home=mine.filter(m=>!m.raid&&!m.army&&m.T!==MT.warlord);
- l.spawnT-=dt;if(l.spawnT<=0){l.spawnT=spawnGap(T)/diff()/(l.spMul||1);const cap=l.buried?2+Math.floor(l.buried.length/5):l.cap||T.cap;if(home.length<cap){spawnMon(l);if(Math.random()<.15&&home.length+1<cap)spawnMon(l)}}
+ l.spawnT-=dt*(S.nightK?(()=>{const F=NIGHT_FAM[lairFam(l)];return F&&F.sp?1+(F.sp-1)*S.nightK:1})():1);if(l.spawnT<=0){l.spawnT=spawnGap(T)/diff()/(l.spMul||1);const cap=l.buried?2+Math.floor(l.buried.length/5):l.cap||T.cap;if(home.length<cap){spawnMon(l);if(Math.random()<.15&&home.length+1<cap)spawnMon(l)}}
  if(l.macroT===undefined)l.macroT=T.town?R(40,60):({warren:R(200,260),mire:R(240,300),cairn:R(260,320),den:R(240,300),spire:R(260,320),rift:R(220,280),nest:R(200,260)})[l.type]||R(200,300);l.macroT-=dt;if(l.calmTill>S.t&&l.macroT<5)l.macroT=5;if(l.calmTill&&S.t>=l.calmTill){l.calmTill=0;if(!S.farWoke){S.farWoke=1;logMsg('Ten minutes in: the <b>far lairs</b> stir and will now raid your town too.');toast('The far lairs stir!')}}const where=seen(l.x,l.y)?'the '+(l.name||T.n):'a hidden lair';
  switch(l.type){
  case'warren':{gtownGrow(l,dt);if(!l.out){l.out=[];gtownBuild(l,l.size||1)}l.rbT=(l.rbT??90)-dt;if(l.rbT<=0){l.rbT=R(80,110);const want=[];for(let z=1;z<=(l.size||1);z++)want.push(...GOUT[z]);const have=l.out.filter(o=>!o.dead).map(o=>o.type);for(const t of want){const i=have.indexOf(t);if(i>=0)have.splice(i,1);else{gtownOut(l,t);if(seen(l.x,l.y))logMsg(`The goblins rebuild a ${LT[t].n}.`);break}}}let chief=home.find(m=>m.T.aura);
@@ -1739,18 +1853,26 @@ function update(dt){S.t+=dt;S.inc=0;
  for(const p of S.proj)SAFE(upProj,p,dt);
  for(const b of S.bty)if(!b.target)for(const h of S.her)if(!h.dead&&!h.inside&&Math.hypot(h.x-b.x,h.y-b.y)<34){earn(h,b.reward);floatT(h.x,h.y-28,'+'+b.reward+' bounty','#e8b94a');logMsg(`<b>${esc(h.name)}</b> scouted the marked land for ${b.reward} gold.`);reveal(b.x,b.y,6);b.done=1;break}
  S.bty=S.bty.filter(b=>!b.done);
- S.revT-=dt;if(S.revT<=0){S.revT=.3;for(const h of S.her)if(!h.dead&&!h.inside)reveal(h.x,h.y,h.C.vis+(h.P?h.P.vis:0));for(const b of S.bld)reveal(b.x,b.y,b.type==='keep'?12:b.type==='tower'?8:4)}
+ S.revT-=dt;if(S.revT<=0){S.revT=.3;for(const h of S.her)if(!h.dead&&!h.inside)reveal(h.x,h.y,Math.max(3,Math.round((h.C.vis+(h.P?h.P.vis:0))*(1-NIGHT_VIS*(S.nightK||0)))));for(const b of S.bld)reveal(b.x,b.y,b.type==='keep'?12:b.type==='tower'?8:4)}
+ fogTick(dt);poiTick(dt);dayTick(dt);
  SAFE(separate,dt);
  for(const f of S.fl){f.t-=dt*.9;f.y-=22*dt}for(const f of S.fx)f.t-=dt;
  S.her=S.her.filter(e=>!e.dead);S.cols=S.cols.filter(e=>!e.dead);S.town=S.town.filter(e=>!e.dead);S.mon=S.mon.filter(e=>!e.dead);S.bld=S.bld.filter(e=>!e.dead);S.lairs=S.lairs.filter(e=>!e.dead);S.proj=S.proj.filter(e=>!e.dead);S.fl=S.fl.filter(f=>f.t>0);S.fx=S.fx.filter(f=>f.t>0)}
 
 function endGame(win){if(S.over)return;S.over=true;sfx(win?'win':'lose');$('endT').textContent=win?'The valley is free':'The Keep has fallen';
- $('endP').textContent=win?`Every lair is rubble. Hollowmere stands proud with ${houses().length} houses and ${S.her.length} heroes, on day ${Math.floor(S.t/60)+1}.`:`The Crown Keep burned on day ${Math.floor(S.t/60)+1}. Perhaps more heroes, more towers, and bigger bounties next time.`;$('end').hidden=false}
+ $('endP').textContent=win?`Every lair is rubble. Hollowmere stands proud with ${houses().length} houses and ${S.her.length} heroes, on day ${dayN()}.`:`The Crown Keep burned on day ${dayN()}. Perhaps more heroes, more towers, and bigger bounties next time.`;$('endS').innerHTML=endStats();$('end').hidden=false}
+/* 0.88.39: end-of-game summary. S.roll keeps every hero hired this game, living or fallen */
+function endStats(){const all=S.roll||[],t=Math.floor(S.t),clk=`${Math.floor(t/3600)?Math.floor(t/3600)+'h ':''}${Math.floor(t/60)%60}m ${t%60}s`;
+ const best=f=>all.reduce((a,h)=>!a||f(h)>f(a)?h:a,null),who=h=>h?`<b>${esc(h.name)}</b> <small>level ${h.lvl} ${h.sub?h.sub.n:h.C.n}${h.dead?', fallen':''}</small>`:'<small>none</small>';
+ const lv=best(h=>h.lvl*1e6+h.xp),k=best(h=>h.kills),g=best(h=>h.earned||0);
+ return `<div class="endst"><span>Days survived</span><span><b>${dayN()}</b> <small>(${clk})</small></span><span>Heroes hired</span><span><b>${all.length}</b> <small>(${S.fallen.length} fell)</small></span>
+ <span>Highest level</span><span>${who(lv)}</span><span>Most kills</span><span>${who(k)}${k?`<small>, ${k.kills} kills</small>`:''}</span><span>Most gold</span><span>${who(g)}${g?`<small>, earned ${g.earned||0} gold</small>`:''}</span></div>`}
 
 /* ---------- player actions ---------- */
 function placeErr(type,x,y,auto){const r=BT[type].r*BSC;if(x<r+20||y<r+20||x>WW-r-20||y>WH-r-20)return'Too close to the edge of the map.';if(!seen(x,y))return'That land is unexplored.';
  for(const b of S.bld)if(Math.hypot(b.x-x,b.y-y)<b.r+r+(auto?6:10))return'Too close to another building.';
  for(const l of S.lairs)if(Math.hypot(l.x-x,l.y-y)<l.r+r+(l.T.town?20:140))return'Too close to a lair.';
+ for(const p of S.pois||[])if(Math.hypot(p.x-x,p.y-y)<p.r+r+20)return'Too close to a ruin or hamlet.';
  if(!S.bld.some(b=>b.type!=='house'&&Math.hypot(b.x-x,b.y-y)<(auto?300:440)))return'Build closer to your town.';
  if(!auto&&S.gold<costOf(type))return'Not enough gold.';return''}
 function demolish(b){if(b.type==='keep'||b.dead)return;b.dead=true;S.fx.push({k:'puff',x:b.x,y:b.y,t:.8,r:b.r});S.her.forEach(h=>{if(h.home===b)h.home=keep()});S.lairs.length;logMsg(`The ${b.T.n} was demolished.`);S.sel=null;infoKey=''}
@@ -1883,7 +2005,7 @@ function click(wx,wy){const p={x:wx,y:wy};
  if(S.tool&&S.tool!=='bounty'){place(S.tool,wx,wy);return}
  if(S.tool==='bounty'){const t=nearest(S.mon,p,14,m=>seen(m.x,m.y))||nearest(S.lairs,p,10,l=>seen(l.x,l.y));
   if(t)postBounty(t);else if(nearest(S.bld,p,0))toast('Post bounties on monsters, lairs, or land to explore.');else postBounty(null,wx,wy);return}
- const pk=nearest(S.her,p,12,h=>!h.inside)||nearest(S.cols,p,10)||nearest(S.town,p,9)||nearest(S.mon,p,12,m=>seen(m.x,m.y))||S.bty.find(b=>{const q=bPos(b);return Math.hypot(q.x-wx,q.y-wy)<16})||nearest(S.bld,p,0)||nearest(S.lairs,p,0,l=>seen(l.x,l.y));
+ const pk=nearest(S.her,p,12,h=>!h.inside)||nearest(S.cols,p,10)||nearest(S.town,p,9)||nearest(S.mon,p,12,m=>seen(m.x,m.y)&&lit(m.x,m.y))||S.bty.find(b=>{const q=bPos(b);return Math.hypot(q.x-wx,q.y-wy)<16})||nearest(S.bld,p,0)||nearest(S.lairs,p,0,l=>seen(l.x,l.y))||nearest(S.pois||[],p,0,q=>seen(q.x,q.y));
  S.sel=pk||null;S.follow=false}
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'})[c]);
 
@@ -3012,8 +3134,8 @@ function render(c,VW,VH,main){const z=c.z,K=dpr*z/(LOWRES||1);if(main){g.setTran
   for(const z of S.zones||[])if(inV(z,z.r+40))drawSpellG(z,Math.min(1,z.t)*.8,1);for(const f of S.fx)if(f.k==='spell'&&inV(f,f.r+40))drawSpellG(f,Math.min(1,f.t/f.d*2),0);
    if(S.cast){const sp=SPELLS[S.cast.b.type][S.cast.i];g.strokeStyle=sp.c;g.lineWidth=2;g.setLineDash([6,5]);g.beginPath();g.arc(mouse.x,mouse.y,sp.tgt?18:sp.r,0,7);g.stroke();g.setLineDash([])}
    for(const f of S.fx)if(f.k==='ring'){g.globalAlpha=Math.min(1,f.t*2);g.strokeStyle=f.c;g.lineWidth=2.5;g.beginPath();g.arc(f.x,f.y,f.r*(1.15-f.t*.3),0,7);g.stroke();g.globalAlpha=1}});
- const ents=[...S.lairs.filter(l=>inV(l,90)),...S.bld.filter(b=>inV(b,90)),...S.her.filter(h=>!h.inside&&inV(h,40)),...S.cols.filter(c=>inV(c,40)),...S.town.filter(c=>inV(c,40)),...S.mon.filter(m=>inV(m,40)&&seen(m.x,m.y)),...(main||c.props?PROPS.filter(p=>inV(p,50)&&seen(p.x,p.y)):[])].sort((a,b)=>depth(a)-depth(b));
- for(const e of ents)atIso(e,()=>{FLATU=e.kind==='bld'?0:e.kind==='lair'?2:1;try{e.kind==='prop'?drawProp(e):e.kind==='lair'?drawLair(e):e.kind==='bld'?(drawBld(e),e.upg&&drawUpg(e)):e.kind==='hero'?drawHero(e):e.kind==='col'?drawCol(e):e.kind==='guard'||e.kind==='peas'?drawTown(e):e.kind==='pet'?drawPet(e):drawMon(e)}finally{FLATU=0}});
+ const ents=[...S.lairs.filter(l=>inV(l,90)),...S.bld.filter(b=>inV(b,90)),...S.her.filter(h=>!h.inside&&inV(h,40)),...S.cols.filter(c=>inV(c,40)),...S.town.filter(c=>inV(c,40)),...S.mon.filter(m=>inV(m,40)&&seen(m.x,m.y)&&lit(m.x,m.y)),...(S.pois||[]).filter(p=>inV(p,70)&&seen(p.x,p.y)),...(main||c.props?PROPS.filter(p=>inV(p,50)&&seen(p.x,p.y)):[])].sort((a,b)=>depth(a)-depth(b));
+ for(const e of ents)atIso(e,()=>{FLATU=e.kind==='bld'||e.kind==='poi'?0:e.kind==='lair'?2:1;try{e.kind==='prop'?drawProp(e):e.kind==='poi'?drawPoi(e):e.kind==='lair'?drawLair(e):e.kind==='bld'?(drawBld(e),e.upg&&drawUpg(e)):e.kind==='hero'?drawHero(e):e.kind==='col'?drawCol(e):e.kind==='guard'||e.kind==='peas'?drawTown(e):e.kind==='pet'?drawPet(e):drawMon(e)}finally{FLATU=0}});
  for(const p of S.proj){if(p.k==='arrow'){const a=w2i(p.x,p.y),b=w2i(p.x-Math.cos(p.a||0)*8,p.y-Math.sin(p.a||0)*8);g.strokeStyle='#f3e8d2';g.lineWidth=1.5;g.beginPath();g.moveTo(a.u,a.v-8);g.lineTo(b.u,b.v-8);g.stroke();continue}
   atIso(p,()=>{
   if(p.k==='hex'){g.globalAlpha=.4;circ(p.x,p.y,7,'#a070ff');g.globalAlpha=1;circ(p.x,p.y,3.5,'#e6d4ff')}else if(p.k==='ash'){circ(p.x,p.y,3.5,'#b9a3d6')}else if(p.k==='stone'){circ(p.x,p.y,2,'#8a8478')}else if(p.k==='water'){g.globalAlpha=.45;circ(p.x,p.y,6,'#6ac8ff');g.globalAlpha=1;circ(p.x,p.y,3,'#bfe8ff')}
@@ -3028,7 +3150,7 @@ function render(c,VW,VH,main){const z=c.z,K=dpr*z/(LOWRES||1);if(main){g.setTran
   else{const a=w2i(f.x,f.y),b=w2i(f.x2,f.y2);g.globalAlpha=f.t*2;g.strokeStyle=f.c||'#ffe28a';g.lineWidth=2;g.beginPath();g.moveTo(a.u,a.v);g.lineTo(b.u,b.v);g.stroke();g.globalAlpha=1}}
  if(!LOWRES)floaters();
  function floaters(){g.font='bold 11px "Alegreya Sans",sans-serif';g.textAlign='center';for(const f of S.fl){const p=w2i(f.x,f.y);g.globalAlpha=Math.min(1,f.t*1.5);g.lineWidth=3;g.strokeStyle='#000a';g.strokeText(f.s,p.u,p.v);g.fillStyle=f.c;g.fillText(f.s,p.u,p.v)}g.globalAlpha=1;}
- if(fogDirty){fogX.putImageData(fogD,0,0);fogDirty=false}onGround(()=>g.drawImage(fogC,0,0,MW,MH,-T/2,-T/2,WW+T,WH+T));
+ if(fogDirty){fogX.putImageData(fogD,0,0);fogDirty=false}onGround(()=>g.drawImage(fogC,0,0,MW,MH,-T/2,-T/2,WW+T,WH+T));drawNight(c,K,inV);
  if(main){for(const b of S.bty)atIso(bPos(b),()=>drawFlag(b));
  /* at most MAXBUB speech bubbles at once: the selected hero first, then the newest lines, skipping any that would overlap one already shown */
  if(!LOWRES&&z>.7){const cand=S.her.filter(h=>h.thT>0&&!h.inside&&inV(h,80)).sort((a,b)=>(b===S.sel)-(a===S.sel)||b.thT-a.thT),shown=[];
@@ -3061,7 +3183,7 @@ function drawMini(){const M=MINI(),{W,H}=M;mg.setTransform(1,0,0,1,0,0);mg.fillS
  mg.setTransform(M.sc,0,0,M.sc,M.ox-M.B.u0*M.sc,M.oy-M.B.v0*M.sc);mg.transform(...ISO_AFFINE);mg.drawImage(miniBase(),0,0,WW,WH);mg.drawImage(fogC,0,0,WW,WH);
  const dot=(o,c,s)=>{mg.fillStyle=c;const k=s/M.sc/1.4;mg.fillRect(o.x-k/2,o.y-k/2,k,k)};
  for(const l of S.lairs)if(seen(l.x,l.y))dot(l,'#c55ad9',l.T.town?4:7);for(const b of S.bld)dot(b,b.type==='house'?'#d8c8a6':'#4f7fd0',b.type==='keep'?8:b.type==='house'?3:5);
- for(const m of S.mon)if(seen(m.x,m.y))dot(m,'#ff4a3a',3);for(const h of S.her)if(!h.inside)dot(h,'#fff',3);for(const u of S.town)dot(u,u.kind==='guard'?'#6fa0ff':u.kind==='pet'?'#7aff8a':'#d8c070',2);for(const c of S.cols)dot(c,'#ffe28a',3);for(const b of S.bty){const q=bPos(b);dot(q,'#ffe28a',4)}
+ for(const p of S.pois||[])if(seen(p.x,p.y))dot(p,p.type==='hamlet'?(p.held?'#e07050':'#e8d090'):p.used?'#6a7a76':'#8fe0d0',p.type==='hamlet'?6:4);for(const m of S.mon)if(seen(m.x,m.y)&&lit(m.x,m.y))dot(m,'#ff4a3a',3);for(const h of S.her)if(!h.inside)dot(h,'#fff',3);for(const u of S.town)dot(u,u.kind==='guard'?'#6fa0ff':u.kind==='pet'?'#7aff8a':'#d8c070',2);for(const c of S.cols)dot(c,'#ffe28a',3);for(const b of S.bty){const q=bPos(b);dot(q,'#ffe28a',4)}
  const c=S.cam;mg.setTransform(M.sc,0,0,M.sc,M.ox-M.B.u0*M.sc,M.oy-M.B.v0*M.sc);mg.strokeStyle='#fff';mg.lineWidth=1/M.sc;mg.strokeRect(c.x,c.y,VW/c.z,VH/c.z);mg.setTransform(1,0,0,1,0,0)}
 
 /* ---------- UI ---------- */
@@ -3114,7 +3236,7 @@ function gearTab(s){const P=s.P||{},rs=resist(s),SL={wpn:'Weapon',arm:'Armor',of
  <h3>Ability scores</h3><table class="stt"><tr><th>Ability</th><th>Rolled</th><th>Items</th><th>Total</th><th>Mod</th></tr>${STATS.map(row).join('')}</table>
 
  <h3>Combat</h3><div class="kv"><span>Damage type</span><span>${s.C.magic?'Magic':'Physical'}</span><span>Damage per hit</span><span>${Math.round(atkOf(s))}</span><span>Attacks per second</span><span>${(1/cd).toFixed(2)}</span><span>Range</span><span>${s.rng>40?Math.round(s.rng):'Melee'}</span><span>Move speed</span><span>${Math.round(s.spd)}</span><span>Max health</span><span>${s.maxhp}</span><span>Armor</span><span>${pct(rs.ar)}</span><span>Magic resist</span><span>${pct(rs.mr)}</span><span>Dodge</span><span>${pct(P.dodge||0)}</span><span>Critical hit</span><span>${pct(P.crit||0)}</span><span>Life steal</span><span>${pct(P.ls||0)}</span>${s.C.heal?`<span>Heal power</span><span>${healOf(s)}</span>`:''}<span>Nerve</span><span>${temper(s)}</span><span>Shop discount</span><span>${pct(1-price(s,100)/100)}</span></div>`}
-function renderInfo(){const s=S.sel,el=$('info');const key=(S.faith||'-')+S.keepTier+'|'+(s?s.kind+s.id+'.'+(s.sk?s.sk.length:0)+(s.T?s.T.n:'')+(s.buried?'g'+s.buried.length:'')+(s.size?'z'+s.size:'')+(s.T&&s.T.shop?S.res.size+'.'+S.tier[s.type]+'.'+S.keepTier:'')+(s.upg?'u'+s.upg.k:'')+(s.T&&s.T.shop?'r'+(S.rsch[s.type]?S.rsch[s.type].id:''):'')+(s.kind==='bld'&&s.type==='guildhall'?'G'+ghTab+'.'+(S.parties||[]).map(P=>pmem(P).map(m=>m.id).join('+')+(P.lead?P.lead.id:'')).join('|'):'')+(s.kind==='bld'&&s.T.hero?'B'+bldTab+(bldTab==='heroes'?S.her.filter(h=>h.home===s).map(h=>h.id).join(','):''):'')+(s.kind==='hero'?heroTab+(heroTab==='gear'?JSON.stringify(s.eq)+JSON.stringify(s.bag)+s.lvl+(s.sub?1:0):''):''):'none');
+function renderInfo(){const s=S.sel,el=$('info');const key=(S.faith||'-')+S.keepTier+'|'+(s?s.kind+s.id+'.'+(s.sk?s.sk.length:0)+(s.T?s.T.n:'')+(s.buried?'g'+s.buried.length:'')+(s.size?'z'+s.size:'')+(s.kind==='poi'?'p'+poiState(s):'')+(s.T&&s.T.shop?S.res.size+'.'+S.tier[s.type]+'.'+S.keepTier:'')+(s.upg?'u'+s.upg.k:'')+(s.T&&s.T.shop?'r'+(S.rsch[s.type]?S.rsch[s.type].id:''):'')+(s.kind==='bld'&&s.type==='guildhall'?'G'+ghTab+'.'+(S.parties||[]).map(P=>pmem(P).map(m=>m.id).join('+')+(P.lead?P.lead.id:'')).join('|'):'')+(s.kind==='bld'&&s.T.hero?'B'+bldTab+(bldTab==='heroes'?S.her.filter(h=>h.home===s).map(h=>h.id).join(','):''):'')+(s.kind==='hero'?heroTab+(heroTab==='gear'?JSON.stringify(s.eq)+JSON.stringify(s.bag)+s.lvl+(s.sub?1:0):''):''):'none');
  if(key!==infoKey){infoKey=key;
   if(!s)el.innerHTML=`<h2>Your realm</h2><p>Select a hero, building, monster or bounty to see more. Heroes act on their own, so post bounties to steer them.</p><p class="sub">Tip: guild halls must finish building before they can recruit.</p>`;
   else if(s.kind==='hero'&&heroTab==='gear')el.innerHTML=`<h2>${esc(s.name)}</h2><div class="sub">Level <span data-k="lvl"></span> <span data-k="cls"></span></div>${tabsHtml()}<div class="hb"><i data-k="hpb"></i></div>${gearTab(s)}`;
@@ -3122,6 +3244,7 @@ function renderInfo(){const s=S.sel,el=$('info');const key=(S.faith||'-')+S.keep
   else if(s.kind==='bld'&&s.T.hero&&bldTab==='heroes'){const t=s.T,hs=S.her.filter(h=>h.home===s);el.innerHTML=`<h2>${t.n}</h2><div class="sub" data-k="state"></div>${bldTabsHtml()}<div class="hb"><i data-k="hpb"></i></div>${hs.length?`<div class="hrl">${hs.map(h=>`<div class="hr"><button class="hrn" data-a="goto" data-i="${h.id}" title="Fly to ${esc(h.name)}">${esc(h.name)}</button><span class="sub">lv ${h.lvl} ${h.sub?h.sub.n:h.C.n}</span><div class="hb sm"><i data-k="hb${h.id}"></i></div><span class="sub" data-k="hh${h.id}"></span><span class="hrs" data-k="hs${h.id}"></span></div>`).join('')}</div><p class="sub">Click a name to fly to that hero and select them.</p>`:'<p class="sub">No heroes from this hall yet. Recruit one on the Recruit &amp; upgrade tab.</p>'}`}
   else if(s.kind==='bld'&&s.type==='guildhall'&&ghTab>0){el.innerHTML=`<h2>${s.T.n}</h2><div class="sub" data-k="state"></div>${ghTabsHtml()}${partyTabHtml(S.parties[ghTab-1])}`}
   else if(s.kind==='bld'){const t=s.T;el.innerHTML=`<h2>${t.n}</h2><div class="sub" data-k="state"></div>${t.hero?bldTabsHtml():s.type==='guildhall'?ghTabsHtml():''}<div class="hb"><i data-k="hpb"></i></div>${t.hero?`<div class="acts"><button data-a="recruit">Recruit ${HC[t.hero].n} (${HC[t.hero].cost})</button></div><p class="sub" data-k="roster"></p>`:''}<div class="kv"><span>Health</span><span data-k="hp"></span><span>Coffer</span><span data-k="cof"></span>${t.hero?'<span>Heroes</span><span data-k="hn"></span>':''}</div><p>${t.desc}</p>${s.type==='guildhall'?'<p class="sub" data-k="ptys"></p>':''}<p class="th" data-k="upgp" hidden></p>${t.shop?shopPanel(s.type):''}${isTemple(s)?templePanel(s):''}${s.type==='tower'?`<p><b>Archers:</b> ${s.armed?'posted. This tower shoots at monsters that come near.':'none. This tower will not shoot until you post archers.'}${s.armed||s.upg?'':` <button data-a="arm"${s.done&&S.gold>=TOWER_ARM?'':' disabled'}>Post archers (${TOWER_ARM} gold)</button>`}</p>`:''}${s.type!=='keep'?`<div class="acts"><button data-a="demo">Demolish</button></div>`:''}${s.type==='keep'?`<p><b>Keep tier <span data-k="ktier"></span> of 3</b> <button data-a="kup">Upgrade</button></p><p><b>Faith:</b> ${S.faith?FAITH[S.faith].n:S.keepTier>=2?'none yet <button data-a="faith">Choose a faith</button>':'chosen when the Keep reaches tier 2'}</p><div class="kv"><span>Guards</span><span data-k="kg"></span><span>Peasants</span><span data-k="kp"></span></div>`:''}`}
+  else if(s.kind==='poi')el.innerHTML=poiPanel(s);
   else if(s.kind==='lair'&&s.T.inv&&s.buried)el.innerHTML=`<h2>${s.T.n}</h2><div class="sub">${s.buried.length} of 20 graves filled.</div><p class="sub">${MACRO.bone} The more heroes rest here, the more undead it keeps.</p><div class="shop">${s.buried.slice().reverse().map(r=>`<div class="it"><b>${esc(r.name)}</b> <span class="sub">level ${r.lvl} ${esc(r.cls)}, day ${r.day}</span><br>${esc(r.cause)}</div>`).join('')}</div>`;
   else if(s.kind==='mon'||s.kind==='lair')el.innerHTML=`<h2>${s.name||s.T.n}</h2><div class="sub">${s.kind==='lair'?(s.size?`Heart of the ${s.town} (settlement size ${s.size} of 5). It grows over time, upgrading itself and raising new huts, watchtowers and war totems. Destroy it and the rest is abandoned.`:s.T.sat?({ghut:'Goblin outbuilding: houses more goblins and sends one out every so often.',gtower:'Goblin outbuilding: shoots arrows at heroes who come close.',gtotem:'Goblin outbuilding: heals nearby gnarlings and makes them fight harder.'})[s.type]+` Part of the ${s.par&&s.par.town||'goblin settlement'}; rebuilt if destroyed while the Warchief's seat stands.`:s.T.town?(s.T.inv?'Town blight: cannot be destroyed, keeps spawning vermin':'Town blight: keeps spawning vermin'):'Monster lair: destroy it to win'):s.band&&s.band!==s&&!s.band.dead?'Marching in a warband':s.band===s?'Leading a warband':s.hunt?'Hunting your houses':s.haunt>0?'Hunting your heroes':s.town?'Town vermin':s.raid?'Raider heading for your town':'Wandering monster'}</div><div class="hb"><i data-k="hpb" style="background:#e0553e"></i></div><div class="kv"><span>Health</span><span data-k="hp"></span>${s.kind==='mon'?'<span>Level</span><span data-k="mlv"></span>':''}<span>Danger</span><span data-k="dng"></span><span>Armor</span><span>${pct(resist(s).ar)}</span><span>Magic resist</span><span>${pct(resist(s).mr)}</span><span>Attacks with</span><span>${s.kind==='lair'?'Its spawn':isMagic(s)?'Magic':'Weapons'}</span><span>Bounty</span><span data-k="bty"></span></div><p class="sub">${weakTo(s)}</p>${s.kind==='lair'?`<p class="sub">${(MACRO[s.type]||MACRO[famOfLair(s)])}</p>`:''}${s.kind==='mon'?`<div class="skl">${s.sk.map(k=>`<p><b>${k.n}</b> <span class="sub">(level ${MTIER[k.tier]})</span><br>${skDesc(k.d)}</p>`).join('')}</div><p>${AIDESC[s.T.ai]}</p>${stubborn(s)?'<p class="sub"><b>Single-minded:</b> keeps smashing a building even while defenders attack it.</p>':''}<p class="sub">${MACRO[s.T.fam]}</p><p class="sub">${s.T.evo?`Evolves into a ${MT[s.T.evo].n} at level ${s.T.elv}, once it leaves combat.`:'Final form.'}</p>`:''}<div class="acts"><button data-a="bounty">Post ${S.reward} gold bounty</button></div>`;
   else if(s.kind==='pet')el.innerHTML=`<h2>${s.name}</h2><div class="sub">Summoned by ${esc(s.owner?s.owner.name:'a hero')}</div><div class="hb"><i data-k="hpb"></i></div><div class="kv"><span>Health</span><span data-k="hp"></span><span>Damage</span><span>${Math.round(s.dmg)}</span><span>Serves</span><span>until its summoner falls</span></div><p>${s.owner&&s.owner.cls==='grove'?'A beast of the wood called by a Grovekeeper. It fights beside its summoner until the druid falls.':'A corpse raised by a Gravebinder. It fights beside its master and crumbles when the Gravebinder falls.'}</p>`;
@@ -3144,7 +3267,7 @@ $('info').addEventListener('click',e=>{const b=e.target.closest('button');if(!b|
  else if(a==='kup')upKeepTier();else if(a==='faith')openFaith();else if(a==='arm')armTower(s);else if(a==='res')research(b.dataset.i);else if(a==='upg')upgradeShop(b.dataset.t,s);else if(a==='recruit')recruit(s);else if(a==='tab'){heroTab=b.dataset.t;infoKey=''}else if(a==='btab'){bldTab=b.dataset.t;infoKey=''}else if(a==='ghtab'){ghTab=+b.dataset.t;infoKey=''}else if(a==='goto'){const h=S.her.find(o=>o.id==b.dataset.i&&!o.dead);if(h){S.sel=h;heroTab='info';S.follow=true;S.cam.z=Math.max(S.cam.z,2.2);infoKey='';renderInfo();return}}else if(a==='follow'){S.follow=!S.follow}else if(a==='pin'){togglePin(s)}else if(a==='bounty')postBounty(s);else if(a==='tup')upTemple(s);else if(a==='spell'){spArm(s,+b.dataset.i);infoKey=''}
  else if(a==='raise'&&S.gold>=50){S.gold-=50;s.reward+=50;S.btyFlow=(S.btyFlow||0)+50}else if(a==='cancel'){S.gold+=s.reward;S.bty=S.bty.filter(o=>o!==s);S.sel=null;logMsg('A bounty was withdrawn.')}renderInfo()});
 function renderLog(){$('log').innerHTML=S.log.slice(0,12).map(l=>`<div>Day ${l.d}: ${l.s}</div>`).join('')}
-function renderTop(){$('gold').textContent=Math.floor(S.gold);$('hc').textContent=S.her.length;$('lc').textContent=S.lairs.filter(l=>!l.T.town&&!l.T.sat).length;$('day').textContent=Math.floor(S.t/60)+1;
+function renderTop(){$('gold').textContent=Math.floor(S.gold);$('hc').textContent=S.her.length;$('lc').textContent=S.lairs.filter(l=>!l.T.town&&!l.T.sat).length;$('day').textContent=dayN();{const ph=S.phase||'day',ic={day:'☀',dusk:'◐',night:'☾',dawn:'◑'}[ph],el=$('phase');if(el.textContent!==ic){el.textContent=ic;el.title=ph[0].toUpperCase()+ph.slice(1)}}{const t=Math.floor(S.t),hh=Math.floor(t/3600),mm=Math.floor(t/60)%60,ss=String(t%60).padStart(2,'0'),c=hh?`${hh}:${String(mm).padStart(2,'0')}:${ss}`:`${mm}:${ss}`;const el=$('clk');if(el.textContent!==c)el.textContent=c}
  document.querySelectorAll('#bar [data-b]').forEach(e=>{const k=e.dataset.b;if(!BT[k])return;const lk=S.keepTier<ktOf(k);e.disabled=lk||(S.gold<costOf(k)&&S.tool!==k);const sm=e.querySelector('small');const tx=lk?`Keep tier ${ktOf(k)}`:`${costOf(k)} gold`;if(sm.textContent!==tx)sm.textContent=tx});renderPowers()}
 
 /* ---------- input ---------- */

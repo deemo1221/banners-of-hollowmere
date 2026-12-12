@@ -28,9 +28,11 @@ The whole game is a single HTML file. Heroes, monsters and buildings are hand-pa
 16. [Lairs](#lairs)
 17. [Goblin villages and the War Leader](#goblin-villages-and-the-war-leader)
 18. [Wandering monsters](#wandering-monsters)
-19. [Town spawners and the Heroes' Graveyard](#town-spawners-and-the-heroes-graveyard)
-20. [Interface](#interface)
-21. [About this repository](#about-this-repository)
+19. [Places in the wilds](#places-in-the-wilds)
+20. [Day and night](#day-and-night)
+21. [Town spawners and the Heroes' Graveyard](#town-spawners-and-the-heroes-graveyard)
+22. [Interface](#interface)
+23. [About this repository](#about-this-repository)
 
 ## Getting started
 
@@ -59,6 +61,16 @@ The whole game is a single HTML file. Heroes, monsters and buildings are hand-pa
 - **Win** by destroying all **eight wilderness lairs** in your region.
 - **Lose** if the **Crown Keep** falls.
 - Town spawners (sewer grates and graveyards) and goblin outbuildings don't count toward victory.
+- **End screen.** Win or lose, the end screen sums up the game:
+  - **Days survived**, with the time played.
+  - **Heroes hired** over the whole game, and how many fell.
+  - The **highest-level** hero.
+  - The hero with the **most kills**.
+  - The hero who **earned the most gold** (everything it earned, not just what is left in its purse).
+
+  Fallen heroes count too and are marked as fallen.
+
+![The end screen after a lost game](models/screenshot-end-screen.png)
 
 ## Regions
 
@@ -78,6 +90,9 @@ Every region has its own ground, trees and weather, its own eight lairs and its 
 - **Lair rings.** Swarm lairs (gnarlings, imps, spiders) sit closest to the Keep, brutes (hulks, trolls) in the middle ring and casters (wraiths, wisps) furthest out. Each lair gets its own slice of the compass, so the lairs ring the town instead of bunching on one side.
 - **Far lairs.** The three far lairs sit near the map edge, 1,850 to 2,300 px from the Keep. For the first **10 minutes** they don't raid and their lair events stay quiet, though they still defend themselves. A toast warns you when they stir.
 - **Map.** The map is 180 × 135 tiles (5,760 × 4,320 px) and starts hidden under fog. Heroes, guards and buildings reveal it.
+- **Fading fog.** Explored land that no hero or building has watched for **3 minutes** fades under a thin fog over the next few seconds. The ground, buildings, lairs, ruins and hamlets there stay visible, but monsters do not: you only see them where a hero or building is looking now. Hidden monsters also drop off the minimap and can't be clicked. Your town stays clear because every building watches the ground around it. Unexplored land stays fully black.
+
+![A Pathfinder out in the wilds: the land around it is clear, the land it has left behind is dimmed, and unexplored land is black](models/screenshot-fading-fog.png)
 
 ![The four regions: a gnarling camp in Hollowmere Vale, a Rime Spire in Frostfang Reach, an Ember Rift in Emberscar and a Spider Nest in Gloomweald](models/screenshot-regions.png)
 
@@ -611,6 +626,55 @@ Five kinds of monster belong to no lair and can appear in every region from the 
 | **Dirgehounds** | 3–4 | Track heroes by their scent trail, even out of sight. Their howl calls every wanderer within 500 px. Favoured in Hollowmere Vale and Frostfang Reach. |
 | **Cairnback** | 1 (one at a time) | A huge stone-shelled beast that walks long circles around the map and only fights back. It stuns everything nearby with ground slams, and killing it pays **spoils like a lair**. |
 
+## Places in the wilds
+
+Each map scatters **12 to 16 places to explore**, at least 750 px from the Keep and away from lairs, plus **3 or 4 hamlets** 900 to 1,700 px out. Heroes with nothing better to do head for places they have already seen, choosing by value and distance (reach 500 px plus 100 px per level). Only one hero goes for each place at a time, except hamlets. Click a place to see what it is and whether it has been used.
+
+| Place | What it gives |
+|---|---|
+| **Old Ruin** | A one-time cache of **60 to 150 gold** for the hero who searches it. |
+| **Wayside Shrine** | **Fully heals** a hero and makes it a little more loyal (+0.05). Only wounded heroes (below 75% health) go. Recharges after **2 minutes**. |
+| **Sunken Library** | A one-time lesson worth **40 to 60%** of the reader's next level in experience. |
+| **Barrow Hoard** | A one-time chest of **150 to 300 gold**. Its 2 or 3 **guardians** rise when a hero comes within 170 px, and they can be a later region's tougher monsters. The chest can't be opened while a guardian lives. |
+
+Gold from ruins and hoards grows with game time (×2 at 30 minutes), goes into the hero's purse and pays the usual guild tax. Searched places stay on the map, greyed out.
+
+### Hamlets
+
+Hamlets are free villages in the wilds. They pay **no tax**.
+
+- **Held by monsters.** Every hamlet starts held by a band of wild monsters that stays close to it. Its roofs burn while it is held.
+- **Freeing it.** When no monster stands within 260 px and at least one hero is close, the hamlet is freed. Every hero within 420 px splits a **fixed reward of 200 gold** from the villagers, minus the usual guild tax. Heroes go to free a hamlet when they think they can beat the monsters there, and several can join in.
+- **Overrun again.** A freed hamlet flies your banner. After 2½ minutes, a passing band that lingers there can take it back. After 5 to 8 minutes with no hero nearby, a new band moves in. Either way it can be freed again for another reward.
+- **Minimap.** Held hamlets show as red dots and freed ones as pale gold. Other places show as teal dots, grey once used.
+
+![An Old Ruin, a Wayside Shrine, a Sunken Library and a Barrow Hoard](models/screenshot-wild-places.png)
+
+![A hamlet held by wraiths, its roofs burning (left), and a freed hamlet flying your banner (right)](models/screenshot-hamlets.png)
+
+## Day and night
+
+Each **day lasts 3 minutes** and the Day counter in the top bar counts them. A day is about 1¾ minutes of daylight, then dusk, about 45 seconds of night and dawn. The top bar shows a sun, a half moon at dusk and dawn, or a moon at night. The log warns you at dusk.
+
+- **Darkness.** At night the map darkens. Pools of light stay around your buildings (most around the Keep), heroes, guards and ready shrines, and lit buildings glow warm.
+- **Heroes see less.** A hero's vision is up to 35% shorter at night, so the fog clears more slowly and fewer monsters show.
+- **More wanderers.** Wandering bands appear up to twice as fast at night.
+- **Night creatures.** Some monster families change at night. Changes build up through dusk and fade at dawn.
+
+| Family | At night |
+|---|---|
+| **Skeletons and other undead** | Hit 25% harder, move 15% faster, their lairs spawn 50% faster |
+| **Wraiths** | Hit 30% harder, notice heroes from 40% further, their lairs spawn 50% faster |
+| **Spiders** | Move 20% faster, notice heroes from 50% further, their nests spawn 30% faster |
+| **Dirgehounds** | Move 15% faster, notice heroes from 50% further |
+| **Sewer vermin** | Move 20% faster, their grates spawn 50% faster |
+| **Frost creatures (wisps)** | Notice heroes from 30% further |
+| **Gnarlings and goblins** | Drowsy: hit 15% softer, move 15% slower, notice heroes from 30% less far, their warrens spawn 40% slower |
+
+Trolls, hulks, imps and the true wanderers (Fetchlings, Ossuary Crawlers, Oathless Riders, Cairnbacks) behave the same day and night.
+
+![The same town by day (left) and by night (right)](models/screenshot-day-night.png)
+
 ## Town spawners and the Heroes' Graveyard
 
 These spawners appear inside your town in every region. They can't be destroyed, so the only answer is to kill what comes out.
@@ -628,11 +692,14 @@ The Heroes' Graveyard lists every fallen hero with their class, level, the day t
   - **Heroes** have an **Overview** tab (health, experience, gold, kills, current task, thoughts, skills, friends and rivals) and an **Inventory & stats** tab (gear, ability scores and combat numbers).
   - **Guild buildings** have a **Recruit & upgrade** tab and a **Heroes** tab. The **Recruit** button sits at the top, right under the health bar, so you never have to scroll for it. The Heroes tab lists every hero from that guild with a live health bar and what they are doing. Click a name to fly to that hero and select them.
 - **Follow** keeps the camera on the selected hero. **Pin camera** opens a small live view of a hero in the corner (up to 3).
-- **Minimap.** Shows the whole map. Click it to jump.
+- **Minimap.** Shows the whole map. Click it to jump. Monsters only show where a hero or building can see them now.
 - **Bottom bar.** Two rows. The top row shows one page of buildings at a time, grouped by the Keep tier they need: tier 1 (Sellsword Hall, Pathfinder Lodge, Thieves' Guild, Blacksmith, Marketplace, Watchtower), tier 2 (Hexwright Spire, your faith's first two temples, Magic Store, Guild Hall) and tier 3 (your faith's third temple, the Shrine of Renewal and the Statue of the Crown). Use the arrows to page through them. The bottom row has the bounty tool and the **Powers** row with every god power your temples have unlocked.
+- **Top bar.** Shows your treasury, hero count, lairs left, the day (one per 3-minute day and night cycle) with a sun or moon for the time of day, and a **Time** clock with how long the game has run (minutes and seconds, then hours). The clock stops while the game is paused and speeds up at 2x and 3x.
 - **Log and toasts.** Report raids, evolutions, lair events and deaths.
 
 ![The Heroes tab of a Sellsword Hall](models/screenshot-guild-heroes.png)
+
+![The top bar with the game clock](models/screenshot-timer.png)
 
 ![The bottom bar on its tier 1 and tier 2 pages, with the Powers row](models/screenshot-toolbar.png)
 
@@ -640,5 +707,5 @@ The Heroes' Graveyard lists every fallen hero with their class, level, the day t
 
 - `index.html` is the whole game.
 - [CHANGELOG.md](CHANGELOG.md) has the full history of changes, one entry per published build.
-- [MODELS.md](MODELS.md) has pictures of every hero, monster, building and lair.
+- [MODELS.md](MODELS.md) has pictures of every hero, monster, building, lair and place in the wilds.
 - `models/` holds the screenshots and model sheets used in these docs.

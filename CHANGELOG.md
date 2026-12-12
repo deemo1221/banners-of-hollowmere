@@ -2,6 +2,35 @@
 
 All notable changes to Banners of Hollowmere, newest first. Each entry matches a published build.
 
+## 0.88.40 (docs) — Model sheets refreshed
+- Regenerated the hero, monster, minion, building and lair sheets from the current game. The building sheet now includes the Tavern, Statue of the Crown, Shrine of Renewal and house, with art that fits its cells.
+- New **Places in the wilds** sheet (`models/wilds.png`): every ruin, shrine, library and barrow hoard, unused and used, and a hamlet held and freed.
+- MODELS.md and the README's repository notes are updated.
+
+## 0.88.40 — Day and night
+- A **day and night cycle**: each day lasts 3 minutes (about 1¾ minutes of daylight, dusk, about 45 seconds of night, dawn). The Day counter now counts these days instead of minutes, and the top bar shows a sun or moon.
+- At night the map darkens, with pools of light around buildings, heroes, guards and ready shrines. Heroes see up to 35% less far, and wandering bands appear up to twice as fast.
+- **Night creatures:** undead and wraiths hit harder, spiders and Dirgehounds notice heroes from much further, vermin get faster, and undead, wraith, spider and vermin lairs spawn faster. Gnarlings and goblins grow drowsy: weaker, slower and slower to spawn.
+- The log warns you at dusk and marks each dawn.
+- README: new Day and night section with a table of night behaviour and a screenshot; the Top bar line is updated.
+
+## 0.88.39 — End screen summary
+- The end screen now shows days survived (with time played), heroes hired and how many fell, the highest-level hero, the hero with the most kills and the hero who earned the most gold. Fallen heroes count and are marked.
+- README: an End screen note under Winning and losing, with a screenshot.
+
+## 0.88.38 — Slower fog, and a game clock
+- Explored land now fades under the thin fog after **3 minutes** without a watcher (was 25 seconds).
+- The top bar has a **Time** clock showing how long the game has run. It follows game time, so it stops when paused and runs faster at 2x and 3x.
+- README: the Fading fog note and a new Top bar line under Interface, with a screenshot.
+
+## 0.88.37 — Ruins, shrines and hamlets in the wilds, and a fading fog
+- **Places in the wilds:** each map has 12 to 16 spots to explore away from the Keep. Old Ruins hold 60 to 150 gold, Wayside Shrines fully heal a wounded hero and add a little loyalty (2-minute recharge), Sunken Libraries teach 40 to 60% of a level once, and Barrow Hoards hold 150 to 300 gold behind 2 or 3 guardians that rise when a hero comes near. Ruin and hoard gold grows with game time. Heroes go to places they have seen when they have nothing better to do.
+- **Hamlets:** 3 or 4 free villages per map, 900 to 1,700 px out, each held by a monster band. Clear the monsters and the heroes nearby split a fixed 200 gold reward. Hamlets pay no tax. A freed hamlet can be overrun again by a lingering band (after 2½ minutes) or a new band (after 5 to 8 minutes with no hero near), and freed again.
+- **Fading fog:** explored land that nobody has watched for 25 seconds fades under a thin fog. Ground, buildings, lairs and places stay visible there, but monsters are hidden, including on the minimap.
+- New art for all five places, minimap dots, info panels, and new buildings can't be placed on top of them.
+- In 15-minute test games across the four regions, heroes searched 3 to 5 ruins, opened 1 to 3 hoards, prayed at shrines up to 5 times and freed hamlets 3 to 8 times.
+- README: new Places in the wilds section with Hamlets, a Fading fog note under Regions, and the Minimap line; three new screenshots.
+
 ## 0.88.36 — Thieves skim a little more
 - A robbing Thief now takes 20 to 40% of a coffer or purse, at most 200 gold at once (0.88.35 was 15 to 30%, at most 60).
 - README: the Thieves section shows the new take.
