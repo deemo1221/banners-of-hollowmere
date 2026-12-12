@@ -301,6 +301,45 @@ const LAIR_FAR={vale:['mire','cairn','warren'],frost:['den','spire','warren'],em
 function placeLairs(){const list=LV.lairs.map(t=>[t,LRANGE[t],0]).concat((LAIR_FAR[LV.k]||[]).map(t=>[t,FAR_RANGE,1])),n=list.length,sec=6.283/n,ord=[...Array(n).keys()].sort(()=>Math.random()-.5),a0=R(0,6.283);
  list.forEach(([t,rg,far],i)=>{const base=a0+ord[i]*sec;for(let tries=0;tries<2000;tries++){const loose=tries>=800,sh=1-Math.floor(tries/400)*.08,a=loose?R(0,6.283):base+R(-.42,.42)*sec,d=R(rg[0]*sh,rg[1]*sh),x=WW/2+Math.cos(a)*d,y=WH/2+Math.sin(a)*d*(far?.72:1);
   if(x<150||y<150||x>WW-150||y>WH-150)continue;if(S.lairs.some(l=>Math.hypot(l.x-x,l.y-y)<(loose?420:520)*sh))continue;const l=mkLair(t,x,y)||S.lairs[S.lairs.length-1];if(far)l.calmTill=FAR_CALM;break}})}
+/* 0.88.41: monster feuds. Goblins (the gnarling family) and every other kind of monster are enemies. A monster with a hero,
+   town unit or building in sight still goes for that first, except FEUD_OVER of the time, when a closer enemy monster
+   catches its eye instead. With nothing else to fight it attacks enemy monsters within FEUD_R of its usual notice range.
+   Town vermin, raiders and War Leader armies stay out of it. Monsters gain experience for every monster they kill. */
+const FEUD_OVER=.2,FEUD_R=.9,MON_KILL_XP=25;
+const isGob=m=>m.T.fam==='gnar';
+const feudOk=o=>!o.dead&&!o.town&&!o.army&&!(o.T.inv);
+const foes2=(a,b)=>a!==b&&isGob(a)!==isGob(b)&&feudOk(b);
+function monRival(m,r){if(!feudOk(m)||m.raid)return null;return nearest(S.mon,m,r,o=>foes2(m,o)&&!(m.scout&&scoutAvoid(o)))}
+/* 0.88.41: goblin scouts. Every gnarling town sends out a band of SCOUT_N weak gnarlings (health and damage x SCOUT_POW) every SCOUT_EVERY seconds
+   (from SCOUT_FIRST, one band out per town at a time). The band patrols toward wandering monsters within SCOUT_RANGE of its town,
+   attacks enemy monsters it sees within SCOUT_SEE, and turns tail from trolls, bog hulks and the Cairnback. It heads home after
+   SCOUT_LIFE seconds or when only one is left. Bands are meant to lose most fights, so wanderers slowly gain levels from them. */
+const SCOUT_FIRST=240,SCOUT_EVERY=[150,240],SCOUT_N=[3,4],SCOUT_POW=.78,SCOUT_LIFE=[150,220],SCOUT_SEE=260,SCOUT_FLEE=170,SCOUT_RANGE=1500,SCOUT_HERO=.8;
+const SCOUT_KINDS=[['cutter',5],['slinger',4],['hexer',2]];
+const scoutAvoid=o=>o.T.fam==='hulk'||o.T.ai==='troll'||o.T.ai==='colossus';
+const scouts=B=>S.mon.filter(m=>!m.dead&&m.scout===B);
+function scoutTick(dt){for(const l of S.lairs){if(l.dead||l.type!=='warren')continue;if(l.scoutT==null)l.scoutT=SCOUT_FIRST+R(0,90);if((l.scoutT-=dt)>0)continue;l.scoutT=R(...SCOUT_EVERY);
+ if(S.mon.some(m=>!m.dead&&m.scout&&m.scout.l===l))continue;sendScouts(l)}}
+function sendScouts(l){const B={l,until:S.t+R(...SCOUT_LIFE),lead:null,wp:null,won:0},n=Math.round(R(...SCOUT_N));
+ for(let i=0;i<n;i++){const m=spawnMon({x:l.x,y:l.y,r:l.r,type:'wild',T:{n:'scouts',m:SCOUT_KINDS,town:false},m:SCOUT_KINDS});m.mult*=SCOUT_POW;monStats(m);m.hp=m.maxhp;m.home=l;m.scout=B;m.role='scout';if(!B.lead)B.lead=m}
+ if(seen(l.x,l.y))logMsg(`A gnarling scout band sets out from the ${l.name||l.T.n} to hunt wandering monsters.`);return B}
+/* runs before a scout's normal targeting. true means the scout's move is decided */
+function scoutThink(m,ag){const B=m.scout,l=B.l;
+ const big=nearest(S.mon,m,SCOUT_FLEE,o=>!o.dead&&scoutAvoid(o));if(big){if(m.foe&&m.foe.kind==='mon')m.foe=null;m.flee=2.5;return true}
+ if(m.foe&&m.foe.kind==='mon'&&scoutAvoid(m.foe)){m.foe=null;m.flee=2.5;return true}
+ if(m.foe)return true;
+ const band=scouts(B);if(!B.lead||B.lead.dead||B.lead.scout!==B)B.lead=band[0]||null;
+ if(l.dead||S.t>B.until||band.length<=1){if(l.dead){m.scout=null;m.home={x:m.x,y:m.y,r:0,dead:false,wild:true,T:{n:'the wilds',m:SCOUT_KINDS,town:false}};m.wild=true;m.role='roam';return true}
+  if(dist(m,l)<l.r+40){m.scout=null;m.role='guard';m.goal=null;return true}m.goal={x:l.x,y:l.y};return true}
+ if(nearest(S.her,m,ag,h=>!h.inside)&&Math.random()<SCOUT_HERO)return false;
+ const prey=nearest(S.mon,m,SCOUT_SEE,o=>foes2(m,o)&&!scoutAvoid(o));if(prey){for(const o of band)if(!o.foe)o.foe=prey;return true}
+ return false}
+/* after normal targeting found nothing: the leader walks to the next waypoint, the rest follow it */
+function scoutMove(m){const B=m.scout,L=B.lead;if(L&&L!==m){const k=m.id*2.399;m.goal={x:L.x+Math.cos(k)*26,y:L.y+Math.sin(k)*20};return}
+ if(B.wp&&Math.hypot(B.wp.x-m.x,B.wp.y-m.y)>30&&!(B.wp.o&&B.wp.o.dead)){m.goal={x:B.wp.x,y:B.wp.y};return}
+ const l=B.l,prey=S.mon.filter(o=>!o.dead&&o.wild&&!o.scout&&!isGob(o)&&!scoutAvoid(o)&&dist(o,l)<SCOUT_RANGE);
+ if(prey.length){const o=pick(prey);B.wp={x:o.x,y:o.y,o}}else{const a=R(0,6.283),d=R(500,1200);B.wp={x:clamp(l.x+Math.cos(a)*d,60,WW-60),y:clamp(l.y+Math.sin(a)*d,60,WH-60)}}
+ m.goal={x:B.wp.x,y:B.wp.y}}
 /* 0.88.40: day and night. One full cycle is DAY_LEN seconds, and the Day counter counts cycles: day, then dusk, night and dawn
    (fractions of the cycle in DAY_PH). S.nightK runs from 0 (full day) to 1 (deep night). At night some monster families change
    their behaviour (NIGHT_FAM: atk = damage, spd = speed, ag = how far they notice heroes, sp = how fast their lairs spawn),
@@ -309,7 +348,7 @@ const DAY_LEN=180,DAY_PH=[.58,.67,.92],NIGHT_A=.62,NIGHT_VIS=.35,NIGHT_WILD=1;
 const dayN=()=>Math.floor(S.t/DAY_LEN)+1;
 const NIGHT_FAM={bone:{atk:1.25,spd:1.15,sp:1.5},wraith:{atk:1.3,ag:1.4,sp:1.5},spider:{spd:1.2,ag:1.5,sp:1.3},hound:{spd:1.15,ag:1.5},rat:{spd:1.2,sp:1.5},frost:{ag:1.3},gnar:{atk:.85,spd:.85,ag:.7,sp:.6}};
 function darkAt(t){const c=(t%DAY_LEN)/DAY_LEN,[a,b,d]=DAY_PH,sm=x=>x*x*(3-2*x);return c<a?0:c<b?sm((c-a)/(b-a)):c<d?1:sm(1-(c-d)/(1-d))}
-const nf=(e,k)=>{const F=e.T&&NIGHT_FAM[e.T.fam];return F&&F[k]?1+(F[k]-1)*S.nightK:1};
+const nf=(e,k)=>{const F=e.T&&e.T.ai!=='troll'&&NIGHT_FAM[e.T.fam];return F&&F[k]?1+(F[k]-1)*S.nightK:1};
 const lairFam=l=>{const e=l.T.m&&l.T.m[0];return e&&MT[e[0]]?MT[e[0]].fam:null};
 const phase=()=>{const c=(S.t%DAY_LEN)/DAY_LEN;return c<DAY_PH[0]?'day':c<DAY_PH[1]?'dusk':c<DAY_PH[2]?'night':'dawn'};
 function dayTick(dt){S.nightK=darkAt(S.t);const ph=phase();if(ph===S.phase)return;const old=S.phase;S.phase=ph;if(old==null)return;
@@ -484,11 +523,16 @@ function spawnWild(){const p=wildSpot();if(!p)return 0;const lt=LT[wpick(wildKin
 function wildTick(dt){scentTick(dt);ownWildTick(dt);cairnTick(dt);if(S.wildT==null){S.wildT=R(15,25);for(let i=0;i<WILD_START;i++)spawnWild()}if((S.wildT-=dt*(1+NIGHT_WILD*(S.nightK||0)))>0)return;S.wildT=R(...WILD_EVERY);
  if(S.mon.filter(m=>m.wild&&!m.dead&&!m.poi).length<WILD_MAX+2*((S.keepTier||1)-1)+Math.min(4,Math.floor(S.t/600)))spawnWild()}
 /* the band follows its first living member; that leader drifts 150-400 px at a time, keeping clear of the town and of lairs */
+/* 0.88.41: wandering bands keep away from trolls, bog hulks and the Cairnback (unless they are such beasts themselves):
+   a band that comes within BIG_FLEE of one heads directly away, and new roaming spots near one are skipped */
+const BIG_FLEE=200,BIG_AVOID=320;
+const bigNear=(m,p,r)=>S.mon.some(o=>!o.dead&&o.home!==m.home&&scoutAvoid(o)&&Math.hypot(o.x-p.x,o.y-p.y)<r);
 function wildThink(m){const lead=S.mon.find(o=>o.wild&&!o.dead&&o.home===m.home);
+ if(lead===m&&!scoutAvoid(m)){const big=nearest(S.mon,m,BIG_FLEE,o=>!o.dead&&o.home!==m.home&&scoutAvoid(o));if(big){const a=Math.atan2(m.y-big.y,m.x-big.x),x=clamp(m.x+Math.cos(a)*260,60,WW-60),y=clamp(m.y+Math.sin(a)*260,60,WH-60);m.goal={x,y};m.home.x=x;m.home.y=y;return}}
  if(lead&&lead!==m){m.goal={x:lead.x+Math.cos(m.id*2.3)*24,y:lead.y+Math.sin(m.id*2.3)*18};return}
  if(m.goal&&Math.hypot(m.goal.x-m.x,m.goal.y-m.y)>10)return;
  for(let i=0;i<10;i++){const a=R(0,6.283),d=R(150,400),x=clamp(m.x+Math.cos(a)*d,60,WW-60),y=clamp(m.y+Math.sin(a)*d,60,WH-60);
-  if(S.bld.some(b=>!b.dead&&Math.hypot(b.x-x,b.y-y)<600))continue;if(S.lairs.some(l=>!l.dead&&Math.hypot(l.x-x,l.y-y)<l.r+200))continue;m.goal={x,y};m.home.x=x;m.home.y=y;return}
+  if(S.bld.some(b=>!b.dead&&Math.hypot(b.x-x,b.y-y)<600))continue;if(S.lairs.some(l=>!l.dead&&Math.hypot(l.x-x,l.y-y)<l.r+200))continue;if(!scoutAvoid(m)&&bigNear(m,{x,y},BIG_AVOID))continue;m.goal={x,y};m.home.x=x;m.home.y=y;return}
  m.goal={x:m.x+R(-60,60),y:m.y+R(-60,60)}}
 /* how far (px) each kind of monster will chase before giving up, before the per-monster random roll */
 const LEASH={ambush:220,web:200,stalker:260,troll:300,wisp:340,kite:380,swarm:420,pack:480,arson:520,relentless:750};
@@ -852,7 +896,7 @@ function die(f,src){if(f.dead)return;if(f.kind==='hero'&&f.undyT>S.t){f.hp=1;ret
  if(f.kind==='mon'&&f.T.rise&&!f.risen&&Math.random()<f.T.rise){f.risen=true;f.hp=f.maxhp*.5;f.foe=null;f.flee=1.5;floatT(f.x,f.y-f.r-10,'Reassembles!','#e6e0cf');return}
  if((f.kind==='hero'||f.kind==='mon')&&seen(f.x,f.y))S.fx.push({k:'corpse',e:Object.assign({},f,{hp:1,maxhp:1,flash:0,shT:0,buffT:0,stun:0,lvl:1,atkAt:-9,born:-9}),t:.9,d:.9});
  if(f.kind==='hero')sfx('herodie');else sfxAt(f.kind==='bld'||f.kind==='lair'?'collapse':'die',f.x,f.y);
- if(src&&src.kind==='mon'&&!src.dead&&(f.kind==='hero'||f.kind==='bld'||f.kind==='col'))monXp(src,f.kind==='hero'?40+f.lvl*10:20);f.dead=true;S.fx.push({k:'puff',x:f.x,y:f.y,t:.6,r:f.r});
+ if(src&&src.kind==='mon'&&!src.dead&&(f.kind==='hero'||f.kind==='bld'||f.kind==='col'||f.kind==='mon'))monXp(src,f.kind==='hero'?40+f.lvl*10:f.kind==='mon'?MON_KILL_XP*(1+.5*((f.lvl||1)-1))*Math.max(.5,f.thr||1):20);f.dead=true;S.fx.push({k:'puff',x:f.x,y:f.y,t:.6,r:f.r});
  const hero=src&&src.kind==='hero'&&!src.dead?src:src&&src.kind==='pet'&&src.owner&&!src.owner.dead?src.owner:null;if(hero&&f.kind==='mon')sigKill(hero,f);
  if(f.kind==='mon'&&f.T.ai==='wisp'){S.fx.push({k:'ring',x:f.x,y:f.y,r:60,t:.6,c:'#bfe6ff'});for(const h of S.her)if(!h.dead&&!h.inside&&dist(h,f)<60){afflict(h,'chill',.4,3,f);hit(h,atkOf(f)*.6,f)}}
  if(f.kind==='mon'){(S.corpses||(S.corpses=[])).push({x:f.x,y:f.y,T:f.T,t:30,id:f.id});const rt=f.aff&&f.aff.rot;if(rt&&rt.src&&rt.src.sub&&rt.src.sub.n==='Plaguebringer')for(const o of S.mon)if(o!==f&&!o.dead&&dist(o,f)<90)afflict(o,'rot',rt.v,5,rt.src);if(hero){relOnKill(hero,f);const lv=1+.25*(f.lvl-1);shareKillXp(hero,f,f.T.xp*lv);const gd=Math.max(1,Math.round(f.T.loot*lv*f.mult*R(.6,1.4)));earn(hero,gd);if(seen(f.x,f.y))floatT(f.x,f.y-f.r-4,'+'+gd+'g','#ffe28a');hero.kills++;if(f.T.spoils)wanderSpoils(f,hero)}else if(src&&(src.kind==='guard'||src.kind==='bld'))shareKillXp(null,f,f.T.xp*(1+.25*(f.lvl-1)));payB(f,src)}
@@ -1494,17 +1538,20 @@ function monThink(m){if(m.foe&&m.foe.vanT>0)m.foe=null;if(m.mad>0){if(!m.foe||m.
  if(m.haunt>0){if(m.foe&&m.foe.kind!=='hero')m.foe=null;if(!m.foe){let best=null,lo=1e9;for(const h of S.her){if(h.dead||h.inside||dist(h,m)>800)continue;if(h.hp<lo){lo=h.hp;best=h}}m.foe=best}if(m.foe)return}
  if(m.hunt){if(m.hunt.dead)m.hunt=null;else{if(m.foe)return;const hh=nearest(S.her,m,ag,h=>!h.inside);m.foe=hh||(dist(m,m.hunt)<m.hunt.r+40?m.hunt:null);if(!m.foe)m.goal={x:m.hunt.x,y:m.hunt.y};return}}
  if(m.wild&&m.foe&&!m.raid&&(m.foe.kind==='bld'||dist(m,m.home)>420)){m.foe=null;m.goal={x:m.home.x,y:m.home.y}}
+ if(m.scout&&scoutThink(m,ag))return;
  if(m.foe)return;
  let t=monTarget(m,ag);
  if(t&&t===m.ignore&&m.ignT>0)t=null;
  if(t&&m.wild&&!m.raid&&(t.kind==='bld'||dist(t,m.home)>300&&dist(t,m)>60))t=null; /* wanderers don't chase far from their band's ground */
  if(t&&(ai==='ambush'||ai==='troll')&&m.role!=='roam'&&m.home&&!m.home.dead&&!m.raid&&!m.hunt&&dist(t,m.home)>(ai==='troll'?380:280))t=null;
+ {const rv=monRival(m,ag*FEUD_R);if(rv&&(!t||t.kind!=='bld'&&Math.random()<FEUD_OVER&&dist(rv,m)<dist(t,m)))t=rv}
  if(t&&ai==='pack'){const pack=S.mon.filter(o=>!o.dead&&o.T.fam==='gnar'&&dist(o,m)<220);
   if(pack.length<3&&!m.raid&&t.kind==='hero'&&!pack.some(o=>o.T.aura)&&m.home&&!m.home.dead){m.flee=2.5;return}
   if(t.kind!=='bld'){let n=gobOn(t);const cap=gobCap(t);for(const o of pack){if(n>=cap)break;if(o!==m&&!o.foe&&!o.flee&&!(o.ignore===t&&o.ignT>0)&&dist(o,t)<GOB_RALLY){o.foe=t;n++}}}}
  if(t&&t.kind!=='bld'&&m.T.fam==='gnar')t=gobFoe(m,t,ag);
  if(t&&t.kind==='bld'&&m.band)t=bandBld(m,t);
  if(t){m.foe=t;return}
+ if(m.scout){scoutMove(m);return}
  if(m.army&&!m.raid){if(m.army.dead||m.army.T!==MT.warlord){m.army=null;m.band=null}else{m.goal=bandSlot(m);return}}
  if(m.T===MT.warlord&&!m.raid&&m.wl){const v=m.wl.to;if(v&&!v.dead){m.goal={x:v.x+Math.cos(m.id)*(v.r+30),y:v.y+Math.sin(m.id)*(v.r+30)*.7}}else if(!m.goal||Math.hypot(m.goal.x-m.x,m.goal.y-m.y)<10){const a=R(0,6.283);m.goal={x:m.home.x+Math.cos(a)*R(60,140),y:m.home.y+Math.sin(a)*R(60,140)}}return}
  if(m.raid&&m.band&&!m.band.dead&&m.band!==m){m.goal=bandSlot(m);return}
@@ -1799,7 +1846,7 @@ function satTick(l,dt){const P=l.par;if(!P||P.dead){l.dead=true;S.fx.push({k:'pu
  if(l.type==='ghut'){if(l.t1<=0){l.t1=R(40,60)/diff();const n=S.mon.filter(m=>m.home===P&&!m.dead&&!m.raid).length;if(n<(P.cap||8)+2*P.out.filter(o=>!o.dead&&o.type==='ghut').length){const m=spawnMon(P);m.x=l.x+R(-8,8);m.y=l.y+l.r+4}}}
  else if(l.type==='gtower'){if(l.t1<=0){const t=nearest(S.her,l,175,h=>!h.inside&&!h.dead);if(t){l.t1=1.7;S.proj.push({x:l.x,y:l.y-26,t,dmg:8+3*sz,src:l,sp:340,k:'arrow'});sfxAt('bow',l.x,l.y)}else l.t1=.5}}
  else if(l.type==='gtotem'){if(l.t1<=0){l.t1=1;for(const m of S.mon)if(!m.dead&&m.T.fam==='gnar'&&dist(m,l)<130){m.hp=Math.min(m.maxhp,m.hp+m.maxhp*.02);if(!(m.buffT>.5)){m.buffT=1.2;m.buffAtk=.15}}}}}
-function upLair(l,dt){l.flash-=dt;if(l.T.sat){satTick(l,dt);return}const T=l.T,mine=S.mon.filter(m=>m.home===l&&!m.dead),home=mine.filter(m=>!m.raid&&!m.army&&m.T!==MT.warlord);
+function upLair(l,dt){l.flash-=dt;if(l.T.sat){satTick(l,dt);return}const T=l.T,mine=S.mon.filter(m=>m.home===l&&!m.dead),home=mine.filter(m=>!m.raid&&!m.army&&!m.scout&&m.T!==MT.warlord);
  l.spawnT-=dt*(S.nightK?(()=>{const F=NIGHT_FAM[lairFam(l)];return F&&F.sp?1+(F.sp-1)*S.nightK:1})():1);if(l.spawnT<=0){l.spawnT=spawnGap(T)/diff()/(l.spMul||1);const cap=l.buried?2+Math.floor(l.buried.length/5):l.cap||T.cap;if(home.length<cap){spawnMon(l);if(Math.random()<.15&&home.length+1<cap)spawnMon(l)}}
  if(l.macroT===undefined)l.macroT=T.town?R(40,60):({warren:R(200,260),mire:R(240,300),cairn:R(260,320),den:R(240,300),spire:R(260,320),rift:R(220,280),nest:R(200,260)})[l.type]||R(200,300);l.macroT-=dt;if(l.calmTill>S.t&&l.macroT<5)l.macroT=5;if(l.calmTill&&S.t>=l.calmTill){l.calmTill=0;if(!S.farWoke){S.farWoke=1;logMsg('Ten minutes in: the <b>far lairs</b> stir and will now raid your town too.');toast('The far lairs stir!')}}const where=seen(l.x,l.y)?'the '+(l.name||T.n):'a hidden lair';
  switch(l.type){
@@ -1854,7 +1901,7 @@ function update(dt){S.t+=dt;S.inc=0;
  for(const b of S.bty)if(!b.target)for(const h of S.her)if(!h.dead&&!h.inside&&Math.hypot(h.x-b.x,h.y-b.y)<34){earn(h,b.reward);floatT(h.x,h.y-28,'+'+b.reward+' bounty','#e8b94a');logMsg(`<b>${esc(h.name)}</b> scouted the marked land for ${b.reward} gold.`);reveal(b.x,b.y,6);b.done=1;break}
  S.bty=S.bty.filter(b=>!b.done);
  S.revT-=dt;if(S.revT<=0){S.revT=.3;for(const h of S.her)if(!h.dead&&!h.inside)reveal(h.x,h.y,Math.max(3,Math.round((h.C.vis+(h.P?h.P.vis:0))*(1-NIGHT_VIS*(S.nightK||0)))));for(const b of S.bld)reveal(b.x,b.y,b.type==='keep'?12:b.type==='tower'?8:4)}
- fogTick(dt);poiTick(dt);dayTick(dt);
+ fogTick(dt);poiTick(dt);dayTick(dt);scoutTick(dt);
  SAFE(separate,dt);
  for(const f of S.fl){f.t-=dt*.9;f.y-=22*dt}for(const f of S.fx)f.t-=dt;
  S.her=S.her.filter(e=>!e.dead);S.cols=S.cols.filter(e=>!e.dead);S.town=S.town.filter(e=>!e.dead);S.mon=S.mon.filter(e=>!e.dead);S.bld=S.bld.filter(e=>!e.dead);S.lairs=S.lairs.filter(e=>!e.dead);S.proj=S.proj.filter(e=>!e.dead);S.fl=S.fl.filter(f=>f.t>0);S.fx=S.fx.filter(f=>f.t>0)}

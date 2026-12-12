@@ -604,6 +604,26 @@ Lairs release monsters on a semi-random timer that speeds up as the game goes on
 
 ![The Goblin War Leader (selected, gold glow) setting out from his village](models/screenshot-war-leader.png)
 
+### Goblins against the other monsters
+
+Goblins (every gnarling kind) and all other monsters are enemies.
+
+- **Heroes come first, mostly.** A monster that sees a hero, a guard, a tax collector or one of your buildings goes for it. About 1 time in 5 it goes for a closer enemy monster instead. With nothing of yours in sight, it attacks enemy monsters it notices nearby. A monster that is hit fights back, whoever hit it.
+- **Left out.** Town vermin from sewer grates, goblin raiders and War Leader armies on the march, and indestructible spawners don't join in.
+- **Monsters level up from it.** A monster gains experience for every monster it kills (more for tougher, higher-level kills), on top of what it gains from damage dealt. Monsters stop gaining levels at level 8.
+
+### Goblin scouts
+
+Every goblin village sends out a **scout band** about every 2½ to 4 minutes, from about 4 minutes into the game. Only one band per village is out at a time.
+
+- **The band.** 3 or 4 Cutters, Slingers and Hexers at 78% of normal health and damage.
+- **The hunt.** Scouts patrol toward wandering monsters up to 1,500 px from their village and attack any enemy monster within 260 px. If they meet a hero they usually fight it instead.
+- **They avoid big beasts.** Scouts run home from trolls, bog hulks and the Cairnback (anything within 170 px) and never pick them as prey.
+- **Going home.** After 2½ to 3½ minutes, or when only one is left, the band goes home and rejoins the village garrison.
+- **Built to lose.** In 20-minute test games, about 1 band in 5 killed something and most were wiped out. Their real job is to feed the wanderers: wanderers that beat them gain levels, so the wilds grow tougher over time (average wanderer level about 1.9 after 20 minutes, against about 1.4 before).
+
+Only Hollowmere Vale and Frostfang Reach have goblin villages, so scouts only appear there.
+
 ## Wandering monsters
 
 **Wandering bands** belong to no lair. They roam the wilds well away from your town, never attack buildings and give exploring heroes something to find.
@@ -611,6 +631,7 @@ Lairs release monsters on a semi-random timer that speeds up as the game goes on
 - **A busy start.** 12 bands appear at the start of a game. After that, a new band appears every 22 to 38 seconds while fewer than 14 wanderers are alive (more with Keep tiers and game time).
 - **From any region.** Any lair kind can wander into any region, so you will meet imps in the snow and trolls in the forest. Kinds with lairs on your map are much more common, at about 60 to 70% of bands. The undead and sewer vermin wander more rarely.
 - **Weaker at first.** For the first 15 minutes, only the two weakest kinds of each lair wander.
+- **Big beasts are avoided.** Wandering bands steer clear of trolls, bog hulks and the Cairnback. A band that comes within 200 px of one walks away, and bands don't pick new spots within 320 px of one. Bands of trolls or hulks don't avoid anything.
 
 ![Wanderers from every region crossing Frostfang Reach](models/screenshot-wanderers.png)
 
@@ -671,7 +692,7 @@ Each **day lasts 3 minutes** and the Day counter in the top bar counts them. A d
 | **Frost creatures (wisps)** | Notice heroes from 30% further |
 | **Gnarlings and goblins** | Drowsy: hit 15% softer, move 15% slower, notice heroes from 30% less far, their warrens spawn 40% slower |
 
-Trolls, hulks, imps and the true wanderers (Fetchlings, Ossuary Crawlers, Oathless Riders, Cairnbacks) behave the same day and night.
+Frost Trolls and Frost Giants belong to the frost family but are not night creatures. Trolls, hulks, imps and the true wanderers (Fetchlings, Ossuary Crawlers, Oathless Riders, Cairnbacks) behave the same day and night.
 
 ![The same town by day (left) and by night (right)](models/screenshot-day-night.png)
 

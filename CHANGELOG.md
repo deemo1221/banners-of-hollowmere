@@ -2,6 +2,14 @@
 
 All notable changes to Banners of Hollowmere, newest first. Each entry matches a published build.
 
+## 0.88.41 — Goblin scouts and monster feuds
+- **Goblins and other monsters are enemies.** A monster usually goes for heroes, town units and your buildings first, but about 1 time in 5 it picks a closer enemy monster instead. With nothing of yours in sight it attacks enemy monsters nearby. Town vermin, raiders and War Leader armies stay out of it.
+- **Monsters level from kills.** A monster now gains experience for killing another monster.
+- **Goblin scouts.** Goblin villages send out a band of 3 or 4 weakened gnarlings every 2½ to 4 minutes to hunt wandering monsters within 1,500 px. They run from trolls, bog hulks and the Cairnback and go home after 2½ to 3½ minutes. In tests, about 1 band in 5 killed something and most were wiped out, and wanderers averaged about level 1.9 after 20 minutes (about 1.4 before).
+- **Wandering bands avoid big beasts.** Bands walk away from trolls, bog hulks and the Cairnback, and don't roam to spots near them.
+- Fix: Frost Trolls and Giants no longer got the frost family's night bonus.
+- README: new Goblins against the other monsters and Goblin scouts sections, a Wandering monsters note, and the night table note.
+
 ## 0.88.40 (docs) — Model sheets refreshed
 - Regenerated the hero, monster, minion, building and lair sheets from the current game. The building sheet now includes the Tavern, Statue of the Crown, Shrine of Renewal and house, with art that fits its cells.
 - New **Places in the wilds** sheet (`models/wilds.png`): every ruin, shrine, library and barrow hoard, unused and used, and a hamlet held and freed.
