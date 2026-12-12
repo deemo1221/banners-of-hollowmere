@@ -758,4 +758,6 @@ The Heroes' Graveyard lists every fallen hero with their class, level, the day t
 - `index.html` is the whole game.
 - [CHANGELOG.md](CHANGELOG.md) has the full history of changes, one entry per published build.
 - [MODELS.md](MODELS.md) has pictures of every hero, monster, building, lair and place in the wilds.
-- `models/` holds the screenshots and model sheets used in these docs.
+- `models/` holds the screenshots and model sheets used in these docs. The MODELS.md pictures were all redrawn from 0.89.4, and the old art-style test images (isometric, timber, farmland, flat and semi-3D units, early painted sprites) were removed.
+- `tools/models/` redraws every MODELS.md picture from the current `index.html`: run `bash tools/models/render.sh` (needs Node with Playwright and Python with Pillow).
+- `tools/sim/` has the headless game and raid sims used to test balance changes.
