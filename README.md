@@ -583,13 +583,13 @@ Lairs release monsters on a semi-random timer that speeds up as the game goes on
 
 | Size | Settlement | Seat health | Home cap | Spawn speed | New goblin types | New outbuildings |
 |---|---|---|---|---|---|---|
-| 1 | Gnarling Camp | 450 | 6 | ×1 | Cutters, Slingers, Hexers | Goblin Hut |
+| 1 | Gnarling Camp | 450 | 6 | ×1 | Cutters, Slingers, Hexers | Goblin Hut, plus 2 Goblin Watchtowers every village starts with |
 | 2 | Gnarling Village | 700 | 9 | ×1.3 | Brutes | Goblin Hut, War Totem |
 | 3 | Gnarling Town | 1,000 | 12 | ×1.6 | Sharpeyes | Goblin Hut, Goblin Watchtower |
 | 4 | Gnarling Stronghold | 1,400 | 15 | ×2 | Elder Hexers | Goblin Hut, Goblin Watchtower |
 | 5 | Gnarling Warcity | 1,900 | 18 | ×2.5 | Mostly Brutes, Sharpeyes and Elders | 2 Goblin Huts, War Totem |
 
-**Outbuildings** can be attacked and targeted with bounties but don't count toward winning. The village rebuilds a lost one every 80 to 110 seconds, and they all collapse when the seat falls.
+**Outbuildings** can be attacked and targeted with bounties but don't count toward winning. Every village starts with **two Goblin Watchtowers** on top of its size's buildings and rebuilds them like the rest. The village rebuilds a lost one every 80 to 110 seconds, and they all collapse when the seat falls.
 
 | Outbuilding | Health | What it does |
 |---|---|---|
@@ -597,12 +597,34 @@ Lairs release monsters on a semi-random timer that speeds up as the game goes on
 | Goblin Watchtower | 300 | Shoots heroes within 175 px every 1.7 s for 8 + 3 × village size damage |
 | War Totem | 180 | Goblins within 130 px heal 2% per second and deal +15% damage |
 
-- **Veteran hatchlings.** Each standing outbuilding adds 0.4 to the level that new goblins hatch at, up to level 5. A village uses whichever is higher, this or the time-based level that every lair uses. A full Warcity hatches level 4 and 5 goblins, and its Cutters, Slingers and Hexers soon evolve into Brutes, Sharpeyes and Elder Hexers. Burning outbuildings brings the levels back down.
-- **Goblins go about on their own.** Guards mill around the village and roamers pick their own spots. The Warchief only gathers his goblins for a **raid**, or to **defend the village** when a hero or guard comes within 320 px of the seat.
+- **Veteran hatchlings.** Each standing outbuilding (except the two starting watchtowers) adds 0.4 to the level that new goblins hatch at, up to level 5. A village uses whichever is higher, this or the time-based level that every lair uses. A full Warcity hatches level 4 and 5 goblins, and its Cutters, Slingers and Hexers soon evolve into Brutes, Sharpeyes and Elder Hexers. Burning outbuildings brings the levels back down.
+- **Goblins stay home.** Guards mill around the village, and roamers pick spots within 260 px of it (they used to wander up to 950 px away). Village goblins only fight other monsters that come within about 380 px of the village, so the village stays defended while its scouts are out. The Warchief only gathers his goblins for a **raid**, or to **defend the village** when a hero or guard comes within 320 px of the seat.
 - **Warbands.** Once a Warchief rises and the village is full enough, it marches on your town, but only if the band is at least 70% as strong as your defenders. The band marches as a rag-tag mob with scouts ahead and stragglers behind. It is **routed** home if the Warchief dies, half the band falls, or your defenders near it are twice its strength.
-- **The Goblin War Leader.** A Warchief that reaches level 4, or whose village reaches size 3, can evolve into the **Goblin War Leader**. There is only ever **one on the map**. He has 560 health, 24 damage, 40% armor and a gold glow. He walks to every goblin village in turn, takes all but 2 goblins from each into one army, and marches the whole army on your town when it is strong enough (or after 3 tours). A routed army goes home, and he rests 70 to 100 s before gathering again. Only Hollowmere Vale and Frostfang Reach have goblin villages.
+- **The Goblin War Leader.** A Warchief that reaches **level 7** can evolve into the **Goblin War Leader** once it is out of combat. A Warchief levels up by killing heroes, monsters and buildings, so this takes a seasoned Warchief. There is only ever **one on the map**. He has 560 health, 24 damage, 40% armor and a gold glow. He walks to every goblin village in turn, takes all but 2 goblins from each into one army, and marches the whole army on your town when it is strong enough (or after 3 tours). A routed army goes home, and he rests 70 to 100 s before gathering again. Only Hollowmere Vale and Frostfang Reach have goblin villages.
+
+![A new Gnarling Camp with its hut and two starting watchtowers](models/screenshot-goblin-camp-towers.png)
 
 ![The Goblin War Leader (selected, gold glow) setting out from his village](models/screenshot-war-leader.png)
+
+### Goblins against the other monsters
+
+Goblins (every gnarling kind) and all other monsters are enemies.
+
+- **Heroes come first, mostly.** A monster that sees a hero, a guard, a tax collector or one of your buildings goes for it. About 1 time in 5 it goes for a closer enemy monster instead. With nothing of yours in sight, it attacks enemy monsters it notices nearby. A monster that is hit fights back, whoever hit it.
+- **Left out.** Town vermin from sewer grates, goblin raiders and War Leader armies on the march, and indestructible spawners don't join in.
+- **Monsters level up from it.** A monster gains experience for every monster it kills (more for tougher, higher-level kills), on top of what it gains from damage dealt. Monsters stop gaining levels at level 8.
+
+### Goblin scouts
+
+Every goblin village sends out a **scout band** about every 2½ to 4 minutes, from about 4 minutes into the game. Only one band per village is out at a time.
+
+- **The band.** 3 or 4 Cutters, Slingers and Hexers at 78% of normal health and damage.
+- **The hunt.** Scouts patrol toward wandering monsters up to 1,500 px from their village and attack any enemy monster within 260 px. If they meet a hero they usually fight it instead.
+- **They avoid big beasts.** Scouts run home from trolls, bog hulks and the Cairnback (anything within 170 px) and never pick them as prey.
+- **Going home.** After 2½ to 3½ minutes, or when only one is left, the band goes home and rejoins the village garrison.
+- **Built to lose.** In 20-minute test games, nearly every band that finished its patrol was wiped out, though about half took a monster or two down first. Their real job is to feed the wanderers: wanderers that beat them gain levels, so the wilds grow tougher over time (average wanderer level about 1.6 to 1.9 after 20 minutes, against about 1.4 before).
+
+Only Hollowmere Vale and Frostfang Reach have goblin villages, so scouts only appear there.
 
 ## Wandering monsters
 
@@ -611,6 +633,8 @@ Lairs release monsters on a semi-random timer that speeds up as the game goes on
 - **A busy start.** 12 bands appear at the start of a game. After that, a new band appears every 22 to 38 seconds while fewer than 14 wanderers are alive (more with Keep tiers and game time).
 - **From any region.** Any lair kind can wander into any region, so you will meet imps in the snow and trolls in the forest. Kinds with lairs on your map are much more common, at about 60 to 70% of bands. The undead and sewer vermin wander more rarely.
 - **Weaker at first.** For the first 15 minutes, only the two weakest kinds of each lair wander.
+- **Big beasts are avoided.** Wandering bands steer clear of trolls, bog hulks and the Cairnback. A band that comes within 200 px of one walks away, and bands don't pick new spots within 320 px of one. Bands of trolls or hulks don't avoid each other.
+- **Goblin villages are avoided.** Every wandering band that isn't goblins, hulks and trolls included, keeps away from goblin villages. A band within 420 px of a Warchief's seat or outbuilding walks away and drops any fight with goblins there, and bands don't pick new spots within 600 px. In tests, wanderers spent about 0.4% of their time within 300 px of a village, against about 1.2% before.
 
 ![Wanderers from every region crossing Frostfang Reach](models/screenshot-wanderers.png)
 
@@ -671,7 +695,7 @@ Each **day lasts 3 minutes** and the Day counter in the top bar counts them. A d
 | **Frost creatures (wisps)** | Notice heroes from 30% further |
 | **Gnarlings and goblins** | Drowsy: hit 15% softer, move 15% slower, notice heroes from 30% less far, their warrens spawn 40% slower |
 
-Trolls, hulks, imps and the true wanderers (Fetchlings, Ossuary Crawlers, Oathless Riders, Cairnbacks) behave the same day and night.
+Frost Trolls and Frost Giants belong to the frost family but are not night creatures. Trolls, hulks, imps and the true wanderers (Fetchlings, Ossuary Crawlers, Oathless Riders, Cairnbacks) behave the same day and night.
 
 ![The same town by day (left) and by night (right)](models/screenshot-day-night.png)
 
