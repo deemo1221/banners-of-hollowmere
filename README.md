@@ -17,19 +17,20 @@ The whole game is a single HTML file. Heroes, monsters and buildings are hand-pa
 5. [Gold](#gold)
 6. [Building your town](#building-your-town)
 7. [Faiths](#faiths)
-8. [Heroes](#heroes)
-9. [Classes](#classes)
-10. [How heroes think](#how-heroes-think)
-11. [Parties](#parties)
-12. [Shops and items](#shops-and-items)
-13. [Combat](#combat)
-14. [Monsters](#monsters)
-15. [Lairs](#lairs)
-16. [Goblin villages and the War Leader](#goblin-villages-and-the-war-leader)
-17. [Wandering monsters](#wandering-monsters)
-18. [Town spawners and the Heroes' Graveyard](#town-spawners-and-the-heroes-graveyard)
-19. [Interface](#interface)
-20. [About this repository](#about-this-repository)
+8. [God powers](#god-powers)
+9. [Heroes](#heroes)
+10. [Classes](#classes)
+11. [How heroes think](#how-heroes-think)
+12. [Parties](#parties)
+13. [Shops and items](#shops-and-items)
+14. [Combat](#combat)
+15. [Monsters](#monsters)
+16. [Lairs](#lairs)
+17. [Goblin villages and the War Leader](#goblin-villages-and-the-war-leader)
+18. [Wandering monsters](#wandering-monsters)
+19. [Town spawners and the Heroes' Graveyard](#town-spawners-and-the-heroes-graveyard)
+20. [Interface](#interface)
+21. [About this repository](#about-this-repository)
 
 ## Getting started
 
@@ -166,6 +167,31 @@ When the Keep reaches **tier 2**, the game pauses and you choose one of three fa
 Your town changes with your faith. Every building except the temples is recoloured in the faith's palette and gets its own ornaments: suns and stars, ivy and oaks, or eyes and tentacles.
 
 ![The same town with no faith (top left), the Star Gods (top right), the Earth Gods (bottom left) and the Forgotten Ones (bottom right)](models/screenshot-faiths.png)
+
+## God powers
+
+Every temple can cast three spells from its god. You pay gold for each cast, and you choose where it lands. Heroes still decide for themselves what to do.
+
+- **Temple levels.** A new temple is level 1 and knows its first spell. Raise it to level 2 for 250 gold and to level 3 for 500 gold from its panel. Peasants do the work (45 and 70 seconds of work). Each level unlocks the next spell and needs the Crown Keep at that tier.
+- **Casting.** Press **Cast** on a temple's panel, then click the map. A dashed circle shows the area. Some spells want a hero or a monster instead. Esc cancels, and nothing is paid until the spell lands. Most spells need land you have explored. Moonlit Path and Starsight can be cast into the fog.
+- **Cooldowns** are kept per temple, so two temples of the same god cast separately.
+- **Strength.** Spell damage grows as the game goes on, like monster strength does.
+
+![Solar Lance, High Tide, Star-Eater and Grasping Roots](models/screenshot-god-powers.png)
+
+| Temple | Level 1 | Level 2 | Level 3 |
+|---|---|---|---|
+| Temple of the Sun | **Dawn's Mercy** (60 gold, every 30 s): Warm dawn light heals every hero in the area for 40% of their health. | **Blinding Noon** (140 gold, every 45 s): A flash of noon light stuns every monster in the area for 3 seconds and sears the undead. | **Solar Lance** (300 gold, every 75 s): A pillar of sunlight crashes down and scorches every monster in a small area. |
+| Temple of the Moon | **Moonlit Path** (40 gold, every 20 s): Moonlight reveals a wide stretch of land, even under the fog. | **Undertow** (140 gold, every 45 s): A rushing tide drags monsters to the middle of the area and chills them so they move slowly. | **High Tide** (280 gold, every 80 s): The sea rises for 12 seconds: heroes standing in it heal, monsters in it are battered. |
+| Star Observatory | **Starsight** (50 gold, every 25 s): Reveals the area and marks every monster in it, so heroes deal them 25% more damage for 12 seconds. | **Falling Star** (160 gold, every 50 s): Calls down a star that lands a moment later, crushing and dazing monsters where it falls. | **Constellation** (300 gold, every 80 s): The stars align over the heroes in the area: they deal 40% more damage for 15 seconds. |
+| Hall of the Mountain | **Stoneskin** (60 gold, every 30 s): Heroes in the area grow a skin of stone and take 40% less damage for 12 seconds. | **Tremor** (150 gold, every 45 s): The ground heaves: monsters in the area are knocked off their feet and hurt. | **Mountain's Mend** (300 gold, every 90 s): The earth itself rebuilds the town: every building in the area is fully repaired and ruins rise again. |
+| Sacred Grove | **Bloom** (50 gold, every 25 s): Flowers burst open around the heroes in the area, healing 25% of their health and curing their afflictions. | **Grasping Roots** (140 gold, every 45 s): Roots burst from the ground and hold every monster in the area in place for 4 seconds. | **Thornstorm** (280 gold, every 80 s): A whirl of thorns rages for 10 seconds, shredding and slowing every monster inside. |
+| Ossuary of the Last Rite | **Grave Whisper** (60 gold, every 30 s): Voices of the dead whisper to the monsters in the area, and they flee home in terror. | **Soul Harvest** (170 gold, every 55 s): Reaps the souls in the area: badly wounded monsters die at once, the rest are drained. | **Deathless** (340 gold, every 100 s): Death turns away from the heroes in the area: for 10 seconds nothing can kill them. |
+| Drowned Chapel | **Brine Surge** (60 gold, every 25 s): A wave of black brine bursts outward, hurling monsters away from the spot and stinging them. | **Deep Hunger** (170 gold, every 50 s): A great tentacle rises and seizes the strongest monster in the area, tearing away a third of its health. | **Drowning Dream** (320 gold, every 90 s): Monsters in the area sink into the Sleeper's dream: they sleep for 6 seconds and take 50% more damage from heroes. |
+| Spire of the Outer Dark | **Whispers** (70 gold, every 30 s): Whispers from the Outer Dark drive up to five monsters in the area mad, and they turn on each other. | **Unmaking** (170 gold, every 55 s): Click a monster: the void unmakes half of whatever health it has left. | **Star-Eater** (320 gold, every 90 s): Opens a hungry rift for 6 seconds that drags monsters toward its heart and devours them. |
+| Court of the Pallid King | **Royal Decree** (60 gold, every 30 s): The Pallid King commands courage: heroes in the area stop running and fight 20% harder for 10 seconds. | **King's Bargain** (200 gold, every 60 s): Click a hero: the King grants them a whole level of experience at once. | **Masque of Blood** (320 gold, every 90 s): Heroes in the area join the King's masque: for 15 seconds they heal 30% of the damage they deal. |
+
+![A temple's panel, with its level and three spells](models/screenshot-temple-panel.png)
 
 ## Heroes
 

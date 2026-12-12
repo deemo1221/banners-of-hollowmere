@@ -2,6 +2,14 @@
 
 All notable changes to Banners of Hollowmere, newest first. Each entry matches a published build.
 
+## 0.88.30 — God powers
+- Every temple now has three spells from its god, 27 in all. The player casts them for gold, on a cooldown, by clicking the map, a hero or a monster.
+- Temples have levels 1 to 3. Raise them from the temple's panel (250 and 500 gold, done by peasants, needs the Keep at that tier). Each level unlocks the next spell.
+- The spells: Dawn's Mercy, Blinding Noon and Solar Lance (Sun); Moonlit Path, Undertow and High Tide (Moon); Starsight, Falling Star and Constellation (Stars); Stoneskin, Tremor and Mountain's Mend (Stone); Bloom, Grasping Roots and Thornstorm (Forest); Grave Whisper, Soul Harvest and Deathless (Death); Brine Surge, Deep Hunger and Drowning Dream (the Sleeper Below); Whispers, Unmaking and Star-Eater (the Outer Dark); Royal Decree, King's Bargain and Masque of Blood (the Pallid King).
+- Each spell has its own look on the map: sun rays and a pillar of light, moon crescents and tide rings, falling stars, cracks in the ground, thorns, souls, a tentacle, a void spiral and the Pallid King's diamonds.
+- Every spell was cast in a test game with no errors, and a fuzz run across all four regions was clean.
+- README: new God powers section with the full spell table and two screenshots.
+
 ## 0.88.29 — Bounties get less appealing as heroes pile on
 - Each hero already chasing a bounty makes it 25% less appealing to the next hero (×0.75 per hero). In a test with 20 level 4 heroes and one scouting bounty 500 px from the Keep, a 100 gold bounty drew about 4 takers (was 13), 200 gold about 6 (was 20) and 400 gold about 8 (was 20).
 - README: the Bounties section explains crowding.
