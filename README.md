@@ -140,6 +140,7 @@ You place buildings near your town, and **peasants build them**. A new building 
 | Statue of the Crown | 200, +150 for each statue you already have | 400 | 3 | Makes every hero more loyal (see [Loyalty](#loyalty)) |
 | House | — | 220 | — | Built by the town on its own. Pays most of your tax |
 | Tavern | — | 420 | — | Opens on its own as the town grows. Heroes drink their gold away here (see below) |
+| Town decorations | — | 100–380 | — | Seven kinds go up on their own as the town grows. The Training Yard is used by heroes, the rest are scenery (see [Town decorations](#town-decorations)) |
 
 - **Guild pricing.** Each guild you own makes every other guild type 20% dearer, and another guild of the same type 40% dearer. Demolishing a guild lowers prices again. Each guild houses at most 4 heroes.
 - **Watchtowers.** Each tower makes the next one 50% dearer (150, 230, 300 and so on). A finished tower houses **2 guards** who patrol about 130 px around it and chase monsters within about 280 px. Fallen guards are replaced after 60 s. **Archers** cost 120 gold. Once peasants post them, the tower fires a 9-damage bolt every 1.1 s at monsters within 190 px.
@@ -169,6 +170,27 @@ You place buildings near your town, and **peasants build them**. A new building 
 - **Houses.** The town starts with 6. New ones go up every 22 to 32 seconds (slower as the town grows) while the town is below 6 + 0.9 × heroes + 0.7 × other buildings. Each goes in open ground 34 to 110 px from an existing building, so the town sprawls outward. Houses avoid lairs, unexplored land and the map edge.
 - **Ruins.** A destroyed house becomes a ruin that pays no tax and that monsters ignore. Peasants rebuild it.
 - **Sewer grates** open as the town grows (see [Town spawners](#town-spawners-and-the-heroes-graveyard)).
+- **Decorations** go up on their own as the town grows (see below).
+
+### Town decorations
+
+![The seven town decorations around the Keep: a windmill, a well, market stalls, a vegetable garden, a notice board, a training yard and a bakery](models/screenshot-town-decor.png)
+
+As the town grows, the townsfolk put up decorations of their own. You can't build them yourself and they pay no tax. Every 18 to 28 seconds the town checks how many of each kind it should have for its number of houses and puts up one of the kind it is shortest of. Each goes in open ground near the rest of the town like a house, except the Windmill, which goes up at the edge of town. Monsters can wreck them like any building, and a wrecked one is left as a ruin for peasants to rebuild. They don't count toward the number of houses the town wants.
+
+| Decoration | Health | First at | One more every | At most | What it does |
+|---|---|---|---|---|---|
+| Vegetable Garden | 120 | 6 houses | 8 houses | 6 | Scenery: crop rows, a fence and a scarecrow |
+| Market Stalls | 200 | 7 houses | 14 houses | 3 | Scenery: two awninged stalls with produce |
+| Town Well | 300 | 8 houses | 16 houses | 3 | Scenery: a stone well with a little roof and a bobbing bucket |
+| Notice Board | 100 | 9 houses | — | 1 | Scenery: posters and notices under a small roof |
+| Training Yard | 250 | 12 houses | 30 houses | 2 | Low level heroes drill here for experience (see below) |
+| Windmill | 380 | 14 houses | 30 houses | 2 | Scenery: turning sails at the edge of town |
+| Bakery | 320 | 16 houses | 30 houses | 2 | Scenery: a smoking oven chimney, a pretzel sign and a bench of loaves |
+
+- **Training Yard.** A hero below level 8 that is not in a party has a 6% chance each time it thinks to go to a yard within 700 px. It drills at the straw dummies for 6 to 9 seconds and gains 4 experience per second (about 30 in all), then won't go again for 90 to 150 seconds. That's most of a level for a new hero and very little for a veteran.
+- Drilling stops at once if a monster comes within 160 px, the hero picks a fight, or the building is wrecked.
+- Decorations don't give off light at night, except the Market Stalls, the Windmill and the Bakery.
 
 ## Faiths
 
@@ -303,9 +325,10 @@ Each hero re-thinks every 1.2 to 2 seconds and takes the first thing on this lis
 5. **Fight** the nearest visible monster within its alert radius (90 + 110 × nerve px), or monsters raiding the town from further away. With no monster to fight, it goes for a **Goblin Watchtower** within its alert radius or within 195 px (just past the tower's range), and a hero shot by a tower fights back. It runs the flee test before taking on a new foe.
 6. **Follow its bounty**, or pick the best bounty on offer.
 7. **Shop** if it can afford an upgrade it wants.
-8. **Visit the Tavern** now and then if it has spare gold (see below).
-9. **Attack a lair or hunt a monster** it thinks it can beat. Goblin Watchtowers look 1.8 times as appealing as other lairs, so heroes tend to bring a village's towers down first.
-10. **Scout** unexplored land (mostly Pathfinders), **patrol** past the town edge, or wander around town.
+8. **Drill at the Training Yard** now and then if it is below level 8 (see [Town decorations](#town-decorations)).
+9. **Visit the Tavern** now and then if it has spare gold (see below).
+10. **Attack a lair or hunt a monster** it thinks it can beat. Goblin Watchtowers look 1.8 times as appealing as other lairs, so heroes tend to bring a village's towers down first.
+11. **Scout** unexplored land (mostly Pathfinders), **patrol** past the town edge, or wander around town.
 
 ### The Tavern
 

@@ -2,6 +2,14 @@
 
 All notable changes to Banners of Hollowmere, newest first. Each entry matches a published build.
 
+## 0.89.2 — Town decorations
+- **Seven new buildings go up on their own as the town grows:** Vegetable Garden, Market Stalls, Town Well, Notice Board, Training Yard, Windmill and Bakery. Each kind appears once the town reaches a number of houses, with more as it grows, up to a cap (6 gardens, 3 stalls, 3 wells, 1 board, 2 yards, 2 windmills, 2 bakeries). One goes up every 18 to 28 seconds while the town is short of any. Windmills go up at the edge of town. They pay no tax, don't count toward the town's house target, can be wrecked by monsters and are rebuilt by peasants like houses.
+- **Training Yard.** A hero below level 8, not in a party, sometimes (6% per thought) drills at a yard within 700 px for 6 to 9 seconds, gaining 4 XP per second (then not again for 90 to 150 s). Its status reads "Drilling at the Training Yard" and it swings at the dummies.
+- The Town Well and the other four are scenery for now, with small animations: turning windmill sails, bakery chimney smoke and a swinging sign, swaying crops and scarecrow, flapping awnings, a bobbing well bucket.
+- Decorations don't show a coffer in their info panel and don't take on faith ornaments; their roofs still take the faith's colours.
+- In 6 headless test games (10 heroes, 40 houses, no player), heroes drilled at a yard about 6 times per game, with no errors.
+- README: Buildings table, How the town grows, a new Town decorations section and How heroes think. MODELS.md shows the new models.
+
 ## 0.89.1 — Spiders and hounds pick their prey again
 - **Spiders hunt isolated heroes again.** Broodlings, Widow Hunters and the Broodmother go back to the most isolated hero in reach, and Web Spinners to the nearest hero not yet webbed, instead of the nearest enemy. They don't switch to a closer enemy on the way.
 - **Dirgehounds put their tracked hero first.** Once the hero they are trailing is within 260 px (and away from town), the whole pack goes for it, even past a nearer hero, and howls.

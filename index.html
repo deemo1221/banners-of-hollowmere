@@ -160,6 +160,15 @@ const BT={
  shrine:{n:'Shrine of Renewal',kt:3,cost:350,r:24,hp:500,roof:'#3f8a5a',wall:'#b8c0b0',tax:.1,desc:'Heroes and townsfolk near the shrine heal 3% of their health every second.'},
  tower:{n:'Watchtower',cost:150,r:16,hp:450,roof:'#2f4f86',wall:'#b8aa8c',tax:.1,desc:'Houses 2 guards who patrol around it. It only shoots at monsters once you pay to post archers in it. Each watchtower you own makes the next one 50% dearer.'},
  house:{n:'House',cost:0,r:14,hp:220,roof:'#8a5a3a',wall:'#d8c8a6',tax:.35,desc:'Townsfolk move in as the realm grows. Houses pay most of your taxes.'},
+ /* 0.89.2: town decorations. They go up on their own as the town grows (see DECO). Most are just scenery; the Well and the
+    Training Yard are used by heroes. Monsters can wreck them like houses, and peasants rebuild the ruins. */
+ well:{n:'Town Well',deco:1,nolight:1,cost:0,r:10,hp:300,roof:'#7a5034',wall:'#8f877a',tax:0,desc:'Dug by the townsfolk as the town grows. Just for show.'},
+ stalls:{n:'Market Stalls',deco:1,cost:0,r:15,hp:200,roof:'#b9472f',wall:'#8a6440',tax:0,desc:'Traders set up their stalls as the town grows. Just for show.'},
+ garden:{n:'Vegetable Garden',deco:1,nolight:1,cost:0,r:15,hp:120,roof:'#5a8a3a',wall:'#6a4a2c',tax:0,desc:'Cabbages, beans and a scarecrow. Townsfolk plant gardens as the town grows. Just for show.'},
+ board:{n:'Notice Board',deco:1,nolight:1,cost:0,r:8,hp:100,roof:'#6e5640',wall:'#7a5434',tax:0,desc:'Where the townsfolk pin up news, wanted posters and lost goats. Just for show.'},
+ yard:{n:'Training Yard',deco:1,nolight:1,cost:0,r:19,hp:250,roof:'#7a5434',wall:'#a08060',tax:0,desc:'Straw dummies and a practice target. Heroes below level 8 sometimes come to drill here and gain a little experience.'},
+ mill:{n:'Windmill',deco:1,cost:0,r:13,hp:380,roof:'#7a5a3c',wall:'#cbbd9f',tax:0,desc:'Grinds the town\'s grain at the edge of town. Just for show.'},
+ bakery:{n:'Bakery',deco:1,cost:0,r:16,hp:320,roof:'#9a5a34',wall:'#d8c8a6',tax:0,desc:'Smells of fresh bread at every hour. Just for show.'},
  tavern:{n:'Tavern',cost:0,r:20,hp:420,roof:'#7a3a2a',wall:'#b08458',tax:0,desc:'Opens on its own as the town grows. Heroes drink away their gold here instead of hunting, and the less loyal ones drop in more often. A drink heals them a little. 30% of what they spend goes into its coffer for the tax collectors.'},
 };
 const BUILD=['hall','lodge','thief','smithy','market','tower','statue','spire','friary','tidetemple','observatory','earthhall','grove','ossuary','drowned','voidspire','pallid','magic','guildhall','shrine'];
@@ -358,7 +367,7 @@ function dayTick(dt){S.nightK=darkAt(S.t);const ph=phase();if(ph===S.phase)retur
    and a faint warm glow from finished buildings */
 function drawNight(c,K,inV){const k=S.nightK||0;if(k<.02)return;const cv2=g.canvas,W=cv2.width,H=cv2.height;const NC=drawNight.c||(drawNight.c={}),nk=W+'x'+H;let N=NC[nk];if(!N){N=NC[nk]=document.createElement('canvas');N.width=W;N.height=H}
  const x=N.getContext('2d');x.globalCompositeOperation='source-over';x.clearRect(0,0,W,H);x.fillStyle=`rgba(8,14,42,${(NIGHT_A*k).toFixed(3)})`;x.fillRect(0,0,W,H);
- const L=[];for(const b of S.bld)if(!b.dead&&!b.ruin&&b.done&&inV(b,300))L.push([b,b.type==='keep'?230:b.type==='house'?60:b.r*1.5+50,b.r*.5,b.type==='house'?.75:1]);
+ const L=[];for(const b of S.bld)if(!b.dead&&!b.ruin&&b.done&&!b.T.nolight&&inV(b,300))L.push([b,b.type==='keep'?230:b.type==='house'?60:b.r*1.5+50,b.r*.5,b.type==='house'?.75:1]);
  for(const h of S.her)if(!h.dead&&!h.inside&&inV(h,120))L.push([h,80,8,.9]);for(const u of S.town)if(!u.dead&&inV(u,80))L.push([u,45,6,.7]);for(const p of S.pois||[])if(p.type==='shrine'&&p.cd<=S.t&&inV(p,80))L.push([p,60,20,.8]);
  x.globalCompositeOperation='destination-out';
  for(const [o,r,up,a] of L){const p=w2i(o.x,o.y),sx=(p.u-c.x)*K,sy=(p.v-up-c.y)*K,rr=r*K,gr=x.createRadialGradient(sx,sy,0,sx,sy,rr);gr.addColorStop(0,`rgba(0,0,0,${a})`);gr.addColorStop(.55,`rgba(0,0,0,${a*.6})`);gr.addColorStop(1,'rgba(0,0,0,0)');x.fillStyle=gr;x.fillRect(sx-rr,sy-rr,rr*2,rr*2)}
@@ -836,26 +845,34 @@ function streetSpot(){const k=keep(),hs=houses(),hr=BT.house.r*BSC,SS=S.streets;
    somewhat preferred, with plenty of randomness, so the town grows as a loose, organic sprawl. */
 /* 0.88.1: houses sit about 50% further apart so the town sprawls wider */
 const HOUSE_GAP=[34,110],HOUSE_CLEAR=28;
-function spawnHouse(type='house'){const k=keep();if(!k)return null;const hs=houses(),hr=BT[type].r*BSC,src=S.bld.filter(b=>!b.dead&&b.done);let best=null,bs=1e9;
+function spawnHouse(type='house',far){const k=keep();if(!k)return null;const hs=houses(),hr=BT[type].r*BSC,src=S.bld.filter(b=>!b.dead&&b.done);let best=null,bs=1e9;
  for(let tries=0;tries<120;tries++){const o=pick(src),a=R(0,6.283),d=o.r+hr+R(HOUSE_GAP[0],HOUSE_GAP[1]),x=o.x+Math.cos(a)*d,y=o.y+Math.sin(a)*d;
   if(houseErr(x,y,hr))continue;let nb=0;for(const h of hs)if(Math.hypot(h.x-x,h.y-y)<165)nb++;
-  const sc=Math.hypot(x-k.x,y-k.y)*(1-.1*Math.min(nb,4))+R(0,240);if(sc<bs){bs=sc;best={x,y}}}
+  const dk=Math.hypot(x-k.x,y-k.y),sc=far?-dk+R(0,160):dk*(1-.1*Math.min(nb,4))+R(0,240);if(sc<bs){bs=sc;best={x,y}}}
  if(!best)return null;const h=mkBld(type,best.x,best.y,true);if(type==='house')S.newH=(S.newH||0)+1;return h}
 function houseErr(x,y,r=BT.house.r*BSC){if(x<r+20||y<r+20||x>WW-r-20||y>WH-r-20||!seen(x,y))return true;
  for(const b of S.bld)if(!b.dead&&Math.hypot(b.x-x,b.y-y)<b.r+r+HOUSE_CLEAR)return true;
  for(const l of S.lairs)if(Math.hypot(l.x-x,l.y-y)<l.r+r+(l.T.town?20:140))return true;return false}
 /* a bigger start but slower growth: new houses come every 22-32s and slow further as the town grows, with a lower target, so late-game income stays modest */
 const START_HOUSES=6;
-function townGrowth(dt){/* 0.88.1: the first sewer grate opens as soon as the first hero is hired */
+function townGrowth(dt){S.decoT=(S.decoT??R(10,20))-dt;if(S.decoT<=0){S.decoT=R(DECO_T[0],DECO_T[1]);decoGrowth(houses().length)}
+/* 0.88.1: the first sewer grate opens as soon as the first hero is hired */
  if(!S.sewer1&&S.her.length>=1&&S.t>2&&!(S.sewerTry>S.t)){if(S.lairs.some(l=>l.type==='grate')||townInfra('grate'))S.sewer1=1;else S.sewerTry=S.t+2}
  S.houseT-=dt;if(S.houseT>0)return;S.houseT=R(22,32)*(1+houses().length/20);
- const nonH=S.bld.filter(b=>b.type!=='house'&&b.done).length,target=Math.floor(START_HOUSES+S.her.length*.9+nonH*.7);
+ const nonH=S.bld.filter(b=>b.type!=='house'&&!b.T.deco&&b.done).length,target=Math.floor(START_HOUSES+S.her.length*.9+nonH*.7);
  const hs=houses().length;if(hs<target&&spawnHouse()){if((hs+1)%5===0)logMsg(`Hollowmere grows: ${hs+1} houses now.`)}
  const hn=houses().length,grates=S.lairs.filter(l=>l.type==='grate').length,graves=S.lairs.filter(l=>l.type==='grave').length;
 /* sewer grates come with growth: one for every 6 houses the town has added since the start (starting houses don't count) */
  if(grates<Math.max(S.sewer1?1:0,Math.floor((S.newH||0)/6)))townInfra('grate');
 /* 0.88.28: taverns open on their own, the first once the town has TAV_FIRST houses, then one more per TAV_PER houses (at most TAV_MAX) */
- const tv=S.bld.filter(b=>b.type==='tavern'&&!b.dead).length;if(tv<Math.min(TAV_MAX,hn>=TAV_FIRST?1+Math.floor((hn-TAV_FIRST)/TAV_PER):0)){const t=spawnHouse('tavern');if(t){logMsg('A <b>Tavern</b> opens its doors. Heroes will drink their gold away there.');toast('A Tavern has opened in town.')}}}
+ const tv=S.bld.filter(b=>b.type==='tavern'&&!b.dead).length;if(tv<Math.min(TAV_MAX,hn>=TAV_FIRST?1+Math.floor((hn-TAV_FIRST)/TAV_PER):0)){const t=spawnHouse('tavern');if(t){logMsg('A <b>Tavern</b> opens its doors. Heroes will drink their gold away there.');toast('A Tavern has opened in town.')}}
+}
+/* 0.89.2: decorations. Each type appears once the town has 'first' houses, then one more per 'per' houses, up to 'max'.
+   At most one goes up every DECO_T seconds, the scarcest first. 'far' ones (the windmill) go up at the edge of town. */
+const DECO_T=[18,28],DECO={garden:{first:6,per:8,max:6},stalls:{first:7,per:14,max:3},well:{first:8,per:16,max:3},board:{first:9,per:40,max:1},
+ yard:{first:12,per:30,max:2},mill:{first:14,per:30,max:2,far:1},bakery:{first:16,per:30,max:2}};
+function decoGrowth(hn){let bt=null,bg=0;for(const [t,d] of Object.entries(DECO)){if(hn<d.first)continue;const want=Math.min(d.max,1+Math.floor((hn-d.first)/d.per)),have=S.bld.filter(b=>b.type===t&&!b.dead).length,gap=(want-have)/want;if(gap>bg){bg=gap;bt=t}}
+ if(!bt)return null;const b=spawnHouse(bt,DECO[bt].far);if(b)logMsg(`The townsfolk have put up a <b>${b.T.n}</b>.`);return b}
 function townInfra(type){const hs=houses();if(!hs.length)return;for(let tries=0;tries<240;tries++){const o=pick(hs);const a=R(0,6.283),d=o.r+R(24,tries<60?70:tries<140?130:200);const x=o.x+Math.cos(a)*d,y=o.y+Math.sin(a)*d;
  if(S.bld.some(b=>Math.hypot(b.x-x,b.y-y)<b.r+LT[type].r+(b.type==='keep'?180:8))||S.lairs.some(l=>Math.hypot(l.x-x,l.y-y)<l.r+LT[type].r+30))continue;
  const l=mkLair(type,x,y);reveal(x,y,2);if(type==='hgrave'){l.buried=[];logMsg("Too many heroes have died. A <b>Heroes' Graveyard</b> now stands in town, and the restless dead will rise from it.");toast("A Heroes' Graveyard has appeared. The dead will rise.")}else{logMsg('A sewer grate opens under the streets. Rats will follow.');toast('New sewer grate: rats incoming')}return l}}
@@ -905,7 +922,7 @@ function evolve(h){const [a,b]=h.C.sub,wa=h.s[a.k]**2,wb=h.s[b.k]**2;h.sub=Math.
  say(h,`I am a ${h.sub.n} now!`);logMsg(`<b>${esc(h.name)}</b> has become a <b>${h.sub.n}</b>.`);toast(`${h.name} evolved into a ${h.sub.n}!`);sfx('evolve');S.fx.push({k:'puff',x:h.x,y:h.y,t:.8,r:20});if(S.sel===h)infoKey=''}
 function die(f,src){if(f.dead)return;if(f.kind==='mon'&&f.T.aura){S.leadDie=(S.leadDie||[]).filter(d=>S.t-d.t<12);S.leadDie.push({fam:f.T.fam,x:f.x,y:f.y,t:S.t})}if(f.kind==='hero'&&f.undyT>S.t){f.hp=1;return}
  /* a destroyed house is left as a ruin: it earns nothing and monsters ignore it until peasants rebuild it */
- if(f.kind==='bld'&&(f.type==='house'||f.type==='tavern')){if(src&&src.kind==='mon'&&!src.dead)monXp(src,20);f.ruin=true;f.done=false;f.prog=0;f.hp=1;f.coffer=0;f.flash=0;S.fx.push({k:'puff',x:f.x,y:f.y,t:.6,r:f.r});logMsg('A house was destroyed. Peasants will need to rebuild it.');for(const m of S.mon)if(m.foe===f||m.hunt===f){m.foe=null;m.hunt=null}if(S.sel===f)infoKey='';return}
+ if(f.kind==='bld'&&(f.type==='house'||f.type==='tavern'||f.T.deco)){if(src&&src.kind==='mon'&&!src.dead)monXp(src,20);f.ruin=true;f.done=false;f.prog=0;f.hp=1;f.coffer=0;f.flash=0;S.fx.push({k:'puff',x:f.x,y:f.y,t:.6,r:f.r});logMsg(f.type==='house'?'A house was destroyed. Peasants will need to rebuild it.':`The ${f.T.n} was wrecked. Peasants will need to rebuild it.`);for(const m of S.mon)if(m.foe===f||m.hunt===f){m.foe=null;m.hunt=null}if(S.sel===f)infoKey='';return}
  if(f.kind==='hero'&&f.bag&&f.bag.elixir>0){f.bag.elixir--;f.hp=f.maxhp*.5;f.foe=null;floatT(f.x,f.y-30,'Elixir of Life!','#ffe28a');say(f,'Not today!');return}
  if(f.kind==='mon'&&f.T.rise&&!f.risen&&Math.random()<f.T.rise){f.risen=true;f.hp=f.maxhp*.5;f.foe=null;f.flee=1.5;floatT(f.x,f.y-f.r-10,'Reassembles!','#e6e0cf');return}
  if((f.kind==='hero'||f.kind==='mon')&&seen(f.x,f.y))S.fx.push({k:'corpse',e:Object.assign({},f,{hp:1,maxhp:1,flash:0,shT:0,buffT:0,stun:0,lvl:1,atkAt:-9,born:-9}),t:.9,d:.9});
@@ -960,6 +977,8 @@ function think(h){const C=h.C,pow=power(h)*allyX(h);
  if(h.goal)return;
  {const id=wants(h);if(id){const b=nearest(S.bld,h,1e9,o=>o.type===IT[id].sh&&o.done);if(b){h.goal={x:b.x,y:b.y+b.r,k:'buy',b,id};say(h,`Off to the ${b.T.n} for a ${IT[id].n}.`);return}}}
  {const rt=robWant(h);if(rt){robGo(h,rt);return}}
+ /* 0.89.2: a low level hero sometimes drills at the training yard (the Town Well is just for show for now) */
+ if(!h.party&&h.lvl<YARD_LV&&!(h.yardCd>S.t)&&Math.random()<YARD_CHANCE){const y=nearest(S.bld,h,YARD_REACH,o=>o.type==='yard'&&o.done&&!o.ruin&&!o.dead);if(y){h.yardCd=S.t+R(YARD_CD[0],YARD_CD[1]);h.goal={x:y.x+R(-y.r*.6,y.r*.6),y:y.y+R(-3,y.r*.45),k:'yard',b:y};if(Math.random()<.5)say(h,pick(YARD_SAY));return}}
  if(tavWant(h)){const tv=nearest(S.bld,h,TAV_REACH,o=>o.type==='tavern'&&o.done&&!o.ruin&&!o.dead);if(tv){h.tavCd=S.t+R(TAV_CD[0],TAV_CD[1]);h.goal={x:tv.x,y:tv.y+tv.r,k:'tavern',b:tv};say(h,pick(TAV_SAY));return}}
  /* lairs: heroes size up a known lair by its own strength plus the monsters guarding it, and go for the weakly guarded ones */
  if(Math.random()<.5*pz(h,'hunt',1)){let lb=null,ls=0;const reach=450+h.lvl*120,nerve=.8+brave(h)*.4;
@@ -978,9 +997,19 @@ function think(h){const C=h.C,pow=power(h)*allyX(h);
  const pal=pz(h,'pack',0)?S.her.filter(o=>o!==h&&!o.dead&&!o.inside):[];const base=pal.length&&Math.random()<.6?pick(pal):S.bld.length?pick(S.bld):h,a=R(0,6.283),rad=(170+h.lvl*60)*(pz(h,'slow',1)>1?.6:1);
  h.goal={x:clamp(base.x+Math.cos(a)*R(50,rad),40,WW-40),y:clamp(base.y+Math.sin(a)*R(50,rad),40,WH-40),k:'wander'};if(Math.random()<.25)say(h,pick(IDLE))}
 function arrive(h){const gl=h.goal;h.goal=null;if(!gl)return;
- if(gl.k==='buy')buy(h,gl.b,gl.id);else if(gl.k==='tavern')tavEnter(h,gl.b);else if(gl.k==='rob')robArrive(h,gl);else if(gl.k==='poi')poiUse(h,gl.p);else if(gl.k==='lair'){const l=nearest(S.lairs,h,140,l=>!l.dead&&!l.T.inv);if(l)h.foe=l}}
+ if(gl.k==='buy')buy(h,gl.b,gl.id);else if(gl.k==='tavern')tavEnter(h,gl.b);else if(gl.k==='well'||gl.k==='yard')linStart(h,gl.b,gl.k);else if(gl.k==='rob')robArrive(h,gl);else if(gl.k==='poi')poiUse(h,gl.p);else if(gl.k==='lair'){const l=nearest(S.lairs,h,140,l=>!l.dead&&!l.T.inv);if(l)h.foe=l}}
 /* 0.88.27: resting in the guild heals 7% of max health per second (was 12%), so a full rest takes about 70% longer */
 const REST_HEAL=.12/1.7;
+/* 0.89.2: the Training Yard. A hero below level YARD_LV sometimes (YARD_CHANCE per thought) drills at a yard within YARD_REACH for YARD_STAY
+   seconds, gaining YARD_XP experience per second; then not again for YARD_CD seconds. It stops if a monster comes within LIN_ALERT.
+   The Town Well is just for show for now; the WELL_ values and the 'well' branch of linTick are kept for when it gets a use again. */
+const WELL_HP=.75,WELL_REACH=550,WELL_CD=[50,80],WELL_STAY=3,WELL_HEAL=.25,WELL_FIRE=200;
+const YARD_LV=8,YARD_CHANCE=.06,YARD_REACH=700,YARD_CD=[90,150],YARD_STAY=[6,9],YARD_XP=4,LIN_ALERT=160;
+const WELL_SAY=['A cool drink first.','Water. Then work.','My throat is dust.'],YARD_SAY=['Time to drill.','A few swings at the dummies.','Practice makes heroes.'];
+function linStart(h,b,k){if(!b||b.dead||b.ruin||!b.done||dist(h,b)>b.r+40)return;const d=k==='well'?WELL_STAY:R(YARD_STAY[0],YARD_STAY[1]);h.lin={b,k,t:d,T:d,end:S.t+d}}
+function linTick(h,dt){const L=h.lin,b=L.b;if(h.foe||h.goal||b.dead||b.ruin||S.t>L.end+2||nearest(S.mon,h,LIN_ALERT,m=>!m.dead)){h.lin=null;return false}
+ L.t-=dt;if(L.k==='well')h.hp=Math.min(h.maxhp,h.hp+h.maxhp*WELL_HEAL*dt/L.T);else{gainXp(h,YARD_XP*dt);if(!(h.atkAt>S.t-.9)){h.atkAt=S.t;if(Math.random()<.35)S.fx.push({k:'puff',x:h.x+R(-8,8),y:h.y-6,t:.35,r:6})}}
+ if(L.t<=0){h.lin=null;if(L.k==='well'){if(seen(h.x,h.y))floatT(h.x,h.y-30,'Refreshed','#9fd4ff')}else{if(seen(h.x,h.y))floatT(h.x,h.y-30,'Drilled','#ffe28a');if(Math.random()<.4)say(h,'Good practice.')}}return true}
 /* 0.88.28: the tavern. Heroes with spare gold sometimes stop in for a drink instead of looking for work. How often depends on the hero's
    hidden loyalty (see tavLoyal, 0.88.32): loyal heroes rarely go. A visit lasts TAV_STAY seconds, heals
    TAV_HEAL of max health in total and gives nothing else. The hero spends a share of its purse; TAV_CUT of that goes into
@@ -1039,6 +1068,7 @@ function upHero(h,dt){if(h.tmut&&h.tmut.length)tmutTick(h,dt);h.cd-=dt;h.think-=
   const tg=h.sub&&h.sub.aoe?S.her.filter(o=>!o.dead&&!o.inside&&dist(o,h)<140&&o.hp<o.maxhp&&(o===h||rel(h,o)>-50)):tgt?[tgt]:[];
   for(const o of tg){relAdd(o,h,1.5);relAdd(h,o,.3);const amt=healOf(h);o.hp=Math.min(o.maxhp,o.hp+amt);floatT(o.x,o.y-22,'+'+amt,'#8fd06a');S.fx.push({k:'heal',x:h.x,y:h.y-14,x2:o.x,y2:o.y-8,t:.5})}if(tg.length)gainXp(h,3)}}
  if(h.foe&&(h.foe.dead||dist(h,h.foe)>420))h.foe=null;
+ if(h.lin&&linTick(h,dt))return;
  if(h.think<=0){h.think=R(1.2,2)*pz(h,'slow',1);think(h)}
  useSkills(h,dt);
  if(h.foe){fight(h,h.foe,dt,h.spd);return}
@@ -1980,7 +2010,7 @@ function upLair(l,dt){l.flash-=dt;if(l.T.sat){satTick(l,dt);return}const T=l.T,m
  case'grate':if(home.length>=T.cap&&l.macroT<=0){l.macroT=R(40,60);home.forEach(m=>{m.raid=true});logMsg('Rats boil out of a sewer grate!')}break;
  case'hgrave':case'grave':if(l.macroT<=0){l.macroT=R(220,280)/diff();const n=Math.min(3,1+Math.floor(S.t/900));for(let i=0;i<n;i++){const m=spawnMon(l);m.raid=true}logMsg(`The dead rise from the ${T.n}: ${n} march on your town.`);toast('The dead are rising!')}break}}
 function upBld(b,dt){b.flash-=dt;if(b.burnT>0){b.burnT-=dt;if(b.done&&!b.ruin){b.hp-=b.maxhp*.008*dt;if(b.hp<=0){die(b,null);return}}else b.burnT=0}
- if(!b.done){const crew=Math.min(3,S.town.filter(u=>u.working===b).length),rate=crew/16;b.prog+=dt*rate;b.hp=Math.min(b.maxhp,b.hp+b.maxhp*.9*dt*rate);if(b.prog>=1){b.done=true;b.prog=1;logMsg(b.ruin?'Peasants have rebuilt a house.':`The ${b.T.n} is complete.`);b.ruin=false;sfxAt('done',b.x,b.y);if(b===S.sel)infoKey=''}return}
+ if(!b.done){const crew=Math.min(3,S.town.filter(u=>u.working===b).length),rate=crew/16;b.prog+=dt*rate;b.hp=Math.min(b.maxhp,b.hp+b.maxhp*.9*dt*rate);if(b.prog>=1){b.done=true;b.prog=1;logMsg(b.ruin?(b.type==='house'?'Peasants have rebuilt a house.':`Peasants have rebuilt the ${b.T.n}.`):`The ${b.T.n} is complete.`);b.ruin=false;sfxAt('done',b.x,b.y);if(b===S.sel)infoKey=''}return}
  if(b.upg){const crew=Math.min(3,S.town.filter(u=>u.working===b).length);b.upg.prog+=dt*crew/b.upg.work;if(b.upg.prog>=1)finishUpg(b)}
  if(b.T.hero){trainTick(b,dt);S.inc+=b.rate||0;b.rate=(b.rate||0)*Math.exp(-dt/60)}else if(b.T.tax){S.inc+=b.T.tax;b.taxT=(b.taxT??R(0,TAX_EVERY))+dt;if(b.taxT>=TAX_EVERY){b.taxT-=TAX_EVERY;const amt=Math.round(b.T.tax*TAX_EVERY);b.coffer=Math.min(250,(b.coffer||0)+amt);}}
  if(b.type==='shrine'){for(const o of [...S.her,...S.town,...S.cols])if(!o.dead&&!o.inside&&o.hp<o.maxhp&&dist(o,b)<150)o.hp=Math.min(o.maxhp,o.hp+o.maxhp*.03*dt)}
@@ -2683,6 +2713,70 @@ const ISO_BLD={
    circ(x,y-16,3.3,'#c8a040');circ(x-1,y-16.6,1.4,'#e8cf80');poly('#ffe28a',x-3.4,y-19,x-3.4,y-22,x-1.7,y-20.4,x,y-23,x+1.7,y-20.4,x+3.4,y-22,x+3.4,y-19);
    line('#9a7a2a',1.4,x+3.5,y-11,x+8,y-21);poly('#e8b94a',x+6,y-21,x+10,y-21,x+8,y-25)}
   if(b.done){for(let i=0;i<3;i++){const q=(tm*.4+i/3)%1,p=IP(0,0,22+q*14);g.globalAlpha=.5*(1-q);circ(p[0]+Math.sin(tm+i)*3,p[1],1.4,'#ffe28a')}g.globalAlpha=1}},
+ /* 0.89.2: town decorations */
+ well(b,c){const St=M(b.flash>0?'#fff':c.W,'stone'),Wd=M('#6a4a2c','wood'),R_=M(c.R,'roof'),tm=c.tm;isoShadow(14,14,16);
+  isoCyl(6.5,5,St,false);{const t=IP(0,0,5);ell(t[0],t[1],6.5*1.414,6.5*.707,'#6f675c');ell(t[0],t[1],5*1.414,5*.707,'#1c262c');if(b.done){g.globalAlpha=.3+.15*Math.sin(tm*2+b.id);ell(t[0]-2,t[1]-.6,2.6,.9,'#9fc8d8');g.globalAlpha=1}}
+  at(-5.2,0,5,()=>isoBox(1.6,1.6,12,Wd));
+  {const a=IP(-5.2,0,15),q=IP(5.2,0,15);line('#4a3222',1.3,a[0],a[1],q[0],q[1]);const bz=b.done?8+3*Math.sin(tm*.6+b.id):9,r0=IP(0,0,15),r1=IP(0,0,bz+2.2);line('#c8b890',.6,r0[0],r0[1],r1[0],r1[1]);at(0,0,bz,()=>isoCyl(1.7,2.2,M('#7a5030','wood')));const cr=IP(6.4,0,15),ca=tm*.8+b.id;line('#3a2a1a',.9,cr[0],cr[1],cr[0]+Math.cos(ca)*2.5,cr[1]+Math.sin(ca)*2.5)}
+  at(5.2,0,5,()=>isoBox(1.6,1.6,12,Wd));
+  at(0,0,16,()=>isoGable(13,9,1,5,R_,'x',Wd,1.5));
+  if(b.done)at(9,6,0,()=>isoCyl(2,3,M('#7a5030','wood')))},
+ garden(b,c){const So=M(b.flash>0?'#fff':'#5a4028','none'),tm=c.tm,v=b.id%3;isoShadow(26,18,1);
+  {const p=IP(-12,-13,0),q=IP(-12,-13,14),sw=b.done?Math.sin(tm*.9+b.id)*.6:0;line('#5a3c24',1.2,p[0],p[1],q[0],q[1]);line('#5a3c24',1,q[0]-5,q[1]+3+sw,q[0]+5,q[1]+3-sw);
+   poly('#8a5a3a',q[0]-3,q[1]+2,q[0]+3,q[1]+2,q[0]+2.4,q[1]+9,q[0]-2.4,q[1]+9);line('#d8b860',.8,q[0]-5,q[1]+3+sw,q[0]-6.5,q[1]+5+sw);line('#d8b860',.8,q[0]+5,q[1]+3-sw,q[0]+6.5,q[1]+5-sw);
+   circ(q[0],q[1]-.5,2.4,'#d8c890');poly('#5a4028',q[0]-3.8,q[1]-1.6,q[0]+3.8,q[1]-1.6,q[0],q[1]-6)}
+  isoBox(26,18,1.2,So);
+  for(let i=0;i<4;i++){const yy=-6.5+i*4.3;const a=IP(-11.5,yy,1.3),q=IP(11.5,yy,1.3);line('#3e2c1a',1.2,a[0],a[1],q[0],q[1]);
+   for(let j=0;j<6;j++){const p=IP(-10+j*4,yy,1.3),sw=b.done?Math.sin(tm*1.4+i+j*.7)*.4:0;if(!b.done)continue;const kind=(i+v)%3;
+    if(kind===0){circ(p[0],p[1]-1.6,2.1,'#5f9a3c');circ(p[0]-.5,p[1]-2,1.2,'#8cc45a')}else if(kind===1){line('#4f8a3a',.8,p[0],p[1],p[0]+sw,p[1]-5);line('#6aa848',.7,p[0]+sw,p[1]-3,p[0]+sw+1.6,p[1]-4);circ(p[0]+sw+.4,p[1]-5.2,.8,'#c84a3a')}else{line('#6a9a3a',.8,p[0],p[1],p[0]-1+sw,p[1]-3.5);line('#6a9a3a',.8,p[0],p[1],p[0]+1+sw,p[1]-3.5);circ(p[0],p[1]-.4,1,'#e08a2a')}}}
+  const post=(dx,dy)=>{const a=IP(dx,dy,0),q=IP(dx,dy,5);line('#5a3c24',1.1,a[0],a[1],q[0],q[1])},rail=(x0,y0,x1,y1)=>{for(const z of [2,4]){const a=IP(x0,y0,z),q=IP(x1,y1,z);line('#7a5434',.8,a[0],a[1],q[0],q[1])}};
+  for(let i=0;i<5;i++)post(-13+i*6.5,9.5);rail(-13,9.5,13,9.5);for(let i=1;i<4;i++)post(13,9.5-i*6.3);rail(13,9.5,13,-9.5);
+},
+ stalls(b,c){const Wd=M(b.flash>0?'#fff':c.W,'wood'),tm=c.tm,cols=[[c.R,'#f0e4c8'],['#3a6a9a','#f0e4c8'],['#5a8a3a','#f4e4a8']];isoShadow(30,16,10);
+  const stall=(dx,dy,ci,goods)=>at(dx,dy,0,()=>{const [ca,cb]=cols[ci%3];
+   for(const [px,py] of [[-5,-3.5],[5,-3.5]])at(px,py,0,()=>isoBox(1,1,11,M('#5a3c24','wood')));
+   isoBox(11,7,4.5,Wd);{const t=IP(0,0,4.5);for(let i=0;i<goods.length;i++){const p=IP(-3.5+i*3.5,1,4.5);circ(p[0],p[1]-1.3,1.6,goods[i]);circ(p[0]+1.5,p[1]-.8,1.4,goods[i]);circ(p[0]-.4,p[1]-2.3,1.2,tint(hexN(goods[i]),.25))}}
+   for(const [px,py] of [[-5,3.5],[5,3.5]])at(px,py,0,()=>isoBox(1,1,11,M('#5a3c24','wood')));
+   at(0,0,10,()=>isoGable(12,8,1,3.5,M(ca,'none'),'x',null,1.2));
+   {for(let i=0;i<5;i++){const a=IP(-6.2+i*2.6,4.8,10.2),q=IP(-6.2+i*2.6+1.3,4.8,10.2),fl=b.done?Math.sin(tm*2+i+b.id)*.5:0;poly(i%2?cb:ca,a[0],a[1],q[0],q[1],q[0],q[1]+2.6+fl,a[0],a[1]+2.6+fl)}}});
+  stall(-8,-1,b.id,['#c84a3a','#e8b94a','#7aa84a']);stall(9,1,b.id+1,['#e0d0a0','#9a6a3a','#d87a3a']);
+  at(1,9,0,()=>isoBox(4,4,4,M('#9a7046','wood')));at(-3,10,0,()=>isoCyl(2.2,4.5,M('#7a5434','wood')));{const p=IP(4,11,0);ell(p[0],p[1]-2,2.4,2.8,'#d8c8a0')}},
+ board(b,c){const Wd=M(b.flash>0?'#fff':c.W,'wood'),R_=M(c.R,'roof'),tm=c.tm;isoShadow(12,4,16);
+  at(-5,0,0,()=>isoBox(1.4,1.4,16,M('#5a3c24','wood')));at(5,0,0,()=>isoBox(1.4,1.4,16,M('#5a3c24','wood')));
+  at(0,0,6,()=>{isoBox(11,1.6,8,Wd);onFace('L',.8,()=>{const P=[['#f0e6cc',-4.6,1.2,3.4,4.4],['#e8d8b0',-.6,3.2,3,3.6],['#f4ecd8',2.8,.8,2.4,3.2],['#d8c090',-3.4,5.4,2.6,2.2]];for(const [cl,s0,t0,w,h0] of P){RF(cl,s0,t0,w,h0);RF('#8a2a1a',s0+w/2-.3,t0+h0-.8,.6,.6)}RF('#3a2a1a',-.2,4,1.6,.4);RF('#3a2a1a',-.2,5,1.4,.4);if(b.id%2)RF('#8a2a1a',3.2,2,1.4,1.2)})});
+  at(0,0,16,()=>isoGable(12,4,1,3,R_,'x',null,1))},
+ yard(b,c){const Gr=M(b.flash>0?'#fff':'#8a7050','none'),tm=c.tm,on=b.done;isoShadow(34,24,1);
+  isoBox(34,24,.8,Gr);
+  const post=(dx,dy)=>{const a=IP(dx,dy,0),q=IP(dx,dy,6);line('#5a3c24',1.2,a[0],a[1],q[0],q[1])},rail=(x0,y0,x1,y1)=>{for(const z of [2.5,5]){const a=IP(x0,y0,z),q=IP(x1,y1,z);line('#7a5434',.9,a[0],a[1],q[0],q[1])}};
+  for(let i=0;i<6;i++)post(-17+i*6.8,-12);rail(-17,-12,17,-12);for(let i=1;i<4;i++)post(-17,-12+i*6);rail(-17,-12,-17,6);
+  /* weapon rack */
+  at(-12,-7,0,()=>{isoBox(8,1.5,1,M('#5a3c24','wood'));for(let i=0;i<4;i++){const p=IP(-3+i*2,0,0),q=IP(-3+i*2,0,9);line(i%2?'#9aa3b0':'#7a5434',.8,p[0],p[1],q[0],q[1])}at(0,0,6,()=>isoBox(8,1.2,1,M('#5a3c24','wood')))});
+  /* archery target */
+  {const p=IP(12,-7,0),q=IP(12,-7,9);line('#5a3c24',1.2,p[0]-2,p[1],q[0],q[1]);line('#5a3c24',1.2,p[0]+2,p[1],q[0],q[1]);ell(q[0],q[1]-1,4.6,5.2,'#e8d8b0');ell(q[0],q[1]-1,3.4,3.9,'#c84a3a');ell(q[0],q[1]-1,2.2,2.5,'#e8d8b0');ell(q[0],q[1]-1,1,1.2,'#c84a3a');if(on){line('#5a3c24',.6,q[0]+1,q[1]-2,q[0]+3.5,q[1]-3.5);line('#5a3c24',.6,q[0]-2,q[1],q[0]-4,q[1]+1.5)}}
+  /* straw dummies */
+  const dummy=(dx,dy,ph)=>{const p=IP(dx,dy,0),q=IP(dx,dy,13),wob=on?Math.sin(tm*3+ph)*Math.max(0,Math.sin(tm*.7+ph))*1.2:0;line('#5a3c24',1.3,p[0],p[1],q[0]+wob,q[1]);
+   ell(q[0]+wob*.8,q[1]+4,3.2,4.6,'#d8b860');line('#a88a3a',.6,q[0]+wob*.8-3,q[1]+3,q[0]+wob*.8+3,q[1]+3);line('#a88a3a',.6,q[0]+wob*.8-2.8,q[1]+6,q[0]+wob*.8+2.8,q[1]+6);
+   line('#5a3c24',1.1,q[0]+wob-6,q[1]+2,q[0]+wob+6,q[1]+2);circ(q[0]+wob,q[1]-2,2.5,'#c8a868');line('#7a5434',.6,q[0]+wob-1.2,q[1]-2.4,q[0]+wob+1.2,q[1]-1.6)};
+  dummy(3,-4,b.id);dummy(-6,7,b.id+2)},
+ mill(b,c){const St=M(b.flash>0?'#fff':c.W,'stone'),R_=M(c.R,'roof'),Wd=M('#6a4a2c','wood'),tm=c.tm;isoShadow(16,16,44);
+  isoCyl(7.5,10,St,false);at(0,0,10,()=>isoCyl(6.6,12,St,false));at(0,0,22,()=>{isoCyl(5.8,8,St,false);isoCone(7.2,8,10,R_)});
+  onFace('L',5.6,()=>{arch('#3a2a1a',0,4.4,7);win(-.5,14,2.6,3,b.done&&b.id%2)});
+  {const hb=IP(4.6,4.6,26),a0=b.done?tm*.9+b.id:b.id;
+   for(let i=0;i<4;i++){const a=a0+i*1.5708,dx=Math.cos(a),dy=Math.sin(a)*.95,L=24,px=-dy,py=dx,e0=[hb[0]+dx*3,hb[1]+dy*3],e1=[hb[0]+dx*L,hb[1]+dy*L];
+    line('#4a3222',1.4,hb[0],hb[1],e1[0],e1[1]);
+    g.fillStyle='#e8dcc0e0';g.beginPath();g.moveTo(e0[0]+dx*3,e0[1]+dy*3);g.lineTo(e1[0],e1[1]);g.lineTo(e1[0]+px*4.5,e1[1]+py*4.5);g.lineTo(e0[0]+dx*3+px*4.5,e0[1]+dy*3+py*4.5);g.closePath();g.fill();
+    g.strokeStyle='#6a4a2caa';g.lineWidth=.5;for(let k=1;k<5;k++){const u=3+k*(L-3)/5;g.beginPath();g.moveTo(hb[0]+dx*u,hb[1]+dy*u);g.lineTo(hb[0]+dx*u+px*4.5,hb[1]+dy*u+py*4.5);g.stroke()}}
+   circ(hb[0],hb[1],1.8,'#3a2a1a')}
+  if(b.done){at(10,7,0,()=>isoBox(5,4,3.5,M('#d8c8a0','none')));at(13,3,0,()=>isoBox(4,4,3,M('#d0bc90','none')))}},
+ bakery(b,c){const Wd=M(b.flash>0?'#fff':c.W,'wood'),St=M('#9a8f80','stone'),R_=M(c.R,'roof'),tm=c.tm,lit=b.done;isoShadow(24,16,26);
+  isoBox(24,16,6,St,false);onFace('L',8,()=>{arch('#3a2416',-4,5,6);if(lit){g.globalAlpha=.55+.25*Math.sin(tm*5+b.id);RF('#ff9a3a',-5.6,.4,3.2,2.6);g.globalAlpha=1}win(5,2,4,3,lit)});onFace('R',12,()=>win(-2,2,4,3,lit));
+  at(0,0,6,()=>{isoBox(24,16,7,Wd,false);onFace('L',8,()=>{RF('#5a3e26',-12,0,1.4,7);RF('#5a3e26',10.6,0,1.4,7);win(-6,2,4,3.5,lit);win(4,2,4,3.5,lit)});onFace('R',12,()=>{RF('#5a3e26',4.6,0,1.4,7);win(-3,2,4,3.5,lit)});isoGable(24,16,7,9,R_,'x',Wd)});
+  at(7,-4,13,()=>isoBox(4,4,14,St));
+  if(b.done){const s=IP(7,-4,28);for(let i=0;i<4;i++){const p=(tm*.5+i/4+b.id*.1)%1;g.globalAlpha=.42*(1-p);circ(s[0]+p*9+Math.sin(tm+i)*1.5,s[1]-p*26,2.6+p*5,'#d8d0c8')}g.globalAlpha=1}
+  /* hanging pretzel sign */
+  {const p=IP(-11,8,11),sw=Math.sin(tm*1.4+b.id)*1.2;line('#3a2a1a',1,p[0],p[1],p[0]-6,p[1]);line('#3a2a1a',.5,p[0]-4+sw*.3,p[1],p[0]-4+sw,p[1]+2.5);g.strokeStyle='#c8883a';g.lineWidth=1.4;g.beginPath();g.arc(p[0]-4+sw-1.2,p[1]+4.5,1.6,0,7);g.arc(p[0]-4+sw+1.2,p[1]+4.5,1.6,0,7);g.stroke()}
+  /* bench with loaves */
+  if(b.done)at(-2,12,0,()=>{isoBox(9,3,3,M('#7a5434','wood'));for(let i=0;i<3;i++){const p=IP(-3+i*3,0,3);ell(p[0],p[1]-1,1.8,1.1,'#c8883a');line('#e8c080',.4,p[0]-.8,p[1]-1.4,p[0]+.8,p[1]-1.4)}})},
  tavern(b,c){const Wd=M(b.flash>0?'#fff':c.W,'wood'),St=M('#8a8378','stone'),R_=M(c.R,'roof'),tm=c.tm,lit=b.done&&!b.ruin;isoShadow(32,22,30);
   isoBox(30,20,9,St,false);
   onFace('L',10,()=>{RF('#4a3222',-4,0,6,8);RF('#2e1f14',-1.2,0,.5,8);win(-10,4,5,4,1);win(8,4,5,4,1)});
@@ -2716,7 +2810,7 @@ function drawBld0(b){const {x,y,r}=b,t=fsT(b),tm=S.t;
     leave it at the previous building, so their faith and tier ornaments were drawn floating somewhere else in town */
  IO.x=x;IO.y=y;IO.dx=IO.dy=IO.dz=0;
  if(!drawBldSpr(b)){(ISO_BLD[b.type]||ISO_BLD._)(b,{x,y,t,tm,W:wall,R:t.roof})}
- g.globalAlpha=1;if(b.burnT>0&&b.done){for(let i=0;i<4;i++){const fx=x-r*.6+i*r*.4,fl=Math.sin(tm*12+i*2+b.id)*2;g.globalAlpha=.85;poly('#ff6a1a',fx-3,y-r*.3,fx,y-r*.9-6-fl,fx+3,y-r*.3);poly('#ffd27a',fx-1.5,y-r*.3,fx,y-r*.7-3-fl,fx+1.5,y-r*.3)}g.globalAlpha=1}if(b.done)drawTierDeco(b);if(b.done&&S.faith&&!b.T.rel)drawFaithDeco(b);
+ g.globalAlpha=1;if(b.burnT>0&&b.done){for(let i=0;i<4;i++){const fx=x-r*.6+i*r*.4,fl=Math.sin(tm*12+i*2+b.id)*2;g.globalAlpha=.85;poly('#ff6a1a',fx-3,y-r*.3,fx,y-r*.9-6-fl,fx+3,y-r*.3);poly('#ffd27a',fx-1.5,y-r*.3,fx,y-r*.7-3-fl,fx+1.5,y-r*.3)}g.globalAlpha=1}if(b.done)drawTierDeco(b);if(b.done&&S.faith&&!b.T.rel&&!b.T.deco)drawFaithDeco(b);
  if((b.T.shop||b.type==='keep')&&b.done)for(let i=0,n=b.type==='keep'?S.keepTier:S.tier[b.type];i<n;i++)poly('#ffe28a',x-8+i*8,y+12,x-5+i*8,y+18,x-11+i*8,y+18);
  if(b.ruin&&!b.done){const A=g.globalAlpha;g.globalAlpha=1;ell(x,y+2,r*1.1,r*.45,'#2a221c88');for(let i=0;i<7;i++){const a2=i*2.4+b.id;ell(x+Math.cos(a2)*r*.7,y+Math.sin(a2)*r*.3,2.6+(i%3),1.8+(i%2),i%2?'#8a8478':'#6a5a48')}line('#3a2a1a',2,x-r*.6,y,x-r*.1,y-r*.5);line('#3a2a1a',2,x+r*.5,y+1,x+r*.2,y-r*.4);g.globalAlpha=A}
  if(!b.done){g.strokeStyle='#6b4a2a';g.lineWidth=1.5;for(let i=-1;i<=1;i++){g.beginPath();g.moveTo(x+i*r*.6,y);g.lineTo(x+i*r*.6,y-r*1.4);g.stroke()}g.beginPath();g.moveTo(x-r*.7,y-r*.7);g.lineTo(x+r*.7,y-r*.7);g.stroke();hpBar(x,y+8,r*1.4,b.prog,'#e8b94a')}
@@ -3363,8 +3457,8 @@ function syncTools(){document.querySelectorAll('#bar [data-b]').forEach(e=>e.cla
 $('bar').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;sfx('click');if(b.dataset.pg){barPg+=+b.dataset.pg;buildBar();return}if(b.dataset.sp){const [t,i]=b.dataset.sp.split(':');if(S.cast&&S.cast.b.type===t&&S.cast.i===+i){S.cast=null;renderPowers();return}const tb=pwTemple(t,+i);if(tb){S.tool=null;syncTools();spArm(tb,+i);renderPowers()}return}if(b.dataset.r){S.reward=+b.dataset.r;syncTools();return}const k=b.dataset.b;S.tool=S.tool===k?null:k;syncTools();if(S.tool==='bounty')toast('Click a monster, a lair, or unexplored land.');else if(S.tool)toast('Click near your town to place the '+BT[k].n+'.')});
 $('spd').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;setSpeed(+b.dataset.s)});
 function setSpeed(s){S.speed=s;document.querySelectorAll('#spd button').forEach(e=>e.classList.toggle('on',+e.dataset.s===s))}
-function status(h){if(h.inside)return h.drink?'Drinking at the Tavern':'Resting and healing at home';if(h.fear)return'Running away';if(h.brawl)return(h.brawl.death?'Fighting to the death with ':'Brawling with ')+h.brawl.o.name;if(h.st==='flee')return'Retreating to heal';if(h.foe)return'Fighting the '+(h.foe.T?h.foe.T.n:'foe');if(h.bounty)return`Chasing a ${h.bounty.reward} gold bounty`;if(h.follow&&!h.follow.o.dead)return'Following '+h.follow.o.name;if(h.party&&h.party.state==='gather')return'Meeting '+h.party.name+' at the Guild Hall';if(pFollows(h))return'Adventuring with '+h.party.name;if(h.party&&h.party.lead===h&&h.party.state==='out')return'Leading '+h.party.name;
- if(h.goal&&h.goal.k==='buy')return`Shopping for a ${IT[h.goal.id].n}`;if(h.goal&&h.goal.k==='tavern')return'Heading to the Tavern';if(h.goal&&h.goal.k==='rob')return'Up to no good';return h.cls==='path'?'Scouting':'Patrolling'}
+function status(h){if(h.inside)return h.drink?'Drinking at the Tavern':'Resting and healing at home';if(h.lin)return h.lin.k==='well'?'Drinking at the well':'Drilling at the Training Yard';if(h.fear)return'Running away';if(h.brawl)return(h.brawl.death?'Fighting to the death with ':'Brawling with ')+h.brawl.o.name;if(h.st==='flee')return'Retreating to heal';if(h.foe)return'Fighting the '+(h.foe.T?h.foe.T.n:'foe');if(h.bounty)return`Chasing a ${h.bounty.reward} gold bounty`;if(h.follow&&!h.follow.o.dead)return'Following '+h.follow.o.name;if(h.party&&h.party.state==='gather')return'Meeting '+h.party.name+' at the Guild Hall';if(pFollows(h))return'Adventuring with '+h.party.name;if(h.party&&h.party.lead===h&&h.party.state==='out')return'Leading '+h.party.name;
+ if(h.goal&&h.goal.k==='buy')return`Shopping for a ${IT[h.goal.id].n}`;if(h.goal&&h.goal.k==='tavern')return'Heading to the Tavern';if(h.goal&&h.goal.k==='well')return'Heading to the well';if(h.goal&&h.goal.k==='yard')return'Heading to the Training Yard';if(h.goal&&h.goal.k==='rob')return'Up to no good';return h.cls==='path'?'Scouting':'Patrolling'}
 function shopPanel(t){const tr=S.tier[t],busy=S.bld.some(o=>o.type===t&&o.upg),rb=S.rsch[t];return`<p class="th" data-k="rsp" hidden></p><p><b>Tier ${tr} of 3</b>${tr<3?busy?' <span class="sub">(peasants are upgrading it)</span>':(S.keepTier>tr?` <button data-a="upg" data-t="${t}">Upgrade to tier ${tr+1} (${TIERCOST[tr+1]})</button>`:` <span class="sub">(tier ${tr+1} needs Keep tier ${tr+1})</span>`):''}</p><div class="shop">${Object.entries(IT).filter(([,it])=>it.sh===t).map(([id,it])=>`<div class="it${it.tier>tr?' lock':''}"><b>${it.n}</b> <span class="sub">tier ${it.tier}, sells for ${it.cost}</span><br>${it.d}<br>${S.res.has(id)?'<span class="ok">On sale</span>':it.tier>tr?`<span class="sub">Needs tier ${it.tier}</span>`:rb&&rb.id===id?'<span class="ok">Researching...</span>':`<button data-a="res" data-i="${id}"${rb?' disabled':''}>Research (${it.res}, ${RES_TIME(it)}s)</button>`}</div>`).join('')}</div>`}
 
 /* 0.88.13: guild halls get two tabs: Recruit & upgrade (the usual panel) and Heroes (each hero's health and task; click a name to fly to them) */
@@ -3398,7 +3492,7 @@ function renderInfo(){const s=S.sel,el=$('info');const key=(S.faith||'-')+S.keep
   else if(s.kind==='hero')el.innerHTML=`<h2>${esc(s.name)}</h2><div class="sub">Level <span data-k="lvl"></span> <span data-k="cls"></span>, <span data-k="tmp"></span></div>${tabsHtml()}<div class="hb"><i data-k="hpb"></i></div><div class="kv"><span>Health</span><span data-k="hp"></span><span>Experience</span><span data-k="xp"></span><span>Purse</span><span data-k="gold"></span><span>Kills</span><span data-k="kills"></span><span>Doing</span><span data-k="st"></span><span>Party</span><span data-k="pty"></span><span>Friends</span><span data-k="frs"></span><span>Rivals</span><span data-k="rvs"></span></div><p class="th" data-k="th"></p><div class="skl">${s.sk.map(k=>`<p><b>${k.n}</b> <span class="sub">(${k.mut?'mutation':'level '+HTIER[k.tier]})</span><br>${skDesc(k.d)}</p>`).join('')}</div><p class="sub" data-k="subd"></p><div class="acts"><button data-a="follow">Follow</button><button data-a="pin">Pin camera</button></div>`;
   else if(s.kind==='bld'&&s.T.hero&&bldTab==='heroes'){const t=s.T,hs=S.her.filter(h=>h.home===s);el.innerHTML=`<h2>${t.n}</h2><div class="sub" data-k="state"></div>${bldTabsHtml()}<div class="hb"><i data-k="hpb"></i></div>${hs.length?`<div class="hrl">${hs.map(h=>`<div class="hr"><button class="hrn" data-a="goto" data-i="${h.id}" title="Fly to ${esc(h.name)}">${esc(h.name)}</button><span class="sub">lv ${h.lvl} ${h.sub?h.sub.n:h.C.n}</span><div class="hb sm"><i data-k="hb${h.id}"></i></div><span class="sub" data-k="hh${h.id}"></span><span class="hrs" data-k="hs${h.id}"></span></div>`).join('')}</div><p class="sub">Click a name to fly to that hero and select them.</p>`:'<p class="sub">No heroes from this hall yet. Recruit one on the Recruit &amp; upgrade tab.</p>'}`}
   else if(s.kind==='bld'&&s.type==='guildhall'&&ghTab>0){el.innerHTML=`<h2>${s.T.n}</h2><div class="sub" data-k="state"></div>${ghTabsHtml()}${partyTabHtml(S.parties[ghTab-1])}`}
-  else if(s.kind==='bld'){const t=s.T;el.innerHTML=`<h2>${t.n}</h2><div class="sub" data-k="state"></div>${t.hero?bldTabsHtml():s.type==='guildhall'?ghTabsHtml():''}<div class="hb"><i data-k="hpb"></i></div>${t.hero?`<div class="acts"><button data-a="recruit">Recruit ${HC[t.hero].n} (${HC[t.hero].cost})</button></div><p class="sub" data-k="roster"></p>`:''}<div class="kv"><span>Health</span><span data-k="hp"></span><span>Coffer</span><span data-k="cof"></span>${t.hero?'<span>Heroes</span><span data-k="hn"></span>':''}</div><p>${t.desc}</p>${s.type==='guildhall'?'<p class="sub" data-k="ptys"></p>':''}<p class="th" data-k="upgp" hidden></p>${t.shop?shopPanel(s.type):''}${isTemple(s)?templePanel(s):''}${s.type==='tower'?`<p><b>Archers:</b> ${s.armed?'posted. This tower shoots at monsters that come near.':'none. This tower will not shoot until you post archers.'}${s.armed||s.upg?'':` <button data-a="arm"${s.done&&S.gold>=TOWER_ARM?'':' disabled'}>Post archers (${TOWER_ARM} gold)</button>`}</p>`:''}${s.type!=='keep'?`<div class="acts"><button data-a="demo">Demolish</button></div>`:''}${s.type==='keep'?`<p><b>Keep tier <span data-k="ktier"></span> of 3</b> <button data-a="kup">Upgrade</button></p><p><b>Faith:</b> ${S.faith?FAITH[S.faith].n:S.keepTier>=2?'none yet <button data-a="faith">Choose a faith</button>':'chosen when the Keep reaches tier 2'}</p><div class="kv"><span>Guards</span><span data-k="kg"></span><span>Peasants</span><span data-k="kp"></span></div>`:''}`}
+  else if(s.kind==='bld'){const t=s.T;el.innerHTML=`<h2>${t.n}</h2><div class="sub" data-k="state"></div>${t.hero?bldTabsHtml():s.type==='guildhall'?ghTabsHtml():''}<div class="hb"><i data-k="hpb"></i></div>${t.hero?`<div class="acts"><button data-a="recruit">Recruit ${HC[t.hero].n} (${HC[t.hero].cost})</button></div><p class="sub" data-k="roster"></p>`:''}<div class="kv"><span>Health</span><span data-k="hp"></span>${t.deco?'':'<span>Coffer</span><span data-k="cof"></span>'}${t.hero?'<span>Heroes</span><span data-k="hn"></span>':''}</div><p>${t.desc}</p>${s.type==='guildhall'?'<p class="sub" data-k="ptys"></p>':''}<p class="th" data-k="upgp" hidden></p>${t.shop?shopPanel(s.type):''}${isTemple(s)?templePanel(s):''}${s.type==='tower'?`<p><b>Archers:</b> ${s.armed?'posted. This tower shoots at monsters that come near.':'none. This tower will not shoot until you post archers.'}${s.armed||s.upg?'':` <button data-a="arm"${s.done&&S.gold>=TOWER_ARM?'':' disabled'}>Post archers (${TOWER_ARM} gold)</button>`}</p>`:''}${s.type!=='keep'?`<div class="acts"><button data-a="demo">Demolish</button></div>`:''}${s.type==='keep'?`<p><b>Keep tier <span data-k="ktier"></span> of 3</b> <button data-a="kup">Upgrade</button></p><p><b>Faith:</b> ${S.faith?FAITH[S.faith].n:S.keepTier>=2?'none yet <button data-a="faith">Choose a faith</button>':'chosen when the Keep reaches tier 2'}</p><div class="kv"><span>Guards</span><span data-k="kg"></span><span>Peasants</span><span data-k="kp"></span></div>`:''}`}
   else if(s.kind==='poi')el.innerHTML=poiPanel(s);
   else if(s.kind==='lair'&&s.T.inv&&s.buried)el.innerHTML=`<h2>${s.T.n}</h2><div class="sub">${s.buried.length} of 20 graves filled.</div><p class="sub">${MACRO.bone} The more heroes rest here, the more undead it keeps.</p><div class="shop">${s.buried.slice().reverse().map(r=>`<div class="it"><b>${esc(r.name)}</b> <span class="sub">level ${r.lvl} ${esc(r.cls)}, day ${r.day}</span><br>${esc(r.cause)}</div>`).join('')}</div>`;
   else if(s.kind==='mon'||s.kind==='lair')el.innerHTML=`<h2>${s.name||s.T.n}</h2><div class="sub">${s.kind==='lair'?(s.size?`Heart of the ${s.town} (settlement size ${s.size} of 5). It grows over time, upgrading itself and raising new huts, watchtowers and war totems. Destroy it and the rest is abandoned.`:s.T.sat?({ghut:'Goblin outbuilding: houses more goblins and sends one out every so often.',gtower:'Goblin outbuilding: shoots arrows at heroes who come close.',gtotem:'Goblin outbuilding: heals nearby gnarlings and makes them fight harder.'})[s.type]+` Part of the ${s.par&&s.par.town||'goblin settlement'}; rebuilt if destroyed while the Warchief's seat stands.`:s.T.town?(s.T.inv?'Town blight: cannot be destroyed, keeps spawning vermin':'Town blight: keeps spawning vermin'):'Monster lair: destroy it to win'):s.band&&s.band!==s&&!s.band.dead?'Marching in a warband':s.band===s?'Leading a warband':s.hunt?'Hunting your houses':s.haunt>0?'Hunting your heroes':s.town?'Town vermin':s.raid?'Raider heading for your town':'Wandering monster'}</div><div class="hb"><i data-k="hpb" style="background:#e0553e"></i></div><div class="kv"><span>Health</span><span data-k="hp"></span>${s.kind==='mon'?'<span>Level</span><span data-k="mlv"></span>':''}<span>Danger</span><span data-k="dng"></span><span>Armor</span><span>${pct(resist(s).ar)}</span><span>Magic resist</span><span>${pct(resist(s).mr)}</span><span>Attacks with</span><span>${s.kind==='lair'?'Its spawn':isMagic(s)?'Magic':'Weapons'}</span><span>Bounty</span><span data-k="bty"></span></div><p class="sub">${weakTo(s)}</p>${s.kind==='lair'?`<p class="sub">${(MACRO[s.type]||MACRO[famOfLair(s)])}</p>`:''}${s.kind==='mon'?`<div class="skl">${s.sk.map(k=>`<p><b>${k.n}</b> <span class="sub">(level ${MTIER[k.tier]})</span><br>${skDesc(k.d)}</p>`).join('')}</div><p>${AIDESC[s.T.ai]}</p>${stubborn(s)?'<p class="sub"><b>Single-minded:</b> keeps smashing a building even while defenders attack it.</p>':''}<p class="sub">${MACRO[s.T.fam]}</p><p class="sub">${s.T.evo?`Evolves into a ${MT[s.T.evo].n} at level ${s.T.elv}, once it leaves combat.`:'Final form.'}</p>`:''}<div class="acts"><button data-a="bounty">Post ${S.reward} gold bounty</button></div>`;
