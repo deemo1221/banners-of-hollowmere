@@ -300,11 +300,11 @@ Each hero re-thinks every 1.2 to 2 seconds and takes the first thing on this lis
 2. **Flee** from something that scared it, drifting toward the Keep.
 3. **Retreat to heal** when its health drops below 45% − 25% × nerve. Sellswords and Stonewardens also have a 40% chance each second to fall back below 30% health. While falling back they take 35% less damage.
 4. **Heal** a hurt ally (healer classes).
-5. **Fight** the nearest visible monster within its alert radius (90 + 110 × nerve px), or monsters raiding the town from further away. It runs the flee test before taking on a new foe.
+5. **Fight** the nearest visible monster within its alert radius (90 + 110 × nerve px), or monsters raiding the town from further away. With no monster to fight, it goes for a **Goblin Watchtower** within its alert radius or within 195 px (just past the tower's range), and a hero shot by a tower fights back. It runs the flee test before taking on a new foe.
 6. **Follow its bounty**, or pick the best bounty on offer.
 7. **Shop** if it can afford an upgrade it wants.
 8. **Visit the Tavern** now and then if it has spare gold (see below).
-9. **Attack a lair or hunt a monster** it thinks it can beat.
+9. **Attack a lair or hunt a monster** it thinks it can beat. Goblin Watchtowers look 1.8 times as appealing as other lairs, so heroes tend to bring a village's towers down first.
 10. **Scout** unexplored land (mostly Pathfinders), **patrol** past the town edge, or wander around town.
 
 ### The Tavern
@@ -354,11 +354,11 @@ In 15-minute test games with no bounties posted, Thieves stole a few percent of 
 
 ### Strength in numbers
 
-A hero counts the allies around it. Each nearby hero counts by how much it likes them, and each guard counts as half. Each ally makes the hero feel 25% stronger, up to double. It counts enemies the same way: a lone gnarling looks easy, but five together do not. **On home ground** (near the Keep or any building) the town itself counts as extra allies. Monsters inside the town look up to 40% less dangerous, and a hero that decides to stand holds for 20 seconds.
+A hero counts the allies around it. Each nearby hero counts by how much it likes them, and each guard counts as half. Each ally makes the hero feel 25% stronger, up to double. It counts enemies the same way: a lone gnarling looks easy, but five together do not. **Goblin Watchtowers** count too: every standing tower within 215 px of a monster or lair adds 1 threat (scaled by its health), so goblins fighting under their towers look as dangerous as they are, and a lair covered by towers looks better guarded. **On home ground** (near the Keep or any building) the town itself counts as extra allies. Monsters inside the town look up to 40% less dangerous, and a hero that decides to stand holds for 20 seconds.
 
 ### The flee test
 
-**Danger** = (foe threat × foe's health %) ÷ hero power.
+**Danger** = (foe threat × foe's health %) ÷ hero power. Against a monster or a Goblin Watchtower, the foe threat is the whole group's, nearby towers included (see above).
 
 **Flee score** = danger × judgment × 0.9 + (share of health missing) × 0.7 − nerve.
 
@@ -579,7 +579,7 @@ Lairs release monsters on a semi-random timer that speeds up as the game goes on
 
 ![A goblin warband on the march: scouts already in town, the Warchief in the middle and the rest straggling behind](models/screenshot-warband.png)
 
-**Villages grow.** Each goblin lair is a village built around the **Warchief's seat**, the building you must destroy. It grows through five sizes on its own, roughly every 5 minutes early and faster later. Each size adds health, a bigger garrison, faster spawns, tougher goblin types and new outbuildings.
+**Villages grow.** Each goblin lair is a village built around the **Warchief's seat**, the building you must destroy. It grows through five sizes on its own. The first growth comes at about 4½ minutes; from size 2 on, each growth takes twice as long, so a village reaches size 3 at about 10 minutes, 4 at about 14 and 5 at about 18 (it speeds up a little as the game goes on). Each size adds health, a bigger garrison, faster spawns, tougher goblin types and new outbuildings.
 
 | Size | Settlement | Seat health | Home cap | Spawn speed | New goblin types | New outbuildings |
 |---|---|---|---|---|---|---|
@@ -589,7 +589,7 @@ Lairs release monsters on a semi-random timer that speeds up as the game goes on
 | 4 | Gnarling Stronghold | 1,400 | 15 | ×2 | Elder Hexers | Goblin Hut, Goblin Watchtower |
 | 5 | Gnarling Warcity | 1,900 | 18 | ×2.5 | Mostly Brutes, Sharpeyes and Elders | 2 Goblin Huts, War Totem |
 
-**Outbuildings** can be attacked and targeted with bounties but don't count toward winning. Every village starts with **two Goblin Watchtowers** on top of its size's buildings and rebuilds them like the rest. The village rebuilds a lost one every 80 to 110 seconds, and they all collapse when the seat falls.
+**Outbuildings** can be attacked and targeted with bounties but don't count toward winning. Every village starts with **two Goblin Watchtowers** on top of its size's buildings and rebuilds them like the rest. The village rebuilds a lost one every 140 to 170 seconds (the first after 150 s), and they all collapse when the seat falls.
 
 | Outbuilding | Health | What it does |
 |---|---|---|
@@ -720,6 +720,7 @@ The Heroes' Graveyard lists every fallen hero with their class, level, the day t
 - **Bottom bar.** Two rows. The top row shows one page of buildings at a time, grouped by the Keep tier they need: tier 1 (Sellsword Hall, Pathfinder Lodge, Thieves' Guild, Blacksmith, Marketplace, Watchtower), tier 2 (Hexwright Spire, your faith's first two temples, Magic Store, Guild Hall) and tier 3 (your faith's third temple, the Shrine of Renewal and the Statue of the Crown). Use the arrows to page through them. The bottom row has the bounty tool and the **Powers** row with every god power your temples have unlocked.
 - **Top bar.** Shows your treasury, hero count, lairs left, the day (one per 3-minute day and night cycle) with a sun or moon for the time of day, and a **Time** clock with how long the game has run (minutes and seconds, then hours). The clock stops while the game is paused and speeds up at 2x and 3x.
 - **Log and toasts.** Report raids, evolutions, lair events and deaths.
+- **Caught errors.** If a bug throws an error, the game keeps going and the log shows a red "Error caught" line with the message and the last three places in the code it came through, so it can be tracked down. A circle drawn with a missing position or size is skipped quietly instead of raising an error.
 
 ![The Heroes tab of a Sellsword Hall](models/screenshot-guild-heroes.png)
 
