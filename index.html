@@ -160,13 +160,11 @@ const BT={
  shrine:{n:'Shrine of Renewal',kt:3,cost:350,r:24,hp:500,roof:'#3f8a5a',wall:'#b8c0b0',tax:.1,desc:'Heroes and townsfolk near the shrine heal 3% of their health every second.'},
  tower:{n:'Watchtower',cost:150,r:16,hp:450,roof:'#2f4f86',wall:'#b8aa8c',tax:.1,desc:'Houses 2 guards who patrol around it. It only shoots at monsters once you pay to post archers in it. Each watchtower you own makes the next one 50% dearer.'},
  house:{n:'House',cost:0,r:14,hp:220,roof:'#8a5a3a',wall:'#d8c8a6',tax:.35,desc:'Townsfolk move in as the realm grows. Houses pay most of your taxes.'},
- /* 0.89.2: town decorations. They go up on their own as the town grows (see DECO). Most are just scenery; the Well and the
-    Training Yard are used by heroes. Monsters can wreck them like houses, and peasants rebuild the ruins. */
+ /* 0.89.2: town decorations. They go up on their own as the town grows (see DECO). All are scenery. Monsters can wreck them like houses, and peasants rebuild the ruins. */
  well:{n:'Town Well',deco:1,nolight:1,cost:0,r:10,hp:300,roof:'#7a5034',wall:'#8f877a',tax:0,desc:'Dug by the townsfolk as the town grows. Just for show.'},
  stalls:{n:'Market Stalls',deco:1,cost:0,r:15,hp:200,roof:'#b9472f',wall:'#8a6440',tax:0,desc:'Traders set up their stalls as the town grows. Just for show.'},
  garden:{n:'Vegetable Garden',deco:1,nolight:1,cost:0,r:15,hp:120,roof:'#5a8a3a',wall:'#6a4a2c',tax:0,desc:'Cabbages, beans and a scarecrow. Townsfolk plant gardens as the town grows. Just for show.'},
  board:{n:'Notice Board',deco:1,nolight:1,cost:0,r:8,hp:100,roof:'#6e5640',wall:'#7a5434',tax:0,desc:'Where the townsfolk pin up news, wanted posters and lost goats. Just for show.'},
- yard:{n:'Training Yard',deco:1,nolight:1,cost:0,r:19,hp:250,roof:'#7a5434',wall:'#a08060',tax:0,desc:'Straw dummies and a practice target. Heroes below level 8 sometimes come to drill here and gain a little experience.'},
  mill:{n:'Windmill',deco:1,cost:0,r:13,hp:380,roof:'#7a5a3c',wall:'#cbbd9f',tax:0,desc:'Grinds the town\'s grain at the edge of town. Just for show.'},
  bakery:{n:'Bakery',deco:1,cost:0,r:16,hp:320,roof:'#9a5a34',wall:'#d8c8a6',tax:0,desc:'Smells of fresh bread at every hour. Just for show.'},
  tavern:{n:'Tavern',cost:0,r:20,hp:420,roof:'#7a3a2a',wall:'#b08458',tax:0,desc:'Opens on its own as the town grows. Heroes drink away their gold here instead of hunting, and the less loyal ones drop in more often. A drink heals them a little. 30% of what they spend goes into its coffer for the tax collectors.'},
@@ -870,7 +868,7 @@ function townGrowth(dt){S.decoT=(S.decoT??R(10,20))-dt;if(S.decoT<=0){S.decoT=R(
 /* 0.89.2: decorations. Each type appears once the town has 'first' houses, then one more per 'per' houses, up to 'max'.
    At most one goes up every DECO_T seconds, the scarcest first. 'far' ones (the windmill) go up at the edge of town. */
 const DECO_T=[18,28],DECO={garden:{first:6,per:8,max:6},stalls:{first:7,per:14,max:3},well:{first:8,per:16,max:3},board:{first:9,per:40,max:1},
- yard:{first:12,per:30,max:2},mill:{first:14,per:30,max:2,far:1},bakery:{first:16,per:30,max:2}};
+ mill:{first:14,per:30,max:2,far:1},bakery:{first:16,per:30,max:2}};
 function decoGrowth(hn){let bt=null,bg=0;for(const [t,d] of Object.entries(DECO)){if(hn<d.first)continue;const want=Math.min(d.max,1+Math.floor((hn-d.first)/d.per)),have=S.bld.filter(b=>b.type===t&&!b.dead).length,gap=(want-have)/want;if(gap>bg){bg=gap;bt=t}}
  if(!bt)return null;const b=spawnHouse(bt,DECO[bt].far);if(b)logMsg(`The townsfolk have put up a <b>${b.T.n}</b>.`);return b}
 function townInfra(type){const hs=houses();if(!hs.length)return;for(let tries=0;tries<240;tries++){const o=pick(hs);const a=R(0,6.283),d=o.r+R(24,tries<60?70:tries<140?130:200);const x=o.x+Math.cos(a)*d,y=o.y+Math.sin(a)*d;
@@ -977,8 +975,6 @@ function think(h){const C=h.C,pow=power(h)*allyX(h);
  if(h.goal)return;
  {const id=wants(h);if(id){const b=nearest(S.bld,h,1e9,o=>o.type===IT[id].sh&&o.done);if(b){h.goal={x:b.x,y:b.y+b.r,k:'buy',b,id};say(h,`Off to the ${b.T.n} for a ${IT[id].n}.`);return}}}
  {const rt=robWant(h);if(rt){robGo(h,rt);return}}
- /* 0.89.2: a low level hero sometimes drills at the training yard (the Town Well is just for show for now) */
- if(!h.party&&h.lvl<YARD_LV&&!(h.yardCd>S.t)&&Math.random()<YARD_CHANCE){const y=nearest(S.bld,h,YARD_REACH,o=>o.type==='yard'&&o.done&&!o.ruin&&!o.dead);if(y){h.yardCd=S.t+R(YARD_CD[0],YARD_CD[1]);h.goal={x:y.x+R(-y.r*.6,y.r*.6),y:y.y+R(-3,y.r*.45),k:'yard',b:y};if(Math.random()<.5)say(h,pick(YARD_SAY));return}}
  if(tavWant(h)){const tv=nearest(S.bld,h,TAV_REACH,o=>o.type==='tavern'&&o.done&&!o.ruin&&!o.dead);if(tv){h.tavCd=S.t+R(TAV_CD[0],TAV_CD[1]);h.goal={x:tv.x,y:tv.y+tv.r,k:'tavern',b:tv};say(h,pick(TAV_SAY));return}}
  /* lairs: heroes size up a known lair by its own strength plus the monsters guarding it, and go for the weakly guarded ones */
  if(Math.random()<.5*pz(h,'hunt',1)){let lb=null,ls=0;const reach=450+h.lvl*120,nerve=.8+brave(h)*.4;
@@ -997,19 +993,9 @@ function think(h){const C=h.C,pow=power(h)*allyX(h);
  const pal=pz(h,'pack',0)?S.her.filter(o=>o!==h&&!o.dead&&!o.inside):[];const base=pal.length&&Math.random()<.6?pick(pal):S.bld.length?pick(S.bld):h,a=R(0,6.283),rad=(170+h.lvl*60)*(pz(h,'slow',1)>1?.6:1);
  h.goal={x:clamp(base.x+Math.cos(a)*R(50,rad),40,WW-40),y:clamp(base.y+Math.sin(a)*R(50,rad),40,WH-40),k:'wander'};if(Math.random()<.25)say(h,pick(IDLE))}
 function arrive(h){const gl=h.goal;h.goal=null;if(!gl)return;
- if(gl.k==='buy')buy(h,gl.b,gl.id);else if(gl.k==='tavern')tavEnter(h,gl.b);else if(gl.k==='well'||gl.k==='yard')linStart(h,gl.b,gl.k);else if(gl.k==='rob')robArrive(h,gl);else if(gl.k==='poi')poiUse(h,gl.p);else if(gl.k==='lair'){const l=nearest(S.lairs,h,140,l=>!l.dead&&!l.T.inv);if(l)h.foe=l}}
+ if(gl.k==='buy')buy(h,gl.b,gl.id);else if(gl.k==='tavern')tavEnter(h,gl.b);else if(gl.k==='rob')robArrive(h,gl);else if(gl.k==='poi')poiUse(h,gl.p);else if(gl.k==='lair'){const l=nearest(S.lairs,h,140,l=>!l.dead&&!l.T.inv);if(l)h.foe=l}}
 /* 0.88.27: resting in the guild heals 7% of max health per second (was 12%), so a full rest takes about 70% longer */
 const REST_HEAL=.12/1.7;
-/* 0.89.2: the Training Yard. A hero below level YARD_LV sometimes (YARD_CHANCE per thought) drills at a yard within YARD_REACH for YARD_STAY
-   seconds, gaining YARD_XP experience per second; then not again for YARD_CD seconds. It stops if a monster comes within LIN_ALERT.
-   The Town Well is just for show for now; the WELL_ values and the 'well' branch of linTick are kept for when it gets a use again. */
-const WELL_HP=.75,WELL_REACH=550,WELL_CD=[50,80],WELL_STAY=3,WELL_HEAL=.25,WELL_FIRE=200;
-const YARD_LV=8,YARD_CHANCE=.06,YARD_REACH=700,YARD_CD=[90,150],YARD_STAY=[6,9],YARD_XP=4,LIN_ALERT=160;
-const WELL_SAY=['A cool drink first.','Water. Then work.','My throat is dust.'],YARD_SAY=['Time to drill.','A few swings at the dummies.','Practice makes heroes.'];
-function linStart(h,b,k){if(!b||b.dead||b.ruin||!b.done||dist(h,b)>b.r+40)return;const d=k==='well'?WELL_STAY:R(YARD_STAY[0],YARD_STAY[1]);h.lin={b,k,t:d,T:d,end:S.t+d}}
-function linTick(h,dt){const L=h.lin,b=L.b;if(h.foe||h.goal||b.dead||b.ruin||S.t>L.end+2||nearest(S.mon,h,LIN_ALERT,m=>!m.dead)){h.lin=null;return false}
- L.t-=dt;if(L.k==='well')h.hp=Math.min(h.maxhp,h.hp+h.maxhp*WELL_HEAL*dt/L.T);else{gainXp(h,YARD_XP*dt);if(!(h.atkAt>S.t-.9)){h.atkAt=S.t;if(Math.random()<.35)S.fx.push({k:'puff',x:h.x+R(-8,8),y:h.y-6,t:.35,r:6})}}
- if(L.t<=0){h.lin=null;if(L.k==='well'){if(seen(h.x,h.y))floatT(h.x,h.y-30,'Refreshed','#9fd4ff')}else{if(seen(h.x,h.y))floatT(h.x,h.y-30,'Drilled','#ffe28a');if(Math.random()<.4)say(h,'Good practice.')}}return true}
 /* 0.88.28: the tavern. Heroes with spare gold sometimes stop in for a drink instead of looking for work. How often depends on the hero's
    hidden loyalty (see tavLoyal, 0.88.32): loyal heroes rarely go. A visit lasts TAV_STAY seconds, heals
    TAV_HEAL of max health in total and gives nothing else. The hero spends a share of its purse; TAV_CUT of that goes into
@@ -1068,7 +1054,6 @@ function upHero(h,dt){if(h.tmut&&h.tmut.length)tmutTick(h,dt);h.cd-=dt;h.think-=
   const tg=h.sub&&h.sub.aoe?S.her.filter(o=>!o.dead&&!o.inside&&dist(o,h)<140&&o.hp<o.maxhp&&(o===h||rel(h,o)>-50)):tgt?[tgt]:[];
   for(const o of tg){relAdd(o,h,1.5);relAdd(h,o,.3);const amt=healOf(h);o.hp=Math.min(o.maxhp,o.hp+amt);floatT(o.x,o.y-22,'+'+amt,'#8fd06a');S.fx.push({k:'heal',x:h.x,y:h.y-14,x2:o.x,y2:o.y-8,t:.5})}if(tg.length)gainXp(h,3)}}
  if(h.foe&&(h.foe.dead||dist(h,h.foe)>420))h.foe=null;
- if(h.lin&&linTick(h,dt))return;
  if(h.think<=0){h.think=R(1.2,2)*pz(h,'slow',1);think(h)}
  useSkills(h,dt);
  if(h.foe){fight(h,h.foe,dt,h.spd);return}
@@ -2745,19 +2730,6 @@ const ISO_BLD={
   at(-5,0,0,()=>isoBox(1.4,1.4,16,M('#5a3c24','wood')));at(5,0,0,()=>isoBox(1.4,1.4,16,M('#5a3c24','wood')));
   at(0,0,6,()=>{isoBox(11,1.6,8,Wd);onFace('L',.8,()=>{const P=[['#f0e6cc',-4.6,1.2,3.4,4.4],['#e8d8b0',-.6,3.2,3,3.6],['#f4ecd8',2.8,.8,2.4,3.2],['#d8c090',-3.4,5.4,2.6,2.2]];for(const [cl,s0,t0,w,h0] of P){RF(cl,s0,t0,w,h0);RF('#8a2a1a',s0+w/2-.3,t0+h0-.8,.6,.6)}RF('#3a2a1a',-.2,4,1.6,.4);RF('#3a2a1a',-.2,5,1.4,.4);if(b.id%2)RF('#8a2a1a',3.2,2,1.4,1.2)})});
   at(0,0,16,()=>isoGable(12,4,1,3,R_,'x',null,1))},
- yard(b,c){const Gr=M(b.flash>0?'#fff':'#8a7050','none'),tm=c.tm,on=b.done;isoShadow(34,24,1);
-  isoBox(34,24,.8,Gr);
-  const post=(dx,dy)=>{const a=IP(dx,dy,0),q=IP(dx,dy,6);line('#5a3c24',1.2,a[0],a[1],q[0],q[1])},rail=(x0,y0,x1,y1)=>{for(const z of [2.5,5]){const a=IP(x0,y0,z),q=IP(x1,y1,z);line('#7a5434',.9,a[0],a[1],q[0],q[1])}};
-  for(let i=0;i<6;i++)post(-17+i*6.8,-12);rail(-17,-12,17,-12);for(let i=1;i<4;i++)post(-17,-12+i*6);rail(-17,-12,-17,6);
-  /* weapon rack */
-  at(-12,-7,0,()=>{isoBox(8,1.5,1,M('#5a3c24','wood'));for(let i=0;i<4;i++){const p=IP(-3+i*2,0,0),q=IP(-3+i*2,0,9);line(i%2?'#9aa3b0':'#7a5434',.8,p[0],p[1],q[0],q[1])}at(0,0,6,()=>isoBox(8,1.2,1,M('#5a3c24','wood')))});
-  /* archery target */
-  {const p=IP(12,-7,0),q=IP(12,-7,9);line('#5a3c24',1.2,p[0]-2,p[1],q[0],q[1]);line('#5a3c24',1.2,p[0]+2,p[1],q[0],q[1]);ell(q[0],q[1]-1,4.6,5.2,'#e8d8b0');ell(q[0],q[1]-1,3.4,3.9,'#c84a3a');ell(q[0],q[1]-1,2.2,2.5,'#e8d8b0');ell(q[0],q[1]-1,1,1.2,'#c84a3a');if(on){line('#5a3c24',.6,q[0]+1,q[1]-2,q[0]+3.5,q[1]-3.5);line('#5a3c24',.6,q[0]-2,q[1],q[0]-4,q[1]+1.5)}}
-  /* straw dummies */
-  const dummy=(dx,dy,ph)=>{const p=IP(dx,dy,0),q=IP(dx,dy,13),wob=on?Math.sin(tm*3+ph)*Math.max(0,Math.sin(tm*.7+ph))*1.2:0;line('#5a3c24',1.3,p[0],p[1],q[0]+wob,q[1]);
-   ell(q[0]+wob*.8,q[1]+4,3.2,4.6,'#d8b860');line('#a88a3a',.6,q[0]+wob*.8-3,q[1]+3,q[0]+wob*.8+3,q[1]+3);line('#a88a3a',.6,q[0]+wob*.8-2.8,q[1]+6,q[0]+wob*.8+2.8,q[1]+6);
-   line('#5a3c24',1.1,q[0]+wob-6,q[1]+2,q[0]+wob+6,q[1]+2);circ(q[0]+wob,q[1]-2,2.5,'#c8a868');line('#7a5434',.6,q[0]+wob-1.2,q[1]-2.4,q[0]+wob+1.2,q[1]-1.6)};
-  dummy(3,-4,b.id);dummy(-6,7,b.id+2)},
  mill(b,c){const St=M(b.flash>0?'#fff':c.W,'stone'),R_=M(c.R,'roof'),Wd=M('#6a4a2c','wood'),tm=c.tm;isoShadow(16,16,44);
   isoCyl(7.5,10,St,false);at(0,0,10,()=>isoCyl(6.6,12,St,false));at(0,0,22,()=>{isoCyl(5.8,8,St,false);isoCone(7.2,8,10,R_)});
   onFace('L',5.6,()=>{arch('#3a2a1a',0,4.4,7);win(-.5,14,2.6,3,b.done&&b.id%2)});
@@ -3457,8 +3429,8 @@ function syncTools(){document.querySelectorAll('#bar [data-b]').forEach(e=>e.cla
 $('bar').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;sfx('click');if(b.dataset.pg){barPg+=+b.dataset.pg;buildBar();return}if(b.dataset.sp){const [t,i]=b.dataset.sp.split(':');if(S.cast&&S.cast.b.type===t&&S.cast.i===+i){S.cast=null;renderPowers();return}const tb=pwTemple(t,+i);if(tb){S.tool=null;syncTools();spArm(tb,+i);renderPowers()}return}if(b.dataset.r){S.reward=+b.dataset.r;syncTools();return}const k=b.dataset.b;S.tool=S.tool===k?null:k;syncTools();if(S.tool==='bounty')toast('Click a monster, a lair, or unexplored land.');else if(S.tool)toast('Click near your town to place the '+BT[k].n+'.')});
 $('spd').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;setSpeed(+b.dataset.s)});
 function setSpeed(s){S.speed=s;document.querySelectorAll('#spd button').forEach(e=>e.classList.toggle('on',+e.dataset.s===s))}
-function status(h){if(h.inside)return h.drink?'Drinking at the Tavern':'Resting and healing at home';if(h.lin)return h.lin.k==='well'?'Drinking at the well':'Drilling at the Training Yard';if(h.fear)return'Running away';if(h.brawl)return(h.brawl.death?'Fighting to the death with ':'Brawling with ')+h.brawl.o.name;if(h.st==='flee')return'Retreating to heal';if(h.foe)return'Fighting the '+(h.foe.T?h.foe.T.n:'foe');if(h.bounty)return`Chasing a ${h.bounty.reward} gold bounty`;if(h.follow&&!h.follow.o.dead)return'Following '+h.follow.o.name;if(h.party&&h.party.state==='gather')return'Meeting '+h.party.name+' at the Guild Hall';if(pFollows(h))return'Adventuring with '+h.party.name;if(h.party&&h.party.lead===h&&h.party.state==='out')return'Leading '+h.party.name;
- if(h.goal&&h.goal.k==='buy')return`Shopping for a ${IT[h.goal.id].n}`;if(h.goal&&h.goal.k==='tavern')return'Heading to the Tavern';if(h.goal&&h.goal.k==='well')return'Heading to the well';if(h.goal&&h.goal.k==='yard')return'Heading to the Training Yard';if(h.goal&&h.goal.k==='rob')return'Up to no good';return h.cls==='path'?'Scouting':'Patrolling'}
+function status(h){if(h.inside)return h.drink?'Drinking at the Tavern':'Resting and healing at home';if(h.fear)return'Running away';if(h.brawl)return(h.brawl.death?'Fighting to the death with ':'Brawling with ')+h.brawl.o.name;if(h.st==='flee')return'Retreating to heal';if(h.foe)return'Fighting the '+(h.foe.T?h.foe.T.n:'foe');if(h.bounty)return`Chasing a ${h.bounty.reward} gold bounty`;if(h.follow&&!h.follow.o.dead)return'Following '+h.follow.o.name;if(h.party&&h.party.state==='gather')return'Meeting '+h.party.name+' at the Guild Hall';if(pFollows(h))return'Adventuring with '+h.party.name;if(h.party&&h.party.lead===h&&h.party.state==='out')return'Leading '+h.party.name;
+ if(h.goal&&h.goal.k==='buy')return`Shopping for a ${IT[h.goal.id].n}`;if(h.goal&&h.goal.k==='tavern')return'Heading to the Tavern';if(h.goal&&h.goal.k==='rob')return'Up to no good';return h.cls==='path'?'Scouting':'Patrolling'}
 function shopPanel(t){const tr=S.tier[t],busy=S.bld.some(o=>o.type===t&&o.upg),rb=S.rsch[t];return`<p class="th" data-k="rsp" hidden></p><p><b>Tier ${tr} of 3</b>${tr<3?busy?' <span class="sub">(peasants are upgrading it)</span>':(S.keepTier>tr?` <button data-a="upg" data-t="${t}">Upgrade to tier ${tr+1} (${TIERCOST[tr+1]})</button>`:` <span class="sub">(tier ${tr+1} needs Keep tier ${tr+1})</span>`):''}</p><div class="shop">${Object.entries(IT).filter(([,it])=>it.sh===t).map(([id,it])=>`<div class="it${it.tier>tr?' lock':''}"><b>${it.n}</b> <span class="sub">tier ${it.tier}, sells for ${it.cost}</span><br>${it.d}<br>${S.res.has(id)?'<span class="ok">On sale</span>':it.tier>tr?`<span class="sub">Needs tier ${it.tier}</span>`:rb&&rb.id===id?'<span class="ok">Researching...</span>':`<button data-a="res" data-i="${id}"${rb?' disabled':''}>Research (${it.res}, ${RES_TIME(it)}s)</button>`}</div>`).join('')}</div>`}
 
 /* 0.88.13: guild halls get two tabs: Recruit & upgrade (the usual panel) and Heroes (each hero's health and task; click a name to fly to them) */

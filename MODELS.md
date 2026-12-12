@@ -48,7 +48,7 @@ This sheet shows the Keep and the three shops at tiers 1 to 3, the Watchtower wi
 
 ![Buildings](models/buildings.png)
 
-**Town decorations** (0.89.2), which the town puts up on its own: a windmill, a town well, market stalls, a vegetable garden, a notice board, a training yard and a bakery.
+**Town decorations** (0.89.2), which the town puts up on its own: a windmill, a town well, market stalls, a vegetable garden, a notice board and a bakery.
 
 ![Town decorations](models/screenshot-town-decor.png)
 
