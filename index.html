@@ -259,7 +259,7 @@ const MT={
  mother:{ar:0.3,mr:0.15,n:'Broodmother',fam:'spider',ai:'stalker',hp:270,atk:15,rng:8,cd:1.2,spd:48,r:13,xp:120,loot:60,thr:2.6,col:'#24181e',aura:1},
  knight:{ar:0.55,mr:0.15,n:'Grave Knight',fam:'bone',ai:'relentless',hp:220,atk:20,rng:8,cd:1.2,spd:44,r:11,xp:100,loot:40,thr:2.6,col:'#cfd3d8',rise:.5},
 };
-const AIDESC={troll:'Guards its den but chases further than a hulk. Charges at foes from range, knocking them down, and never retreats: when badly hurt it flies into a rage and attacks faster.',wisp:'Drifts in a flock with other wisps. Its frost bolts slow heroes, it blinks to a flock-mate\'s side when a fighter gets close, and it bursts in a chilling blast when destroyed.',arson:'Goes for your buildings rather than your heroes and sets them on fire, picking ones that are not burning yet and stand close to others. Fights a defender who comes within 60 px, and melee imps guard Flamecallers. When it loses heart it runs to a different building.',web:'The only monster that keeps its distance: it backs away from fighters and spits webs that badly slow heroes, setting them up for the rest of the brood.',stalker:'Goes for the nearest enemy and rushes webbed or slowed heroes much faster. Broodlings lie still near the nest until something comes close, and the Broodmother lets her brood strike first.',pack:'Fights in packs, at most 4 on one enemy at first. Alone it regroups before facing heroes; a nearby Warchief makes the pack hit harder and Hexers heal it, the Warchief first.',ambush:'Lurks submerged near its mire, unseen, and lunges at anyone who comes within 70 px for a heavy first hit. Will not stray far, regenerates, and sinks back to heal when badly hurt.',kite:'Strikes from range and hunts the weakest hero. Hard to hit.',swarm:'Swarms in numbers, ringing its target, and scatters when its friends fall. A Rat King rallies the swarm, and rats rush to defend a hurt king.',relentless:'Never retreats. Marches on buildings with archers behind the front rank, and may pull itself back together when destroyed.'};
+const AIDESC={troll:'Guards its den but chases further than a hulk. Charges at foes from range, knocking them down, and never retreats: when badly hurt it flies into a rage and attacks faster.',wisp:'Drifts in a flock with other wisps. Its frost bolts slow heroes, it blinks to a flock-mate\'s side when a fighter gets close, and it bursts in a chilling blast when destroyed.',arson:'Goes for your buildings rather than your heroes and sets them on fire, picking ones that are not burning yet and stand close to others. Fights a defender who comes within 60 px, and melee imps guard Flamecallers. When it loses heart it runs to a different building.',web:'The only monster that keeps its distance: it goes for the nearest hero not yet webbed, backs away from fighters and spits webs that badly slow heroes, setting them up for the rest of the brood.',stalker:'Hunts the most isolated hero in reach and rushes webbed or slowed heroes much faster. Broodlings lie still near the nest until something comes close, and the Broodmother lets her brood strike first.',pack:'Fights in packs, at most 4 on one enemy at first. Alone it regroups before facing heroes; a nearby Warchief makes the pack hit harder and Hexers heal it, the Warchief first.',ambush:'Lurks submerged near its mire, unseen, and lunges at anyone who comes within 70 px for a heavy first hit. Will not stray far, regenerates, and sinks back to heal when badly hurt.',kite:'Strikes from range and hunts the weakest hero. Hard to hit.',swarm:'Swarms in numbers, ringing its target, and scatters when its friends fall. A Rat King rallies the swarm, and rats rush to defend a hurt king.',relentless:'Never retreats. Marches on buildings with archers behind the front rank, and may pull itself back together when destroyed.'};
 const LT={
  ghut:{ar:0.15,mr:0,n:'Goblin Hut',hp:220,m:[['cutter',1]],cap:0,every:999,thr:.6,r:13,sat:1},
  gtower:{ar:0.25,mr:0,n:'Goblin Watchtower',hp:300,m:[['cutter',1]],cap:0,every:999,thr:1,r:12,sat:1},
@@ -1524,7 +1524,7 @@ function trySkill(e,a){const f=e.foe,dm=atkOf(e),col=e.kind==='hero'?(isMagic(e)
 function tick(e,dt){if(e.buffT>0)e.buffT-=dt;if(e.hasteT>0)e.hasteT-=dt;if(e.shT>0)e.shT-=dt;if(e.P&&e.P.regen&&e.hp<e.maxhp)e.hp=Math.min(e.maxhp,e.hp+e.maxhp*e.P.regen*dt);if(e.stun>0){e.stun-=dt;return true}return false}
 /* ---------- monsters, lairs, buildings ---------- */
 /* 0.89.0: closest enemy first. Almost every monster goes for the nearest hero, guard, pet or townsfolk (pets and townsfolk
-   count from a little closer in, as before). Ash Wraiths still hunt the weakest hero; imps and undead still go for buildings
+   count from a little closer in, as before). Ash Wraiths still hunt the weakest hero, spiders the most isolated one (Spinners the nearest not yet webbed); imps and undead still go for buildings
    unless a defender is within 60 px. The Oathless Rider, Cairnback, Crawler and Dirgehounds pick targets in their own code */
 function closestFoe(m,r,def){let best=null,bd=1e9;const chk=(o,rr)=>{if(o.dead||o.inside||o.vanT>0||(m.ignore===o&&m.ignT>0))return;const d=Math.hypot(o.x-m.x,o.y-m.y)-(o.r||0);if(d<rr&&d<bd){bd=d;best=o}};
  for(const h of S.her)chk(h,r);if(!def)for(const o of S.cols)chk(o,r*.8);for(const o of S.town)if(!def||o.kind==='guard'||o.kind==='pet')chk(o,r*.8);return best}
@@ -1537,6 +1537,8 @@ function monTarget(m,ag){const ai=m.T.ai;
   /* melee imps hold off defenders who come near a Flamecaller, so the caller can keep burning */
   if(m.rng<=40){let best=null,bd=ag;for(const c of S.mon){if(c===m||c.dead||c.T.ai!=='arson'||c.rng<=40||dist(c,m)>ag)continue;const d0=closestFoe(c,120);if(d0){const d=dist(d0,m);if(d<bd){bd=d;best=d0}}}if(best)return best}
   const b=impBld(m,ag*1.6);if(b)return b}
+ if(ai==='stalker'){let best=null,bs=-1e9;for(const h of S.her){if(h.dead||h.inside||h.vanT>0||(m.ignore===h&&m.ignT>0))continue;const d=dist(h,m);if(d>ag*1.5)continue;const pals=S.her.filter(o=>o!==h&&!o.dead&&!o.inside&&dist(o,h)<120).length,sc=-pals*120-d*.5+(h.aff&&h.aff.chill?200:0);if(sc>bs){bs=sc;best=h}}if(best)return best}
+ if(ai==='web'){let best=null,lo=1e9;for(const h of S.her){if(h.dead||h.inside||h.vanT>0||(m.ignore===h&&m.ignT>0))continue;const d=dist(h,m);if(d<ag*1.3&&!(h.aff&&h.aff.chill)&&d<lo){lo=d;best=h}}if(best)return best}
  if(ai==='kite'){let best=null,lo=1e9;for(const h of S.her){if(h.dead||h.inside||h.vanT>0||(m.ignore===h&&m.ignT>0))continue;const d=dist(h,m);if(d<ag*1.3&&h.hp<lo){lo=h.hp;best=h}}if(best)return best}
  if(ai==='relentless'){const near=closestFoe(m,60,1);if(near)return near;const b=nearest(S.bld,m,ag*1.4,b=>!b.ruin);if(b)return b}
  return closestFoe(m,ag)||nearest(S.bld,m,m.raid||m.town?230:110,b=>!b.ruin)}
@@ -1617,7 +1619,7 @@ function monThink(m){if(m.foe&&m.foe.vanT>0)m.foe=null;if(m.mad>0){if(!m.foe||m.
  if(m.foe&&m.foe.kind==='mon'&&gobHome(m)&&dist(m.foe,m.home)>GOB_HOME_R+GOB_FEUD_PAD){m.foe=null;m.goal={x:m.home.x+R(-60,60),y:m.home.y+R(-60,60)};return}
  if(m.wild&&!isGob(m)&&!m.raid&&m.foe&&m.foe.kind==='mon'){const v=gobVilNear(m,GOBV_FLEE);if(v){const a=Math.atan2(m.y-v.y,m.x-v.x);m.home.x=clamp(m.x+Math.cos(a)*320,60,WW-60);m.home.y=clamp(m.y+Math.sin(a)*320,60,WH-60);m.foe=null;m.goal={x:m.home.x,y:m.home.y};return}}
  /* 0.89.0: a monster still walking up to its target switches to an enemy at most 60% as far away (not wraiths, haunts or hunts) */
- if(m.foe&&isUnit(m.foe)&&ai!=='kite'&&!(m.haunt>0)&&!m.hunt&&!m.scout){const f=m.foe,df=dist(m,f);if(df>m.rng+m.r+(f.r||8)+30){let c=closestFoe(m,df*.6);if(c&&isGob(m))c=gobFoe(m,c,df);if(c&&c!==f&&!(gobHome(m)&&dist(c,m.home)>GOB_HOME_R+GOB_FEUD_PAD)){m.foe=c;m.chA=null}}}
+ if(m.foe&&isUnit(m.foe)&&ai!=='kite'&&ai!=='stalker'&&ai!=='web'&&!(m.haunt>0)&&!m.hunt&&!m.scout){const f=m.foe,df=dist(m,f);if(df>m.rng+m.r+(f.r||8)+30){let c=closestFoe(m,df*.6);if(c&&isGob(m))c=gobFoe(m,c,df);if(c&&c!==f&&!(gobHome(m)&&dist(c,m.home)>GOB_HOME_R+GOB_FEUD_PAD)){m.foe=c;m.chA=null}}}
  if(m.foe)return;
  let t=monTarget(m,ag);
  if(t&&t===m.ignore&&m.ignT>0)t=null;
@@ -1836,7 +1838,7 @@ Object.assign(MT,{
  rider:{ar:.4,mr:.1,n:'Oathless Rider',fam:'rider',ai:'duelist',hp:220,atk:15,rng:8,cd:1.2,spd:78,r:13,xp:150,loot:40,thr:3,col:'#6a5a4a',wander:1},
  hound:{ar:.1,mr:0,n:'Dirgehound',fam:'hound',ai:'tracker',hp:50,atk:6,rng:5,cd:.9,spd:88,r:7,xp:20,loot:8,thr:.8,col:'#8a8a86',wander:1}});
 Object.assign(AIDESC,{duelist:'Challenges the highest-level hero it can see and rides it down, ignoring the usual wanderer leash. Every 8 seconds it shoves away other heroes who join in. A hero who escapes makes it angrier (+10% damage), and it comes back for them. It remembers who hurts it most and turns on them if they outdo its prey, and below 40% health it rides off to recover, then returns angrier.',
- tracker:'Tracks heroes by scent: it follows the trail a hero left in the last minute, even out of sight. When the pack catches up, a hound howls and every wanderer within 500 px joins the fight. Bites cause bleeding. If half the pack dies, the rest scatter.'});
+ tracker:'Tracks heroes by scent: it follows the trail a hero left in the last minute, even out of sight. The tracked hero comes first: once it is in sight the whole pack goes for it, even past a nearer hero. When the pack catches up, a hound howls and every wanderer within 500 px joins the fight. Bites cause bleeding. If half the pack dies, the rest scatter.'});
 Object.assign(MACRO,{rider:'A true wanderer: it belongs to no lair. Killing it gives a large amount of experience.',hound:'A true wanderer: hounds roam in packs of 3 or 4 and belong to no lair.'});
 Object.assign(LEASH,{duelist:600,tracker:500});
 Object.assign(SK,{
@@ -1878,6 +1880,9 @@ function houndHowl(m,t){const P=m.home;if((P.howlT||-99)>S.t-20)return;P.howlT=S
 function houndThink(m){const P=m.home,pack=S.mon.filter(o=>!o.dead&&o.home===P);
  if(!P.scat&&pack.length*2<=(P.packN||pack.length)&&P.packN>1){P.scat=1;for(const o of pack){o.foe=null;o.flee=6;o.track=null}if(seen(m.x,m.y))floatT(m.x,m.y-m.r-14,'Scatters!','#c8c8d8');return}
  if(P.scat){if(m.foe&&!m.foe.dead&&dist(m,m.foe)<200)return;m.foe=null;wildThink(m);return}
+ /* 0.89.1: the hero the pack is tracking comes first: once it is in sight (within 260 px, away from town) every hound goes for it, even if another hero is nearer */
+ const trk=pack.map(o=>o.track).find(h=>h&&!h.dead&&!h.inside&&!(h.vanT>0)),trkOk=trk&&dist(trk,m)<260&&!nearBld(trk,350)?trk:null;
+ if(trkOk&&m.foe!==trkOk&&!(m.ignore===trkOk&&m.ignT>0)){for(const o of pack)o.foe=trkOk;P.x=trkOk.x;P.y=trkOk.y;houndHowl(m,trkOk);return}
  if(m.foe&&!m.foe.dead){if(m.foe.kind==='bld'||nearBld(m.foe,250)){m.foe=null}else{for(const o of pack)if(!o.foe)o.foe=m.foe;P.x=m.foe.x;P.y=m.foe.y;return}}
  m.foe=null;const lead=pack[0];
  const seenH=nearest(S.her,m,160,h=>!h.inside&&!(h.vanT>0)&&!nearBld(h,350)&&!(m.ignore===h&&m.ignT>0));

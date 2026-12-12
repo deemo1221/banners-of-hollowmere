@@ -2,6 +2,11 @@
 
 All notable changes to Banners of Hollowmere, newest first. Each entry matches a published build.
 
+## 0.89.1 — Spiders and hounds pick their prey again
+- **Spiders hunt isolated heroes again.** Broodlings, Widow Hunters and the Broodmother go back to the most isolated hero in reach, and Web Spinners to the nearest hero not yet webbed, instead of the nearest enemy. They don't switch to a closer enemy on the way.
+- **Dirgehounds put their tracked hero first.** Once the hero they are trailing is within 260 px (and away from town), the whole pack goes for it, even past a nearer hero, and howls.
+- README: Monsters and True wanderers are updated.
+
 ## 0.89.0 — Smarter monsters
 - **Closest enemy first.** Almost every monster now goes for the nearest hero, guard, pet or townsfolk, instead of each family's own pick (spiders went for the most isolated hero, Web Spinners for one not yet webbed). A monster still walking up to its target switches to an enemy at most 60% as far away. A closer enemy monster now always wins over your units (it was about 1 time in 5). Exceptions: Ash Wraiths still hunt the weakest hero, imps and undead still go for buildings unless a hero, guard or pet is within 60 px, and the Oathless Rider, Cairnback, Ossuary Crawler and Dirgehounds keep their own rules.
 - **Goblins keep the 4 at a time cap** with the new targeting: a goblin takes the nearest enemy with room, then the next nearest.
