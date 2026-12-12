@@ -2,6 +2,20 @@
 
 All notable changes to Banners of Hollowmere, newest first. Each entry matches a published build.
 
+## 0.88.31 — Powers bar, paged buildings and costlier spells
+- The bottom bar is now two rows. The top row shows one page of buildings at a time, one page per Keep tier, with arrows to page through them. The bottom row has the bounty tool and a new **Powers** row: every god power your temples have unlocked, with its cost, or how long until it is ready.
+- God powers cost far more, so they back up your heroes instead of replacing them: level 1 spells about 150 to 220 gold (were 40 to 70), level 2 about 420 to 550 (were 140 to 200) and level 3 about 850 to 950 (were 280 to 340). Cooldowns are longer too.
+- Level 3 spells hit much harder than before and level 1 spells a little softer, so each level is a clear step up. For example, Solar Lance deals 400 damage in a wider area (was 220), High Tide 40 per second (was 18), Thornstorm 45 per second for 12 seconds, Star-Eater 55 per second, Constellation +60% damage for 20 seconds and Masque of Blood heals 50% of damage dealt for 20 seconds. Dawn's Mercy heals 30% (was 40%) and Stoneskin blocks 30% (was 40%).
+- README: the God powers table shows the new costs and effects, and the Interface section describes the new bar with a screenshot.
+
+## 0.88.30 — God powers
+- Every temple now has three spells from its god, 27 in all. The player casts them for gold, on a cooldown, by clicking the map, a hero or a monster.
+- Temples have levels 1 to 3. Raise them from the temple's panel (250 and 500 gold, done by peasants, needs the Keep at that tier). Each level unlocks the next spell.
+- The spells: Dawn's Mercy, Blinding Noon and Solar Lance (Sun); Moonlit Path, Undertow and High Tide (Moon); Starsight, Falling Star and Constellation (Stars); Stoneskin, Tremor and Mountain's Mend (Stone); Bloom, Grasping Roots and Thornstorm (Forest); Grave Whisper, Soul Harvest and Deathless (Death); Brine Surge, Deep Hunger and Drowning Dream (the Sleeper Below); Whispers, Unmaking and Star-Eater (the Outer Dark); Royal Decree, King's Bargain and Masque of Blood (the Pallid King).
+- Each spell has its own look on the map: sun rays and a pillar of light, moon crescents and tide rings, falling stars, cracks in the ground, thorns, souls, a tentacle, a void spiral and the Pallid King's diamonds.
+- Every spell was cast in a test game with no errors, and a fuzz run across all four regions was clean.
+- README: new God powers section with the full spell table and two screenshots.
+
 ## 0.88.29 — Bounties get less appealing as heroes pile on
 - Each hero already chasing a bounty makes it 25% less appealing to the next hero (×0.75 per hero). In a test with 20 level 4 heroes and one scouting bounty 500 px from the Keep, a 100 gold bounty drew about 4 takers (was 13), 200 gold about 6 (was 20) and 400 gold about 8 (was 20).
 - README: the Bounties section explains crowding.
