@@ -309,7 +309,7 @@ const FEUD_OVER=.2,FEUD_R=.9,MON_KILL_XP=25;
 const isGob=m=>m.T.fam==='gnar';
 const feudOk=o=>!o.dead&&!o.town&&!o.army&&!(o.T.inv);
 const foes2=(a,b)=>a!==b&&isGob(a)!==isGob(b)&&feudOk(b);
-function monRival(m,r){if(!feudOk(m)||m.raid)return null;return nearest(S.mon,m,r,o=>foes2(m,o)&&!(m.scout&&scoutAvoid(o))&&!(m.wild&&!isGob(m)&&gobVilNear(o,GOBV_FLEE)))}
+function monRival(m,r){if(!feudOk(m)||m.raid)return null;const gh=gobHome(m);return nearest(S.mon,m,r,o=>foes2(m,o)&&!(gh&&dist(o,m.home)>GOB_HOME_R+GOB_FEUD_PAD)&&!(m.scout&&scoutAvoid(o))&&!(m.wild&&!isGob(m)&&gobVilNear(o,GOBV_FLEE)))}
 /* 0.88.41: goblin scouts. Every gnarling town sends out a band of SCOUT_N weak gnarlings (health and damage x SCOUT_POW) every SCOUT_EVERY seconds
    (from SCOUT_FIRST, one band out per town at a time). The band patrols toward wandering monsters within SCOUT_RANGE of its town,
    attacks enemy monsters it sees within SCOUT_SEE, and turns tail from trolls, bog hulks and the Cairnback. It heads home after
@@ -1531,7 +1531,11 @@ function siegeTurn(m){if(stubborn(m))return null;const a=m.hitBy;
  return h&&Math.random()<.2?h:null}
 /* roamers head for the empty parts of the map: of a few random spots up to 950 px from their lair, pick the one furthest
    from lairs and other monsters, and keep well clear of the town (they are wanderers, not raiders) */
-function roamSpot(m){let best=null,bs=-1;for(let i=0;i<7;i++){const a=R(0,6.283),rr=R(250,950),x=clamp(m.home.x+Math.cos(a)*rr,40,WW-40),y=clamp(m.home.y+Math.sin(a)*rr,40,WH-40);
+/* 0.88.41: village goblins (not scouts, raiders or armies) stay home: they roam within GOB_HOME_R of their village and only
+   fight other monsters that come within GOB_HOME_R+GOB_FEUD_PAD of it, so the village is never left empty while scouts are out */
+const GOB_HOME_R=260,GOB_FEUD_PAD=120;
+const gobHome=m=>isGob(m)&&m.home&&!m.home.dead&&m.home.type==='warren'&&!m.scout&&!m.raid&&!m.army;
+function roamSpot(m){const gh=gobHome(m);let best=null,bs=-1;for(let i=0;i<7;i++){const a=R(0,6.283),rr=gh?R(80,GOB_HOME_R):R(250,950),x=clamp(m.home.x+Math.cos(a)*rr,40,WW-40),y=clamp(m.home.y+Math.sin(a)*rr,40,WH-40);
   let sc=1e9;for(const l of S.lairs)if(!l.dead)sc=Math.min(sc,Math.hypot(l.x-x,l.y-y));for(const o of S.mon)if(!o.dead&&o!==m&&!o.town)sc=Math.min(sc,Math.hypot(o.x-x,o.y-y)*1.5);
   for(const b of S.bld)if(!b.dead&&Math.hypot(b.x-x,b.y-y)<420){sc=-1;break}if(sc>bs){bs=sc;best={x,y}}}
  return best&&bs>=0?best:{x:m.home.x+R(-150,150),y:m.home.y+R(-150,150)}}
@@ -1546,6 +1550,7 @@ function monThink(m){if(m.foe&&m.foe.vanT>0)m.foe=null;if(m.mad>0){if(!m.foe||m.
  if(m.hunt){if(m.hunt.dead)m.hunt=null;else{if(m.foe)return;const hh=nearest(S.her,m,ag,h=>!h.inside);m.foe=hh||(dist(m,m.hunt)<m.hunt.r+40?m.hunt:null);if(!m.foe)m.goal={x:m.hunt.x,y:m.hunt.y};return}}
  if(m.wild&&m.foe&&!m.raid&&(m.foe.kind==='bld'||dist(m,m.home)>420)){m.foe=null;m.goal={x:m.home.x,y:m.home.y}}
  if(m.scout&&scoutThink(m,ag))return;
+ if(m.foe&&m.foe.kind==='mon'&&gobHome(m)&&dist(m.foe,m.home)>GOB_HOME_R+GOB_FEUD_PAD){m.foe=null;m.goal={x:m.home.x+R(-60,60),y:m.home.y+R(-60,60)};return}
  if(m.wild&&!isGob(m)&&!m.raid&&m.foe&&m.foe.kind==='mon'){const v=gobVilNear(m,GOBV_FLEE);if(v){const a=Math.atan2(m.y-v.y,m.x-v.x);m.home.x=clamp(m.x+Math.cos(a)*320,60,WW-60);m.home.y=clamp(m.y+Math.sin(a)*320,60,WH-60);m.foe=null;m.goal={x:m.home.x,y:m.home.y};return}}
  if(m.foe)return;
  let t=monTarget(m,ag);

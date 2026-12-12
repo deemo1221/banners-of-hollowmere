@@ -8,6 +8,7 @@ All notable changes to Banners of Hollowmere, newest first. Each entry matches a
 - **Goblin scouts.** Goblin villages send out a band of 3 or 4 weakened gnarlings every 2½ to 4 minutes to hunt wandering monsters within 1,500 px. They run from trolls, bog hulks and the Cairnback and go home after 2½ to 3½ minutes. In tests, nearly every band that finished its patrol was wiped out, about half after killing a monster or two, and wanderers averaged about level 1.6 to 1.9 after 20 minutes (about 1.4 before).
 - **Wandering bands avoid big beasts.** Bands walk away from trolls, bog hulks and the Cairnback, and don't roam to spots near them.
 - **Wandering bands avoid goblin villages.** Non-goblin bands, hulks and trolls included, walk away from goblin villages (within 420 px), drop fights with goblins there and don't roam within 600 px of one.
+- **Village goblins stay home.** Goblins that aren't scouts, raiders or War Leader armies roam within 260 px of their village (was up to 950 px) and only fight monsters that come near it. In tests, they spent all of their time within 350 px of home, against about 58% before.
 - **Goblin villages start with two watchtowers**, rebuilt like the other outbuildings. They don't raise the level goblins hatch at.
 - Fix: Frost Trolls and Giants no longer got the frost family's night bonus.
 - README: new Goblins against the other monsters and Goblin scouts sections, a Wandering monsters note, and the night table note.
