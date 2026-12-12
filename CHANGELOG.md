@@ -2,6 +2,12 @@
 
 All notable changes to Banners of Hollowmere, newest first. Each entry matches a published build.
 
+## 0.88.34 — Party tabs, Recruit at the top, statues at Keep tier 3
+- Guild buildings show the **Recruit** button at the top of their panel, right under the health bar, so you no longer scroll to hire.
+- The **Statue of the Crown** now needs a tier 3 Keep and sits on the tier 3 page of the build bar.
+- Each **Guild Hall** holds **4 parties** (was 2). Its panel has an All tab plus one tab per party, showing the party's name, leader, what it is doing, its total health and every member's level, class, health and task.
+- README: the Parties and Interface sections, the building table and the Loyalty section are updated, with a screenshot of a party tab.
+
 ## 0.88.33 — Statues of the Crown, and loyalty that moves
 - New building, **Statue of the Crown** (Keep tier 1): each finished statue makes every hero 0.05 more loyal, up to 0.30. The first costs 200 gold and every statue after costs 150 more.
 - Loyalty now drifts. Keep posting bounties and every hero slowly gains loyalty; post none and leave no bounty standing and they slowly lose it (up to ±0.30 per hero).
