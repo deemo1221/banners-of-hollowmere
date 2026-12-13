@@ -4,7 +4,7 @@ A fantasy kingdom sim with **indirect control**, played in the browser. You buil
 
 The whole game is a single HTML file. Heroes, monsters and buildings are hand-painted models embedded in the page. The ground, trees and effects are drawn in code, and every sound is synthesized live.
 
-**Play:** open `index.html` in any modern browser, or visit this repository's GitHub Pages site.
+**Play:** open `index.html` in any modern browser, on a computer or a phone, or visit this repository's GitHub Pages site.
 
 ![Hollowmere mid-game: the Crown Keep, guild halls, shops, a watchtower and the houses sprawling around them](models/screenshot-town.png)
 
@@ -55,6 +55,21 @@ The whole game is a single HTML file. Heroes, monsters and buildings are hand-pa
 | Esc | Cancel the current tool and selection |
 | Speed buttons | Pause, 1x, 2x, 3x |
 | Sound button and slider | Mute and set the volume (sound starts after your first click) |
+
+### On a phone or tablet
+
+The game plays on touch screens too. Hold the phone upright or sideways.
+
+| Touch | Action |
+|---|---|
+| Drag one finger | Pan the map |
+| Pinch with two fingers | Zoom in and out around your fingers (you can pan while pinching) |
+| Tap | Select a hero, building, monster, lair or bounty. Taps reach a little further than mouse clicks, so small units are easy to hit |
+| Tap a building in the bottom bar, then tap the map | An outline of the building appears in the middle of the map. Tap anywhere to move it, then tap the outline again to build there. The outline turns red where you can't build |
+| Tap an area god power, then tap the map | Same as buildings: the first tap moves the circle, a second tap on it casts. Powers aimed at a hero or a monster cast on the first tap |
+| Tap the selected building or power again | Cancel it (the touch stand-in for Esc) |
+| The &times; on the info panel | Close the panel and clear the selection |
+| **Realm & log** | Open the realm panel and the message log when nothing is selected |
 
 ## Winning and losing
 
@@ -746,6 +761,15 @@ The Heroes' Graveyard lists every fallen hero with their class, level, the day t
 - **Bottom bar.** Two rows. The top row shows one page of buildings at a time, grouped by the Keep tier they need: tier 1 (Sellsword Hall, Pathfinder Lodge, Thieves' Guild, Blacksmith, Marketplace, Watchtower), tier 2 (Hexwright Spire, your faith's first two temples, Magic Store, Guild Hall) and tier 3 (your faith's third temple, the Shrine of Renewal and the Statue of the Crown). Use the arrows to page through them. The bottom row has the bounty tool and the **Powers** row with every god power your temples have unlocked.
 - **Top bar.** Shows your treasury, hero count, lairs left, the day (one per 3-minute day and night cycle) with a sun or moon for the time of day, and a **Time** clock with how long the game has run (minutes and seconds, then hours). The clock stops while the game is paused and speeds up at 2x and 3x.
 - **Log and toasts.** Report raids, evolutions, lair events and deaths.
+- **Phones and small screens.** On screens narrower than 861 px, and on touch screens shorter than 561 px (a phone held sideways), the game switches to a full-screen layout. The page doesn't scroll; the map fills the screen between a compact top bar and the bottom bar.
+  - The title is hidden and the counters sit on one line (on upright phones, above the speed and sound buttons). The volume slider is hidden; the Sound button still mutes.
+  - The minimap floats in the top right corner of the map. The zoom buttons are hidden, since you pinch to zoom.
+  - The side panel becomes a sheet over the bottom of the map (the right side when the phone is sideways). It opens when you select something and has two buttons: &#9662; shrinks it to its title so you can see the map, and &times; closes it and clears the selection. With nothing selected, **Realm & log** in the bottom left corner opens the realm panel with the message log.
+  - Pinned hero cameras are drawn smaller (128 by 83 px).
+  - The bottom bar keeps its two rows and scrolls sideways; when the phone is sideways it becomes one scrolling row to leave more room for the map.
+  - Buttons are at least 34 to 40 px tall so they are easy to tap, and double-tapping a button doesn't zoom the page. The layout keeps clear of notches and the home bar.
+  - On touch screens, hints say "tap" instead of "click", and the start screen explains the touch controls.
+  - Desktop screens 861 px and wider look and work exactly as before.
 - **Caught errors.** If a bug throws an error, the game keeps going and the log shows a red "Error caught" line with the message and the last three places in the code it came through, so it can be tracked down. A circle drawn with a missing position or size is skipped quietly instead of raising an error.
 
 ![The Heroes tab of a Sellsword Hall](models/screenshot-guild-heroes.png)
@@ -753,6 +777,10 @@ The Heroes' Graveyard lists every fallen hero with their class, level, the day t
 ![The top bar with the game clock](models/screenshot-timer.png)
 
 ![The bottom bar on its tier 1 and tier 2 pages, with the Powers row](models/screenshot-toolbar.png)
+
+![Hollowmere on an upright phone: placing a Sellsword Hall with its outline, and the Crown Keep's info sheet](models/screenshot-phone.png)
+
+![Hollowmere on a phone held sideways, with the info sheet on the right](models/screenshot-phone-landscape.png)
 
 ## About this repository
 

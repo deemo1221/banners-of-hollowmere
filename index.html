@@ -2,7 +2,8 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="theme-color" content="#1d1611">
 <title>Banners of Hollowmere</title>
 <meta name="claude:search" content="A fantasy kingdom simulation game with indirect control, played in the browser. You build a walled town, hire autonomous heroes from guild halls and steer them only by posting gold bounties on monsters, lairs and unexplored land. Houses grow on their own, tax collectors and peasants walk the streets, heroes shop and learn skills, and sewers and graveyards of fallen heroes breed vermin. Top-down painted map with fog of war, a minimap and a wooden toolbar. A kingdom builder in the spirit of classic hands-off strategy games.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -75,9 +76,45 @@ button.on{background:#6b4b22;border-color:var(--gold);color:#fff}button:disabled
  .bar button{min-height:34px;padding:2px 8px;white-space:nowrap}
  .bb small{font-size:12px}}
 @media(min-width:861px) and (max-height:700px){.res{font-size:14px}.res .g b{font-size:16px}#log{max-height:12vh}.bar button{min-height:30px}}
-@media(max-width:860px){.main{grid-template-columns:minmax(0,1fr)}.stage{height:60vh}.side{display:grid;grid-template-columns:150px minmax(0,1fr)}#log{grid-column:1/-1}#mini{align-self:start}}
-@media(max-width:480px){.side{grid-template-columns:minmax(0,1fr)}#mini{max-width:220px}}
 @media(prefers-reduced-motion:reduce){#toast{transition:none}}
+/* 0.90.0: phones. Narrow screens and short touch screens get a full-screen layout: compact top bar, the map fills the
+   screen, the minimap floats in its corner, and the info panel is a sheet over the map that opens when something is selected */
+#realmB,.shc,.keys.tch{display:none}#sheet{display:contents}
+@media(min-width:861px){.shell{padding-top:max(6px,env(safe-area-inset-top));padding-bottom:max(6px,env(safe-area-inset-bottom))}}
+@media(hover:none) and (pointer:coarse){.keys{display:none}.keys.tch{display:block}}
+@media(max-width:860px),(pointer:coarse) and (max-height:560px){
+ html,body{height:100%;overflow:hidden;overscroll-behavior:none}body{-webkit-tap-highlight-color:transparent;-webkit-text-size-adjust:100%}
+ button,input,#mini{touch-action:manipulation}
+ .shell{height:100vh;height:100dvh;max-width:none;display:flex;flex-direction:column;padding:max(4px,env(safe-area-inset-top)) max(4px,env(safe-area-inset-right)) max(4px,env(safe-area-inset-bottom)) max(4px,env(safe-area-inset-left))}
+ .top{flex:none;flex-wrap:nowrap;gap:6px;margin-bottom:4px;justify-content:flex-start}h1{display:none}
+ .res{flex:1;flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;gap:0 10px;font-size:13px;white-space:nowrap;align-items:center}.res::-webkit-scrollbar{display:none}.res .g b{font-size:16px}
+ .spd{flex:none;flex-wrap:nowrap;gap:3px}.spd button,.top button{min-height:36px;padding:2px 7px;font-size:14px}.vol{display:none}
+ .main{flex:1;min-height:0;display:block;position:relative}
+ .ov{z-index:7}.res>*{flex:none}#toast{z-index:8;top:6px}
+ .stage{height:100%;min-height:0;border-width:2px;border-radius:8px}
+ .side{display:contents}
+ #mini{position:absolute;top:6px;right:6px;width:min(30vw,150px);z-index:5;box-shadow:0 2px 8px #0009}
+ .zoom{display:none}
+ #pips{gap:4px}.pip,.pip canvas{width:128px;height:83px}.pip .pl{font-size:10px}
+ #realmB{display:block;position:absolute;left:6px;bottom:6px;z-index:5;min-height:38px;padding:2px 10px;font-size:14px;background:#33251ae8}
+ #sheet{position:absolute;left:6px;right:6px;bottom:6px;max-height:50%;z-index:6;display:none;flex-direction:column;gap:6px;background:var(--wood);border:1px solid var(--line);border-radius:10px;padding:8px 10px;box-shadow:0 -4px 20px #000a}
+ body.hsel #sheet,body.realm #sheet{display:flex}body.hsel #realmB,body.realm #realmB{display:none}
+ .shc{display:flex;position:absolute;top:4px;right:4px;gap:4px;z-index:1}.shc button{min-height:38px;width:42px;padding:0;font-size:20px;line-height:1}
+ #info{flex:1;min-height:0;max-height:none;overflow:auto;-webkit-overflow-scrolling:touch}#info h2{padding-right:92px;font-size:18px}
+ #info button,#info p button,#info .it button{min-height:38px}
+ #log{display:none;flex:none;max-height:38%;font-size:13px}body.realm:not(.hsel) #log{display:block}
+ body.shmin #sheet{max-height:56px;overflow:hidden}body.shmin #info{overflow:hidden}body.shmin #log{display:none}body.shmin #shMin{transform:rotate(180deg)}
+ .bar{flex:none;margin-top:4px;padding:4px;gap:3px}.bar button{min-height:40px;padding:2px 8px;white-space:nowrap}.bar .lbl{font-size:12px}.bar .brow{scrollbar-width:none}
+ .ov{padding:8px;place-items:start center}.card{padding:14px}.card h2{font-size:22px}.regs{grid-template-columns:repeat(auto-fill,minmax(130px,1fr))}
+}
+/* upright phones: the treasury and counters get their own line above the speed buttons */
+@media(max-width:600px){.top{flex-wrap:wrap;gap:3px 6px}.res{flex:1 1 100%;justify-content:space-between;gap:0 8px}.spd{flex:1;justify-content:flex-end}.spd button,.top button{min-height:34px}}
+/* phones held sideways: the info sheet sits on the right, and the toolbar is one scrolling row */
+@media(orientation:landscape) and (max-height:560px) and (max-width:1100px){
+ #sheet{left:auto;top:6px;width:min(48%,360px);max-height:none}body.shmin #sheet{max-height:56px}
+ .bar{flex-direction:row;flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none}.bar .brow{overflow:visible;flex:none}.bar button{min-height:36px}
+ .top{margin-bottom:2px}.spd button,.top button{min-height:32px}
+}
 </style>
 </head>
 <body>
@@ -113,7 +150,7 @@ button.on{background:#6b4b22;border-color:var(--gold);color:#fff}button:disabled
             <li><b>Tax collectors</b> bring in all your gold. Keep them alive.</li>
             <li><b>Destroy all eight lairs</b> to win. Lose the Keep and you lose.</li>
           </ul>
-          <p class="keys">Drag or WASD to pan, wheel or +/&minus; to zoom, B for bounty tool, Space to pause, Esc to cancel.</p>
+          <p class="keys">Drag or WASD to pan, wheel or +/&minus; to zoom, B for bounty tool, Space to pause, Esc to cancel.</p><p class="keys tch">Drag to pan, pinch to zoom, tap to select. To build or cast an area power, pick it, tap the map to place the outline, then tap the outline again.</p>
           <button class="go" id="start">Raise the banners</button>
         </div>
       </div>
@@ -122,8 +159,10 @@ button.on{background:#6b4b22;border-color:var(--gold);color:#fff}button:disabled
     </div>
     <aside class="side">
       <canvas id="mini" width="240" height="180" aria-label="Minimap"></canvas>
+      <button id="realmB" aria-label="Show your realm and the message log">Realm &amp; log</button>
+      <div id="sheet"><div class="shc"><button id="shMin" aria-label="Shrink or grow this panel">&#9662;</button><button id="shX" aria-label="Close this panel">&times;</button></div>
       <div id="info"></div>
-      <div id="log"></div>
+      <div id="log"></div></div>
     </aside>
   </div>
   <nav class="bar" id="bar"></nav>
@@ -803,7 +842,8 @@ function sfx(n){if(!SND.on||!SND.ctx||SND.ctx.state!=='running')return;const d=S
 function sfxAt(n,x,y){const c=S.cam,m=60;if(x<c.x-m||y<c.y-m||x>c.x+VW/c.z+m||y>c.y+VH/c.z+m)return;if(!seen(x,y))return;sfx(n)}
 $('vol').addEventListener('input',e=>{actx();SND.vol=e.target.value/100;if(SND.out)SND.out.gain.value=SND.vol*.75;if(!SND.vol!==!SND.on){SND.on=SND.vol>0;$('snd').textContent=SND.on?'Sound on':'Sound off';$('snd').classList.toggle('on',SND.on)}});$('vol').addEventListener('change',()=>sfx('coin'));
 $('snd').addEventListener('click',()=>{actx();SND.on=!SND.on;$('snd').textContent=SND.on?'Sound on':'Sound off';$('snd').classList.toggle('on',SND.on);if(SND.on)sfx('click')});
-function toast(s){const e=$('toast');e.textContent=s;e.classList.add('show');clearTimeout(toastT);toastT=setTimeout(()=>e.classList.remove('show'),2600)}
+const TOUCHUI=matchMedia('(hover:none) and (pointer:coarse)').matches,CK=TOUCHUI?'Tap':'Click';
+function toast(s){if(TOUCHUI)s=String(s).replace(/\bClick/g,'Tap').replace(/\bclick/g,'tap').replace(/ Esc cancels\./,' Tap the power again to cancel.');const e=$('toast');e.textContent=s;e.classList.add('show');clearTimeout(toastT);toastT=setTimeout(()=>e.classList.remove('show'),2600)}
 function floatT(x,y,s,c){S.fl.push({x,y,s:String(s),c,t:1})}
 const tileI=(x,y)=>clamp(Math.floor(y/T),0,MH-1)*MW+clamp(Math.floor(x/T),0,MW-1);
 const seen=(x,y)=>S.ex[tileI(x,y)]===1;
@@ -2200,7 +2240,7 @@ const SPELLS={
 function spReady(b,i){const sp=SPELLS[b.type][i];if(!b.done||b.ruin)return'Temple not finished';if((b.tlv||1)<sp.lv)return`Needs temple level ${sp.lv}`;const cd=(b.spCd&&b.spCd[i]||0)-S.t;if(cd>0)return`Ready in ${Math.ceil(cd)}s`;if(S.gold<sp.cost)return'Not enough gold';return''}
 function spArm(b,i){const why=spReady(b,i);if(why){toast(why);return}S.cast={b,i};const sp=SPELLS[b.type][i];toast(sp.tgt==='hero'?`Click a hero to cast ${sp.n}. Esc cancels.`:sp.tgt==='mon'?`Click a monster to cast ${sp.n}. Esc cancels.`:`Click the map to cast ${sp.n}. Esc cancels.`)}
 function castAt(x,y){const {b,i}=S.cast,sp=SPELLS[b.type][i],p={x,y};const why=spReady(b,i);if(why){toast(why);S.cast=null;return}
- let t=null;if(sp.tgt==='hero'){t=nearest(S.her,p,18,h=>!h.inside);if(!t){toast('Click on a hero.');return}}else if(sp.tgt==='mon'){t=nearest(S.mon,p,18,m=>seen(m.x,m.y)&&!m.T.inv);if(!t){toast('Click on a monster you can see.');return}}else if(!sp.fog&&!seen(x,y)){toast('That land is unexplored.');return}
+ let t=null;if(sp.tgt==='hero'){t=nearest(S.her,p,18+PAD,h=>!h.inside);if(!t){toast('Click on a hero.');return}}else if(sp.tgt==='mon'){t=nearest(S.mon,p,18+PAD,m=>seen(m.x,m.y)&&!m.T.inv);if(!t){toast('Click on a monster you can see.');return}}else if(!sp.fog&&!seen(x,y)){toast('That land is unexplored.');return}
  S.gold-=sp.cost;(b.spCd=b.spCd||{})[i]=S.t+sp.cd;S.cast=null;const cx=t?t.x:x,cy=t?t.y:y;
  spFx(cx,cy,sp.r,sp.st,sp.c,sp.delay?sp.delay+.6:1.1);logMsg(`The ${BT[b.type].n} casts <b>${sp.n}</b>.`);floatT(cx,cy-30,sp.n,sp.c);sfx('evolve');
  if(sp.delay)(S.spq=S.spq||[]).push({t:sp.delay,fn:()=>{sp.fn(cx,cy,sp.r,t);sfxAt('boom',cx,cy)}});else sp.fn(cx,cy,sp.r,t);infoKey=''}
@@ -2233,9 +2273,9 @@ function drawSpellV(f){const p=1-f.t/f.d,a=Math.min(1,f.t/f.d*2),c=f.c;
 function click(wx,wy){const p={x:wx,y:wy};
  if(S.cast){castAt(wx,wy);return}
  if(S.tool&&S.tool!=='bounty'){place(S.tool,wx,wy);return}
- if(S.tool==='bounty'){const t=nearest(S.mon,p,14,m=>seen(m.x,m.y))||nearest(S.lairs,p,10,l=>seen(l.x,l.y));
+ if(S.tool==='bounty'){const t=nearest(S.mon,p,14+PAD,m=>seen(m.x,m.y))||nearest(S.lairs,p,10+PAD,l=>seen(l.x,l.y));
   if(t)postBounty(t);else if(nearest(S.bld,p,0))toast('Post bounties on monsters, lairs, or land to explore.');else postBounty(null,wx,wy);return}
- const pk=nearest(S.her,p,12,h=>!h.inside)||nearest(S.cols,p,10)||nearest(S.town,p,9)||nearest(S.mon,p,12,m=>seen(m.x,m.y)&&lit(m.x,m.y))||S.bty.find(b=>{const q=bPos(b);return Math.hypot(q.x-wx,q.y-wy)<16})||nearest(S.bld,p,0)||nearest(S.lairs,p,0,l=>seen(l.x,l.y))||nearest(S.pois||[],p,0,q=>seen(q.x,q.y));
+ const pk=nearest(S.her,p,12+PAD,h=>!h.inside)||nearest(S.cols,p,10+PAD)||nearest(S.town,p,9+PAD)||nearest(S.mon,p,12+PAD,m=>seen(m.x,m.y)&&lit(m.x,m.y))||S.bty.find(b=>{const q=bPos(b);return Math.hypot(q.x-wx,q.y-wy)<16+PAD})||nearest(S.bld,p,0)||nearest(S.lairs,p,0,l=>seen(l.x,l.y))||nearest(S.pois||[],p,0,q=>seen(q.x,q.y))||(PAD?nearest(S.bld,p,PAD)||nearest(S.lairs,p,PAD,l=>seen(l.x,l.y))||nearest(S.pois||[],p,PAD,q=>seen(q.x,q.y)):null);
  S.sel=pk||null;S.follow=false}
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'})[c]);
 
@@ -3479,7 +3519,7 @@ function barPages(){const ks=BUILD.filter(faithOk);return [1,2,3].map(t=>({t,ks:
 function buildBar(){const bar=$('bar'),P=barPages();barPg=((barPg%P.length)+P.length)%P.length;const pg=P[barPg];pwKey='';
  bar.innerHTML=`<div class="brow"><button class="pg" data-pg="-1" aria-label="Previous buildings" title="Previous tier">&lsaquo;</button><span class="lbl tier">Build<small>Keep tier ${pg.t}${S.keepTier<pg.t?' (locked)':''}</small></span>`+pg.ks.map(k=>`<button class="bb" data-b="${k}" title="${esc(BT[k].desc)}"><span class="sw" style="background:${BT[k].roof}"></span><span>${BT[k].n}<small data-c="${k}">${BT[k].cost} gold</small></span></button>`).join('')+
  `<button class="pg" data-pg="1" aria-label="Next buildings" title="Next tier">&rsaquo;</button><span class="pgn">${barPg+1} / ${P.length}</span></div>`+
- `<div class="brow"><span class="lbl">Bounty</span><button class="bb bty" data-b="bounty"><span class="sw" style="background:#e8b94a"></span><span>Post bounty<small>click a target</small></span></button><span class="chips">${[50,100,200,400].map(v=>`<button data-r="${v}" class="${v===S.reward?'on':''}">${v}</button>`).join('')}</span><span class="lbl">Powers</span><span class="pws" id="pws"></span></div>`;syncTools();renderPowers()}
+ `<div class="brow"><span class="lbl">Bounty</span><button class="bb bty" data-b="bounty"><span class="sw" style="background:#e8b94a"></span><span>Post bounty<small>${CK.toLowerCase()} a target</small></span></button><span class="chips">${[50,100,200,400].map(v=>`<button data-r="${v}" class="${v===S.reward?'on':''}">${v}</button>`).join('')}</span><span class="lbl">Powers</span><span class="pws" id="pws"></span></div>`;syncTools();renderPowers()}
 /* the spells on offer: every unlocked spell of every finished temple, once per temple kind */
 function powerList(){const out=[],seenT=new Set();for(const b of S.bld){if(!isTemple(b)||!b.done||b.ruin||b.dead||seenT.has(b.type))continue;seenT.add(b.type);const lv=Math.max(...S.bld.filter(o=>o.type===b.type&&o.done&&!o.ruin&&!o.dead).map(o=>o.tlv||1));SPELLS[b.type].forEach((sp,i)=>{if(sp.lv<=lv)out.push({t:b.type,i,sp})})}return out.sort((a,b)=>a.sp.lv-b.sp.lv||a.sp.cost-b.sp.cost)}
 /* of several temples of one kind, cast from the one that is ready (or nearest to ready) */
@@ -3488,7 +3528,7 @@ function renderPowers(){const el=$('pws');if(!el)return;const L=powerList(),key=
   el.innerHTML=L.length?L.map(p=>`<button class="bb pw" data-sp="${p.t}:${p.i}" title="${esc(p.sp.n+': '+p.sp.d)}"><span class="sw" style="background:${p.sp.c}"></span><span>${p.sp.n}<small>${p.sp.cost} gold</small></span></button>`).join(''):`<span class="sub">${S.faith?'Build a temple to unlock god powers.':'Choose a faith and build a temple to unlock god powers.'}</span>`}
  el.querySelectorAll('[data-sp]').forEach(e=>{const [t,i]=e.dataset.sp.split(':'),b=pwTemple(t,+i),sp=SPELLS[t][+i],why=b?spReady(b,+i):'No temple';const on=!!(S.cast&&S.cast.b.type===t&&S.cast.i===+i);e.disabled=!!why&&!on;e.classList.toggle('on',on);const sm=e.querySelector('small'),tx=on?'choose a target':/^Ready in/.test(why)?why.replace('Ready in ','ready in '):`${sp.cost} gold`;if(sm.textContent!==tx)sm.textContent=tx})}
 function syncTools(){document.querySelectorAll('#bar [data-b]').forEach(e=>e.classList.toggle('on',e.dataset.b===S.tool));document.querySelectorAll('#bar [data-r]').forEach(e=>e.classList.toggle('on',+e.dataset.r===S.reward))}
-$('bar').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;sfx('click');if(b.dataset.pg){barPg+=+b.dataset.pg;buildBar();return}if(b.dataset.sp){const [t,i]=b.dataset.sp.split(':');if(S.cast&&S.cast.b.type===t&&S.cast.i===+i){S.cast=null;renderPowers();return}const tb=pwTemple(t,+i);if(tb){S.tool=null;syncTools();spArm(tb,+i);renderPowers()}return}if(b.dataset.r){S.reward=+b.dataset.r;syncTools();return}const k=b.dataset.b;S.tool=S.tool===k?null:k;syncTools();if(S.tool==='bounty')toast('Click a monster, a lair, or unexplored land.');else if(S.tool)toast('Click near your town to place the '+BT[k].n+'.')});
+$('bar').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;sfx('click');if(b.dataset.pg){barPg+=+b.dataset.pg;buildBar();return}if(b.dataset.sp){const [t,i]=b.dataset.sp.split(':');if(S.cast&&S.cast.b.type===t&&S.cast.i===+i){S.cast=null;renderPowers();return}const tb=pwTemple(t,+i);if(tb){S.tool=null;syncTools();spArm(tb,+i);aimCenter();renderPowers()}return}if(b.dataset.r){S.reward=+b.dataset.r;syncTools();return}const k=b.dataset.b;S.tool=S.tool===k?null:k;syncTools();aimCenter();if(S.tool==='bounty')toast('Click a monster, a lair, or unexplored land.');else if(S.tool)toast(lastPT==='touch'?'Tap near your town to move the '+BT[k].n+' outline, then tap the outline to build.':'Click near your town to place the '+BT[k].n+'.')});
 $('spd').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;setSpeed(+b.dataset.s)});
 function setSpeed(s){S.speed=s;document.querySelectorAll('#spd button').forEach(e=>e.classList.toggle('on',+e.dataset.s===s))}
 function status(h){if(h.inside)return h.drink?'Drinking at the Tavern':'Resting and healing at home';if(h.fear)return'Running away';if(h.brawl)return(h.brawl.death?'Fighting to the death with ':'Brawling with ')+h.brawl.o.name;if(h.st==='flee')return'Retreating to heal';if(h.foe)return'Fighting the '+(h.foe.T?h.foe.T.n:'foe');if(h.bounty)return`Chasing a ${h.bounty.reward} gold bounty`;if(h.follow&&!h.follow.o.dead)return'Following '+h.follow.o.name;if(h.party&&h.party.state==='gather')return'Meeting '+h.party.name+' at the Guild Hall';if(pFollows(h))return'Adventuring with '+h.party.name;if(h.party&&h.party.lead===h&&h.party.state==='out')return'Leading '+h.party.name;
@@ -3504,7 +3544,7 @@ const pName=P=>P.name[0].toUpperCase()+P.name.slice(1);
 const ghTabsHtml=()=>{const ps=S.parties||[];if(ghTab>ps.length)ghTab=0;return`<div class="tabs ght" role="tablist"><button role="tab" data-a="ghtab" data-t="0" class="${ghTab===0?'on':''}">All</button>${ps.map((P,i)=>`<button role="tab" data-a="ghtab" data-t="${i+1}" class="${ghTab===i+1?'on':''}" title="${esc(pName(P))}">Party ${i+1}</button>`).join('')}</div>`};
 function pDoing(P){const L=P.lead,ms=pmem(P);if(!L||L.dead)return'Choosing a new leader';const fo=ms.find(m=>m.foe&&!m.foe.dead&&m.foe.kind==='mon');
  if(P.state==='gather')return'Gathering at the Guild Hall';if(P.state==='town')return'Resting in town before the next outing';if(fo)return`Fighting a ${fo.foe.T.n}`;if(L.bounty)return`Chasing a ${L.bounty.reward} gold bounty`;if(L.goal&&L.goal.k==='lair')return'Heading for a lair';return`Out adventuring under ${L.name}`}
-function partyTabHtml(P){if(!P)return'<p class="sub">This party has broken up.</p>';const ms=pmem(P);return`<p><b>${esc(pName(P))}</b><br><span class="sub">Led by ${esc(P.lead?P.lead.name:'nobody')}</span></p><div class="kv"><span>Doing</span><span data-k="pdo"></span><span>Total health</span><span data-k="php"></span><span>Members</span><span>${ms.length} of 4</span></div><div class="hb"><i data-k="phb"></i></div><div class="hrl">${ms.map(h=>`<div class="hr"><button class="hrn" data-a="goto" data-i="${h.id}">${esc(h.name)}${h===P.lead?' ★':''}</button><span class="sub">lv ${h.lvl} ${h.sub?h.sub.n:h.C.n}</span><div class="hb sm"><i data-k="hb${h.id}"></i></div><span class="sub" data-k="hh${h.id}"></span><span class="hrs" data-k="hs${h.id}"></span></div>`).join('')}</div><p class="sub">Click a name to fly to that hero.</p>`}
+function partyTabHtml(P){if(!P)return'<p class="sub">This party has broken up.</p>';const ms=pmem(P);return`<p><b>${esc(pName(P))}</b><br><span class="sub">Led by ${esc(P.lead?P.lead.name:'nobody')}</span></p><div class="kv"><span>Doing</span><span data-k="pdo"></span><span>Total health</span><span data-k="php"></span><span>Members</span><span>${ms.length} of 4</span></div><div class="hb"><i data-k="phb"></i></div><div class="hrl">${ms.map(h=>`<div class="hr"><button class="hrn" data-a="goto" data-i="${h.id}">${esc(h.name)}${h===P.lead?' ★':''}</button><span class="sub">lv ${h.lvl} ${h.sub?h.sub.n:h.C.n}</span><div class="hb sm"><i data-k="hb${h.id}"></i></div><span class="sub" data-k="hh${h.id}"></span><span class="hrs" data-k="hs${h.id}"></span></div>`).join('')}</div><p class="sub">${CK} a name to fly to that hero.</p>`}
 function partyTabUi(el,P){if(!P)return;const ms=pmem(P),hp=ms.reduce((a,h)=>a+Math.max(0,h.hp),0),mx=ms.reduce((a,h)=>a+h.maxhp,0);const set=(k,v)=>{const e=el.querySelector(`[data-k="${k}"]`);if(e&&e.textContent!==v)e.textContent=v};
  set('pdo',pDoing(P));set('php',`${Math.ceil(hp)} / ${Math.round(mx)}`);const pb=el.querySelector('[data-k="phb"]');if(pb){pb.style.width=(mx?hp/mx*100:0)+'%';pb.style.background=hp<mx*.35?'#e0553e':'#6ac36a'}
  for(const h of ms){const b=el.querySelector(`[data-k="hb${h.id}"]`);if(b){b.style.width=Math.max(0,h.hp/h.maxhp*100)+'%';b.style.background=h.hp<h.maxhp*.35?'#e0553e':'#6ac36a'}set('hh'+h.id,`${Math.ceil(h.hp)} / ${h.maxhp} hp`);set('hs'+h.id,h.inside?(h.drink?'Drinking at the Tavern':'Resting inside to heal'):status(h))}}const bldTabsHtml=()=>`<div class="tabs" role="tablist"><button role="tab" data-a="btab" data-t="main" class="${bldTab==='main'?'on':''}">Recruit &amp; upgrade</button><button role="tab" data-a="btab" data-t="heroes" class="${bldTab==='heroes'?'on':''}">Heroes</button></div>`;
@@ -3524,7 +3564,7 @@ function renderInfo(){const s=S.sel,el=$('info');const key=(S.faith||'-')+S.keep
   if(!s)el.innerHTML=`<h2>Your realm</h2><p>Select a hero, building, monster or bounty to see more. Heroes act on their own, so post bounties to steer them.</p><p class="sub">Tip: guild halls must finish building before they can recruit.</p>`;
   else if(s.kind==='hero'&&heroTab==='gear')el.innerHTML=`<h2>${esc(s.name)}</h2><div class="sub">Level <span data-k="lvl"></span> <span data-k="cls"></span></div>${tabsHtml()}<div class="hb"><i data-k="hpb"></i></div>${gearTab(s)}`;
   else if(s.kind==='hero')el.innerHTML=`<h2>${esc(s.name)}</h2><div class="sub">Level <span data-k="lvl"></span> <span data-k="cls"></span>, <span data-k="tmp"></span></div>${tabsHtml()}<div class="hb"><i data-k="hpb"></i></div><div class="kv"><span>Health</span><span data-k="hp"></span><span>Experience</span><span data-k="xp"></span><span>Purse</span><span data-k="gold"></span><span>Kills</span><span data-k="kills"></span><span>Doing</span><span data-k="st"></span><span>Party</span><span data-k="pty"></span><span>Friends</span><span data-k="frs"></span><span>Rivals</span><span data-k="rvs"></span></div><p class="th" data-k="th"></p><div class="skl">${s.sk.map(k=>`<p><b>${k.n}</b> <span class="sub">(${k.mut?'mutation':'level '+HTIER[k.tier]})</span><br>${skDesc(k.d)}</p>`).join('')}</div><p class="sub" data-k="subd"></p><div class="acts"><button data-a="follow">Follow</button><button data-a="pin">Pin camera</button></div>`;
-  else if(s.kind==='bld'&&s.T.hero&&bldTab==='heroes'){const t=s.T,hs=S.her.filter(h=>h.home===s);el.innerHTML=`<h2>${t.n}</h2><div class="sub" data-k="state"></div>${bldTabsHtml()}<div class="hb"><i data-k="hpb"></i></div>${hs.length?`<div class="hrl">${hs.map(h=>`<div class="hr"><button class="hrn" data-a="goto" data-i="${h.id}" title="Fly to ${esc(h.name)}">${esc(h.name)}</button><span class="sub">lv ${h.lvl} ${h.sub?h.sub.n:h.C.n}</span><div class="hb sm"><i data-k="hb${h.id}"></i></div><span class="sub" data-k="hh${h.id}"></span><span class="hrs" data-k="hs${h.id}"></span></div>`).join('')}</div><p class="sub">Click a name to fly to that hero and select them.</p>`:'<p class="sub">No heroes from this hall yet. Recruit one on the Recruit &amp; upgrade tab.</p>'}`}
+  else if(s.kind==='bld'&&s.T.hero&&bldTab==='heroes'){const t=s.T,hs=S.her.filter(h=>h.home===s);el.innerHTML=`<h2>${t.n}</h2><div class="sub" data-k="state"></div>${bldTabsHtml()}<div class="hb"><i data-k="hpb"></i></div>${hs.length?`<div class="hrl">${hs.map(h=>`<div class="hr"><button class="hrn" data-a="goto" data-i="${h.id}" title="Fly to ${esc(h.name)}">${esc(h.name)}</button><span class="sub">lv ${h.lvl} ${h.sub?h.sub.n:h.C.n}</span><div class="hb sm"><i data-k="hb${h.id}"></i></div><span class="sub" data-k="hh${h.id}"></span><span class="hrs" data-k="hs${h.id}"></span></div>`).join('')}</div><p class="sub">${CK} a name to fly to that hero and select them.</p>`:'<p class="sub">No heroes from this hall yet. Recruit one on the Recruit &amp; upgrade tab.</p>'}`}
   else if(s.kind==='bld'&&s.type==='guildhall'&&ghTab>0){el.innerHTML=`<h2>${s.T.n}</h2><div class="sub" data-k="state"></div>${ghTabsHtml()}${partyTabHtml(S.parties[ghTab-1])}`}
   else if(s.kind==='bld'){const t=s.T;el.innerHTML=`<h2>${t.n}</h2><div class="sub" data-k="state"></div>${t.hero?bldTabsHtml():s.type==='guildhall'?ghTabsHtml():''}<div class="hb"><i data-k="hpb"></i></div>${t.hero?`<div class="acts"><button data-a="recruit">Recruit ${HC[t.hero].n} (${HC[t.hero].cost})</button></div><p class="sub" data-k="roster"></p>`:''}<div class="kv"><span>Health</span><span data-k="hp"></span>${t.deco?'':'<span>Coffer</span><span data-k="cof"></span>'}${t.hero?'<span>Heroes</span><span data-k="hn"></span>':''}</div><p>${t.desc}</p>${s.type==='guildhall'?'<p class="sub" data-k="ptys"></p>':''}<p class="th" data-k="upgp" hidden></p>${t.shop?shopPanel(s.type):''}${isTemple(s)?templePanel(s):''}${s.type==='tower'?`<p><b>Archers:</b> ${s.armed?'posted. This tower shoots at monsters that come near.':'none. This tower will not shoot until you post archers.'}${s.armed||s.upg?'':` <button data-a="arm"${s.done&&S.gold>=TOWER_ARM?'':' disabled'}>Post archers (${TOWER_ARM} gold)</button>`}</p>`:''}${s.type!=='keep'?`<div class="acts"><button data-a="demo">Demolish</button></div>`:''}${s.type==='keep'?`<p><b>Keep tier <span data-k="ktier"></span> of 3</b> <button data-a="kup">Upgrade</button></p><p><b>Faith:</b> ${S.faith?FAITH[S.faith].n:S.keepTier>=2?'none yet <button data-a="faith">Choose a faith</button>':'chosen when the Keep reaches tier 2'}</p><div class="kv"><span>Guards</span><span data-k="kg"></span><span>Peasants</span><span data-k="kp"></span></div>`:''}`}
   else if(s.kind==='poi')el.innerHTML=poiPanel(s);
@@ -3548,7 +3588,7 @@ function renderInfo(){const s=S.sel,el=$('info');const key=(S.faith||'-')+S.keep
  else if(s.kind==='bounty'){set('rw',s.reward+' gold');set('tk',S.her.filter(h=>h.bounty===s).length+' heroes');const r=el.querySelector('[data-a="raise"]');if(r)r.disabled=S.gold<50}}
 $('info').addEventListener('input',e=>{const r=e.target.closest('[data-r="colcap"]');if(!r)return;S.colCap=+r.value;const c=$('info').querySelector('[data-k="cap"]');if(c)c.textContent=S.colCap});
 $('info').addEventListener('click',e=>{const b=e.target.closest('button');if(!b||!S.sel)return;const s=S.sel,a=b.dataset.a,g0=S.gold;setTimeout(()=>{if(S.gold<g0)sfx(a==='bounty'||a==='raise'?'bounty':'chime')});
- if(a==='demo'){if(b.dataset.sure){demolish(s);return}b.dataset.sure=1;b.textContent='Click again to demolish';return}
+ if(a==='demo'){if(b.dataset.sure){demolish(s);return}b.dataset.sure=1;b.textContent=CK+' again to demolish';return}
  else if(a==='kup')upKeepTier();else if(a==='faith')openFaith();else if(a==='arm')armTower(s);else if(a==='res')research(b.dataset.i);else if(a==='upg')upgradeShop(b.dataset.t,s);else if(a==='recruit')recruit(s);else if(a==='tab'){heroTab=b.dataset.t;infoKey=''}else if(a==='btab'){bldTab=b.dataset.t;infoKey=''}else if(a==='ghtab'){ghTab=+b.dataset.t;infoKey=''}else if(a==='goto'){const h=S.her.find(o=>o.id==b.dataset.i&&!o.dead);if(h){S.sel=h;heroTab='info';S.follow=true;S.cam.z=Math.max(S.cam.z,2.2);infoKey='';renderInfo();return}}else if(a==='follow'){S.follow=!S.follow}else if(a==='pin'){togglePin(s)}else if(a==='bounty')postBounty(s);else if(a==='tup')upTemple(s);else if(a==='spell'){spArm(s,+b.dataset.i);infoKey=''}
  else if(a==='raise'&&S.gold>=50){S.gold-=50;s.reward+=50;S.btyFlow=(S.btyFlow||0)+50}else if(a==='cancel'){S.gold+=s.reward;S.bty=S.bty.filter(o=>o!==s);S.sel=null;logMsg('A bounty was withdrawn.')}renderInfo()});
 function renderLog(){$('log').innerHTML=S.log.slice(0,12).map(l=>`<div>Day ${l.d}: ${l.s}</div>`).join('')}
@@ -3556,12 +3596,27 @@ function renderTop(){$('gold').textContent=Math.floor(S.gold);$('hc').textConten
  document.querySelectorAll('#bar [data-b]').forEach(e=>{const k=e.dataset.b;if(!BT[k])return;const lk=S.keepTier<ktOf(k);e.disabled=lk||(S.gold<costOf(k)&&S.tool!==k);const sm=e.querySelector('small');const tx=lk?`Keep tier ${ktOf(k)}`:`${costOf(k)} gold`;if(sm.textContent!==tx)sm.textContent=tx});renderPowers()}
 
 /* ---------- input ---------- */
-let ptr=null;
+/* 0.90.0: touch. Every finger on the map is tracked: one finger drags, two fingers pinch to zoom around their midpoint (and pan).
+   A tap selects with a wider reach (PAD, in world px). With a building or an area power picked, a tap moves its outline and a
+   second tap on the outline places it, since a finger can't hover to preview the spot. */
+let ptr=null,pinch=null,tapArm=null,PAD=0,lastPT='mouse';const tps=new Map();
+addEventListener('pointerdown',e=>{lastPT=e.pointerType||'mouse'},true);
 const toWorld=(cx,cy)=>{const r=cv.getBoundingClientRect();return i2w(S.cam.x+(cx-r.left)/S.cam.z,S.cam.y+(cy-r.top)/S.cam.z)};
-cv.addEventListener('pointerdown',e=>{cv.setPointerCapture(e.pointerId);ptr={x:e.clientX,y:e.clientY,cx:S.cam.x,cy:S.cam.y,drag:false}});
-cv.addEventListener('pointermove',e=>{const w=toWorld(e.clientX,e.clientY);mouse.x=w.x;mouse.y=w.y;if(!ptr)return;const dx=e.clientX-ptr.x,dy=e.clientY-ptr.y;if(!ptr.drag&&Math.hypot(dx,dy)>7)ptr.drag=true;if(ptr.drag){S.follow=false;S.cam.x=ptr.cx-dx/S.cam.z;S.cam.y=ptr.cy-dy/S.cam.z;clampCam()}});
-cv.addEventListener('pointerup',e=>{if(ptr&&!ptr.drag){const hb=!S.tool?pickScreen(e.clientX,e.clientY):null,w=hb?{x:hb.x,y:hb.y}:toWorld(e.clientX,e.clientY);mouse.x=w.x;mouse.y=w.y;click(w.x,w.y);renderInfo()}ptr=null});
-cv.addEventListener('pointercancel',()=>{ptr=null});
+function pinchMid(){const [a,b]=[...tps.values()],r=cv.getBoundingClientRect();return {x:(a.x+b.x)/2-r.left,y:(a.y+b.y)/2-r.top,d:Math.hypot(a.x-b.x,a.y-b.y)||1}}
+const needsAim=()=>!!(S.cast?!SPELLS[S.cast.b.type][S.cast.i].tgt:S.tool&&S.tool!=='bounty'),aimKey=()=>S.cast?'c'+S.cast.b.type+S.cast.i:S.tool;
+function aimCenter(){if(lastPT!=='touch'||!needsAim())return;const r=cv.getBoundingClientRect(),w=toWorld(r.left+VW/2,r.top+VH/2);mouse.x=w.x;mouse.y=w.y;tapArm=aimKey()}
+cv.addEventListener('pointerdown',e=>{try{cv.setPointerCapture(e.pointerId)}catch(_){}tps.set(e.pointerId,{x:e.clientX,y:e.clientY});
+ if(tps.size===2){const m=pinchMid();pinch={d:m.d,z:S.cam.z,u:S.cam.x+m.x/S.cam.z,v:S.cam.y+m.y/S.cam.z};S.follow=false;if(ptr)ptr.drag=true;return}
+ if(tps.size>2)return;ptr={x:e.clientX,y:e.clientY,cx:S.cam.x,cy:S.cam.y,drag:false,touch:e.pointerType==='touch'}});
+cv.addEventListener('pointermove',e=>{if(tps.has(e.pointerId))tps.set(e.pointerId,{x:e.clientX,y:e.clientY});
+ if(pinch&&tps.size>=2){const m=pinchMid();S.cam.z=pinch.z*m.d/pinch.d;clampCam();S.cam.x=pinch.u-m.x/S.cam.z;S.cam.y=pinch.v-m.y/S.cam.z;clampCam();return}
+ if(e.pointerType!=='touch'){const w=toWorld(e.clientX,e.clientY);mouse.x=w.x;mouse.y=w.y}if(!ptr)return;const dx=e.clientX-ptr.x,dy=e.clientY-ptr.y;if(!ptr.drag&&Math.hypot(dx,dy)>(ptr.touch?10:7))ptr.drag=true;if(ptr.drag){S.follow=false;S.cam.x=ptr.cx-dx/S.cam.z;S.cam.y=ptr.cy-dy/S.cam.z;clampCam()}});
+function ptrLift(e){tps.delete(e.pointerId);if(pinch){if(tps.size<2){pinch=null;const q=[...tps.values()][0];if(q&&ptr){ptr.x=q.x;ptr.y=q.y;ptr.cx=S.cam.x;ptr.cy=S.cam.y}}if(!tps.size)ptr=null;return true}if(tps.size)return true;return false}
+cv.addEventListener('pointerup',e=>{const multi=tps.size>1||!!pinch;if(ptrLift(e)&&multi)return;
+ if(ptr&&!ptr.drag){const touch=e.pointerType==='touch';PAD=touch?12/S.cam.z:0;
+  if(touch&&needsAim()){const w=toWorld(e.clientX,e.clientY);if(tapArm!==aimKey()||Math.hypot(w.x-mouse.x,w.y-mouse.y)*S.cam.z>36){tapArm=aimKey();mouse.x=w.x;mouse.y=w.y;toast(S.cast?'Tap the circle again to cast here.':'Tap the outline again to build here.');ptr=null;PAD=0;return}}
+  tapArm=null;try{const hb=!S.tool?pickScreen(e.clientX,e.clientY):null,w=hb?{x:hb.x,y:hb.y}:touch&&needsAim()?{x:mouse.x,y:mouse.y}:toWorld(e.clientX,e.clientY);mouse.x=w.x;mouse.y=w.y;click(w.x,w.y);renderInfo()}finally{PAD=0}}ptr=null});
+cv.addEventListener('pointercancel',e=>{tps.delete(e.pointerId);if(tps.size<2)pinch=null;if(!tps.size)ptr=null});
 function zoomAt(f,cx,cy){const r=cv.getBoundingClientRect();if(cx==null){cx=r.left+VW/2;cy=r.top+VH/2}const u=S.cam.x+(cx-r.left)/S.cam.z,v=S.cam.y+(cy-r.top)/S.cam.z;S.cam.z*=f;clampCam();S.cam.x=u-(cx-r.left)/S.cam.z;S.cam.y=v-(cy-r.top)/S.cam.z;clampCam()}
 cv.addEventListener('wheel',e=>{e.preventDefault();zoomAt(e.deltaY<0?1.12:1/1.12,e.clientX,e.clientY)},{passive:false});
 $('zin').onclick=()=>zoomAt(1.2);$('zout').onclick=()=>zoomAt(1/1.2);
@@ -3571,6 +3626,12 @@ addEventListener('keydown',e=>{if(e.target.closest&&e.target.closest('input,text
 addEventListener('keyup',e=>{keys[e.key.toLowerCase()]=false});
 $('faithL').addEventListener('click',e=>{const b=e.target.closest('[data-f]');if(b)pickFaith(b.dataset.f)});
 /* 0.88.15: region picker on the start screen. Picking a region builds that map behind the card; Random rolls one when you start */
+/* 0.90.0: the phone info sheet. It shows whenever something is selected; with nothing selected the Realm & log button opens it */
+let shLast=null;const BC=document.body.classList;
+function sheetSync(){const s=S.sel&&!S.sel.dead?S.sel:null;BC.toggle('hsel',!!s);if(s&&s!==shLast){BC.remove('shmin');BC.remove('realm')}shLast=s}
+$('realmB').onclick=()=>{BC.add('realm');BC.remove('shmin');infoKey='';renderInfo()};
+$('shX').onclick=()=>{if(S.sel){S.sel=null;S.follow=false;infoKey='';renderInfo()}BC.remove('realm');BC.remove('shmin');sheetSync()};
+$('shMin').onclick=()=>BC.toggle('shmin');
 let regPick=null;
 function regionCards(){const el=$('regs');if(!el)return;const sw=L=>{const g=L.g,c=[g.base,...(g.blot||[]).slice(0,3)];return `linear-gradient(135deg,${c.map((x,i)=>x+' '+Math.round(i/(c.length-1)*100)+'%').join(',')})`};
  el.innerHTML=`<button class="rg${regPick===null?' on':''}" data-reg="" role="radio" aria-checked="${regPick===null}"><i style="background:conic-gradient(${LEVELS.map((L,i)=>L.g.base+' '+i*25+'% '+(i+1)*25+'%').join(',')})"></i><b>Random</b><span>Any of the four</span></button>`+
@@ -3598,7 +3659,7 @@ function frame(now){requestAnimationFrame(frame);const dt=Math.min(.05,Math.max(
  const pan=600*dt/S.cam.z;let px=0,py=0;if(keys.a||keys.arrowleft)px-=pan;if(keys.d||keys.arrowright)px+=pan;if(keys.w||keys.arrowup)py-=pan;if(keys.s||keys.arrowdown)py+=pan;if(px||py){S.follow=false;S.cam.x+=px;S.cam.y+=py;clampCam()}
  if(S.follow&&S.sel&&S.sel.kind==='hero'&&!S.sel.dead)centerOn(S.sel.x,S.sel.y);
  try{draw()}catch(x){oops(x);try{g=G0;for(let i=0;i<64;i++)G0.restore();G0.setTransform(1,0,0,1,0,0);G0.globalAlpha=1}catch(_){}}
- if(now-lastUi>200){lastUi=now;try{renderTop();renderInfo()}catch(x){oops(x);infoKey=''}}if(now-lastMini>400){lastMini=now;try{drawMini()}catch(x){oops(x)}}}
+ if(now-lastUi>200){lastUi=now;try{renderTop();renderInfo();sheetSync()}catch(x){oops(x);infoKey=''}}if(now-lastMini>400){lastMini=now;try{drawMini()}catch(x){oops(x)}}}
 /* fewer plain-damage skills: most attacks carry a rider (slow, bleed, knockback, chain, execute ...) and trade some raw damage for it */
 const SKRIDE={"Cleave": {"bleed": 0.25}, "Whirlwind": {"kb": 30, "mm": 0.8}, "Executioner": {"exec": 1, "mm": 0.75}, "Fireburst": {"bleed": 0.3}, "Chain Lightning": {"chain": 3, "mm": 0.7}, "Meteor": {"kb": 35, "st": 1, "mm": 0.8}, "Arcane Storm": {"weak": 0.25, "expose": 0.15}, "Multishot": {"slow": 0.25}, "Rain of Arrows": {"slow": 0.3, "sd": 3}, "Piercing Shot": {"expose": 0.25}, "Arrowstorm": {"daze": 0.8}, "Gang Up": {"expose": 0.2}, "Belly Flop": {"kb": 30}, "Rotting Spores": {"bleed": 0.3, "weak": 0.15}, "Swallow": {"drain": 0.5, "mm": 0.8}, "Ember Volley": {"bleed": 0.2}, "Cinder Storm": {"weak": 0.2}, "Pyre": {"bleed": 0.35, "mm": 0.75}, "Soul Rend": {"drain": 0.4, "mm": 0.8}, "Frost Breath": {"slow": 0.35}, "Ice Shards": {"slow": 0.2}, "Shatter": {"exec": 0.8, "mm": 0.8}, "Fire Spit": {"bleed": 0.25}, "Firebomb": {"kb": 25}, "Eruption": {"kb": 35, "bleed": 0.2, "mm": 0.8}, "Pounce": {"pull": 0, "daze": 1}, "Venom Spray": {"bleed": 0.3, "weak": 0.15}, "Neurotoxin": {"slow": 0.45, "sd": 5}, "Plague Cloud": {"bleed": 0.3}, "Pestilence": {"weak": 0.25}, "Gnawing Horde": {"bleed": 0.15}, "Rattle": {"daze": 0.7}, "Bone Spear": {"expose": 0.2}, "Soul Reap": {"drain": 0.4, "mm": 0.8}, "Necrotic Wave": {"weak": 0.25, "mm": 0.8}, "Tidal Wave": {"kb": 40}, "Crashing Surf": {"slow": 0.35, "kb": 20}, "Moonfall": {"shAlly": 3, "mm": 0.8}, "Falling Star": {"daze": 0.8}, "Star Lance": {"expose": 0.25}, "Constellation": {"chain": 2, "mm": 0.7}, "Comet": {"kb": 35}, "Supernova": {"fear": 3, "mm": 0.8}, "Galaxy": {"slow": 0.3, "pull": 0.5}, "Thornburst": {"bleed": 0.35}, "Maul": {"daze": 1, "bleed": 0.2}, "Wrath of the Wild": {"pull": 0.6, "mm": 0.85}, "Soul Bolt": {"drain": 0.4}, "Corpse Explosion": {"kb": 30, "weak": 0.2}, "Reaper's Harvest": {"exec": 1, "drain": 0.25, "mm": 0.75}, "Crushing Depths": {"slow": 0.35, "pull": 0.5}, "Void Bolt": {"expose": 0.2}, "Eldritch Blast": {"daze": 0.6}, "Rift": {"pull": 0.7}, "Thousand Eyes": {"fear": 2, "mm": 0.85}, "Flurry": {"cdr": 2}, "Masque of Blades": {"bleed": 0.3}, "Final Act": {"exec": 1.2, "mm": 0.75}, "Unmasking": {"expose": 0.3}, "Riposte": {"haste": 4, "mm": 0.85}, "Blade Dance": {"cdr": 2}, "Bladestorm": {"kb": 25, "bleed": 0.2, "mm": 0.8}, "Thousand Cuts": {"bleed": 0.5, "mm": 0.7}, "Deathblow": {"exec": 1.2, "mm": 0.75}, "Ball Lightning": {"chain": 2, "mm": 0.75}, "Lightning Storm": {"daze": 0.8}, "Sky Bolt": {"chain": 3, "mm": 0.7}, "Chain Storm": {"chain": 4, "mm": 0.65}, "Glyph Bolt": {"weak": 0.3}, "Headshot": {"exec": 1, "mm": 0.8}, "Ricochet": {"chain": 3, "mm": 0.7}, "Explosive Arrow": {"kb": 30}, "Killshot": {"exec": 1.5, "mm": 0.7}, "Thorn Volley": {"bleed": 0.25}, "Splinter Shot": {"slow": 0.3}, "Forest Wrath": {"pull": 0.5, "bleed": 0.2, "mm": 0.8}, "Solar Flare": {"fear": 2.5, "mm": 0.85}, "Wrath of the Sun": {"weak": 0.3}, "Blazing Smite": {"shAlly": 3, "mm": 0.85}, "Breaker": {"kb": 35}, "Tsunami": {"kb": 50, "mm": 0.8}, "Hailstorm": {"slow": 0.4}, "Typhoon": {"pull": 0.7, "slow": 0.25, "mm": 0.8}, "Moonbeam": {"shAlly": 3}, "Meteor Shard": {"daze": 0.6}, "Comet Rain": {"slow": 0.25}, "Star Collapse": {"pull": 0.8, "mm": 0.8}, "Meteor Storm": {"kb": 30, "mm": 0.85}, "Fault Line": {"slow": 0.4}, "Boulder Smash": {"kb": 40, "daze": 1}, "Rend": {"bleed": 0.4, "mm": 0.8}, "Devour": {"drain": 0.5, "mm": 0.8}, "Feeding Frenzy": {"drain": 0.2}, "Thrashing Horror": {"fear": 2.5, "mm": 0.8}, "Star Rift": {"pull": 0.6}, "Unmaking": {"expose": 0.35, "mm": 0.8}, "Void Tendrils": {"slow": 0.3}, "Gate of a Thousand Eyes": {"fear": 3, "mm": 0.85}, "Lunge": {"haste": 4}, "Whirling Silk": {"daze": 0.8}, "Riposte of Masks": {"drain": 0.3}, "Death of a Thousand Masks": {"bleed": 0.5, "mm": 0.75}, "Coup de Grace": {"exec": 1.5, "mm": 0.7}, "Requiem": {"fear": 2.5, "mm": 0.85}, "Rotting Nova": {"weak": 0.3}, "Spirit Swarm": {"slow": 0.25}, "Rampage": {"kb": 30, "haste": 4, "mm": 0.85}};
 (()=>{const seen=new Set();const go=pool=>{for(const row of pool)for(const [n,d] of row){const r=SKRIDE[n],a=d.a;if(!r||!a||seen.has(a))continue;seen.add(a);const {mm,...rest}=r;Object.assign(a,rest);if(a.m)a.m=Math.round(a.m*(mm||.85)*100)/100}};for(const k in SK)go(SK[k]);for(const k in SUBSK)go(SUBSK[k])})();
