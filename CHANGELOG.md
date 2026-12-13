@@ -13,6 +13,11 @@ All notable changes to Banners of Hollowmere, newest first. Each entry matches a
 - **Fix: heroes no longer stand idle.** A hero could pick a raider or prey further away than 420 px, the distance at which heroes give up a chase, then drop it on the next frame and pick it again, standing still until a monster came close. Targets further than 400 px are now walked toward first. Test games caught heroes stuck in this loop for 6 seconds or more; the remaining short idle spells come from other causes.
 - README: How heroes think and Monsters are updated.
 
+## 0.89.7 — Longer strolls
+- **Peasants with coin stroll 5 times as long:** 5 to 15 stops before delivering (was 1 to 3), and they wait a random 1 to 8 seconds at each building (was 1 to 2).
+- With trips this long the town is nearly always at its cap of peasants out at once, so they deliver less often. In 4 headless test games (10 heroes, 40 houses, no player) 4 to 5 were out on average and they brought in 120 to 270 gold per game (310 to 710 before). No errors.
+- README: Gold is updated.
+
 ## 0.89.6 — Peasants stroll before delivering
 - **Peasants with coin take a stroll first.** They now step out of their house's front door (fading in with a puff of dust) and wander to 1 to 3 buildings within 220 px, pausing 1 to 2 seconds at each, before heading to the building they bring the gold to. Their panel reads "Strolling around town" meanwhile.
 - In 4 headless test games (10 heroes, 40 houses, no player) about 2 were out at a time on average (about 1 before) and they brought in 310 to 710 gold per game. No errors.

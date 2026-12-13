@@ -916,9 +916,9 @@ function townGrowth(dt){walkGrowth(dt);S.decoT=(S.decoT??R(10,20))-dt;if(S.decoT
    At most 1 + houses/WALK_PER are out at once (up to WALK_MAX). With no such building yet, they take the gold to the Keep.
    They run from monsters within WALK_FLEE and can be killed, losing the gold. */
 const WALK_T=[8,16],WALK_GOLD=10,WALK_PER=8,WALK_MAX=5,WALK_SPD=34,WALK_FLEE=110;
-/* 0.89.6: a peasant steps out of its house's front door and first strolls around town: WALK_STOPS stops (random in that range), each
+/* 0.89.7: strolls are 5 times as long (5 to 15 stops, was 1 to 3), with 1 to 8 s pauses (was 1 to 2). 0.89.6: a peasant steps out of its house's front door and first strolls around town: WALK_STOPS stops (random in that range), each
    at a building in town, pausing WALK_PAUSE seconds at each, before heading for the building it brings the gold to. */
-const WALK_STOPS=[1,3],WALK_PAUSE=[1,2],WALK_STROLL=.8,WALK_ROAM=220;
+const WALK_STOPS=[5,15],WALK_PAUSE=[1,8],WALK_STROLL=.8,WALK_ROAM=220;
 const walkMax=()=>Math.min(WALK_MAX,1+Math.floor(houses().filter(h=>h.done&&!h.ruin).length/WALK_PER));
 function walkGrowth(dt){S.walkT=(S.walkT??R(WALK_T[0],WALK_T[1]))-dt;if(S.walkT>0)return;S.walkT=R(WALK_T[0],WALK_T[1]);
  if(S.town.filter(u=>u.kind==='walk'&&!u.dead).length>=walkMax())return;const hs=houses().filter(h=>h.done&&!h.ruin&&!h.dead);if(!hs.length)return;const h=pick(hs);
