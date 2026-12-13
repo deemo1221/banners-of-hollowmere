@@ -2,6 +2,12 @@
 
 All notable changes to Banners of Hollowmere, newest first. Each entry matches a published build.
 
+## 0.90.0 — Playable on phones
+- **Touch controls.** Drag one finger to pan and pinch with two to zoom around your fingers. Taps select with a slightly wider reach than mouse clicks. To place a building or an area god power, tap it in the bar: its outline appears in the middle of the map, a tap moves it, and a second tap on the outline builds or casts. Powers aimed at a hero or monster still cast on the first tap.
+- **Phone layout.** Screens under 861 px wide, and touch screens under 561 px tall, get a full-screen layout with no page scrolling: a compact top bar (no title, no volume slider), the map filling the screen with the minimap in its corner, and the side panel as a sheet over the map that opens on selection, with buttons to shrink or close it. A **Realm & log** button opens the realm panel and message log. Held sideways, the sheet moves to the right and the bottom bar becomes one scrolling row. Buttons are bigger, the layout keeps clear of notches, and touch screens say "tap" instead of "click".
+- Desktop is unchanged: at 1024, 1400 and 1920 px wide every panel sits exactly where it did, and mouse building, wheel zoom and drag pan were checked. Tested on phone-sized screens upright (390 by 664) and sideways (750 by 342) with tap, pinch, drag, two-tap building and the sheet buttons. No errors.
+- README: Controls has a new On a phone or tablet table, and Interface describes the phone layout, with two new screenshots.
+
 ## 0.89.8 — Bog mire fights back, idle heroes fixed
 - **Fix: the Bog Hulk Mire defends itself again.** Since 0.89.0, submerged hulks only woke for an enemy within 70 px of them, so heroes could attack the mire untouched. Now a hidden hulk also surfaces and lunges at anyone within 140 px of the mire's edge, and any lair that is hit calls its own monsters within 300 px (at most once every 2 s). In test games, a hulk was fighting a hero in about 65 to 100% of the moments a hero stood at a mire (was 0 to 85%, and none at all in one game).
 - **Fix: heroes no longer stand idle.** A hero could pick a raider or prey further away than 420 px, the distance at which heroes give up a chase, then drop it on the next frame and pick it again, standing still until a monster came close. Targets further than 400 px are now walked toward first. Test games caught heroes stuck in this loop for 6 seconds or more; the remaining short idle spells come from other causes.
