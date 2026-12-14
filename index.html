@@ -403,13 +403,16 @@ function dayTick(dt){S.nightK=darkAt(S.t);const ph=phase();if(ph===S.phase)retur
  else if(ph==='dawn')logMsg(`Dawn breaks on day ${dayN()+(S.t%DAY_LEN>DAY_LEN*.5?1:0)}.`)}
 /* night overlay, drawn in screen space over the map: a dark blue wash with soft holes of light around buildings, heroes and guards,
    and a faint warm glow from finished buildings */
-function drawNight(c,K,inV){const k=S.nightK||0;if(k<.02)return;const cv2=g.canvas,W=cv2.width,H=cv2.height;const NC=drawNight.c||(drawNight.c={}),nk=W+'x'+H;let N=NC[nk];if(!N){N=NC[nk]=document.createElement('canvas');N.width=W;N.height=H}
- const x=N.getContext('2d');x.globalCompositeOperation='source-over';x.clearRect(0,0,W,H);x.fillStyle=`rgba(8,14,42,${(NIGHT_A*k).toFixed(3)})`;x.fillRect(0,0,W,H);
+/* 0.90.2: the dark wash and its holes are all soft gradients, so they are painted at a quarter of the screen resolution (NIGHT_Q)
+   and stretched over the screen with plain bilinear smoothing: a sixteenth of the pixels to fill, and it looks the same */
+const NIGHT_Q=.25;
+function drawNight(c,K,inV){const k=S.nightK||0;if(k<.02)return;const cv2=g.canvas,W=cv2.width,H=cv2.height,q=NIGHT_Q,NW=Math.ceil(W*q),NH=Math.ceil(H*q);const NC=drawNight.c||(drawNight.c={}),nk=NW+'x'+NH;let N=NC[nk];if(!N){N=NC[nk]=document.createElement('canvas');N.width=NW;N.height=NH}
+ const x=N.getContext('2d');x.setTransform(1,0,0,1,0,0);x.globalCompositeOperation='source-over';x.clearRect(0,0,NW,NH);x.setTransform(q,0,0,q,0,0);x.fillStyle=`rgba(8,14,42,${(NIGHT_A*k).toFixed(3)})`;x.fillRect(0,0,W,H);
  const L=[];for(const b of S.bld)if(!b.dead&&!b.ruin&&b.done&&!b.T.nolight&&inV(b,300))L.push([b,b.type==='keep'?230:b.type==='house'?60:b.r*1.5+50,b.r*.5,b.type==='house'?.75:1]);
  for(const h of S.her)if(!h.dead&&!h.inside&&inV(h,120))L.push([h,80,8,.9]);for(const u of S.town)if(!u.dead&&inV(u,80))L.push([u,45,6,.7]);for(const p of S.pois||[])if(p.type==='shrine'&&p.cd<=S.t&&inV(p,80))L.push([p,60,20,.8]);
  x.globalCompositeOperation='destination-out';
  for(const [o,r,up,a] of L){const p=w2i(o.x,o.y),sx=(p.u-c.x)*K,sy=(p.v-up-c.y)*K,rr=r*K,gr=x.createRadialGradient(sx,sy,0,sx,sy,rr);gr.addColorStop(0,`rgba(0,0,0,${a})`);gr.addColorStop(.55,`rgba(0,0,0,${a*.6})`);gr.addColorStop(1,'rgba(0,0,0,0)');x.fillStyle=gr;x.fillRect(sx-rr,sy-rr,rr*2,rr*2)}
- g.save();g.setTransform(1,0,0,1,0,0);g.drawImage(N,0,0);g.globalCompositeOperation='lighter';
+ g.save();g.setTransform(1,0,0,1,0,0);g.imageSmoothingQuality='low';g.drawImage(N,0,0,NW,NH,0,0,NW/q,NH/q);g.imageSmoothingQuality='high';g.globalCompositeOperation='lighter';
  for(const [o,r,up] of L){if(o.kind!=='bld')continue;const p=w2i(o.x,o.y),sx=(p.u-c.x)*K,sy=(p.v-up-c.y)*K,rr=r*.7*K,gr=g.createRadialGradient(sx,sy,0,sx,sy,rr);gr.addColorStop(0,`rgba(255,170,80,${(.16*k).toFixed(3)})`);gr.addColorStop(1,'rgba(255,170,80,0)');g.fillStyle=gr;g.fillRect(sx-rr,sy-rr,rr*2,rr*2)}
  g.restore()}
 /* 0.88.37: semi fog of war. Explored land that no hero or building has watched for FOG_FADE seconds (3 minutes since 0.88.38) fades under a thin
@@ -970,7 +973,7 @@ function weakTo(f){const r=resist(f);return r.ar-r.mr>.15?'Weak to magic: Hexwri
 function hit(f,dmg,src){if(f.dead||f.ruin||(f.T&&f.T.inv))return;if(f.kind==='lair'&&src&&!src.dead&&src.kind!=='mon'&&isUnit(src))lairCall(f,src);const dg=(f.kind==='mon'&&f.T.dodge||0)+(f.P?f.P.dodge:0);if(dg&&Math.random()<dg){floatT(f.x,f.y-f.r-8,'miss','#cbbbe8');return}if(src&&src.kind==='mon'&&!src.dead)monXp(src,dmg*(f.kind==='bld'?.06:.35));const mg=isMagic(src),rs=resist(f);dmg*=1-(mg?rs.mr:rs.ar);if(f.kind==='hero'&&f.sub&&f.sub.dr)dmg*=1-f.sub.dr;if(f.kind==='hero'&&f.st==='flee'&&MELEE_GUARD[f.cls])dmg*=1-TANK_GUARD;if(f.buffT>0&&f.buffDr)dmg*=1-f.buffDr;if(f.shT>0)dmg*=1-f.shDr;if(f.aff&&f.aff.frail)dmg*=1+f.aff.frail.v;if(f.markT>0&&src&&(src.kind==='hero'||src.kind==='pet'))dmg*=1+f.markV;if(f.form==='bear')dmg*=.7;
  if(f.kind==='hero'&&f.cls!=='stone'){const w=S.her.find(o=>o.cls==='stone'&&o!==f&&!o.dead&&!o.inside&&dist(o,f)<90);if(w){const sh=dmg*Math.min(.6,(w.bastT>0?.6:.25)+sp(w,'guard'));dmg-=sh;w.hp-=sh*(w.shT>0?1-w.shDr:1);if(w.hp<=0)die(w,src)}}
  f.hp-=dmg;if(src&&src.kind==='hero'&&!src.dead)sigHit(src,f,dmg);if(src&&src.kind==='hero'&&src.cls==='grave'&&!src.dead)graveHit(src,f,dmg);if(f.kind==='bld'){sfxAt('thud',f.x,f.y);if(src&&src.kind==='mon')sfx('alarm')}else sfxAt(mg?'zap':resist(f).ar>.3?'clang':'hit',f.x,f.y);if(src&&src.P&&src.P.ls&&!src.dead)src.hp=Math.min(src.maxhp,src.hp+dmg*src.P.ls);if(src&&src.lsT>S.t&&!src.dead)src.hp=Math.min(src.maxhp,src.hp+dmg*.5);f.flash=.12;floatT(f.x+R(-4,4),f.y-(f.r||10)-8,Math.round(dmg),f.kind==='hero'||f.kind==='bld'?'#ff8f7a':mg?'#d7b8ff':'#fff');
- if(f.kind==='mon'){f.calm=0;if(src&&!src.dead&&src.kind!=='bld'){f.hitBy=src;f.hitAt=S.t;if(!f.foe)f.foe=src;if(src.kind!=='mon'&&isUnit(src)){if(f.T.ai==='duelist')thrAdd(f,src,dmg);callHelp(f)}}}
+ if(f.kind==='mon'){f.calm=0;if(src&&!src.dead&&src.kind!=='bld'){f.hitBy=src;f.hitAt=S.t;if(!f.foe&&engageOK(f,src))f.foe=src;if(src.kind!=='mon'&&isUnit(src)){if(f.T.ai==='duelist')thrAdd(f,src,dmg);callHelp(f)}}}
  if(f.kind==='hero'&&f.brawl&&src&&src.kind==='mon')endBrawl(f,f.brawl.o,null,'mon');
  if(f.kind==='hero'&&!f.foe&&!f.fear&&src&&(src.kind==='mon'||isGTow(src))&&f.st!=='flee'){if(wantsFlee(f,src))startFear(f,src);else f.foe=src}
  if(f.hp<=0)die(f,src)}
@@ -1632,7 +1635,7 @@ function trySkill(e,a){const f=e.foe,dm=atkOf(e),col=e.kind==='hero'?(isMagic(e)
  case'gheal':{const hurt=friendsOf(e).filter(o=>!o.dead&&dist(o,e)<a.r&&o.hp<o.maxhp*.75);if(!hurt.length)return false;const amt=Math.round(a.a*(e.P?e.P.heal:1)*(1+.06*((e.lvl||1)-1)));
   for(const o of hurt){o.hp=Math.min(o.maxhp,o.hp+amt);floatT(o.x,o.y-22,'+'+amt,'#8fd06a')}return true}
  case'save':{const o=friendsOf(e).find(o=>!o.dead&&dist(o,e)<220&&o.hp<o.maxhp*.25);if(!o)return false;o.hp=o.maxhp;floatT(o.x,o.y-26,'Saved!','#ffe28a');return true}
- case'taunt':if(!f)return false;for(const m of S.mon)if(!m.dead&&dist(m,e)<a.r)m.foe=e;return true;
+ case'taunt':if(!f)return false;for(const m of S.mon)if(!m.dead&&dist(m,e)<a.r&&!(m.flee>0))m.foe=e;return true; /* 0.90.2: a monster that is falling back doesn't hear it */
  case'blink':{const th=foesOf(e).find(o=>!o.dead&&o.kind!=='bld'&&o.kind!=='lair'&&dist(o,e)<45);if(!th)return false;const dx=e.x-th.x,dy=e.y-th.y,d=Math.hypot(dx,dy)||1;e.x=clamp(e.x+dx/d*110,20,WW-20);e.y=clamp(e.y+dy/d*110,20,WH-20);return true}}
  return false}
 function tick(e,dt){if(e.buffT>0)e.buffT-=dt;if(e.hasteT>0)e.hasteT-=dt;if(e.shT>0)e.shT-=dt;if(e.P&&e.P.regen&&e.hp<e.maxhp)e.hp=Math.min(e.maxhp,e.hp+e.maxhp*e.P.regen*dt);if(e.stun>0){e.stun-=dt;return true}return false}
@@ -1663,27 +1666,43 @@ function monTarget(m,ag){const ai=m.T.ai;
    Cairnback and goblin warbands don't use it (warbands rout as a group) */
 const MORALE={pack:.3,swarm:.45,arson:.45,ambush:.3,kite:.25,wisp:.25,web:.3,stalker:.3,mimic:.3,scav:.4};
 const pwM=o=>o.maxhp*o.T.atk*(o.mult||1)*(1+.12*((o.lvl||1)-1))/(o.cdMax||1.2);
-function morale(m){const F=m.T.fam;let al=0,fo=0,lead=0;
- for(const o of S.mon){if(o.dead||o.T.fam!==F||o.sub||dist(o,m)>160)continue;if(dist(o,m)<140)al+=pwM(o)*(o.hp/o.maxhp);if(o!==m&&o.T.aura)lead=.1}
- for(const h of S.her)if(!h.dead&&!h.inside&&dist(h,m)<140)fo+=pw(h)*(h.hp/h.maxhp);for(const u of S.town)if(u.kind==='guard'&&!u.dead&&dist(u,m)<140)fo+=pw(u)*(u.hp/u.maxhp);
- const lost=(S.leadDie||[]).some(d=>d.fam===F&&S.t-d.t<12&&Math.hypot(d.x-m.x,d.y-m.y)<300)?.15:0;
+/* 0.90.2: morale can be read at another spot (p): a shaken monster asks how it would feel standing next to a target before it goes back in */
+function morale(m,p=m){const F=m.T.fam;let al=pwM(m)*(m.hp/m.maxhp),fo=0,lead=0;
+ for(const o of S.mon){if(o===m||o.dead||o.T.fam!==F||o.sub||dist(o,p)>160)continue;if(dist(o,p)<140)al+=pwM(o)*(o.hp/o.maxhp);if(o.T.aura)lead=.1}
+ for(const h of S.her)if(!h.dead&&!h.inside&&dist(h,p)<140)fo+=pw(h)*(h.hp/h.maxhp);for(const u of S.town)if(u.kind==='guard'&&!u.dead&&dist(u,p)<140)fo+=pw(u)*(u.hp/u.maxhp);
+ const lost=(S.leadDie||[]).some(d=>d.fam===F&&S.t-d.t<12&&Math.hypot(d.x-p.x,d.y-p.y)<300)?.15:0;
  return m.hp/m.maxhp*(.5+al/((al+fo)||1))+lead-lost}
+/* 0.90.2: target lock-out, so monsters commit to a fight or a retreat instead of flipping between them.
+   A monster that is falling back takes no target at all. One walking back after giving up a chase (backT) takes none
+   unless an enemy is right on top of it. It never re-takes a foe it is ignoring, not even one that hits it or that a
+   lair-mate calls it onto. A shaken monster (its morale broke) only goes back in when its morale standing next to that
+   target would be at least 0.1 above its breaking point, or the enemy is right on top of it */
+const ENGAGE_PAD=12,SHAKEN_PAD=.1,KEEP_R={colossus:160,scav:260};
+const inMelee=(m,t)=>dist(m,t)<m.r+(t.r||8)+8+ENGAGE_PAD;
+/* giving up a chase: ignore that foe for 4 to 7 s and walk back to p (where the chase began, or the band's ground) before looking for another */
+function giveUp(m,p){if(m.foe&&m.foe.kind!=='bld'){m.ignore=m.foe;m.ignT=R(4,7)}m.backT=S.t+clamp(Math.hypot(m.x-p.x,m.y-p.y)/(m.spd||40),1.5,6);m.foe=null;m.goal={x:p.x,y:p.y};m.chA=null}
+function engageOK(m,t){if(!t||t.dead||m.flee>0||m.recov)return false;if(m.ignore===t&&m.ignT>0)return false;if(!isUnit(t))return true;
+ if(dist(m,t)>(KEEP_R[m.T.ai]||(m.haunt>0?850:380)))return false; /* a foe further than this is dropped at once (upMon, colThink, scavThink), so don't take it up */
+ const close=inMelee(m,t);
+ if(m.backT>S.t&&!close)return false;
+ if(m.shaken){const th=MORALE[m.T.ai];if(th!=null&&!close&&morale(m,t)<th+SHAKEN_PAD)return false;m.shaken=0}
+ return true}
 function moraleBreak(m){const th=MORALE[m.T.ai];if(th==null||m.army||m.scout||(m.raid&&isGob(m))||m.T===MT.warlord||m.morT>S.t||m.mad>0)return false;
  if(morale(m)>=th)return false;const f=m.foe;
  if(m.T.ai==='arson'){let best=null,bs=1e9;for(const b of S.bld){if(b.dead||b.ruin||!b.done||dist(b,m)<200||dist(b,m)>600)continue;const sc=dist(b,m)-(f?dist(b,f):0)*.6+(b.burnT>0?200:0);if(sc<bs){bs=sc;best=b}}
   if(best){m.fleeTo={x:best.x,y:best.y};m.avoidB=f&&f.kind==='bld'?f:m.avoidB;m.avoidT=S.t+15}}
  if(!m.fleeTo&&!(m.home&&!m.home.dead))return false;
- m.flee=m.T.ai==='ambush'?6:R(3,6);m.morT=S.t+m.flee+6;m.foe=null;m.chA=null;if(m.T.ai==='ambush')m.hunt=null;
+ m.flee=m.T.ai==='ambush'?6:R(3,6);m.morT=S.t+m.flee+6;m.shaken=1;m.foe=null;m.chA=null;if(m.T.ai==='ambush')m.hunt=null;
  if(seen(m.x,m.y)&&(m.T.aura||Math.random()<.25))floatT(m.x,m.y-m.r-12,m.T.ai==='arson'?'Scatters!':'Falls back!','#d8d2c4');return true}
 /* 0.89.0: call for help. A monster hit by a hero, guard, pet or townsfolk calls lair-mates (same lair, or same wandering band)
    within 180 px at most once every 2 s; each idle one picks its own nearest enemy within 260 px (goblins keep the 4 at a time cap) */
 function callHelp(f){if(f.helpT>S.t||!f.home||f.home.dead||f.scout||f.T.ai==='colossus'||f.T.ai==='duelist')return;f.helpT=S.t+2;
  for(const o of S.mon){if(o===f||o.dead||o.home!==f.home||o.foe||o.flee>0||o.scout||o.mad>0||o.T.ai==='colossus'||dist(o,f)>180)continue;
-  let t=closestFoe(o,260);if(t&&isGob(o))t=gobFoe(o,t,260);if(t&&gobHome(o)&&dist(t,o.home)>GOB_HOME_R+GOB_FEUD_PAD)t=null;if(t){o.foe=t;o.chA=null}}}
+  let t=closestFoe(o,260);if(t&&isGob(o))t=gobFoe(o,t,260);if(t&&gobHome(o)&&dist(t,o.home)>GOB_HOME_R+GOB_FEUD_PAD)t=null;if(t&&engageOK(o,t)){o.foe=t;o.chA=null}}}
 /* 0.89.8: a lair under attack calls its own monsters within 300 px (at most once every 2 s): each idle one goes for its nearest enemy
    within 300 px, or the attacker. Hidden bog hulks surface for it */
 function lairCall(l,src){if(l.helpT>S.t)return;l.helpT=S.t+2;for(const o of S.mon){if(o.dead||o.home!==l||o.foe||o.flee>0||o.scout||o.mad>0||dist(o,l)>300)continue;
-  let t=closestFoe(o,300)||src;if(isGob(o))t=gobFoe(o,t,300);if(t){o.foe=t;o.chA=null}}}
+  let t=closestFoe(o,300)||src;if(isGob(o))t=gobFoe(o,t,300);if(t&&engageOK(o,t)){o.foe=t;o.chA=null}}}
 /* 0.89.0: threat memory, Oathless Rider only. It keeps a tally of the damage each attacker dealt it, halving every 8 s */
 const thrV=e=>e?e.v*Math.pow(.5,(S.t-e.at)/8):0;
 function thrAdd(f,src,dmg){const M=f.thrM||(f.thrM=new Map());M.set(src,{v:thrV(M.get(src))+dmg,at:S.t})}
@@ -1723,19 +1742,22 @@ function roamSpot(m){const gh=gobHome(m);let best=null,bs=-1;for(let i=0;i<7;i++
   let sc=1e9;for(const l of S.lairs)if(!l.dead)sc=Math.min(sc,Math.hypot(l.x-x,l.y-y));for(const o of S.mon)if(!o.dead&&o!==m&&!o.town)sc=Math.min(sc,Math.hypot(o.x-x,o.y-y)*1.5);
   for(const b of S.bld)if(!b.dead&&Math.hypot(b.x-x,b.y-y)<420){sc=-1;break}if(sc>bs){bs=sc;best={x,y}}}
  return best&&bs>=0?best:{x:m.home.x+R(-150,150),y:m.home.y+R(-150,150)}}
-function monThink(m){if(m.foe&&m.foe.vanT>0)m.foe=null;if(m.mad>0){if(!m.foe||m.foe.kind!=='mon'||m.foe.dead){const o=nearest(S.mon,m,220,x=>x!==m&&!x.dead);if(o)m.foe=o}return}const ai=m.T.ai,ag=(m.raid||m.town?190:140)*(ai==='ambush'?.8:ai==='stalker'&&m.T.r<6&&!m.raid?.6:1)*(S.nightK?nf(m,'ag'):1);
+function monThink(m){if(m.foe&&m.foe.vanT>0)m.foe=null;if(m.mad>0){if(!m.foe||m.foe.kind!=='mon'||m.foe.dead){const o=nearest(S.mon,m,220,x=>x!==m&&!x.dead);if(o)m.foe=o}return}
+ if(m.flee>0)return;
+ if(m.backT>S.t&&!m.foe){const c=closestFoe(m,m.r+40);if(c&&engageOK(m,c)){m.foe=c;m.chA=null}return}
+ const ai=m.T.ai,ag=(m.raid||m.town?190:140)*(ai==='ambush'?.8:ai==='stalker'&&m.T.r<6&&!m.raid?.6:1)*(S.nightK?nf(m,'ag'):1);
  if(m.foe&&m.foe.kind==='bld'&&!m.wild){let t=siegeTurn(m);if(t&&m.T.fam==='gnar')t=gobFoe(m,t,ag);if(t){m.foe=t;m.chA=null;if(seen(m.x,m.y))floatT(m.x,m.y-m.r-12,'!','#ffd27a')}}
  if(ai==='colossus'){colThink(m);return}if(ai==='scav'){scavThink(m);return}if(ai==='duelist'){riderThink(m);return}if(ai==='tracker'){houndThink(m);return}
  if(ai==='mimic'&&!m.mimic){const h=m.foe&&m.foe.kind==='hero'?m.foe:nearest(S.her,m,220,h=>!h.inside&&!(h.vanT>0));if(h)fetchCopy(m,h)}
  if(m.foe&&isUnit(m.foe)&&moraleBreak(m))return;
  /* 0.89.0: a hurt Rat King (below 60%) pulls the rats within 160 px onto whoever he is fighting */
  if(ai==='swarm'&&!m.T.aura){const k=S.mon.find(o=>!o.dead&&o.T.aura&&o.T.fam===m.T.fam&&o.hp<o.maxhp*.6&&o.foe&&!o.foe.dead&&isUnit(o.foe)&&dist(o,m)<160);if(k&&m.foe!==k.foe){m.foe=k.foe;m.chA=null;return}}
- if(m.haunt>0){if(m.foe&&m.foe.kind!=='hero')m.foe=null;if(!m.foe){let best=null,lo=1e9;for(const h of S.her){if(h.dead||h.inside||dist(h,m)>800)continue;if(h.hp<lo){lo=h.hp;best=h}}m.foe=best}if(m.foe)return}
+ if(m.haunt>0){if(!m.foe||m.foe.kind!=='hero'){let best=null,lo=1e9;for(const h of S.her){if(h.dead||h.inside||dist(h,m)>800||!engageOK(m,h))continue;if(h.hp<lo){lo=h.hp;best=h}}if(best)m.foe=best}if(m.foe)return}
  if(m.hunt){if(m.hunt.dead)m.hunt=null;else{if(m.foe)return;const hh=nearest(S.her,m,ag,h=>!h.inside);m.foe=hh||(dist(m,m.hunt)<m.hunt.r+40?m.hunt:null);if(!m.foe)m.goal={x:m.hunt.x,y:m.hunt.y};return}}
- if(m.wild&&m.foe&&!m.raid&&(m.foe.kind==='bld'||dist(m,m.home)>420)){m.foe=null;m.goal={x:m.home.x,y:m.home.y}}
+ if(m.wild&&m.foe&&!m.raid&&(m.foe.kind==='bld'||dist(m,m.home)>420&&!inMelee(m,m.foe))){giveUp(m,m.home);}
  if(m.scout&&scoutThink(m,ag))return;
  if(m.foe&&m.foe.kind==='mon'&&gobHome(m)&&dist(m.foe,m.home)>GOB_HOME_R+GOB_FEUD_PAD){m.foe=null;m.goal={x:m.home.x+R(-60,60),y:m.home.y+R(-60,60)};return}
- if(m.wild&&!isGob(m)&&!m.raid&&m.foe&&m.foe.kind==='mon'){const v=gobVilNear(m,GOBV_FLEE);if(v){const a=Math.atan2(m.y-v.y,m.x-v.x);m.home.x=clamp(m.x+Math.cos(a)*320,60,WW-60);m.home.y=clamp(m.y+Math.sin(a)*320,60,WH-60);m.foe=null;m.goal={x:m.home.x,y:m.home.y};return}}
+ if(m.wild&&!isGob(m)&&!m.raid&&m.foe&&m.foe.kind==='mon'){const v=gobVilNear(m,GOBV_FLEE);if(v){const a=Math.atan2(m.y-v.y,m.x-v.x);m.home.x=clamp(m.x+Math.cos(a)*320,60,WW-60);m.home.y=clamp(m.y+Math.sin(a)*320,60,WH-60);giveUp(m,m.home);return}}
  /* 0.89.0: a monster still walking up to its target switches to an enemy at most 60% as far away (not wraiths, haunts or hunts) */
  if(m.foe&&isUnit(m.foe)&&ai!=='kite'&&ai!=='stalker'&&ai!=='web'&&!(m.haunt>0)&&!m.hunt&&!m.scout){const f=m.foe,df=dist(m,f);if(df>m.rng+m.r+(f.r||8)+30){let c=closestFoe(m,df*.6);if(c&&isGob(m))c=gobFoe(m,c,df);if(c&&c!==f&&!(gobHome(m)&&dist(c,m.home)>GOB_HOME_R+GOB_FEUD_PAD)){m.foe=c;m.chA=null}}}
  if(m.foe)return;
@@ -1750,7 +1772,7 @@ function monThink(m){if(m.foe&&m.foe.vanT>0)m.foe=null;if(m.mad>0){if(!m.foe||m.
  if(t&&t.kind!=='bld'&&m.T.fam==='gnar')t=gobFoe(m,t,ag);
  if(t&&t.kind==='bld'&&m.band)t=bandBld(m,t);
  if(t&&ai==='mimic'&&m.mimic&&t.kind==='hero'&&pw(t)>pw(m)*1.25)t=null; /* 0.89.0: a Fetchling only starts fights it can win */
- if(t){m.foe=t;return}
+ if(t&&engageOK(m,t)){m.foe=t;return}
  if(ai==='mimic'&&m.mimic&&m.mimic.h&&!m.mimic.h.dead&&!m.mimic.h.inside&&dist(m,m.mimic.h)<220){const h=m.mimic.h,a=Math.atan2(m.y-h.y,m.x-h.x);m.goal={x:clamp(m.x+Math.cos(a)*200,40,WW-40),y:clamp(m.y+Math.sin(a)*200,40,WH-40)};if(m.home){m.home.x=m.goal.x;m.home.y=m.goal.y}return}
  if(m.scout){scoutMove(m);return}
  if(m.army&&!m.raid){if(m.army.dead||m.army.T!==MT.warlord){m.army=null;m.band=null}else{m.goal=bandSlot(m);return}}
@@ -1777,7 +1799,7 @@ function upMon(m,dt){const T=m.T;affTick(m,dt);if(m.dead)return;if(m.markT>0)m.m
  /* leash: a monster that has chased too far from where the chase began gives up, walks back, and ignores that foe for a few seconds.
     The distance depends on the kind of monster and is rolled per monster (x0.65-1.35). Raiders, hunters and haunting spirits never give up. */
  if(m.foe&&!m.raid&&!m.hunt&&!(m.haunt>0)&&m.foe.kind!=='bld'&&m.foe.kind!=='lair'){if(!m.chA)m.chA={x:m.x,y:m.y};if(!m.leash)m.leash=(LEASH[T.ai]||400)*R(.65,1.35);
-  if(Math.hypot(m.x-m.chA.x,m.y-m.chA.y)>m.leash){m.ignore=m.foe;m.ignT=R(4,7);m.foe=null;m.goal={x:m.chA.x,y:m.chA.y};m.chA=null;if(seen(m.x,m.y)&&Math.random()<.3)floatT(m.x,m.y-m.r-12,'...','#d8d2c4')}}
+  if(Math.hypot(m.x-m.chA.x,m.y-m.chA.y)>m.leash){giveUp(m,m.chA);if(seen(m.x,m.y)&&Math.random()<.3)floatT(m.x,m.y-m.r-12,'...','#d8d2c4')}}
  else if(!m.foe)m.chA=null;
  if(m.ignT>0&&(m.ignT-=dt)<=0)m.ignore=null;
  if(T.regen&&!m.foe)m.hp=Math.min(m.maxhp,m.hp+m.maxhp*T.regen*dt*(m.flee>0?3:1));
@@ -1920,10 +1942,10 @@ function fetchCopy(m,h){const C=h.C,L=h.lvl,f=m.hp/m.maxhp;
  monStats(m);m.hp=m.maxhp*f;m.flash=.3;S.fx.push({k:'puff',x:m.x,y:m.y,t:.7,r:m.r*2});
  if(seen(m.x,m.y)){floatT(m.x,m.y-m.r-18,'Copies '+C.n+'!','#c9b8ff');logMsg(`A <b>Fetchling</b> has taken the shape of ${esc(h.name)} the ${C.n}.`)}if(S.sel===m)infoKey=''}
 /* Ossuary Crawler: goes for corpses within 400 px (never inside the town), follows fights it can sense, and otherwise drifts like any wanderer */
-function scavThink(m){if(m.foe&&isUnit(m.foe)&&moraleBreak(m))return;if(m.foe&&!m.foe.dead){if(m.foe.kind==='bld'||dist(m,m.foe)>260)m.foe=null;else return}m.foe=null;
+function scavThink(m){if(m.foe&&isUnit(m.foe)&&moraleBreak(m))return;if(m.foe&&!m.foe.dead){if(m.foe.kind==='bld'||dist(m,m.foe)>260){giveUp(m,m);return}else return}m.foe=null;
  if(m.meal&&!(S.corpses||[]).includes(m.meal))m.meal=null;
  if(!m.meal){let best=null,bd=400;for(const c of S.corpses||[]){const d=dist(c,m);if(d<bd&&!nearBld(c,450)&&!S.mon.some(o=>o!==m&&!o.dead&&o.meal===c)){bd=d;best=c}}m.meal=best}
- if(m.meal){const c=m.meal,h=nearest(S.her,c,45,h=>!h.inside&&!(h.vanT>0));if(h&&!(m.ignore===h&&m.ignT>0)){m.foe=h;return}m.goal={x:c.x,y:c.y};m.home.x=c.x;m.home.y=c.y;return}
+ if(m.meal){const c=m.meal,h=nearest(S.her,c,45,h=>!h.inside&&!(h.vanT>0));if(h&&engageOK(m,h)){m.foe=h;return}m.goal={x:c.x,y:c.y};m.home.x=c.x;m.home.y=c.y;return}
  let fx=null,bd=700;for(const h of S.her){if(h.dead||h.inside||!h.foe||h.foe.kind!=='mon')continue;const d=dist(h,m);if(d<bd&&!nearBld(h,450)){bd=d;fx=h}}
  if(fx){const a=Math.atan2(m.y-fx.y,m.x-fx.x);m.goal={x:fx.x+Math.cos(a)*160,y:fx.y+Math.sin(a)*160};m.home.x=m.goal.x;m.home.y=m.goal.y;return}
  wildThink(m)}
@@ -2327,14 +2349,14 @@ function townRoads(){if(!groundC||!S.streets)return;const k=keep();if(!k)return;
   let st=SS[bi[0]];st.reach=Math.max(st.reach,Math.min(st.P.length-1,bi[1]+3));lanes.push([b,st.P[bi[1]]])}
  for(const st of SS)if(st.reach>0&&st.par!=null){const pa=SS[st.par];pa.reach=Math.max(pa.reach,st.ri+1)}
  const c=groundC.getContext('2d');c.save();c.setTransform(GS,0,0,GS,0,0);c.lineCap='round';c.lineJoin='round';
- for(const st of SS)if(st.reach>st.drawn){drawTrack(c,st.P,Math.max(0,st.drawn-1),st.reach,1,null,st.reach<st.P.length-1);st.drawn=st.reach}
+ for(const st of SS)if(st.reach>st.drawn){drawTrack(c,st.P,Math.max(0,st.drawn-1),st.reach,1,null,st.reach<st.P.length-1);st.drawn=st.reach;GROUND_VER++}
  /* a short lane from the building to its street, bending to meet the street at a slant rather than a hard corner */
  for(const [b,p] of lanes){const d=Math.hypot(p.x-b.x,p.y-b.y);if(d<p.w+b.r*.8)continue;
   const tx=p.ny,ty=-p.nx,along=(b.x-p.x)*tx+(b.y-p.y)*ty,cx=p.x+tx*along*.55+(b.x-p.x)*.35,cy=p.y+ty*along*.55+(b.y-p.y)*.35;
   const N=Math.max(4,Math.ceil(d/6)),Q=[],ph=R(0,99);
   for(let i=0;i<=N;i++){const f=i/N,q=1-f,x=q*q*b.x+2*q*f*cx+f*f*p.x,y=q*q*b.y+2*q*f*cy+f*f*p.y,dx=2*q*(cx-b.x)+2*f*(p.x-cx),dy=2*q*(cy-b.y)+2*f*(p.y-cy),dl=Math.hypot(dx,dy)||1;
    Q.push({x,y,nx:-dy/dl,ny:dx/dl,w:7+1.2*Math.sin(f*d/15+ph)})}
-  drawTrack(c,Q,0,Q.length-1,.62,[{x:b.x,y:b.y+b.r*.55}])}
+  drawTrack(c,Q,0,Q.length-1,.62,[{x:b.x,y:b.y+b.r*.55}]);GROUND_VER++}
  c.restore()}
 /* the finishing pass that gives the ground a painted, pre-rendered feel: broad patches of light and shade (as if from
    uneven terrain and drifting cloud), a medium mottle, and fine grit, all as soft value noise laid over the base art */
@@ -2346,7 +2368,7 @@ function gradeGround(){const c=groundC.getContext('2d'),W=groundC.width,H=ground
  c.globalCompositeOperation='overlay';c.globalAlpha=.05;const p=c.createPattern(nz(128,128),'repeat');c.fillStyle=p;c.fillRect(0,0,W,H);
  c.restore();
  /* copy into a fresh canvas: the blended original stays slow to draw from in some browsers, the copy is fast */
- const n2=document.createElement('canvas');n2.width=W;n2.height=H;n2.getContext('2d').drawImage(groundC,0,0);groundC=n2}
+ const n2=document.createElement('canvas');n2.width=W;n2.height=H;n2.getContext('2d').drawImage(groundC,0,0);groundC=n2;GROUND_VER++}
 /* a sandy-earth tile: warm grit at several scales, pebbles with a lit top and a shadow, and the odd dry twig */
 let GRASS=null;const grassAt=(x,y)=>{if(!GRASS)return 1;const gx=clamp(x/8|0,0,GRASS.gw-1),gy=clamp(y/8|0,0,GRASS.gh-1);return GRASS.f[gy*GRASS.gw+gx]};
 function sandTile(G){const N=512,c=document.createElement('canvas');c.width=c.height=N;const x=c.getContext('2d');const hx=h=>[1,3,5].map(i=>parseInt(h.substr(i,2),16)),C=G.sand.map(hx),d=x.createImageData(N,N);
@@ -2358,7 +2380,7 @@ function sandTile(G){const N=512,c=document.createElement('canvas');c.width=c.he
  x.globalAlpha=1;const big=document.createElement('canvas');big.width=WW*GS/2;big.height=WH*GS/2;const bx=big.getContext('2d');bx.fillStyle=bx.createPattern(c,'repeat');bx.fillRect(0,0,big.width,big.height);
  for(let i=0;i<500;i++){bx.globalAlpha=.08;bx.fillStyle=Math.random()<.5?'#6a5030':'#f0dcb0';bx.beginPath();bx.ellipse(Math.random()*big.width,Math.random()*big.height,40+Math.random()*160,30+Math.random()*110,Math.random()*3,0,7);bx.fill()}
  return big}
-function buildGround(){const G=LV.g;groundC=document.createElement('canvas');groundC.width=WW*GS;groundC.height=WH*GS;const c=groundC.getContext('2d');c.scale(GS,GS);
+function buildGround(){const G=LV.g;GROUND_VER++;groundC=document.createElement('canvas');groundC.width=WW*GS;groundC.height=WH*GS;const c=groundC.getContext('2d');c.scale(GS,GS);
  GRASS=null;
  if(G.sand){ /* farmland look: packed sandy earth around the town, meadow grass taking over further out, with soft ragged edges */
   c.drawImage(sandTile(G),0,0,WW,WH);
@@ -3451,11 +3473,27 @@ function pickScreen(cx,cy){const r=cv.getBoundingClientRect(),u=S.cam.x+(cx-r.le
   if(h===true){if(!best||depth(b)>depth(best))best=b}else if(h===null&&u>=q.u0&&u<=q.u1&&v>=q.v0&&v<=q.v1){if(!best||depth(b)>depth(best))best=b}else if(u>=q.u0&&u<=q.u1&&v>=q.v0&&v<=q.v1&&(!box||depth(b)>depth(box)))box=b}
  return best||box}
 let FRAME=0;
+/* 0.90.2: layer caches. The painted ground and the fog of war are drawn scaled up with high-quality smoothing, which cost
+   more than everything else in a frame put together. The main view now paints each into its own screen-sized canvas and
+   copies that 1:1 every frame, painting it again only when the camera moves or zooms, the window resizes, or the layer
+   itself changes (GROUND_VER: a new map or new roads; FOG_VER: fog revealed or fading). While the camera keeps moving the
+   layer is drawn straight onto the screen as before, so panning costs no more: the cache is only filled on the second
+   frame in a row with the same view */
+let GROUND_VER=0,FOG_VER=0;const LAYERS={};
+function dropLayerCaches(){for(const k in LAYERS)LAYERS[k].k=LAYERS[k].want=null}
+function cachedLayer(name,key,paint){const W=g.canvas.width,H=g.canvas.height;let L=LAYERS[name];if(!L)L=LAYERS[name]={c:document.createElement('canvas'),k:null};
+ if(L.c.width!==W||L.c.height!==H){L.c.width=W;L.c.height=H;L.k=null}
+ if(L.k!==key&&L.want!==key){L.want=key;paint();return}
+ if(L.k!==key){const x=L.c.getContext('2d'),g0=g;x.setTransform(1,0,0,1,0,0);x.clearRect(0,0,W,H);x.setTransform(g0.getTransform());x.imageSmoothingEnabled=true;x.imageSmoothingQuality='high';
+  g=x;try{paint()}finally{g=g0}L.k=key}
+ g.save();g.setTransform(1,0,0,1,0,0);g.drawImage(L.c,0,0);g.restore()}
 function render(c,VW,VH,main){const z=c.z,K=dpr*z/(LOWRES||1);if(main){g.setTransform(1,0,0,1,0,0);g.fillStyle='#10131a';g.fillRect(0,0,g.canvas.width,g.canvas.height)}g.setTransform(K,0,0,K,-c.x*K,-c.y*K);g.imageSmoothingEnabled=true;g.imageSmoothingQuality='high';g.lineCap='round';g.lineJoin='round';STYLE=z*dpr>.9?1:0;if(main)FRAME++;
  const vw=VW/z,vh=VH/z;
  /* the world rectangle under the view: the four view corners taken back to world space */
  const cor=[[c.x,c.y],[c.x+vw,c.y],[c.x,c.y+vh],[c.x+vw,c.y+vh]].map(([u,v])=>i2w(u,v)),wx0=Math.max(0,Math.min(...cor.map(p=>p.x))|0),wy0=Math.max(0,Math.min(...cor.map(p=>p.y))|0),wx1=Math.min(WW,Math.ceil(Math.max(...cor.map(p=>p.x)))+2),wy1=Math.min(WH,Math.ceil(Math.max(...cor.map(p=>p.y)))+2);
- onGround(()=>{if(wx1>wx0&&wy1>wy0)g.drawImage(groundC,wx0*GS,wy0*GS,(wx1-wx0)*GS,(wy1-wy0)*GS,wx0,wy0,wx1-wx0,wy1-wy0)});
+ const camKey=c.x+','+c.y+','+K+','+g.canvas.width+'x'+g.canvas.height;
+ const paintGround=()=>onGround(()=>{if(wx1>wx0&&wy1>wy0)g.drawImage(groundC,wx0*GS,wy0*GS,(wx1-wx0)*GS,(wy1-wy0)*GS,wx0,wy0,wx1-wx0,wy1-wy0)});
+ if(main)cachedLayer('ground',camKey+','+GROUND_VER,paintGround);else paintGround();
  const inV=(o,m)=>{const p=w2i(o.x,o.y);return p.u>c.x-m&&p.u<c.x+vw+m&&p.v>c.y-m&&p.v<c.y+vh+m+80};
  for(const t of S.tombs)if(inV(t,20))atIso(t,()=>{g.fillStyle='#8c897f';g.beginPath();g.moveTo(t.x-4,t.y+4);g.lineTo(t.x-4,t.y-4);g.arc(t.x,t.y-4,4,Math.PI,0);g.lineTo(t.x+4,t.y+4);g.fill()});
  if(S.corpses)for(const c of S.corpses)if(inV(c,20)&&seen(c.x,c.y))atIso(c,()=>{g.globalAlpha=Math.min(1,c.t/5)*.85;ell(c.x,c.y+3,7,2.6,'#3a2a1a');line('#d8d2c4',1.3,c.x-5,c.y+2,c.x+4,c.y);line('#d8d2c4',1.3,c.x-3,c.y-1,c.x+5,c.y+3);circ(c.x+5,c.y,1.8,'#d8d2c4');g.globalAlpha=1});
@@ -3480,7 +3518,8 @@ function render(c,VW,VH,main){const z=c.z,K=dpr*z/(LOWRES||1);if(main){g.setTran
   else{const a=w2i(f.x,f.y),b=w2i(f.x2,f.y2);g.globalAlpha=f.t*2;g.strokeStyle=f.c||'#ffe28a';g.lineWidth=2;g.beginPath();g.moveTo(a.u,a.v);g.lineTo(b.u,b.v);g.stroke();g.globalAlpha=1}}
  if(!LOWRES)floaters();
  function floaters(){g.font='bold 11px "Alegreya Sans",sans-serif';g.textAlign='center';for(const f of S.fl){const p=w2i(f.x,f.y);g.globalAlpha=Math.min(1,f.t*1.5);g.lineWidth=3;g.strokeStyle='#000a';g.strokeText(f.s,p.u,p.v);g.fillStyle=f.c;g.fillText(f.s,p.u,p.v)}g.globalAlpha=1;}
- if(fogDirty){fogX.putImageData(fogD,0,0);fogDirty=false}onGround(()=>g.drawImage(fogC,0,0,MW,MH,-T/2,-T/2,WW+T,WH+T));drawNight(c,K,inV);
+ if(fogDirty){fogX.putImageData(fogD,0,0);fogDirty=false;FOG_VER++}const paintFog=()=>onGround(()=>g.drawImage(fogC,0,0,MW,MH,-T/2,-T/2,WW+T,WH+T));
+ if(main)cachedLayer('fog',camKey+','+FOG_VER,paintFog);else paintFog();drawNight(c,K,inV);
  if(main){for(const b of S.bty)atIso(bPos(b),()=>drawFlag(b));
  /* at most MAXBUB speech bubbles at once: the selected hero first, then the newest lines, skipping any that would overlap one already shown */
  if(!LOWRES&&z>.7){const cand=S.her.filter(h=>h.thT>0&&!h.inside&&inV(h,80)).sort((a,b)=>(b===S.sel)-(a===S.sel)||b.thT-a.thT),shown=[];
