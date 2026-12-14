@@ -2,6 +2,16 @@
 
 All notable changes to Banners of Hollowmere, newest first. Each entry matches a published build.
 
+## 0.90.1 — Tuned for the iPhone 18
+- **Bigger tap targets.** On upright phones the bottom bar buttons and the sheet's shrink and close buttons are 44 px tall, the speed and sound buttons are 40 px, and sideways they are 40 and 38 px (were 34 to 40). The counters go up to 14 px and the info text to 15 px.
+- **Dynamic Island and home bar.** When saved to the home screen the game runs full screen under a see-through status bar, padded clear of the Dynamic Island and home bar. Desktop windows also keep clear of any screen insets (none on ordinary screens).
+- **No accidental page zoom or text magnifier.** Pinching or double-tapping the top and bottom bars no longer zooms the page in Safari, and long-pressing the map doesn't pop up the magnifier or a copy menu. Phone numbers aren't turned into links.
+- **The sheet no longer hides what you tapped.** When a tap selects something the sheet would cover, the map slides it into the clear part above the sheet (beside it when sideways). Follow keeps a followed hero in that clear part too. A tap on a building's picture now always picks that building, even with a unit standing at its door.
+- **Smoother on 120 Hz phones.** Touch screens draw at most 60 frames a second. If frames still come slower than about 40 a second, the map steps down its pixel density (2x, 1.75x, 1.5x, 1.25x) until it keeps up.
+- **Sound on iPhone** now starts on the first finished tap, which Safari needs.
+- Tested at iPhone 18 Pro (402 by 778 in Safari, upright, and 874 by 370 sideways) and iPhone 18 Pro Max (440 by 860) screen sizes: tap, pinch, drag, two-tap building and the sheet buttons, no errors. Desktop at 1024, 1400 and 1920 px is unchanged.
+- README: Interface (Phones and small screens) is updated.
+
 ## 0.90.0 — Playable on phones
 - **Touch controls.** Drag one finger to pan and pinch with two to zoom around your fingers. Taps select with a slightly wider reach than mouse clicks. To place a building or an area god power, tap it in the bar: its outline appears in the middle of the map, a tap moves it, and a second tap on the outline builds or casts. Powers aimed at a hero or monster still cast on the first tap.
 - **Phone layout.** Screens under 861 px wide, and touch screens under 561 px tall, get a full-screen layout with no page scrolling: a compact top bar (no title, no volume slider), the map filling the screen with the minimap in its corner, and the side panel as a sheet over the map that opens on selection, with buttons to shrink or close it. A **Realm & log** button opens the realm panel and message log. Held sideways, the sheet moves to the right and the bottom bar becomes one scrolling row. Buttons are bigger, the layout keeps clear of notches, and touch screens say "tap" instead of "click".

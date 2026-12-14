@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="theme-color" content="#1d1611">
+<meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="format-detection" content="telephone=no"><meta name="theme-color" content="#1d1611">
 <title>Banners of Hollowmere</title>
 <meta name="claude:search" content="A fantasy kingdom simulation game with indirect control, played in the browser. You build a walled town, hire autonomous heroes from guild halls and steer them only by posting gold bounties on monsters, lairs and unexplored land. Houses grow on their own, tax collectors and peasants walk the streets, heroes shop and learn skills, and sewers and graveyards of fallen heroes breed vermin. Top-down painted map with fog of war, a minimap and a wooden toolbar. A kingdom builder in the spirit of classic hands-off strategy games.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -85,6 +85,7 @@ button.on{background:#6b4b22;border-color:var(--gold);color:#fff}button:disabled
 @media(max-width:860px),(pointer:coarse) and (max-height:560px){
  html,body{height:100%;overflow:hidden;overscroll-behavior:none}body{-webkit-tap-highlight-color:transparent;-webkit-text-size-adjust:100%}
  button,input,#mini{touch-action:manipulation}
+ .shell{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}.bar,.res{touch-action:pan-x}#info,#log{touch-action:pan-y}
  .shell{height:100vh;height:100dvh;max-width:none;display:flex;flex-direction:column;padding:max(4px,env(safe-area-inset-top)) max(4px,env(safe-area-inset-right)) max(4px,env(safe-area-inset-bottom)) max(4px,env(safe-area-inset-left))}
  .top{flex:none;flex-wrap:nowrap;gap:6px;margin-bottom:4px;justify-content:flex-start}h1{display:none}
  .res{flex:1;flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;gap:0 10px;font-size:13px;white-space:nowrap;align-items:center}.res::-webkit-scrollbar{display:none}.res .g b{font-size:16px}
@@ -96,24 +97,24 @@ button.on{background:#6b4b22;border-color:var(--gold);color:#fff}button:disabled
  #mini{position:absolute;top:6px;right:6px;width:min(30vw,150px);z-index:5;box-shadow:0 2px 8px #0009}
  .zoom{display:none}
  #pips{gap:4px}.pip,.pip canvas{width:128px;height:83px}.pip .pl{font-size:10px}
- #realmB{display:block;position:absolute;left:6px;bottom:6px;z-index:5;min-height:38px;padding:2px 10px;font-size:14px;background:#33251ae8}
+ #realmB{display:block;position:absolute;left:6px;bottom:6px;z-index:5;min-height:44px;padding:2px 10px;font-size:14px;background:#33251ae8}
  #sheet{position:absolute;left:6px;right:6px;bottom:6px;max-height:50%;z-index:6;display:none;flex-direction:column;gap:6px;background:var(--wood);border:1px solid var(--line);border-radius:10px;padding:8px 10px;box-shadow:0 -4px 20px #000a}
  body.hsel #sheet,body.realm #sheet{display:flex}body.hsel #realmB,body.realm #realmB{display:none}
- .shc{display:flex;position:absolute;top:4px;right:4px;gap:4px;z-index:1}.shc button{min-height:38px;width:42px;padding:0;font-size:20px;line-height:1}
+ .shc{display:flex;position:absolute;top:4px;right:4px;gap:4px;z-index:1}.shc button{min-height:44px;width:44px;padding:0;font-size:20px;line-height:1}
  #info{flex:1;min-height:0;max-height:none;overflow:auto;-webkit-overflow-scrolling:touch}#info h2{padding-right:92px;font-size:18px}
- #info button,#info p button,#info .it button{min-height:38px}
+ #info button,#info p button,#info .it button{min-height:40px}#info p,.kv{font-size:15px}#info .sub{font-size:14px}
  #log{display:none;flex:none;max-height:38%;font-size:13px}body.realm:not(.hsel) #log{display:block}
  body.shmin #sheet{max-height:56px;overflow:hidden}body.shmin #info{overflow:hidden}body.shmin #log{display:none}body.shmin #shMin{transform:rotate(180deg)}
- .bar{flex:none;margin-top:4px;padding:4px;gap:3px}.bar button{min-height:40px;padding:2px 8px;white-space:nowrap}.bar .lbl{font-size:12px}.bar .brow{scrollbar-width:none}
+ .bar{flex:none;margin-top:4px;padding:4px;gap:3px}.bar button{min-height:44px;padding:2px 9px;white-space:nowrap}.bar .lbl{font-size:12px}.bar .brow{scrollbar-width:none}
  .ov{padding:8px;place-items:start center}.card{padding:14px}.card h2{font-size:22px}.regs{grid-template-columns:repeat(auto-fill,minmax(130px,1fr))}
 }
 /* upright phones: the treasury and counters get their own line above the speed buttons */
-@media(max-width:600px){.top{flex-wrap:wrap;gap:3px 6px}.res{flex:1 1 100%;justify-content:space-between;gap:0 8px}.spd{flex:1;justify-content:flex-end}.spd button,.top button{min-height:34px}}
+@media(max-width:600px){.top{flex-wrap:wrap;gap:3px 6px}.res{flex:1 1 100%;justify-content:space-between;gap:0 8px;font-size:14px}.spd{flex:1;justify-content:flex-end}.spd button,.top button{min-height:40px;padding:2px 10px}}
 /* phones held sideways: the info sheet sits on the right, and the toolbar is one scrolling row */
 @media(orientation:landscape) and (max-height:560px) and (max-width:1100px){
  #sheet{left:auto;top:6px;width:min(48%,360px);max-height:none}body.shmin #sheet{max-height:56px}
- .bar{flex-direction:row;flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none}.bar .brow{overflow:visible;flex:none}.bar button{min-height:36px}
- .top{margin-bottom:2px}.spd button,.top button{min-height:32px}
+ .bar{flex-direction:row;flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none}.bar .brow{overflow:visible;flex:none}.bar button{min-height:40px}
+ .top{margin-bottom:2px}.spd button,.top button{min-height:38px}
 }
 </style>
 </head>
@@ -793,7 +794,7 @@ let toastT;
 const SND={vol:.6,on:true,ctx:null,out:null,last:{},nb:null};
 function actx(){if(!SND.ctx){try{const A=window.AudioContext||window.webkitAudioContext;if(!A)return null;const c=new A(),cp=c.createDynamicsCompressor();SND.ctx=c;SND.out=c.createGain();SND.out.gain.value=SND.vol*.75;SND.out.connect(cp);cp.connect(c.destination);const b=c.createBuffer(1,c.sampleRate,c.sampleRate),d=b.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1;SND.nb=b}catch(e){SND.ctx=null}}
  if(SND.ctx&&SND.ctx.state==='suspended')SND.ctx.resume();return SND.ctx}
-addEventListener('pointerdown',actx);addEventListener('keydown',actx);
+addEventListener('pointerdown',actx);addEventListener('keydown',actx);addEventListener('touchend',actx,{passive:true});addEventListener('click',actx);
 function tone(type,f0,f1,dur,vol,dl=0){const c=SND.ctx,t=c.currentTime+dl,o=c.createOscillator(),v=c.createGain();o.type=type;o.frequency.setValueAtTime(f0,t);if(f1)o.frequency.exponentialRampToValueAtTime(f1,t+dur);v.gain.setValueAtTime(.0001,t);v.gain.exponentialRampToValueAtTime(vol,t+.01);v.gain.exponentialRampToValueAtTime(.0001,t+dur);o.connect(v);v.connect(SND.out);o.start(t);o.stop(t+dur+.03)}
 function noise(dur,vol,fq,q=1,type='bandpass',dl=0,f1){const c=SND.ctx,t=c.currentTime+dl,s=c.createBufferSource(),fl=c.createBiquadFilter(),v=c.createGain();s.buffer=SND.nb;fl.type=type;fl.frequency.setValueAtTime(fq,t);if(f1)fl.frequency.exponentialRampToValueAtTime(f1,t+dur);fl.Q.value=q;v.gain.setValueAtTime(.0001,t);v.gain.exponentialRampToValueAtTime(vol,t+.008);v.gain.exponentialRampToValueAtTime(.0001,t+dur);s.connect(fl);fl.connect(v);v.connect(SND.out);s.start(t,Math.random()*.6);s.stop(t+dur+.03)}
 const arp=(type,notes,step,dur,vol)=>notes.forEach((n,i)=>tone(type,n,0,dur,vol,i*step));
@@ -3417,7 +3418,13 @@ function drawFlag(b){const q=bPos(b),yb=q.y+Math.sin(S.t*3+b.id)*2;g.strokeStyle
 function bubble(h){g.font='12px "Alegreya Sans",sans-serif';const w=g.measureText(h.thought).width+12,x=h.x-w/2,y=h.y-50;g.globalAlpha=Math.min(1,h.thT*2);g.fillStyle='#fffaf0';g.beginPath();g.roundRect(x,y,w,18,6);g.fill();poly('#fffaf0',h.x-4,y+18,h.x+4,y+18,h.x,y+24);g.fillStyle='#2a1f17';g.textAlign='center';g.fillText(h.thought,h.x,y+13);g.globalAlpha=1}
 
 let VW=0,VH=0,dpr=1;
-function resize(){dpr=Math.min(2,window.devicePixelRatio||1);VW=stage.clientWidth;VH=stage.clientHeight;cv.width=Math.round(VW*dpr);cv.height=Math.round(VH*dpr)}
+/* 0.90.1: phones. ProMotion iPhones run animation frames at up to 120 a second; touch screens draw at most 60. If frames still
+   come slower than about 40 a second, the canvas resolution steps down (2x, 1.75x, 1.5x, 1.25x pixel density) to keep it smooth */
+let DPRCAP=2,PF={n:0,t:0,p:0},lastDraw=0;
+function perfStep(now){if(!TOUCHUI)return;const d=now-PF.p;PF.p=now;if(d>1000||document.hidden||S.paused||!$('intro').hidden)return;PF.n++;PF.t+=d;
+ if(PF.n>=60){const avg=PF.t/PF.n;PF.n=0;PF.t=0;if(avg>25&&DPRCAP>1.25){DPRCAP-=.25;resize();clampCam();pipKey=''}}}
+document.addEventListener('gesturestart',e=>e.preventDefault());document.addEventListener('gesturechange',e=>e.preventDefault());
+function resize(){dpr=Math.min(DPRCAP,window.devicePixelRatio||1);VW=stage.clientWidth;VH=stage.clientHeight;cv.width=Math.round(VW*dpr);cv.height=Math.round(VH*dpr)}
 function clampCam(){const c=S.cam,B=isoBounds(),zmin=Math.max(VW/(B.u1-B.u0),VH/(B.v1-B.v0),.3);c.z=clamp(c.z,zmin,3.5);const vw=VW/c.z,vh=VH/c.z;c.x=clamp(c.x,B.u0,B.u1-vw);c.y=clamp(c.y,B.v0,B.v1-vh)}
 function centerOn(x,y){const p=w2i(x,y);S.cam.x=p.u-VW/S.cam.z/2;S.cam.y=p.v-VH/S.cam.z/2;clampCam()}
 let LOWRES=0;
@@ -3615,7 +3622,7 @@ function ptrLift(e){tps.delete(e.pointerId);if(pinch){if(tps.size<2){pinch=null;
 cv.addEventListener('pointerup',e=>{const multi=tps.size>1||!!pinch;if(ptrLift(e)&&multi)return;
  if(ptr&&!ptr.drag){const touch=e.pointerType==='touch';PAD=touch?12/S.cam.z:0;
   if(touch&&needsAim()){const w=toWorld(e.clientX,e.clientY);if(tapArm!==aimKey()||Math.hypot(w.x-mouse.x,w.y-mouse.y)*S.cam.z>36){tapArm=aimKey();mouse.x=w.x;mouse.y=w.y;toast(S.cast?'Tap the circle again to cast here.':'Tap the outline again to build here.');ptr=null;PAD=0;return}}
-  tapArm=null;try{const hb=!S.tool?pickScreen(e.clientX,e.clientY):null,w=hb?{x:hb.x,y:hb.y}:touch&&needsAim()?{x:mouse.x,y:mouse.y}:toWorld(e.clientX,e.clientY);mouse.x=w.x;mouse.y=w.y;click(w.x,w.y);renderInfo()}finally{PAD=0}}ptr=null});
+  tapArm=null;try{const hb=!S.tool?pickScreen(e.clientX,e.clientY):null;if(hb)PAD=0;const w=hb?{x:hb.x,y:hb.y}:touch&&needsAim()?{x:mouse.x,y:mouse.y}:toWorld(e.clientX,e.clientY);mouse.x=w.x;mouse.y=w.y;click(w.x,w.y);renderInfo();if(touch)keepClear()}finally{PAD=0}}ptr=null});
 cv.addEventListener('pointercancel',e=>{tps.delete(e.pointerId);if(tps.size<2)pinch=null;if(!tps.size)ptr=null});
 function zoomAt(f,cx,cy){const r=cv.getBoundingClientRect();if(cx==null){cx=r.left+VW/2;cy=r.top+VH/2}const u=S.cam.x+(cx-r.left)/S.cam.z,v=S.cam.y+(cy-r.top)/S.cam.z;S.cam.z*=f;clampCam();S.cam.x=u-(cx-r.left)/S.cam.z;S.cam.y=v-(cy-r.top)/S.cam.z;clampCam()}
 cv.addEventListener('wheel',e=>{e.preventDefault();zoomAt(e.deltaY<0?1.12:1/1.12,e.clientX,e.clientY)},{passive:false});
@@ -3628,10 +3635,17 @@ $('faithL').addEventListener('click',e=>{const b=e.target.closest('[data-f]');if
 /* 0.88.15: region picker on the start screen. Picking a region builds that map behind the card; Random rolls one when you start */
 /* 0.90.0: the phone info sheet. It shows whenever something is selected; with nothing selected the Realm & log button opens it */
 let shLast=null;const BC=document.body.classList;
-function sheetSync(){const s=S.sel&&!S.sel.dead?S.sel:null;BC.toggle('hsel',!!s);if(s&&s!==shLast){BC.remove('shmin');BC.remove('realm')}shLast=s}
+let SHOFF={x:0,y:0};
+function sheetSync(){const s=S.sel&&!S.sel.dead?S.sel:null;BC.toggle('hsel',!!s);if(s&&s!==shLast){BC.remove('shmin');BC.remove('realm')}shLast=s;
+ /* how far the sheet pushes the middle of the free map off the stage's middle, so Follow keeps the hero in view above or beside it */
+ const sh=$('sheet'),r=sh.getBoundingClientRect(),c=cv.getBoundingClientRect();SHOFF={x:0,y:0};if(r.height&&getComputedStyle(sh).position==='absolute'){if(r.left>c.left+c.width*.3)SHOFF.x=(c.right-r.left)/2;else SHOFF.y=(c.bottom-r.top)/2}}
 $('realmB').onclick=()=>{BC.add('realm');BC.remove('shmin');infoKey='';renderInfo()};
 $('shX').onclick=()=>{if(S.sel){S.sel=null;S.follow=false;infoKey='';renderInfo()}BC.remove('realm');BC.remove('shmin');sheetSync()};
 $('shMin').onclick=()=>BC.toggle('shmin');
+/* 0.90.1: after a tap selects something, slide the map so it isn't hidden under the sheet */
+function keepClear(){const o=S.sel;if(!o||o.x==null)return;sheetSync();requestAnimationFrame(()=>{const sh=$('sheet'),r=sh.getBoundingClientRect(),c=cv.getBoundingClientRect();if(!r.height||getComputedStyle(sh).position!=='absolute')return;
+ const p=w2i(o.x,o.y),sx=c.left+(p.u-S.cam.x)*S.cam.z,sy=c.top+(p.v-S.cam.y)*S.cam.z,side=r.left>c.left+c.width*.3;
+ if(side){if(sx>r.left-30){S.follow=false;S.cam.x+=(sx-(c.left+(r.left-c.left)/2))/S.cam.z;clampCam()}}else if(sy>r.top-30){S.follow=false;S.cam.y+=(sy-(c.top+(r.top-c.top)/2))/S.cam.z;clampCam()}})}
 let regPick=null;
 function regionCards(){const el=$('regs');if(!el)return;const sw=L=>{const g=L.g,c=[g.base,...(g.blot||[]).slice(0,3)];return `linear-gradient(135deg,${c.map((x,i)=>x+' '+Math.round(i/(c.length-1)*100)+'%').join(',')})`};
  el.innerHTML=`<button class="rg${regPick===null?' on':''}" data-reg="" role="radio" aria-checked="${regPick===null}"><i style="background:conic-gradient(${LEVELS.map((L,i)=>L.g.base+' '+i*25+'% '+(i+1)*25+'%').join(',')})"></i><b>Random</b><span>Any of the four</span></button>`+
@@ -3654,10 +3668,10 @@ function separate(dt){const us=[];for(const e of S.her)if(!e.dead&&!e.inside)us.
    const we=e.kind==='mon'&&(e.T.fam==='hulk'||e.T.ai==='ambush'||e.T.ai==='troll')?.25:1,wo=o.kind==='mon'&&(o.T.fam==='hulk'||o.T.ai==='ambush'||o.T.ai==='troll')?.25:1,tot=we+wo;
    e.x-=nx*push*2*we/tot;e.y-=ny*push*2*we/tot;o.x+=nx*push*2*wo/tot;o.y+=ny*push*2*wo/tot}}}
  for(const e of us){e.x=clamp(e.x,10,WW-10);e.y=clamp(e.y,10,WH-10)}}
-function frame(now){requestAnimationFrame(frame);const dt=Math.min(.05,Math.max(0,(now-last)/1000)||0);last=now;
+function frame(now){requestAnimationFrame(frame);if(TOUCHUI&&now-lastDraw<15)return;lastDraw=now;perfStep(now);const dt=Math.min(.05,Math.max(0,(now-last)/1000)||0);last=now;
  if(!S.paused&&!S.over)for(let i=0;i<S.speed;i++){try{update(dt)}catch(x){oops(x)}}
  const pan=600*dt/S.cam.z;let px=0,py=0;if(keys.a||keys.arrowleft)px-=pan;if(keys.d||keys.arrowright)px+=pan;if(keys.w||keys.arrowup)py-=pan;if(keys.s||keys.arrowdown)py+=pan;if(px||py){S.follow=false;S.cam.x+=px;S.cam.y+=py;clampCam()}
- if(S.follow&&S.sel&&S.sel.kind==='hero'&&!S.sel.dead)centerOn(S.sel.x,S.sel.y);
+ if(S.follow&&S.sel&&S.sel.kind==='hero'&&!S.sel.dead){centerOn(S.sel.x,S.sel.y);if(SHOFF.x||SHOFF.y){S.cam.x+=SHOFF.x/S.cam.z;S.cam.y+=SHOFF.y/S.cam.z;clampCam()}}
  try{draw()}catch(x){oops(x);try{g=G0;for(let i=0;i<64;i++)G0.restore();G0.setTransform(1,0,0,1,0,0);G0.globalAlpha=1}catch(_){}}
  if(now-lastUi>200){lastUi=now;try{renderTop();renderInfo();sheetSync()}catch(x){oops(x);infoKey=''}}if(now-lastMini>400){lastMini=now;try{drawMini()}catch(x){oops(x)}}}
 /* fewer plain-damage skills: most attacks carry a rider (slow, bleed, knockback, chain, execute ...) and trade some raw damage for it */
