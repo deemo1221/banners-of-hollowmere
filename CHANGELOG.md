@@ -2,6 +2,13 @@
 
 All notable changes to Banners of Hollowmere, newest first. Each entry matches a published build.
 
+## 0.90.4 — Artifact weapons designed (not in the game yet)
+- **20 artifact weapons**, stored as data in a new `ARTIFACTS` table in `index.html` for loot later. **Nothing in the game uses them yet**: they are kept out of the shop item list, so no shop sells them, nothing drops them and no hero equips one. Play is unchanged.
+- **Class only.** Every class has at least one; Sellswords, Hexwrights, Pathfinders, Stonewardens, Gravebinders, Thieves and Sun Friars have two, one for each level 10 path.
+- **On par with the Runed Blade** (+16 damage, +10% crit): +16 damage and one small extra, or +12 to +14 damage and two, mostly boosts to the class signature. Each has one active ability on a 9 to 25 s cooldown, built from the game's existing skill effects, and a line of lore.
+- **Tests.** New `tools/tests/artifacts.test.mjs` (4 tests, all pass).
+- README: Shops and items (new Artifact weapons section) and About this repository are updated.
+
 ## 0.90.3 — Melee monsters go straight in
 - **No more surrounding.** Melee monsters walk straight at their target. The 0.89.0 behaviour that sent each melee monster within 140 px of its target (Dirgehounds 320 px) to its own spot on a ring around it, spread from the others, is gone. Ranged monsters are unchanged.
 - **Fewer target flips.** Going straight in turned up three places where monsters took a target and dropped it again a moment later. Over 18 headless 10-minute games (6 seeds in each region) straight-in melee alone gave about 35% more flips than 0.90.2; with these fixes it is about 12% more (1,197 against 1,068), most of it one Frostfang game where Gnarling Cutters fought over a busy village. The test games themselves are back under their limits.

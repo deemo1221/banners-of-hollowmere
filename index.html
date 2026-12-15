@@ -1172,6 +1172,77 @@ const IT={
  rfire:{n:'Ring of Fireblast',sh:'magic',tier:3,slot:'ring',cost:400,res:450,a:Ac('cleave',12,{at:'foe',r:70,m:2}),d:'Spell: blasts an area for 200% damage every 12s'},
  rlife:{n:'Ring of Lifebinding',sh:'magic',tier:3,slot:'ring',cost:350,res:420,p:{ls:.15},d:'+15% life steal'},
 };
+/* ---------- artifact weapons (0.90.4) ----------
+   20 class-only weapons meant to drop as loot later. They are NOT in the game yet: nothing sells, drops, equips or reads
+   this table, and it is kept apart from IT so shops and heroes never see it. Each one is on par with the Blacksmith's tier 3
+   Runed Blade (+16 damage, +10% crit): +16 damage and one small extra, or +12 to +14 damage and two, with the extra sized at
+   about half of a level 1 class skill. Each also carries one active ability (a, the same {t,cd,...} format as class skills
+   and the Ring of Fireblast) at roughly level 5 to 10 skill strength. cls is the only class that may wield it; sub is the
+   level 10 path it leans towards (either path can use it).
+   To wire them in later: give each IT-like entry a slot:'wpn' home in h.eq.wpn, and have equip() push a weapon's a into
+   h.sk the way it does for rings. */
+const ARTIFACTS={
+ oathsplitter:{n:'Oathsplitter',cls:'sword',sub:'Blademaster',slot:'wpn',tier:3,cost:320,p:{atkF:16,mom:1},a:Ac('cleave',10,{r:60,m:1.6,expose:.2,sd:5}),
+  d:'+16 damage, +1 max Momentum stack',ad:'Sundering Arc (every 10 s): a sweeping cut for 160% damage around it that leaves every foe hit taking 20% more damage for 5 s',
+  lore:'A greatsword broken across a lord\'s oath and forged whole again. It has never been sworn to anyone since.'},
+ wardens_bastion:{n:"Warden's Bastion",cls:'sword',sub:'Bulwark',slot:'wpn',tier:3,cost:320,p:{atkF:12,ar:.05,hpF:40},a:Ac('strike',10,{m:2,st:1.5,shAlly:4}),
+  d:'+12 damage, +5% armor, +40 health',ad:'Bulwark Slam (every 10 s): a 200% blow that stuns for 1.5 s and braces heroes within 120 px, cutting their damage taken by 30% for 4 s',
+  lore:'A flanged mace whose haft is a banner pole. The banner went long ago; the habit of rallying around it did not.'},
+ cindermouth:{n:'Cindermouth Rod',cls:'hex',sub:'Stormcaller',slot:'wpn',tier:3,cost:320,p:{atkF:16,hexd:.2},a:Ac('cleave',14,{at:'foe',r:80,m:1.8,bleed:.3,sd:4}),
+  d:'+16 damage, +20% hex detonation damage',ad:'Ashfall (every 14 s): rains burning ash on its target for 180% damage in an 80 px area, and the ash keeps burning for 4 s',
+  lore:'The rod\'s tip is a coal that has not gone out in three hundred years. It is warm to hold, and hotter when it is pleased.'},
+ runeward_sceptre:{n:'Sceptre of the Last Ward',cls:'hex',sub:'Runeward',slot:'wpn',tier:3,cost:320,p:{atkF:12,mr:.12,hpF:25},a:Ac('shield',25,{w:.5,dr:.45,d:5}),
+  d:'+12 damage, +12% magic resist, +25 health',ad:'Warding Glyph (every 25 s): below half health, a glyph cuts its damage taken by 45% for 5 s',
+  lore:'Carved with the final ward of a fallen tower. The tower fell; the ward, its keepers swear, held.'},
+ stormstring:{n:'Stormstring',cls:'path',sub:'Deadeye',slot:'wpn',tier:3,cost:320,p:{atkF:14,rng:20,crit:.05},a:Ac('strike',10,{m:3,kb:40,chain:2}),
+  d:'+14 damage, +20 range, +5% critical hits',ad:'Thunder Shot (every 10 s): a 300% arrow that knocks its target back 40 px and arcs on to 2 more foes for 70% of that',
+  lore:'Strung with a gut that hums before a storm. Old hunters say it is listening for the lightning that made it.'},
+ briarbow:{n:'Briarbow',cls:'path',sub:'Thornwarden',slot:'wpn',tier:3,cost:320,p:{atkF:16,mark:.08},a:Ac('volley',12,{n:5,m:1,slow:.3,sd:3}),
+  d:"+16 damage, +8% Hunter's Mark bonus",ad:'Thorn Hail (every 12 s): looses 5 thorned arrows at the nearest foes for 100% damage each, slowing them by 30% for 3 s',
+  lore:'Grown, not carved: a living briar bent into a bow that still puts out a leaf every spring.'},
+ ebbing_moon:{n:'Trident of the Ebbing Moon',cls:'tide',sub:'Moonwell',slot:'wpn',tier:3,cost:320,p:{atkF:12,heal:1.15,tide:.2},a:Ac('gheal',15,{r:160,a:45}),
+  d:'+12 damage, +15% healing, +20% tide power',ad:'Moonsurge (every 15 s): every hurt hero within 160 px is healed for 45 (more with level and healing bonuses)',
+  lore:'Its three tines are said to be the moon\'s three faces: full, waning and gone. Water beads on it even in a drought.'},
+ comet_tail:{n:'Comet-Tail Staff',cls:'star',sub:'Astromancer',slot:'wpn',tier:3,cost:320,p:{atkF:16,star:.3},a:Ac('cleave',16,{at:'foe',r:90,m:2.2,st:1}),
+  d:'+16 damage, +30% falling star damage',ad:'Comet (every 16 s): calls a comet down on its target for 220% damage in a 90 px area, stunning everything it hits for 1 s',
+  lore:'Topped with a shard of a comet that passed so close it singed the steeples. It glows brightest on clear nights.'},
+ cairnmaul:{n:'Cairnmaul',cls:'stone',sub:'Quakefist',slot:'wpn',tier:3,cost:320,p:{atkF:16,ar:.05},a:Ac('cleave',14,{r:80,m:1.4,st:1.5}),
+  d:'+16 damage, +5% armor',ad:'Faultline (every 14 s): splits the ground around it for 140% damage in 80 px and stuns everything hit for 1.5 s',
+  lore:'The head is the capstone of a barrow cairn. The barrow\'s owner has not been heard to complain.'},
+ hearthstone:{n:'Hearthstone Hammer',cls:'stone',sub:'Mountainheart',slot:'wpn',tier:3,cost:320,p:{atkF:12,guard:.08,hpF:40},a:Ac('buff',22,{r:140,dr:.25,d:6}),
+  d:'+12 damage, +8% Guardian share, +40 health',ad:'Bastion (every 22 s): every hero within 140 px takes 25% less damage for 6 s',
+  lore:'Quarried from the hearth of the first house in Hollowmere. It is always faintly warm, like a fire just banked.'},
+ rootheart:{n:'Rootheart Staff',cls:'grove',sub:'Wildshaper',slot:'wpn',tier:3,cost:320,p:{atkF:12,heal:1.1,formp:.15},a:Ac('cleave',14,{at:'foe',r:70,m:.6,st:2,slow:.3,sd:4}),
+  d:'+12 damage, +10% healing, +15% beast form power',ad:'Strangling Roots (every 14 s): roots burst up under its target, 60% damage in 70 px, holding foes for 2 s and slowing them by 30% for 4 s after',
+  lore:'Cut from the heartwood of a tree that walked. Leave it in the ground overnight and it will have taken root by morning.'},
+ ossuary_scythe:{n:'Ossuary Scythe',cls:'grave',sub:'Bonecaller',slot:'wpn',tier:3,cost:320,p:{atkF:14,cap:1},a:Ac('cleave',11,{r:65,m:1.5,drain:.3}),
+  d:'+14 damage, +1 minion limit',ad:'Reap (every 11 s): a wide sweep for 150% damage in 65 px; it heals itself for 30% of the damage of each foe hit',
+  lore:'The snath is a single thighbone, longer than any man\'s. Nobody has asked whose.'},
+ plague_crook:{n:"Plaguebearer's Crook",cls:'grave',sub:'Plaguebringer',slot:'wpn',tier:3,cost:320,p:{atkF:14,affp:.15},a:Ac('curse',12,{at:'foe',r:80,rot:1.5,wither:.25,d:6}),
+  d:'+14 damage, +15% affliction strength',ad:'Blight (every 12 s): curses every monster within 80 px of its target with rot (150% damage over 6 s) and withers them, 25% weaker for 6 s',
+  lore:'A shepherd\'s crook from a village that the sickness took whole. The flock, they say, still follows it.'},
+ drowned_maw:{n:'Maw of the Drowned King',cls:'deep',sub:'Abyssal Maw',slot:'wpn',tier:3,cost:320,p:{atkF:16,mutp:.25},a:Ac('cleave',14,{r:110,m:.8,pull:.6}),
+  d:'+16 damage, +25% mutation strength',ad:'Undertow Grasp (every 14 s): lashes out to 110 px for 80% damage and drags every foe hit most of the way to it',
+  lore:'A gauntlet of barnacled jaws taken from something that ruled the deep trenches. Sometimes the jaws still close on their own.'},
+ starless_orb:{n:'The Starless Orb',cls:'void',sub:'Outer Herald',slot:'wpn',tier:3,cost:320,p:{atkF:16,mad:.05},a:Ac('cleave',18,{at:'foe',r:80,m:1,fear:3}),
+  d:'+16 damage, +5% madness chance',ad:'Whispering Rift (every 18 s): opens a rift on its target for 100% damage in 80 px; monsters it hits flee in terror for 3 s',
+  lore:'Look into it and you see the night sky with every star taken out. Look longer and something looks back.'},
+ widows_kiss:{n:"Widow's Kiss",cls:'thief',sub:'Assassin',slot:'wpn',tier:3,cost:320,p:{atkF:14,stab:.25},a:Ac('strike',9,{m:2,bleed:.45,exec:1}),
+  d:'+14 damage, +25% backstab damage',ad:'Black Lotus (every 9 s): a 200% poisoned stab, doubled against a foe under 30% health, that bleeds 45% more over 5 s',
+  lore:'A slim black dagger with a lotus etched at the hilt. Every owner it has had died rich, and none of them died old.'},
+ nightwing:{n:'Nightwing',cls:'thief',sub:'Shadowshot',slot:'wpn',tier:3,cost:320,p:{atkF:14,crit:.05,loot:1},a:Ac('volley',12,{n:4,m:1.1,expose:.2,sd:4}),
+  d:'+14 damage, +5% critical hits, +1 loot',ad:'Volley of Shadows (every 12 s): 4 bolts at the nearest foes for 110% damage each, leaving each one taking 20% more damage for 4 s',
+  lore:'A crossbow of black wood that makes no sound at all when it fires. The bolts are not so quiet when they land.'},
+ yellow_edge:{n:'The Yellow Edge',cls:'pallid',sub:'Masked Duelist',slot:'wpn',tier:3,cost:320,p:{atkF:16,exe:.03},a:Ac('strike',11,{m:2.5,exec:1,daze:1}),
+  d:'+16 damage, +3% execute threshold',ad:'Unmasking (every 11 s): a 250% thrust, doubled against a foe under 30% health, that leaves its target reeling, 1 s slower to strike back',
+  lore:'A sword wrapped in faded yellow silk. When the silk is unwound the blade is never quite the same length twice.'},
+ dawnbringer:{n:'Dawnbringer',cls:'friar',sub:'Battle Friar',slot:'wpn',tier:3,cost:320,p:{atkF:16,rad:.25},a:Ac('cleave',13,{r:90,m:1.4,heal:25}),
+  d:'+16 damage, +25% Radiance damage',ad:'Sunburst (every 13 s): the lantern-mace flares for 140% damage to foes within 90 px and heals every hero there for 25',
+  lore:'A lantern-mace that was lit at the first dawn of the Sun Faith. The friars say it has never needed oil.'},
+ censer_of_mercy:{n:'Censer of Mercy',cls:'friar',sub:'Dawnkeeper',slot:'wpn',tier:3,cost:320,p:{atkF:8,heal:1.25},a:Ac('gheal',14,{r:200,a:55}),
+  d:'+8 damage, +25% healing',ad:'Mercy (every 14 s): every hurt hero within 200 px is healed for 55 (more with level and healing bonuses)',
+  lore:'A brass censer on a long chain, swung like a flail. The smoke smells of bread and rain and home.'},
+};
 const SHOP_CUT=.4,TAX_EVERY=30;
 const shopOpen=t=>S.bld.some(b=>b.type===t&&b.done);
 const eqItems=h=>[h.eq.wpn,h.eq.arm,h.eq.off,...h.eq.rings].filter(Boolean);

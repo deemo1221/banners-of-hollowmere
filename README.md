@@ -520,6 +520,39 @@ There are three shops, each with 3 tiers. To put an item on sale, the shop must 
 
 **Gear shows on the hero.** Each armor tier changes its outfit, shields and weapons glint or glow at higher tiers, and a tier 3 ring adds a faint aura.
 
+### Artifact weapons (not in the game yet)
+
+Twenty artifact weapons are designed and stored in `index.html` (the `ARTIFACTS` table), but **they are not in the game**: no shop sells them, nothing drops them and no hero can equip one. They are meant to become loot later.
+
+- **Class only.** Each can only be wielded by one class. Every class has at least one; Sellswords, Hexwrights, Pathfinders, Stonewardens, Gravebinders, Thieves and Sun Friars have two, one leaning towards each of their level 10 paths (either path can use both).
+- **On par with the Runed Blade.** Each matches the Blacksmith's tier 3 Runed Blade (+16 damage, +10% critical hits, valued at 320 gold): +16 damage and one small extra, or +12 to +14 damage and two. Most extras boost the class's signature, at about half the strength of a level 1 class skill. The Censer of Mercy trades damage for healing.
+- **One active ability each.** On top of its stats, every artifact casts its own ability on a cooldown (9 to 25 s), like the Ring of Fireblast does, at about the strength of a level 5 to 10 class skill. They all use the game's existing skill effects (stuns, slows, bleeds, knockback, pulls, fear, heals and wards).
+
+| Class | Weapon | Leans to | Stats | Active ability |
+|---|---|---|---|---|
+| Sellsword | Oathsplitter | Blademaster | +16 damage, +1 max Momentum stack | Sundering Arc (every 10 s): a sweeping cut for 160% damage around it that leaves every foe hit taking 20% more damage for 5 s |
+| Sellsword | Warden's Bastion | Bulwark | +12 damage, +5% armor, +40 health | Bulwark Slam (every 10 s): a 200% blow that stuns for 1.5 s and braces heroes within 120 px, cutting their damage taken by 30% for 4 s |
+| Hexwright | Cindermouth Rod | Stormcaller | +16 damage, +20% hex detonation damage | Ashfall (every 14 s): rains burning ash on its target for 180% damage in an 80 px area, and the ash keeps burning for 4 s |
+| Hexwright | Sceptre of the Last Ward | Runeward | +12 damage, +12% magic resist, +25 health | Warding Glyph (every 25 s): below half health, a glyph cuts its damage taken by 45% for 5 s |
+| Pathfinder | Stormstring | Deadeye | +14 damage, +20 range, +5% critical hits | Thunder Shot (every 10 s): a 300% arrow that knocks its target back 40 px and arcs on to 2 more foes for 70% of that |
+| Pathfinder | Briarbow | Thornwarden | +16 damage, +8% Hunter's Mark bonus | Thorn Hail (every 12 s): looses 5 thorned arrows at the nearest foes for 100% damage each, slowing them by 30% for 3 s |
+| Tidecaller | Trident of the Ebbing Moon | Moonwell | +12 damage, +15% healing, +20% tide power | Moonsurge (every 15 s): every hurt hero within 160 px is healed for 45 (more with level and healing bonuses) |
+| Starseer | Comet-Tail Staff | Astromancer | +16 damage, +30% falling star damage | Comet (every 16 s): calls a comet down on its target for 220% damage in a 90 px area, stunning everything it hits for 1 s |
+| Stonewarden | Cairnmaul | Quakefist | +16 damage, +5% armor | Faultline (every 14 s): splits the ground around it for 140% damage in 80 px and stuns everything hit for 1.5 s |
+| Stonewarden | Hearthstone Hammer | Mountainheart | +12 damage, +8% Guardian share, +40 health | Bastion (every 22 s): every hero within 140 px takes 25% less damage for 6 s |
+| Grovekeeper | Rootheart Staff | Wildshaper | +12 damage, +10% healing, +15% beast form power | Strangling Roots (every 14 s): roots burst up under its target, 60% damage in 70 px, holding foes for 2 s and slowing them by 30% for 4 s after |
+| Gravebinder | Ossuary Scythe | Bonecaller | +14 damage, +1 minion limit | Reap (every 11 s): a wide sweep for 150% damage in 65 px; it heals itself for 30% of the damage of each foe hit |
+| Gravebinder | Plaguebearer's Crook | Plaguebringer | +14 damage, +15% affliction strength | Blight (every 12 s): curses every monster within 80 px of its target with rot (150% damage over 6 s) and withers them, 25% weaker for 6 s |
+| Deepcaller | Maw of the Drowned King | Abyssal Maw | +16 damage, +25% mutation strength | Undertow Grasp (every 14 s): lashes out to 110 px for 80% damage and drags every foe hit most of the way to it |
+| Voidseer | The Starless Orb | Outer Herald | +16 damage, +5% madness chance | Whispering Rift (every 18 s): opens a rift on its target for 100% damage in 80 px; monsters it hits flee in terror for 3 s |
+| Thief | Widow's Kiss | Assassin | +14 damage, +25% backstab damage | Black Lotus (every 9 s): a 200% poisoned stab, doubled against a foe under 30% health, that bleeds 45% more over 5 s |
+| Thief | Nightwing | Shadowshot | +14 damage, +5% critical hits, +1 loot | Volley of Shadows (every 12 s): 4 bolts at the nearest foes for 110% damage each, leaving each one taking 20% more damage for 4 s |
+| Pallid Mask | The Yellow Edge | Masked Duelist | +16 damage, +3% execute threshold | Unmasking (every 11 s): a 250% thrust, doubled against a foe under 30% health, that leaves its target reeling, 1 s slower to strike back |
+| Sun Friar | Dawnbringer | Battle Friar | +16 damage, +25% Radiance damage | Sunburst (every 13 s): the lantern-mace flares for 140% damage to foes within 90 px and heals every hero there for 25 |
+| Sun Friar | Censer of Mercy | Dawnkeeper | +8 damage, +25% healing | Mercy (every 14 s): every hurt hero within 200 px is healed for 55 (more with level and healing bonuses) |
+
+Every artifact also has a line of lore in the table for its loot card.
+
 ## Combat
 
 - **Armor** reduces physical damage and **magic resist** reduces magic damage, each by its percentage, up to 85%.
@@ -798,5 +831,6 @@ The Heroes' Graveyard lists every fallen hero with their class, level, the day t
 - `tools/sim/` has the headless game and raid sims used to test balance changes.
 - `tools/tests/` has automated tests, run with `node --test --test-concurrency=1 tools/tests/*.test.mjs` (needs Node 22 and Playwright with Chromium; with a global Playwright install, set `NODE_PATH` to the global `node_modules`). Each test plays the real `index.html` headless with a seeded random generator.
   - `retarget.test.mjs`: monsters commit to a target. Four heroes fight a spider nest, a bog hulk mire and a troll den for 2 minutes each, and whole 10-minute games are played in the Gloomweald, Frostfang Reach and Hollowmere Vale. No monster may take a target while falling back, re-take an enemy it is ignoring, or switch heroes within 2 s, and target **flips** (a living hero dropped within 1.5 s of being taken, or a hero taken within 1.5 s of dropping one) stay rare.
+  - `artifacts.test.mjs`: the 20 artifact weapons. There are 20, every class has one, each is on par with the Runed Blade, every active ability fires with the game's skill code, and in a 4-minute game with every shop at tier 3 and every item researched no hero buys, equips or casts one.
   - `melee-approach.test.mjs`: melee monsters (Gnarling Cutters, Gnarling Brutes, Dirgehounds) placed on one side of a hero each step straight at them, less than 1 degree off the line, and a Gnarling Slinger in range stands still to shoot.
   - `perf.test.mjs`: drawing speed. The ground and fog must not be rescaled on frames where the camera is still, cached layers must match freshly drawn ones, and the night overlay must be painted at half resolution or less. A benchmark plays the same game with `main` (from git) and with this copy, and needs frames at least 25% faster with a still camera and no slower while panning. These were written against 0.90.1: now that `main` has the faster drawing, run them with `BASE_REF=origin/main~1` (or another pre-0.90.2 ref) or the three "25% faster" checks fail by design. `GAME_FILE=path` tests another copy of the game; `BASE_REF=ref` compares with another git ref.
