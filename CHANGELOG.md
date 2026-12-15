@@ -2,6 +2,15 @@
 
 All notable changes to Banners of Hollowmere, newest first. Each entry matches a published build.
 
+## 0.90.3 — Melee monsters go straight in
+- **No more surrounding.** Melee monsters walk straight at their target. The 0.89.0 behaviour that sent each melee monster within 140 px of its target (Dirgehounds 320 px) to its own spot on a ring around it, spread from the others, is gone. Ranged monsters are unchanged.
+- **Fewer target flips.** Going straight in turned up three places where monsters took a target and dropped it again a moment later. Over 18 headless 10-minute games (6 seeds in each region) straight-in melee alone gave about 35% more flips than 0.90.2; with these fixes it is about 12% more (1,197 against 1,068), most of it one Frostfang game where Gnarling Cutters fought over a busy village. The test games themselves are back under their limits.
+  - A Dirgehound pack only pulls in the hounds close enough (380 px) to the hero it is going for. Hounds further off were handed the target and dropped it on the spot.
+  - A wandering monster more than 420 px from its ground only takes up an enemy already in melee with it, since it gives up any other one there.
+  - A wanderer backing away from a goblin village no longer turns on the goblins that hit it as it goes. Bone Archers near a Frostfang village took and dropped a Gnarling Cutter about once a second.
+- **Tests.** New `tools/tests/melee-approach.test.mjs` (3 of its 4 tests fail on 0.90.2). All of `retarget.test.mjs` passes. `perf.test.mjs` passes against 0.90.1 (`BASE_REF=origin/main~1`); against `main` its three "25% faster" checks fail on 0.90.2 itself, as they now compare the fast drawing with itself.
+- README: Monsters (Leash, Committing to a target, Straight in, Dirgehounds), Goblin villages are avoided and About this repository are updated.
+
 ## 0.90.2 — Monsters commit to a target, faster drawing
 - **Fix: monsters no longer keep retargeting.** Spiders, bog hulks, trolls and others flipped between fighting and retreating several times a minute. A monster whose nerve broke was handed a new target while it was still running home (by its next think, by being hit, or by a lair-mate calling for help) and turned straight back. One that gave up a chase re-took the same hero half a second later when that hero shot it. Wandering bands far from their ground dropped a foe and took it back every half second. A spider hunting party dropped any guard or peasant it was fighting every half second to look for a hero, and took them back when none was in reach.
   - A monster that is falling back takes no target, and a Taunting Roar doesn't reach it. One that gave up a chase ignores that enemy for 4 to 7 s whatever happens, and walks back (1.5 to 6 s) before looking for another fight unless an enemy is right on top of it. Wanderers that stray too far give up the same way, but not in the middle of a melee.
