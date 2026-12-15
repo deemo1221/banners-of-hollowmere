@@ -1009,7 +1009,7 @@ function die(f,src){if(f.dead)return;if(f.kind==='mon'&&f.T.aura){S.leadDie=(S.l
  else if(f.kind==='hero'){for(const o of S.her)if(!o.dead&&o!==f&&o!==src&&!o.inside&&dist(o,f)<400&&o.rel&&o.rel[f.id]>=50)say(o,`${first(f)}! No!`);bury(f,src);(S.corpses||(S.corpses=[])).push({x:f.x,y:f.y,t:30,id:f.id,hero:1});logMsg(`<b>${esc(f.name)}</b> the ${f.C.n} has fallen.`);toast(f.name+' has fallen');}
  else if(f.kind==='bld'){logMsg(`A ${f.T.n} was destroyed.`);if(f.type==='keep')endGame(false);S.her.forEach(h=>{if(h.home===f)h.home=keep()})}
  if(S.sel===f)S.sel=null}
-function fight(e,f,dt,spd){const d=dist(e,f)-(f.r||0)-e.r;if(d>e.rng){if(e.kind==='mon'&&e.rng<=40&&isUnit(f)){const p=surPt(e,f);if(p){step(e,p.x,p.y,spd,dt);return}}step(e,f.x,f.y,spd,dt);return}e.face=f.x<e.x?-1:1;if(e.cd<=0){e.cd=e.cdMax*(e.hasteT>0?.65:1)*(e.mom?1-.04*e.mom:1);attack(e,f)}}
+function fight(e,f,dt,spd){const d=dist(e,f)-(f.r||0)-e.r;if(d>e.rng){step(e,f.x,f.y,spd,dt);return}e.face=f.x<e.x?-1:1;if(e.cd<=0){e.cd=e.cdMax*(e.hasteT>0?.65:1)*(e.mom?1-.04*e.mom:1);attack(e,f)}}
 
 /* ---------- heroes ---------- */
 /* 0.88.25: bounty pull. Heroes want more before they bother with a bounty, and the bar rises as they level (a level 10 hero
@@ -1685,6 +1685,10 @@ function engageOK(m,t){if(!t||t.dead||m.flee>0||m.recov)return false;if(m.ignore
  if(dist(m,t)>(KEEP_R[m.T.ai]||(m.haunt>0?850:380)))return false; /* a foe further than this is dropped at once (upMon, colThink, scavThink), so don't take it up */
  const close=inMelee(m,t);
  if(m.backT>S.t&&!close)return false;
+ /* 0.90.3: a wanderer backing away from a goblin village doesn't turn on the goblins that hit it as it goes (it took them up and dropped them again every second) */
+ if(m.vilFleeT>S.t&&t.kind==='mon')return false;
+ /* 0.90.3: a wanderer more than 420 px from its ground gives up any foe it isn't in melee with (monThink), so it doesn't take one up either */
+ if(m.wild&&!m.raid&&!m.hunt&&m.home&&dist(m,m.home)>420&&!close)return false;
  if(m.shaken){const th=MORALE[m.T.ai];if(th!=null&&!close&&morale(m,t)<th+SHAKEN_PAD)return false;m.shaken=0}
  return true}
 function moraleBreak(m){const th=MORALE[m.T.ai];if(th==null||m.army||m.scout||(m.raid&&isGob(m))||m.T===MT.warlord||m.morT>S.t||m.mad>0)return false;
@@ -1707,12 +1711,7 @@ function lairCall(l,src){if(l.helpT>S.t)return;l.helpT=S.t+2;for(const o of S.mo
 const thrV=e=>e?e.v*Math.pow(.5,(S.t-e.at)/8):0;
 function thrAdd(f,src,dmg){const M=f.thrM||(f.thrM=new Map());M.set(src,{v:thrV(M.get(src))+dmg,at:S.t})}
 function thrTop(m){if(!m.thrM)return null;let best=null,bv=0;for(const [o,e] of m.thrM){const v=thrV(e);if(v<1||o.dead){m.thrM.delete(o);continue}if(o.inside||o.vanT>0||dist(o,m)>300)continue;if(v>bv){bv=v;best=o}}return best?{o:best,v:bv}:null}
-/* 0.89.0: melee monsters surround. Within 140 px of its target (Dirgehounds 320 px) a melee monster takes a spot on a ring
-   around it, spread from the others already there, walking first to a point just outside the ring so it doesn't cut across */
-function surPt(e,f){const cd=dist(e,f);if(cd>(e.T.ai==='tracker'?320:140))return null;
- if(e.surF!==f){let k=0;for(const o of S.mon)if(o!==e&&!o.dead&&o.surF===f&&o.foe===f)k++;e.surF=f;e.surA=Math.atan2(e.y-f.y,e.x-f.x)+(k%2?1:-1)*Math.ceil(k/2)*.8}
- const rr=(f.r||8)+e.r+e.rng*.5,ox=f.x+Math.cos(e.surA)*(rr+30),oy=f.y+Math.sin(e.surA)*(rr+30);
- if(cd>rr+10&&Math.hypot(e.x-ox,e.y-oy)>14)return{x:ox,y:oy};return{x:f.x+Math.cos(e.surA)*rr,y:f.y+Math.sin(e.surA)*rr}}
+/* 0.90.3: melee monsters no longer surround (the 0.89.0 ring spots are gone): they walk straight at their target */
 /* 0.89.0: bog hulk ambush. An idle hulk within 180 px of its mire's edge, calm for 4 s and above 60% health, submerges:
    it is drawn as ripples and heroes can't see or target it. It surfaces when hit or called, or lunges at the nearest
    enemy who comes within 70 px of it or within 140 px of the mire's edge (0.89.8; it was 70 px of the hulk only), closing at 2.5x speed with +60% damage on its first hit */
@@ -1757,7 +1756,7 @@ function monThink(m){if(m.foe&&m.foe.vanT>0)m.foe=null;if(m.mad>0){if(!m.foe||m.
  if(m.wild&&m.foe&&!m.raid&&(m.foe.kind==='bld'||dist(m,m.home)>420&&!inMelee(m,m.foe))){giveUp(m,m.home);}
  if(m.scout&&scoutThink(m,ag))return;
  if(m.foe&&m.foe.kind==='mon'&&gobHome(m)&&dist(m.foe,m.home)>GOB_HOME_R+GOB_FEUD_PAD){m.foe=null;m.goal={x:m.home.x+R(-60,60),y:m.home.y+R(-60,60)};return}
- if(m.wild&&!isGob(m)&&!m.raid&&m.foe&&m.foe.kind==='mon'){const v=gobVilNear(m,GOBV_FLEE);if(v){const a=Math.atan2(m.y-v.y,m.x-v.x);m.home.x=clamp(m.x+Math.cos(a)*320,60,WW-60);m.home.y=clamp(m.y+Math.sin(a)*320,60,WH-60);giveUp(m,m.home);return}}
+ if(m.wild&&!isGob(m)&&!m.raid&&m.foe&&m.foe.kind==='mon'){const v=gobVilNear(m,GOBV_FLEE);if(v){const a=Math.atan2(m.y-v.y,m.x-v.x);m.home.x=clamp(m.x+Math.cos(a)*320,60,WW-60);m.home.y=clamp(m.y+Math.sin(a)*320,60,WH-60);giveUp(m,m.home);m.vilFleeT=m.backT;return}}
  /* 0.89.0: a monster still walking up to its target switches to an enemy at most 60% as far away (not wraiths, haunts or hunts) */
  if(m.foe&&isUnit(m.foe)&&ai!=='kite'&&ai!=='stalker'&&ai!=='web'&&!(m.haunt>0)&&!m.hunt&&!m.scout){const f=m.foe,df=dist(m,f);if(df>m.rng+m.r+(f.r||8)+30){let c=closestFoe(m,df*.6);if(c&&isGob(m))c=gobFoe(m,c,df);if(c&&c!==f&&!(gobHome(m)&&dist(c,m.home)>GOB_HOME_R+GOB_FEUD_PAD)){m.foe=c;m.chA=null}}}
  if(m.foe)return;
@@ -2022,11 +2021,11 @@ function houndThink(m){const P=m.home,pack=S.mon.filter(o=>!o.dead&&o.home===P);
  if(P.scat){if(m.foe&&!m.foe.dead&&dist(m,m.foe)<200)return;m.foe=null;wildThink(m);return}
  /* 0.89.1: the hero the pack is tracking comes first: once it is in sight (within 260 px, away from town) every hound goes for it, even if another hero is nearer */
  const trk=pack.map(o=>o.track).find(h=>h&&!h.dead&&!h.inside&&!(h.vanT>0)),trkOk=trk&&dist(trk,m)<260&&!nearBld(trk,350)?trk:null;
- if(trkOk&&m.foe!==trkOk&&!(m.ignore===trkOk&&m.ignT>0)){for(const o of pack)o.foe=trkOk;P.x=trkOk.x;P.y=trkOk.y;houndHowl(m,trkOk);return}
- if(m.foe&&!m.foe.dead){if(m.foe.kind==='bld'||nearBld(m.foe,250)){m.foe=null}else{for(const o of pack)if(!o.foe)o.foe=m.foe;P.x=m.foe.x;P.y=m.foe.y;return}}
+ if(trkOk&&m.foe!==trkOk&&!(m.ignore===trkOk&&m.ignT>0)){for(const o of pack)if(o===m||engageOK(o,trkOk))o.foe=trkOk;P.x=trkOk.x;P.y=trkOk.y;houndHowl(m,trkOk);return}
+ if(m.foe&&!m.foe.dead){if(m.foe.kind==='bld'||nearBld(m.foe,250)){m.foe=null}else{for(const o of pack)if(!o.foe&&engageOK(o,m.foe))o.foe=m.foe;P.x=m.foe.x;P.y=m.foe.y;return}}
  m.foe=null;const lead=pack[0];
  const seenH=nearest(S.her,m,160,h=>!h.inside&&!(h.vanT>0)&&!nearBld(h,350)&&!(m.ignore===h&&m.ignT>0));
- if(seenH){for(const o of pack)if(!o.foe)o.foe=seenH;houndHowl(m,seenH);return}
+ if(seenH){for(const o of pack)if(!o.foe&&(o===m||engageOK(o,seenH)))o.foe=seenH;houndHowl(m,seenH);return}
  if(lead!==m){m.goal={x:lead.x+Math.cos(m.id*2.3)*20,y:lead.y+Math.sin(m.id*2.3)*16};return}
  const sc=S.scent||[];
  if(m.track&&(m.track.dead||m.track.inside)){m.track=null}
