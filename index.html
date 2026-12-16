@@ -1678,18 +1678,26 @@ function morale(m,p=m){const F=m.T.fam;let al=pwM(m)*(m.hp/m.maxhp),fo=0,lead=0;
    lair-mate calls it onto. A shaken monster (its morale broke) only goes back in when its morale standing next to that
    target would be at least 0.1 above its breaking point, or the enemy is right on top of it */
 const ENGAGE_PAD=12,SHAKEN_PAD=.1,KEEP_R={colossus:160,scav:260};
+/* 0.90.5: fighting back. The lock-outs above left a monster standing still while a hero hacked or shot at it: one walking back
+   after a chase ignored every enemy that wasn't right on top of it for up to 6 s, and a shaken one never went back in while its
+   health was low, so a hurt monster let itself be shot to death. Now an enemy that hit it in the last STRUCK_T s from within
+   STRUCK_R px is fought back in both cases (not one it is ignoring, not while it is falling back, and not in the first
+   STRUCK_GRACE s after it gave up a chase, so it doesn't drop one hero and take up another at once). A monster that turns on its
+   attacker this way holds its nerve for STRUCK_HOLD s, so it doesn't break and run again the moment it gets there */
+const STRUCK_T=1.5,STRUCK_R=260,STRUCK_GRACE=1.5,STRUCK_HOLD=4;
+const struck=(m,t)=>m.hitBy===t&&S.t-m.hitAt<STRUCK_T&&dist(m,t)<STRUCK_R;
 const inMelee=(m,t)=>dist(m,t)<m.r+(t.r||8)+8+ENGAGE_PAD;
 /* giving up a chase: ignore that foe for 4 to 7 s and walk back to p (where the chase began, or the band's ground) before looking for another */
-function giveUp(m,p){if(m.foe&&m.foe.kind!=='bld'){m.ignore=m.foe;m.ignT=R(4,7)}m.backT=S.t+clamp(Math.hypot(m.x-p.x,m.y-p.y)/(m.spd||40),1.5,6);m.foe=null;m.goal={x:p.x,y:p.y};m.chA=null}
+function giveUp(m,p){if(m.foe&&m.foe.kind!=='bld'){m.ignore=m.foe;m.ignT=R(4,7)}m.giveT=S.t;m.backT=S.t+clamp(Math.hypot(m.x-p.x,m.y-p.y)/(m.spd||40),1.5,6);m.foe=null;m.goal={x:p.x,y:p.y};m.chA=null}
 function engageOK(m,t){if(!t||t.dead||m.flee>0||m.recov)return false;if(m.ignore===t&&m.ignT>0)return false;if(!isUnit(t))return true;
  if(dist(m,t)>(KEEP_R[m.T.ai]||(m.haunt>0?850:380)))return false; /* a foe further than this is dropped at once (upMon, colThink, scavThink), so don't take it up */
- const close=inMelee(m,t);
- if(m.backT>S.t&&!close)return false;
+ const close=inMelee(m,t),hitMe=struck(m,t);
+ if(m.backT>S.t&&!close){if(!(hitMe&&S.t-(m.giveT||0)>STRUCK_GRACE))return false;m.morT=Math.max(m.morT||0,S.t+STRUCK_HOLD)}
  /* 0.90.3: a wanderer backing away from a goblin village doesn't turn on the goblins that hit it as it goes (it took them up and dropped them again every second) */
  if(m.vilFleeT>S.t&&t.kind==='mon')return false;
  /* 0.90.3: a wanderer more than 420 px from its ground gives up any foe it isn't in melee with (monThink), so it doesn't take one up either */
  if(m.wild&&!m.raid&&!m.hunt&&m.home&&dist(m,m.home)>420&&!close)return false;
- if(m.shaken){const th=MORALE[m.T.ai];if(th!=null&&!close&&morale(m,t)<th+SHAKEN_PAD)return false;m.shaken=0}
+ if(m.shaken){const th=MORALE[m.T.ai];if(th!=null&&!close&&morale(m,t)<th+SHAKEN_PAD){if(!hitMe)return false;m.morT=Math.max(m.morT||0,S.t+STRUCK_HOLD)}m.shaken=0}
  return true}
 function moraleBreak(m){const th=MORALE[m.T.ai];if(th==null||m.army||m.scout||(m.raid&&isGob(m))||m.T===MT.warlord||m.morT>S.t||m.mad>0)return false;
  if(morale(m)>=th)return false;const f=m.foe;
@@ -1821,7 +1829,8 @@ function upMon(m,dt){const T=m.T;affTick(m,dt);if(m.dead)return;if(m.markT>0)m.m
  if(m.foe&&m.lungeB&&!reach(m,m.foe)){step(m,m.foe.x,m.foe.y,spd*2.5,dt);return}
  /* 0.89.0: the Broodmother lets her brood go first: with 2 or more brood within 200 px she holds 110 px off until 2 of them are on her target */
  if(m.foe&&T.ai==='stalker'&&T.aura&&isUnit(m.foe)&&!(m.hitBy===m.foe&&S.t-m.hitAt<2)){const f=m.foe;let near=0,on=0;for(const o of S.mon){if(o===m||o.dead||o.T.fam!==T.fam||o.T.aura)continue;if(dist(o,m)<200)near++;if(o.foe===f&&reach(o,f,20))on++}
-  if(near>=2&&on<2){const d=dist(m,f);if(d>110)step(m,f.x,f.y,spd,dt);else m.face=f.x<m.x?-1:1;return}}
+  /* 0.90.5: not once her target is already within reach: she stood beside a hero without striking until it hit her */
+  if(near>=2&&on<2&&!reach(m,f)){const d=dist(m,f);if(d>110)step(m,f.x,f.y,spd,dt);else m.face=f.x<m.x?-1:1;return}}
  /* 0.89.0: only Web Spinners kite: they back away from a melee hero inside 60% of their range, still shooting */
  if(m.foe){const f=m.foe;if(T.ai==='web'&&f.kind==='hero'&&f.rng<40&&dist(m,f)<m.rng*.6){const dx=m.x-f.x,dy=m.y-f.y,d=Math.hypot(dx,dy)||1;step(m,m.x+dx/d*40,m.y+dy/d*40,spd*.8,dt);if(m.cd<=0){m.cd=m.cdMax;attack(m,f)}return}
   fight(m,f,dt,spd);return}

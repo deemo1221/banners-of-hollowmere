@@ -2,6 +2,15 @@
 
 All notable changes to Banners of Hollowmere, newest first. Each entry matches a published build.
 
+## 0.90.5 — Monsters fight back
+- **Fix: monsters stood still while heroes hit them.** Two lock-outs added in 0.90.2 to stop target flipping left a monster passive even while it was being hacked or shot at. One walking back after giving up a chase ignored every enemy that wasn't right on top of it for up to 6 s. One whose nerve had broken (shaken) never went back in while its health was low, so a hurt Broodling, Gnarling Cutter or Bog Hulk let a hero shoot it to death. In headless games, idle time with a hero within 100 px had risen about 45% over 0.88 (316 to 465 monster-seconds over 6 games), all of it from these two.
+  - Now an enemy that hit a monster in the last 1.5 s from within 260 px is fought back in both cases. Not one it is ignoring after giving up on it, not while it is falling back, and not in the first 1.5 s after it gave up a chase, so it doesn't drop one hero and take up another at once. A monster that turns on its attacker this way holds its nerve for 4 s instead of breaking again the moment it arrives.
+  - In the same 6 headless games (3 regions, 2 seeds, 10 minutes each) hits that a walking-back or shaken monster took without fighting back fell from 88 to 26. Target flips stay within the 0.90.2 limits (127 in the three whole games of `retarget.test.mjs` before, 130 after).
+- **Fix: the Broodmother didn't strike a hero beside her.** With 2 or more brood within 200 px she held back until 2 of them were on her target, even when the hero was already within her reach, so she stood next to them without attacking until they hit her. She now strikes anyone already in reach.
+- Most of the hits a monster still takes without fighting back land while its nerve has broken and it is falling back (about 17% of all hits on monsters, about the same as in 0.88).
+- **Tests.** New `tools/tests/fights-back.test.mjs`: 7 of its 10 tests fail on 0.90.3. All of `retarget.test.mjs` and `melee-approach.test.mjs` pass.
+- README: Monsters (Leash, Morale, Fighting back, Spiders) and About this repository are updated.
+
 ## 0.90.3 — Melee monsters go straight in
 - **No more surrounding.** Melee monsters walk straight at their target. The 0.89.0 behaviour that sent each melee monster within 140 px of its target (Dirgehounds 320 px) to its own spot on a ring around it, spread from the others, is gone. Ranged monsters are unchanged.
 - **Fewer target flips.** Going straight in turned up three places where monsters took a target and dropped it again a moment later. Over 18 headless 10-minute games (6 seeds in each region) straight-in melee alone gave about 35% more flips than 0.90.2; with these fixes it is about 12% more (1,197 against 1,068), most of it one Frostfang game where Gnarling Cutters fought over a busy village. The test games themselves are back under their limits.
