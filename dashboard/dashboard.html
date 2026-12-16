@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Hollowmere — AI council</title>
-<meta name="claude:search" content="A local dashboard that runs a three-model AI council for developing Banners of Hollowmere. ChatGPT and Gemini scout the code, draft, cross-critique, merge and digest; Claude reads only a compact digest and makes the final call, then opens a GitHub pull request that waits for a person to merge. Tracks tokens per model, caches the game brief on Claude calls, and keeps a canon of approved and rejected ideas.">
+<meta name="claude:search" content="A dashboard that runs a three-model AI council for developing Banners of Hollowmere. ChatGPT and Gemini scout the code, draft, cross-critique, merge and digest; Claude reads only a compact digest and makes the final call on a change, which goes to GitHub as a pull request that waits for a person to merge. Claude can run on the viewer's claude.ai plan, and ChatGPT and Gemini on free accounts through copy and paste or a free Gemini key. Tracks tokens per model and keeps a canon of approved and rejected ideas.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@100..125,400..800&family=IBM+Plex+Mono:wght@400;600&display=swap" rel="stylesheet">
 <style>
@@ -43,7 +43,7 @@ header button,.meters button{background:#181c22;border-color:#2a3039;color:#e9ec
     <p>ChatGPT and Gemini scout the code, draft, critique each other and boil it all down. Claude reads only the digest, makes the final call, and proposes the change to GitHub as a pull request that waits for you to merge.</p>
   </div>
   <div class="acts">
-    <button id="bSettings">Settings &amp; keys</button>
+    <button id="bSettings">Settings &amp; accounts</button>
     <button id="bExport">Export project</button>
     <button id="bImport">Import</button>
     <input type="file" id="fImport" accept=".json" hidden>
@@ -119,6 +119,10 @@ main{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:20px;p
 .blk pre{padding:8px 10px;max-height:260px;overflow:auto;font-size:13px}
 .blk .del{background:light-dark(#fdecec,#2a1717)}.blk .add{background:light-dark(#e9f7ee,#14261b)}
 .prbox{border-top:1px solid var(--line);margin-top:14px;padding-top:12px}
+.relay{margin-top:10px;border-top:1px dashed var(--line);padding-top:10px}
+.relay textarea{font:13px/1.45 "IBM Plex Mono",ui-monospace,monospace}
+.relay .row{margin-top:8px;align-items:center}
+.relay a.sm{display:inline-flex;align-items:center;min-height:34px;padding:4px 10px;border:1px solid var(--line);border-radius:8px;text-decoration:none;font-size:13px}
 .kv{display:grid;grid-template-columns:auto 1fr;gap:2px 12px;font-size:14px}
 .kv dt{color:var(--mute)}.kv dd{margin:0;overflow-wrap:anywhere}
 </style>
@@ -157,6 +161,8 @@ main{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:20px;p
       <dl class="kv" id="repoInfo"></dl>
       <div class="row" style="margin-top:10px">
         <button id="bSync" class="sm">Sync from GitHub</button>
+        <button id="bLocal" class="sm">Load files from my computer</button>
+        <input type="file" id="fRepo" webkitdirectory multiple hidden>
         <button id="bBrief" class="sm">Rebuild brief with a helper</button>
       </div>
       <p class="hint" id="repoSt"></p>
@@ -192,10 +198,18 @@ dialog::backdrop{background:#000a}
 .dlg .bar{display:flex;gap:8px;flex-wrap:wrap;margin-top:18px;justify-content:flex-end}
 </style>
 <dialog id="dSet"><div class="dlg">
-  <h2>Settings &amp; keys</h2>
-  <p class="hint">Keys go straight from this page to each provider (and the GitHub token only to api.github.com), and nowhere else. They're kept in this tab only, unless you tick "remember" to keep them in this browser.</p>
+  <h2>Settings &amp; accounts</h2>
+  <p class="hint" id="hostHint"></p>
 
-  <h3><span class="dot" style="--c:var(--claude)"></span>Claude (Anthropic) — final decider and PR author</h3>
+  <h3><span class="dot" style="--c:var(--claude)"></span>Claude — final decider and PR author</h3>
+  <div class="g3">
+    <div><label for="viaA">How Claude is reached</label><select id="viaA">
+      <option value="plan">Your claude.ai plan (inside claude.ai)</option>
+      <option value="relay">Copy and paste into claude.ai</option>
+      <option value="api">Anthropic API key (paid)</option></select></div>
+    <div><label for="tier">Claude answer depth (on your plan)</label><select id="tier"><option value="quick">quick</option><option value="default">default</option><option value="complex">complex (uses more of your limits)</option></select></div>
+  </div>
+  <details style="margin-top:8px"><summary class="hint" style="cursor:pointer">API key settings (only for "Anthropic API key")</summary>
   <div class="g3">
     <div><label for="kA">API key</label><input id="kA" type="password" autocomplete="off" placeholder="sk-ant-…"></div>
     <div><label for="mAp">Planner model</label><input id="mAp" list="lA"></div>
@@ -204,18 +218,31 @@ dialog::backdrop{background:#000a}
     <div><label for="ttl">Brief cache lifetime</label><select id="ttl"><option value="5m">5 minutes</option><option value="1h">1 hour (runs far apart)</option><option value="off">off</option></select></div>
   </div>
   <label class="check"><input type="checkbox" id="fallback"> Fall back to another Claude model if a request is declined (server-side fallback beta)</label>
-  <h3><span class="dot" style="--c:var(--gpt)"></span>ChatGPT (OpenAI) — drafter and merger</h3>
+  </details>
+
+  <h3><span class="dot" style="--c:var(--gpt)"></span>ChatGPT — drafter and merger</h3>
   <div class="g3">
-    <div><label for="kO">API key</label><input id="kO" type="password" autocomplete="off" placeholder="sk-…"></div>
-    <div><label for="mO">Model</label><input id="mO" list="lO"></div>
+    <div><label for="viaO">How ChatGPT is reached</label><select id="viaO">
+      <option value="relay">Copy and paste into my free ChatGPT</option>
+      <option value="claude">Let Claude do ChatGPT's steps (your plan)</option>
+      <option value="api">OpenAI API key (paid)</option></select></div>
+    <div><label for="kO">API key (only for "OpenAI API key")</label><input id="kO" type="password" autocomplete="off" placeholder="sk-…"></div>
+    <div><label for="mO">Model (API only)</label><input id="mO" list="lO"></div>
   </div>
-  <h3><span class="dot" style="--c:var(--gem)"></span>Gemini (Google) — scout, critic and digest writer</h3>
+  <p class="hint">ChatGPT's free plan has no API, so the dashboard shows each prompt with a Copy button and a link to chatgpt.com, and you paste the reply back.</p>
+
+  <h3><span class="dot" style="--c:var(--gem)"></span>Gemini — scout, critic and digest writer</h3>
   <div class="g3">
-    <div><label for="kG">API key</label><input id="kG" type="password" autocomplete="off" placeholder="AIza…"></div>
+    <div><label for="viaG">How Gemini is reached</label><select id="viaG">
+      <option value="api">Free Google AI Studio key</option>
+      <option value="relay">Copy and paste into my free Gemini</option>
+      <option value="claude">Let Claude do Gemini's steps (your plan)</option></select></div>
+    <div><label for="kG">AI Studio key</label><input id="kG" type="password" autocomplete="off" placeholder="AIza…"></div>
     <div><label for="mG">Model</label><input id="mG" list="lG"></div>
   </div>
+  <p class="hint">Get a free key at <a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener">aistudio.google.com/apikey</a> with your Google account (no billing needed). The free tier has per-minute and per-day limits; the dashboard waits and retries when Gemini says to slow down. Press <b>Load model lists</b> to see which models your key can use.</p>
   <datalist id="lA"></datalist><datalist id="lO"></datalist><datalist id="lG"></datalist>
-  <div class="bar" style="justify-content:flex-start"><button id="bModels">Load model lists from my accounts</button><span class="st" id="modelsSt" style="align-self:center"></span></div>
+  <div class="bar" style="justify-content:flex-start"><button id="bModels">Load model lists from my keys</button><span class="st" id="modelsSt" style="align-self:center"></span></div>
 
   <h3>GitHub — where Claude's pull requests go</h3>
   <div class="g3">
@@ -224,6 +251,7 @@ dialog::backdrop{background:#000a}
     <div><label for="gRepo">Repository</label><input id="gRepo"></div>
     <div><label for="gBase">Base branch</label><input id="gBase"></div>
   </div>
+  <p class="hint" id="ghArtHint"></p>
   <p class="hint">Give the token access to this one repository only, with <b>Contents: read and write</b> and <b>Pull requests: read and write</b>. Public repos sync without a token. The dashboard creates a branch, one commit and a pull request. It never merges, and it never pushes to the base branch.</p>
   <label class="check"><input type="checkbox" id="autoPR"> Open the pull request as soon as Claude approves a code change</label>
   <label class="check"><input type="checkbox" id="draftPR"> Open pull requests as drafts</label>
@@ -256,7 +284,8 @@ dialog::backdrop{background:#000a}
 
   <h3>Options</h3>
   <label class="check"><input type="checkbox" id="remember"> Remember keys and token in this browser</label>
-  <label class="check"><input type="checkbox" id="demo"> Demo mode (fake answers, no API calls and no pull requests, for trying the dashboard)</label>
+  <label class="check"><input type="checkbox" id="scout"> Let a helper scout the code (one extra step; off means the dashboard picks the code by keywords)</label>
+  <label class="check"><input type="checkbox" id="demo"> Demo mode (fake answers, no model calls and no pull requests, for trying the dashboard)</label>
 
   <div class="bar"><button id="bClose" class="go">Save &amp; close</button></div>
 </div></dialog>
@@ -272,14 +301,30 @@ const store={get(k){try{return JSON.parse(localStorage.getItem(k))}catch{return 
 
 const zero=()=>({claude:{i:0,o:0,n:0,c:0,w:0},chatgpt:{i:0,o:0,n:0,c:0,w:0},gemini:{i:0,o:0,n:0,c:0,w:0}});
 const defaults={title:'Hollowmere',brief:'',summary:'',approved:[],rejected:[],history:[],total:zero(),cap:20,repo:{},
-  cfg:{mAp:'claude-sonnet-5-5',mAj:'claude-opus-5-5',mO:'gpt-5.6-luna',mG:'gemini-3.8-flash',eff:'low',ttl:'5m',fallback:true,
+  cfg:{mAp:'claude-sonnet-5-5',mAj:'claude-opus-5-5',mO:'gpt-5.6-luna',mG:'gemini-flash-latest',eff:'low',ttl:'5m',fallback:true,
     gOwner:'deemo1221',gRepo:'banners-of-hollowmere',gBase:'main',autoPR:true,draftPR:false,
     xcrit:true,fixes:2,dWords:220,pCap:14000,xCap:36000,
-    maxH:8192,maxC:4000,pAi:'',pAo:'',pOi:'',pOo:'',pGi:'',pGo:'',demo:false,remember:false}};
+    maxH:8192,maxC:4000,pAi:'',pAo:'',pOi:'',pOo:'',pGi:'',pGo:'',demo:false,remember:false,
+    viaA:'',viaO:'',viaG:'',tier:'default',scout:true}};
 let S=Object.assign(structuredClone(defaults),store.get(SKEY)||{});
 S.cfg=Object.assign({},defaults.cfg,S.cfg);S.total=Object.assign(zero(),S.total);for(const p of MODELS)S.total[p]=Object.assign({i:0,o:0,n:0,c:0,w:0},S.total[p]);
 if(!S.brief&&S.summary)S.brief=S.summary; // older saves kept the canon summary here
 let session=zero(),K=Object.assign({a:'',o:'',g:'',h:''},store.get(KKEY)||{}),undoSnap=null,running=false;
+/* Where the page runs. Inside claude.ai (an artifact) Claude is on the viewer's own plan, and the browser blocks
+   every other host, so the paid APIs, a Gemini key and GitHub can't be reached from here. Elsewhere (GitHub Pages,
+   a local file) keys and GitHub work, and Claude is reached by copy and paste into claude.ai. */
+const IN_ART=!!(window.claude&&typeof window.claude.use==='function');
+let SAMPLE=null,DL=null;
+if(IN_ART){window.claude.use('sample').then(x=>{SAMPLE=x;drawMeters()},()=>{});window.claude.use('downloads').then(x=>{DL=x},()=>{})}
+/* First run (or a save from before these settings): pick sensible ways to reach each model for this host. */
+if(!S.cfg.viaA)S.cfg.viaA=IN_ART?'plan':K.a?'api':'relay';
+if(!S.cfg.viaO)S.cfg.viaO=!IN_ART&&K.o?'api':'relay';
+if(!S.cfg.viaG)S.cfg.viaG=IN_ART?'relay':'api';
+if(IN_ART){if(S.cfg.viaA==='api')S.cfg.viaA='plan';if(S.cfg.viaO==='api')S.cfg.viaO='relay';if(S.cfg.viaG==='api')S.cfg.viaG='relay'}
+if(!IN_ART){if(S.cfg.viaA==='plan')S.cfg.viaA='relay';if(S.cfg.viaO==='claude')S.cfg.viaO='relay';if(S.cfg.viaG==='claude')S.cfg.viaG='api'}
+if(S.cfg.mG==='gemini-3.8-flash'&&!K.g)S.cfg.mG='gemini-flash-latest';
+const via=p=>p==='claude'?S.cfg.viaA:p==='chatgpt'?S.cfg.viaO:S.cfg.viaG;
+const RELAY_URL={claude:'https://claude.ai/new',chatgpt:'https://chatgpt.com/',gemini:'https://gemini.google.com/app'};
 let R={sha:'',files:{},tree:[],fns:[],sections:[]}; // repo files live in memory only (index.html is too big for localStorage)
 let cur=null; // the run on screen
 const save=()=>store.set(SKEY,S);
@@ -307,20 +352,75 @@ const api={
     const text=j.output_text??(j.output||[]).filter(x=>x.type==='message').flatMap(x=>x.content||[]).filter(c=>c.type==='output_text').map(c=>c.text).join('');
     return{text,i:j.usage?.input_tokens||0,o:j.usage?.output_tokens||0,c:j.usage?.input_tokens_details?.cached_tokens||0,w:0};
   },
-  async gemini(model,system,user,max){
-    const j=await jfetch('Gemini',`https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent`,{method:'POST',headers:{'content-type':'application/json','x-goog-api-key':K.g},body:JSON.stringify({systemInstruction:{parts:[{text:sysText(system)}]},contents:[{role:'user',parts:[{text:user}]}],generationConfig:{maxOutputTokens:max}})});
+  async gemini(model,system,user,max,d){
+    /* A free AI Studio key has per-minute and per-day limits: on 429 or 503 wait as long as Gemini asks, up to 3 times. */
+    let j;
+    for(let a=0;;a++){
+      try{j=await gemOnce(model,system,user,max);break}
+      catch(e){
+        if(!(e.status===429||e.status===503)||a>=3)throw new Error(e.message+(e.status===429&&/limit:\s*0\b|per.?day|PerDay/i.test(e.message)?' — this model has no free quota left today (or none at all). Pick another model with Load model lists, or switch Gemini to copy and paste.':''));
+        const secs=Math.min(90,e.retry||(15*(a+1)));
+        const st=d?.querySelector('.st');if(st)st.textContent=`Gemini says slow down; retrying in ${secs}s (try ${a+2} of 4)…`;
+        await wait(secs*1000);
+      }
+    }
     const parts=j.candidates?.[0]?.content?.parts||[];const u=j.usageMetadata||{};
     return{text:parts.filter(p=>!p.thought).map(p=>p.text||'').join(''),i:u.promptTokenCount||0,o:(u.candidatesTokenCount||0)+(u.thoughtsTokenCount||0),c:u.cachedContentTokenCount||0,w:0};
   }
 };
+async function gemOnce(model,system,user,max){
+    const r=await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent`,{method:'POST',headers:{'content-type':'application/json','x-goog-api-key':K.g},body:JSON.stringify({systemInstruction:{parts:[{text:sysText(system)}]},contents:[{role:'user',parts:[{text:user}]}],generationConfig:{maxOutputTokens:max}})});
+    const t=await r.text();let j;try{j=JSON.parse(t)}catch{j=null}
+    if(!r.ok){const e=new Error(`Gemini ${r.status}: ${j?.error?.message||t.slice(0,300)}`);e.status=r.status;
+      const ri=(j?.error?.details||[]).find(x=>/RetryInfo/.test(x['@type']||''));const ra=+r.headers.get('retry-after');
+      e.retry=ri?.retryDelay?Math.ceil(parseFloat(ri.retryDelay)):ra||0;throw e}
+    return j;
+}
 const sysText=s=>Array.isArray(s)?s.map(b=>b.text).join('\n\n'):s;
+const est=t=>Math.round(String(t||'').length/4);
+/* Claude on the viewer's own claude.ai plan (artifact "sample"): no key, no per-token bill; counts are estimates. */
+async function viaPlan(system,user,tag){
+  if(!SAMPLE&&IN_ART)SAMPLE=await window.claude.use('sample').catch(()=>null);
+  if(!SAMPLE)throw new Error(IN_ART?'Claude on your plan is not available in this view yet (it may still be loading, or it was not allowed). Try again, or switch Claude to copy and paste in Settings.':'Claude on your plan only works when this dashboard is opened inside claude.ai.');
+  const prompt=`${sysText(system)}\n\n=== TASK INPUT ===\n${user}`;
+  try{const r=await SAMPLE(prompt,{modelTier:tag==='judge'||tag==='plan'?S.cfg.tier:(S.cfg.tier==='complex'?'default':S.cfg.tier),cache:false});
+    return{text:r.text||'',i:est(prompt),o:est(r.text),c:0,w:0,cut:!!r.truncated,est:true}}
+  catch(e){throw new Error(e?.code==='rate_limited'?'Your claude.ai plan is at its usage limit for now. Wait and press the button again.':e?.code==='not_granted'?'Claude on your plan was not allowed for this page.':'Claude on your plan: '+(e?.message||e))}
+}
+/* Copy and paste relay for free accounts with no API (ChatGPT free, the Gemini app, or claude.ai outside claude.ai). */
+function viaRelay(p,system,user,d){
+  const prompt=`${sysText(system)}\n\n=== TASK INPUT ===\n${user}\n\n(Reply with the answer only, exactly in the format asked for.)`;
+  return new Promise((res,rej)=>{
+    const st=d.querySelector('.st');st.textContent=`waiting for you to paste ${P[p].name}'s reply`;
+    const box=document.createElement('div');box.className='relay';
+    box.innerHTML=`<p class="hint" style="margin:0 0 6px">1. Copy the prompt. 2. Paste it into a new ${esc(P[p].name)} chat. 3. Paste the whole reply below. <span class="len"></span></p>
+      <textarea class="pr" rows="4" readonly aria-label="Prompt for ${esc(P[p].name)}"></textarea>
+      <div class="row"><button class="sm cp">Copy prompt</button><a class="sm" href="${RELAY_URL[p]}" target="_blank" rel="noopener">Open ${esc(P[p].name)}</a></div>
+      <label>${esc(P[p].name)}'s reply</label><textarea class="ans" rows="5" placeholder="Paste the reply here"></textarea>
+      <div class="row"><button class="sm go use">Use this reply</button><button class="sm skip">Skip this step</button></div>`;
+    const pr=box.querySelector('.pr');pr.value=prompt;
+    box.querySelector('.len').textContent=`(${prompt.length.toLocaleString()} characters${prompt.length>30000?'; if the chat says it is too long, lower "Code excerpt characters" in Settings':''})`;
+    pr.onfocus=()=>pr.select();
+    box.querySelector('.cp').onclick=e=>{const b=e.target;(navigator.clipboard?.writeText(prompt)||Promise.reject()).then(()=>b.textContent='Copied',()=>{pr.focus();pr.select();b.textContent='Press Ctrl/Cmd+C'})};
+    box.querySelector('.use').onclick=()=>{const t=box.querySelector('.ans').value.trim();if(!t){box.querySelector('.ans').focus();return}box.remove();res({text:t,i:est(prompt),o:est(t),c:0,w:0,est:true})};
+    box.querySelector('.skip').onclick=()=>{box.remove();rej(new Error('skipped'))};
+    d.append(box);
+  });
+}
 const wait=ms=>new Promise(r=>setTimeout(r,ms));
-const has=p=>S.cfg.demo||!!(p==='claude'?K.a:p==='chatgpt'?K.o:K.g);
+const has=p=>{if(S.cfg.demo)return true;const v=via(p);
+  if(v==='relay')return true;if(v==='plan'||v==='claude')return IN_ART;
+  if(IN_ART)return false; // the page can't reach provider APIs from inside claude.ai
+  return !!(p==='claude'?K.a:p==='chatgpt'?K.o:K.g)};
 const modelOf=p=>p==='chatgpt'?S.cfg.mO:S.cfg.mG;
-async function call(p,model,system,user,max,tag){
-  const r=S.cfg.demo?await fake(p,tag,sysText(system),user):await api[p](model,system,user,max);
-  for(const u of[session[p],S.total[p]]){u.i+=r.i;u.o+=r.o;u.n++;u.c+=r.c||0;u.w+=r.w||0}
-  if(cur)cur.use[p]=(cur.use[p]||0)+r.i+r.o;
+async function call(p,model,system,user,max,tag,d){
+  const v=via(p);let who=p,r;
+  if(S.cfg.demo)r=await fake(p,tag,sysText(system),user);
+  else if(v==='relay')r=await viaRelay(p,system,user,d);
+  else if(v==='plan'||v==='claude'){who='claude';r=await viaPlan(system,user,tag)}
+  else r=await api[p](model,system,user,max,d);
+  for(const u of[session[who],S.total[who]]){u.i+=r.i;u.o+=r.o;u.n++;u.c+=r.c||0;u.w+=r.w||0}
+  if(cur)cur.use[who]=(cur.use[who]||0)+r.i+r.o;
   save();drawMeters();return r;
 }
 
@@ -340,6 +440,7 @@ async function ghFile(path,ref){
 const CTX_FILES=p=>/^(README\.md|CHANGELOG\.md|MODELS\.md|index\.html)$/.test(p)||/^(notes|\.lattice\/context)\/[^/]+\.md$/.test(p);
 async function syncRepo(quiet){
   if(S.cfg.demo&&!S.cfg.gOwner){loadDemoRepo();return}
+  if(IN_ART){if(S.cfg.demo){loadDemoRepo();return}throw new Error('Inside claude.ai this page cannot reach GitHub. Press "Load files from my computer" and pick your local copy of the repo folder (git pull first).')}
   const st=$('repoSt');st.textContent='Syncing…';
   try{
     const {b}=gcfg();
@@ -363,6 +464,18 @@ async function syncRepo(quiet){
     st.textContent=e.message+(S.cfg.demo?' — using a small demo repo instead.':'');
     if(S.cfg.demo)loadDemoRepo();else throw e;
   }
+}
+/* Load the repo from a folder on this computer: works everywhere, and is the only way inside claude.ai. */
+async function loadLocal(fl){
+  const st=$('repoSt');const all=[...fl];if(!all.length)return;
+  const strip=f=>{const p=(f.webkitRelativePath||f.name).replace(/\\/g,'/');const i=p.indexOf('/');return f.webkitRelativePath&&i>=0?p.slice(i+1):p};
+  const files=all.map(f=>({f,p:strip(f)})).filter(x=>!/^\.git\//.test(x.p));
+  if(!files.some(x=>x.p==='index.html')){st.textContent='No index.html in that folder. Pick the top folder of banners-of-hollowmere.';return}
+  R={sha:'local-'+Date.now().toString(36),files:{},tree:files.map(x=>x.p),fns:[],sections:[],local:true,handles:Object.fromEntries(files.map(x=>[x.p,x.f]))};
+  await Promise.all(files.filter(x=>CTX_FILES(x.p)).map(async x=>{R.files[x.p]=await x.f.text()}));
+  indexRepo();
+  S.repo={sha:R.sha,msg:'loaded from this computer',when:new Date().toLocaleString(),version:latestVersion(),files:R.tree.length,fns:R.fns.length};
+  save();drawRepo();st.textContent=`Loaded ${Object.keys(R.files).length} files from your folder. Nothing was sent to any model.`;
 }
 function loadDemoRepo(){
   R={sha:'demo',tree:['README.md','CHANGELOG.md','index.html'],fns:[],sections:[],files:{
@@ -425,7 +538,7 @@ const PATCH_RE=/^<{7} SEARCH[ \t]+([^\n]+?)[ \t]*\n([\s\S]*?)^={7}[ \t]*\n([\s\S
 function parsePatch(t){const out=[];for(const m of String(t||'').matchAll(PATCH_RE))out.push({path:m[1].trim().replace(/^\.?\//,''),search:m[2].replace(/\n$/,''),replace:m[3].replace(/\n$/,'')});return out}
 const patchText=bl=>bl.map(b=>`<<<<<<< SEARCH ${b.path}\n${b.search}${b.search?'\n':''}=======\n${b.replace}${b.replace?'\n':''}>>>>>>> REPLACE`).join('\n\n');
 const badPath=p=>!p||p.includes('..')||p.startsWith('/')||/^\.github\//.test(p)||/[\\:*?"<>|]/.test(p);
-async function getFile(p,ref){if(ref===R.sha&&p in R.files)return R.files[p];if(S.cfg.demo&&R.sha==='demo')return R.files[p]??null;const t=await ghFile(p,ref);if(ref===R.sha&&t!=null)R.files[p]=t;return t}
+async function getFile(p,ref){if(ref===R.sha&&p in R.files)return R.files[p];if(R.local&&ref===R.sha){const t=R.handles?.[p]?await R.handles[p].text():null;if(t!=null)R.files[p]=t;return t}if(S.cfg.demo&&R.sha==='demo')return R.files[p]??null;const t=await ghFile(p,ref);if(ref===R.sha&&t!=null)R.files[p]=t;return t}
 async function applyPatch(blocks,ref){
   const files={},errs=[];
   for(const [ix,b] of blocks.entries()){
@@ -475,8 +588,9 @@ function stepDone(d,r,err,note){
 function localStep(title,text,good){const d=stepEl('local',title);d.classList.remove('busy');const st=d.querySelector('.st');st.textContent=good===false?'problems found':'no tokens';st.classList.add(good===false?'err':'good');
   if(text){const det=document.createElement('details');det.innerHTML=`<summary>Show details</summary><div class="out"></div>`;det.querySelector('.out').textContent=text;d.append(det)}}
 async function runStep(p,model,title,sys,user,max,tag){
+  if(p!=='claude'&&via(p)==='claude'&&!S.cfg.demo)title=title.replace(P[p].name,`Claude (for ${P[p].name})`);
   const d=stepEl(p,title);
-  try{const r=await call(p,model,sys,user,max,tag);stepDone(d,r);return r}
+  try{const r=await call(p,model,sys,user,max,tag,d);stepDone(d,r,null,r.est?`≈${r.i.toLocaleString()} in · ≈${r.o.toLocaleString()} out (estimated)${r.cut?' · cut short':''}`:undefined);return r}
   catch(e){stepDone(d,null,e);return null}
 }
 const helpersAvail=()=>['chatgpt','gemini'].filter(has);
@@ -492,13 +606,13 @@ async function runCouncil(){
   running=true;$('bRun').disabled=true;$('pipe').innerHTML='';$('verdict').innerHTML='';
   cur={req,kind,patch,mode,use:{},drafts:[],crit:[],merged:'',blocks:[],errs:[],digest:'',rounds:0};
   try{
-    if(!R.sha||(R.sha!=='demo'&&S.repo.sha!==R.sha)||!Object.keys(R.files).length){
+    if(!R.sha||(R.sha!=='demo'&&!R.local&&S.repo.sha!==R.sha)||!Object.keys(R.files).length){
       const d=stepEl('local','Load the game from GitHub');
       try{await syncRepo(true);stepDone(d,null,null,`${R.fns.length} functions indexed · no tokens`)}catch(e){stepDone(d,null,e)}
     }
     /* 1. scout: a helper picks the code and docs that matter; the dashboard cuts them out locally */
     let pick=null,tasks=null;const scout=pickHelper('gemini','chatgpt');
-    if(scout&&R.fns.length){
+    if(scout&&R.fns.length&&S.cfg.scout!==false){
       const sys=HELPER_SYS('scout');
       const user=`REQUEST (${kind}): ${req}\n\nFUNCTIONS IN index.html:\n${R.fns.map(f=>f.name).join(', ')}\n\nREADME SECTIONS:\n${R.sections.map(s=>s.title).join(' | ')}\n\nOTHER FILES:\n${R.tree.filter(p=>/\.(md|mjs|js|json|py)$/.test(p)).slice(0,150).join(', ')}\n\nPick what the team must read to do this well. Reply ONLY with JSON: {"functions":["up to 8 exact names"],"readme_sections":["up to 4 exact titles"],"other_files":["up to 3 paths"],"approach":"3 sentences on how to do it","tasks":[{"to":"chatgpt","prompt":"self-contained instruction"},{"to":"gemini","prompt":"self-contained instruction"}]}`;
       const r=await runStep(scout,modelOf(scout),`${P[scout].name} · scout the code`,sys,user,1200,'scout');
@@ -552,7 +666,7 @@ async function mergeAndCheck(notes){
   if(!c.patch)return;
   if(!c.blocks.length){c.errs=['The candidate has no SEARCH/REPLACE blocks.'];}
   let chk=c.blocks.length?await applyPatch(c.blocks,R.sha):{errs:c.errs,paths:[]};c.errs=chk.errs;
-  localStep(`Check the patch against ${R.sha==='demo'?'the demo repo':'main @ '+R.sha.slice(0,7)}`,chk.errs.length?chk.errs.join('\n'):`${c.blocks.length} blocks apply cleanly to ${chk.paths.join(', ')}. README.md and CHANGELOG.md are updated.`,!chk.errs.length);
+  localStep(`Check the patch against ${R.sha==='demo'?'the demo repo':R.local?'your local copy':'main @ '+R.sha.slice(0,7)}`,chk.errs.length?chk.errs.join('\n'):`${c.blocks.length} blocks apply cleanly to ${chk.paths.join(', ')}. README.md and CHANGELOG.md are updated.`,!chk.errs.length);
   for(let a=0;a<(+S.cfg.fixes||0)&&c.errs.length;a++){
     const fixer=pickHelper(c.mergedBy,'chatgpt','gemini');
     const near=c.blocks.map(b=>b.path).filter((p,i,a)=>a.indexOf(p)===i).filter(p=>p!=='index.html'&&R.files[p]).map(p=>`--- ${p} (start) ---\n${R.files[p].slice(0,3000)}`).join('\n');
@@ -578,7 +692,7 @@ async function digestAndJudge(prev){
   const cut=pt.length>cap;if(cut)pt=pt.slice(0,cap)+'\n[… patch trimmed for length; the rest was checked by the dashboard]';
   const task=`Judge the candidate. Approve only what fits the game and works. If it is close, approve and give tiny fixes as extra SEARCH/REPLACE blocks in "claude_patch" (they apply after the helpers' patch). If it needs real work, choose "revise" with short notes the helpers will follow. Reply ONLY with JSON:
 {"decision":"approve|revise|reject","verdict":"2-3 sentences","approved":[{"title":"","type":"mechanic|code|story|content|balance|art|fix|docs","description":"one or two sentences","source":"chatgpt|gemini|claude|merged"}],"rejected":[{"title":"","reason":""}],"revise_notes":"","claude_patch":"","pr":{"title":"short title, no version number","summary":"3-6 bullet lines for the pull request"},"next_steps":[""]}`;
-  const user=`${canonTitles()}\n\nKIND: ${c.kind}\nREQUEST: ${c.req}${c.lookFor?`\nYOU SAID YOU WOULD JUDGE ON: ${c.lookFor}`:''}${prev?`\nYOUR LAST VERDICT: ${prev}`:''}\n\n=== DIGEST (by ${P[dg].name}) ===\n${c.digest}\n\n${c.patch?`=== DASHBOARD CHECK ===\n${c.errs.length?'PROBLEMS: '+c.errs.join(' '):'All blocks apply cleanly to '+(R.sha==='demo'?'the demo repo':'main @ '+R.sha.slice(0,7))+'; README.md and CHANGELOG.md are updated.'}\n\n=== PATCH (${c.blocks.length} blocks${cut?', trimmed':''}) ===\n${pt||'(none)'}`:`=== PROPOSAL ===\n${proposalOf(c.merged).slice(0,3000)}`}`;
+  const user=`${canonTitles()}\n\nKIND: ${c.kind}\nREQUEST: ${c.req}${c.lookFor?`\nYOU SAID YOU WOULD JUDGE ON: ${c.lookFor}`:''}${prev?`\nYOUR LAST VERDICT: ${prev}`:''}\n\n=== DIGEST (by ${P[dg].name}) ===\n${c.digest}\n\n${c.patch?`=== DASHBOARD CHECK ===\n${c.errs.length?'PROBLEMS: '+c.errs.join(' '):'All blocks apply cleanly to '+(R.sha==='demo'?'the demo repo':R.local?'the local copy of the repo':'main @ '+R.sha.slice(0,7))+'; README.md and CHANGELOG.md are updated.'}\n\n=== PATCH (${c.blocks.length} blocks${cut?', trimmed':''}) ===\n${pt||'(none)'}`:`=== PROPOSAL ===\n${proposalOf(c.merged).slice(0,3000)}`}`;
   const rj=await runStep('claude',S.cfg.mAj,`Claude · final decision${c.rounds?' (round '+(c.rounds+1)+')':''}`,claudeSys(task),user,+S.cfg.maxC,'judge');
   const dec=rj&&parseJSON(rj.text);
   if(rj&&!dec){$('verdict').innerHTML=`<div class="verdict"><h3>Claude's reply</h3><p class="hint">It didn't come back as structured data, so nothing was added to the canon.</p><pre class="out"></pre></div>`;$('verdict').querySelector('pre').textContent=rj.text;return}
@@ -617,7 +731,7 @@ function applyDecision(dec,blocks,errs){
   S.history.unshift(h);S.history=S.history.slice(0,50);
   save();drawCanon();$('bUndo').disabled=false;
   showVerdict(h,true);
-  if(approve&&h.patch&&!h.errs.length&&S.cfg.autoPR&&(K.h||S.cfg.demo))openPR(h);
+  if(approve&&h.patch&&!h.errs.length&&S.cfg.autoPR&&!IN_ART&&(K.h||S.cfg.demo))openPR(h);
 }
 
 function blocksHTML(t){
@@ -635,7 +749,7 @@ function showVerdict(h,live){
     ${h.patch?`<h4>Patch · ${parsePatch(h.patch).length} blocks ${h.errs.length?`<span class="chip bad">doesn't apply</span>`:'<span class="chip ok">applies cleanly</span>'} <button class="copy" data-copy="p">Copy patch</button></h4>${h.errs.length?`<pre class="out" style="color:var(--bad)">${esc(h.errs.join('\n'))}</pre>`:''}${blocksHTML(h.patch)}`:''}
     ${h.next.length?`<h4>Next steps</h4><ul style="margin-top:4px">${h.next.map(n=>`<li>${esc(n)}</li>`).join('')}</ul>`:''}
     <p class="hint">${h.nApp} addition${h.nApp===1?'':'s'} added to the canon.</p>
-    ${h.patch?`<div class="prbox"><b>Pull request</b> <span class="st" id="prSt"></span><div class="row" style="margin-top:8px">${canPR?`<button class="go" id="bPR">${h.pr?'Open another pull request':'Open pull request'}</button>`:''}${live&&cur&&h.decision==='revise'?`<button id="bRevise">Send back to the helpers</button>`:''}</div></div>`:(live&&cur&&h.decision==='revise'?`<div class="row" style="margin-top:8px"><button id="bRevise">Send back to the helpers</button></div>`:'')}
+    ${h.patch?`<div class="prbox"><b>Pull request</b> <span class="st" id="prSt"></span><div class="row" style="margin-top:8px">${canPR&&!IN_ART?`<button class="go" id="bPR">${h.pr?'Open another pull request':'Open pull request'}</button>`:''}${canPR?`<button id="bHand">Copy pull-request request for Claude Code</button>${IN_ART?'<button id="bDl">Download changed files</button>':''}`:''}${live&&cur&&h.decision==='revise'?`<button id="bRevise">Send back to the helpers</button>`:''}</div></div>`:(live&&cur&&h.decision==='revise'?`<div class="row" style="margin-top:8px"><button id="bRevise">Send back to the helpers</button></div>`:'')}
   </div>`;
   const v=$('verdict');v.querySelector('.v').textContent=h.verdict;
   if(h.revise)v.querySelector('.rv').textContent=h.revise;
@@ -643,19 +757,34 @@ function showVerdict(h,live){
   v.querySelectorAll('[data-copy]').forEach(b=>b.onclick=e=>navigator.clipboard?.writeText(b.dataset.copy==='p'?h.patch:h.deliver).then(()=>e.target.textContent='Copied',()=>{}));
   drawPR(h);
   if($('bPR'))$('bPR').onclick=()=>openPR(h);
+  if($('bHand'))$('bHand').onclick=e=>navigator.clipboard?.writeText(handoff(h)).then(()=>e.target.textContent='Copied',()=>{e.target.textContent='Copy failed'});
+  if($('bDl'))$('bDl').onclick=()=>downloadFiles(h);
   if($('bRevise'))$('bRevise').onclick=async()=>{if(running)return;running=true;$('bRevise').disabled=true;try{await mergeAndCheck(h.revise||h.verdict);await digestAndJudge(h.verdict)}catch(e){stepDone(stepEl('local','Stopped'),null,e)}running=false};
 }
 function drawPR(h){const st=$('prSt');if(!st)return;
   if(h.pr)st.innerHTML=` · <a href="${esc(h.pr.url)}" target="_blank" rel="noopener">${h.pr.demo?'demo only, nothing was opened':'#'+h.pr.number}</a> on <code>${esc(h.pr.branch)}</code>, waiting for you to merge`;
   else if(h.decision!=='approve')st.textContent=' · only an approved change can be proposed';
   else if(h.errs.length)st.textContent=' · fix the patch first';
+  else if(IN_ART)st.textContent=' · this page cannot reach GitHub from inside claude.ai, so copy the request below into Claude Code, or open the dashboard on GitHub Pages';
   else if(!K.h&&!S.cfg.demo)st.textContent=' · add a GitHub token in Settings to open it';
   else st.textContent='';
 }
 
+const prTitle=h=>{const ver=(h.patch.match(/^##\s+(\d+\.\d+\.\d+)/m)||[])[1]||'';return(ver?ver+': ':'')+(h.prTitle||h.req).slice(0,100)};
+/* Inside claude.ai the page can't call GitHub, so it hands the approved patch to Claude Code (or any session with repo access) to open the PR. */
+function handoff(h){const {o,r,b}=gcfg();
+  return `Open a pull request on ${o}/${r} against ${b} with exactly this change, approved by Claude in the Hollowmere AI council. Apply every SEARCH/REPLACE block below to the current ${b} (each SEARCH matches exactly once), commit on a new branch, and open the PR. Do not merge it.\n\nPR title: ${prTitle(h)}\n\nPR summary:\n${h.prSummary||h.verdict}\n\nClaude's verdict: ${h.verdict}\n${h.approvedTitles?.length?`Approved additions: ${h.approvedTitles.join('; ')}\n`:''}Request: ${h.req}\n\n=== PATCH ===\n${h.patch}`}
+async function downloadFiles(h){const st=$('prSt');
+  if(!DL){if(st)st.textContent=' · downloads are not available in this view; use the copy button';return}
+  try{const chk=await applyPatch(parsePatch(h.patch),R.sha);if(chk.errs.length)throw new Error(chk.errs.join(' '));
+    for(const p of chk.paths)await DL.save({filename:p.split('/').pop(),data:chk.files[p].now});
+    if(st)st.textContent=` · saved ${chk.paths.length} file${chk.paths.length===1?'':'s'}: copy them into your repo folder and commit them on a new branch`}
+  catch(e){if(st)st.textContent=' · '+(e?.message||e)}}
+
 /* Claude's proposal to GitHub: branch → commit → pull request. Never merges. */
 async function openPR(h){
   const st=$('prSt'),b=$('bPR');const say=t=>{if(st)st.textContent=' · '+t};
+  if(IN_ART){say('inside claude.ai the page cannot reach GitHub; use the copy button');return}
   if(b)b.disabled=true;
   try{
     const blocks=parsePatch(h.patch);
@@ -689,7 +818,7 @@ async function openPR(h){
 async function rebuildBrief(){
   if(running)return;const p=pickHelper('gemini','chatgpt');
   if(!Object.keys(R.files).length){try{await syncRepo(true)}catch(e){$('repoSt').textContent=e.message;return}}
-  if(!p){$('repoSt').textContent='Add a ChatGPT or Gemini key first; Claude never writes the brief.';return}
+  if(!p){$('repoSt').textContent='Set up ChatGPT or Gemini in Settings first; Claude never writes the brief.';return}
   running=true;$('bBrief').disabled=true;$('pipe').innerHTML='';
   const notes=Object.keys(R.files).filter(f=>/^(notes|\.lattice)\//.test(f)).map(f=>`--- ${f} ---\n${R.files[f].slice(0,6000)}`).join('\n');
   const cl=(R.files['CHANGELOG.md']||'').split(/\n(?=## )/).slice(0,6).join('\n').slice(0,14000);
@@ -730,14 +859,18 @@ function money(p,u){
 function drawMeters(){
   const U=$('scope').value==='total'?S.total:session,t=tot(U);
   $('meters').innerHTML=MODELS.map(p=>{const u=U[p],pct=t?Math.round(100*(u.i+u.o)/t):0;
-    return`<div class="m" style="--c:${P[p].c}"><h3>${P[p].name}<span>${p==='claude'?'decides':'helper'}${has(p)?'':' · no key'}</span></h3><div class="big">${(u.i+u.o).toLocaleString()}</div><div class="sub">${u.i.toLocaleString()} in${u.c?` (${u.c.toLocaleString()} cached)`:''} · ${u.o.toLocaleString()} out · ${u.n} call${u.n===1?'':'s'}${money(p,u)} · ${pct}%</div></div>`}).join('');
+    return`<div class="m" style="--c:${P[p].c}"><h3>${P[p].name}<span>${p==='claude'?'decides':'helper'} · ${viaLabel(p)}${has(p)?'':' · not set up'}</span></h3><div class="big">${(u.i+u.o).toLocaleString()}</div><div class="sub">${u.i.toLocaleString()} in${u.c?` (${u.c.toLocaleString()} cached)`:''} · ${u.o.toLocaleString()} out · ${u.n} call${u.n===1?'':'s'}${money(p,u)} · ${pct}%</div></div>`}).join('');
   $('share').innerHTML=MODELS.map(p=>`<i style="width:${t?100*(U[p].i+U[p].o)/t:0}%;background:${P[p].c}"></i>`).join('');
   const cp=t?Math.round(100*(U.claude.i+U.claude.o)/t):0;
   $('shareleg').innerHTML=t?`Claude is at <b>${cp}%</b> of tokens ${cp>S.cap?'— over your limit; try Lean or Helpers only routing, a shorter digest, or a lower patch limit':'— within your limit'}`:'No tokens used yet.';
   const miss=MODELS.filter(p=>!has(p)).map(p=>P[p].name);
-  $('keyhint').textContent=S.cfg.demo?'Demo mode is on: answers are fake, no API calls are made and no pull requests are opened.':miss.length?`Missing keys: ${miss.join(', ')}. Add them under Settings & keys${miss.includes('Claude')?'':' (the council still runs with the models you have)'}.`:(!K.h?'Add a GitHub token in Settings so Claude can open pull requests.':'');
+  const relays=MODELS.filter(p=>via(p)==='relay').map(p=>P[p].name);
+  $('keyhint').textContent=S.cfg.demo?'Demo mode is on: answers are fake, no model calls are made and no pull requests are opened.'
+    :miss.length?`Not set up yet: ${miss.join(', ')}. Choose how to reach ${miss.length>1?'them':'it'} under Settings & accounts${miss.includes('Claude')?'':' (the council still runs with the models you have)'}.`
+    :`${relays.length?`${relays.join(' and ')} ${relays.length>1?'run':'runs'} by copy and paste: each step shows a prompt to copy and a box for the reply. `:''}${IN_ART?'Inside claude.ai the page cannot reach GitHub: load the repo from your computer, and copy the approved change into Claude Code to open the pull request.':!K.h?'Add a GitHub token in Settings so Claude can open pull requests.':''}`;
   drawModeHint();
 }
+const VIA_LABEL={plan:'your claude.ai plan',claude:'done by Claude',relay:'copy and paste',api:'API key'};const viaLabel=p=>p==='gemini'&&via(p)==='api'?'AI Studio key':VIA_LABEL[via(p)];
 function drawModeHint(){
   const m=$('mode').value;
   $('modehint').textContent=m==='lean'?'Gemini picks the code to read, both helpers draft and critique each other, ChatGPT merges, the dashboard checks the patch, Gemini writes a digest, and Claude makes one decision.'
@@ -764,9 +897,16 @@ function drawCanon(){
 }
 
 /* ---------- settings ---------- */
-const cfgIds=['mAp','mAj','mO','mG','eff','ttl','gOwner','gRepo','gBase','fixes','dWords','pCap','xCap','maxH','maxC','pAi','pAo','pOi','pOo','pGi','pGo'];
-const cfgChecks=['fallback','autoPR','draftPR','xcrit','demo','remember'];
-function openSet(){cfgIds.forEach(i=>$(i).value=S.cfg[i]);cfgChecks.forEach(i=>$(i).checked=!!S.cfg[i]);$('kA').value=K.a;$('kO').value=K.o;$('kG').value=K.g;$('kH').value=K.h;$('dSet').showModal()}
+const cfgIds=['viaA','viaO','viaG','tier','mAp','mAj','mO','mG','eff','ttl','gOwner','gRepo','gBase','fixes','dWords','pCap','xCap','maxH','maxC','pAi','pAo','pOi','pOo','pGi','pGo'];
+const cfgChecks=['fallback','autoPR','draftPR','xcrit','scout','demo','remember'];
+function openSet(){
+  /* Options this host can't use are disabled, with the reason in the hint. */
+  for(const [id,v] of [['viaA','api'],['viaO','api'],['viaG','api']])$(id).querySelector(`option[value="${v}"]`).disabled=IN_ART;
+  for(const id of ['viaA','viaO','viaG'])$(id).querySelectorAll('option[value="plan"],option[value="claude"]').forEach(o=>o.disabled=!IN_ART);
+  $('hostHint').textContent=IN_ART?'This dashboard is open inside claude.ai, so Claude runs on your own plan with no API key. Pages inside claude.ai cannot reach other websites, so ChatGPT and Gemini run by copy and paste (or Claude can do their steps), and the repo is loaded from your computer.'
+    :'This dashboard is open outside claude.ai. Claude runs by copy and paste into claude.ai (or an API key); open the claude.ai version to have Claude run on your plan automatically. Keys go straight from this page to each provider, and the GitHub token only to api.github.com. They stay in this tab unless you tick "remember".';
+  $('ghArtHint').textContent=IN_ART?'Inside claude.ai the GitHub settings below are not used: the page cannot reach GitHub from here.':'';
+  cfgIds.forEach(i=>$(i).value=S.cfg[i]);cfgChecks.forEach(i=>$(i).checked=!!S.cfg[i]);$('kA').value=K.a;$('kO').value=K.o;$('kG').value=K.g;$('kH').value=K.h;$('dSet').showModal()}
 function closeSet(){
   const repoBefore=JSON.stringify(gcfg());
   cfgIds.forEach(i=>S.cfg[i]=$(i).value.trim());cfgChecks.forEach(i=>S.cfg[i]=$(i).checked);
@@ -776,6 +916,7 @@ function closeSet(){
   save();drawMeters();drawRepo();$('dSet').close();
 }
 async function loadModels(){
+  if(IN_ART){$('modelsSt').textContent='Inside claude.ai the page cannot reach the providers, so there is nothing to load.';return}
   K={...K,a:$('kA').value.trim(),o:$('kO').value.trim(),g:$('kG').value.trim()};const out=[];$('modelsSt').textContent='Loading…';
   const fill=(id,arr)=>$(id).innerHTML=arr.map(m=>`<option value="${esc(m)}">`).join('');
   await Promise.all([
@@ -797,16 +938,21 @@ $('bResetUse').onclick=()=>{if($('scope').value==='total')S.total=zero();session
 $('bRun').onclick=runCouncil;
 $('req').onkeydown=e=>{if(e.key==='Enter'&&(e.metaKey||e.ctrlKey))runCouncil()};
 $('bSettings').onclick=openSet;$('bClose').onclick=closeSet;$('bModels').onclick=loadModels;
-$('bSync').onclick=()=>syncRepo().catch(()=>{});$('bBrief').onclick=rebuildBrief;
+$('bSync').onclick=()=>syncRepo().catch(e=>{$('repoSt').textContent=e.message});
+$('bLocal').onclick=()=>$('fRepo').click();$('fRepo').onchange=e=>{loadLocal(e.target.files).catch(x=>$('repoSt').textContent=x.message);e.target.value=''};$('bBrief').onclick=rebuildBrief;
 $('dSet').addEventListener('cancel',e=>{e.preventDefault();closeSet()});
 document.querySelector('aside').onclick=e=>{const b=e.target.closest('button[data-k]');if(!b)return;S[b.dataset.k]=S[b.dataset.k].filter(a=>a.id!==b.dataset.id);save();drawCanon()};
 $('hist').onclick=e=>{const b=e.target.closest('button[data-h]');if(!b)return;$('pipe').innerHTML='';cur=null;showVerdict(S.history[+b.dataset.h],false);$('verdict').scrollIntoView({behavior:'smooth'})};
 $('bUndo').onclick=()=>{if(!undoSnap)return;Object.assign(S,JSON.parse(undoSnap));undoSnap=null;save();drawCanon();$('verdict').innerHTML='';$('bUndo').disabled=true};
-$('bExport').onclick=()=>{const {cfg,...data}=S;const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(data,null,2)],{type:'application/json'}));a.download=(S.title||'game').replace(/[^\w -]/g,'')+' council.json';a.click();URL.revokeObjectURL(a.href)};
+$('bExport').onclick=async()=>{const {cfg,...data}=S;const name=(S.title||'game').replace(/[^\w -]/g,'')+' council.json';
+  if(IN_ART){const dl=DL||await window.claude.use('downloads').catch(()=>null);if(!dl){$('keyhint').textContent='Saving files is not available in this view.';return}
+    try{await dl.save({filename:name,data:JSON.stringify(data,null,2)})}catch{}return}
+  const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(data,null,2)],{type:'application/json'}));a.download=(S.title||'game').replace(/[^\w -]/g,'')+' council.json';a.click();URL.revokeObjectURL(a.href)};
 $('bImport').onclick=()=>$('fImport').click();
 $('fImport').onchange=async e=>{const f=e.target.files[0];if(!f)return;try{const d=JSON.parse(await f.text());['title','brief','summary','approved','rejected','history','total','cap','repo'].forEach(k=>{if(k in d)S[k]=d[k]});if(!S.brief&&S.summary)S.brief=S.summary;S.total=Object.assign(zero(),S.total);save();location.reload()}catch{$('keyhint').textContent='That file is not a council export.'}e.target.value=''};
 
 document.title=S.title+' — AI council';
+if(IN_ART)$('bSync').hidden=true;
 drawMeters();drawCanon();drawRepo();drawBriefHint();
 }
 </script>
