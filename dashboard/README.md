@@ -9,12 +9,20 @@ There is nothing to install. The same file works in two places:
 
 ## Running on your own accounts, without paid APIs
 
+### Fully automatic (free Gemini)
+
+Outside claude.ai (the file or GitHub Pages), press **Set up fully automatic runs (free Gemini)** under the request box, or **Make it fully automatic (free Gemini)** at the top of Settings, then paste a free key from [aistudio.google.com/apikey](https://aistudio.google.com/apikey). Gemini then does every helper step on two free models: `gemini-flash-latest` as Gemini and `gemini-flash-lite-latest` in ChatGPT's place (drafting the second take, critiquing and merging), so the two drafts still come from different models. A run goes from your request to Claude's decision with nothing to paste. Claude still makes the decision: automatically with an Anthropic API key, otherwise with one paste into claude.ai at the end. The two models have separate free quotas, and the dashboard waits and retries when either says to slow down. Change either model in Settings (**Model** and **Model when Gemini does ChatGPT's steps**).
+
+Typing into the ChatGPT and Gemini websites for you isn't possible: those sites don't allow automated chatting, and a page can't reach into another site's tab. That is why the automatic setup uses Gemini's free API instead. It isn't available inside claude.ai, where the page can't reach Google.
+
+### Choosing each model yourself
+
 Open **Settings & accounts** and choose how each model is reached:
 
 | Model | Inside claude.ai | Outside claude.ai |
 |---|---|---|
 | Claude | **Your claude.ai plan** (default). The page asks Claude directly; the first call asks you to allow it. | **Copy and paste into claude.ai** (default), or an Anthropic API key. |
-| ChatGPT | **Copy and paste into your free ChatGPT** (default), or **Let Claude do ChatGPT's steps**. | **Copy and paste** (default), or an OpenAI API key. |
+| ChatGPT | **Copy and paste into your free ChatGPT** (default), or **Let Claude do ChatGPT's steps**. | **Copy and paste** (default), **Let Gemini do ChatGPT's steps** (free key, automatic), or an OpenAI API key. |
 | Gemini | **Copy and paste into your free Gemini** (default), or **Let Claude do Gemini's steps**. | **Free Google AI Studio key** (default), or copy and paste. |
 
 - **Copy and paste.** ChatGPT's free plan has no API, so for each ChatGPT step the dashboard shows the prompt with a **Copy prompt** button and an **Open ChatGPT** link. Paste it into a new chat, paste the whole reply back into the box, and press **Use this reply** (or **Skip this step**). The same works for Gemini (gemini.google.com) and for Claude outside claude.ai (claude.ai/new). Token counts for these steps are estimates (about 4 characters a token). If a chat says a prompt is too long, lower **Code excerpt characters helpers read** in Settings.
@@ -109,6 +117,7 @@ On your claude.ai plan and with copy and paste there are no keys at all; prompts
 | Brief cache lifetime | 5 minutes | Prompt-cache lifetime for the brief, or off. |
 | Server-side fallback | on | Retries a declined Claude request on another Claude model. Turn it off if your account or model rejects it. |
 | ChatGPT / Gemini model | `gpt-5.6-luna` / `gemini-flash-latest` | Helper models for the key routes. **Load model lists** fills the pickers from your keys. |
+| Model when Gemini does ChatGPT's steps | `gemini-flash-lite-latest` | The second free Gemini model, used when ChatGPT is set to **Let Gemini do ChatGPT's steps**. |
 | Owner / Repository / Base branch | `deemo1221` / `banners-of-hollowmere` / `main` | Where the game lives and where pull requests go. |
 | Open the pull request as soon as Claude approves | on | Otherwise press the button yourself. |
 | Open pull requests as drafts | off | |
@@ -120,6 +129,11 @@ On your claude.ai plan and with copy and paste there are no keys at all; prompts
 | Helper / Claude max output tokens | 8,192 / 4,000 | |
 
 ## Changes
+
+### Fully automatic on free Gemini (2026-12-16)
+
+- New **Let Gemini do ChatGPT's steps** option and a one-click **fully automatic (free Gemini)** setup: with a free AI Studio key, Gemini runs every helper step on two free models (`gemini-flash-latest` and `gemini-flash-lite-latest`), so nothing needs pasting until Claude's decision.
+- New setting: **Model when Gemini does ChatGPT's steps**.
 
 ### Free accounts and your claude.ai plan (2026-12-16)
 
