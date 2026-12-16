@@ -2,16 +2,35 @@
 
 A single HTML file that runs a three-model council for developing **Banners of Hollowmere** ([deemo1221/banners-of-hollowmere](https://github.com/deemo1221/banners-of-hollowmere)). ChatGPT and Gemini do almost all of the reading and writing. Claude reads only a short digest and the exact patch, makes the final call on what gets added, and proposes approved code changes to GitHub as a pull request that waits for a person to merge.
 
-Open `dashboard/dashboard.html` in a browser, or `dashboard/dashboard.html` on this repository's GitHub Pages site. There is nothing to install, and nothing is sent anywhere until you add keys.
+There is nothing to install. The same file works in two places:
+
+- **Inside claude.ai** ([the dashboard on claude.ai](https://claude.ai/artifact/W9SFPCnh5S8tCVb91XbVXQ), private to the owner until shared): Claude runs on your own claude.ai plan, with no API key and no per-token bill. After changing `dashboard.html`, update that copy too so the two stay the same.
+- **Anywhere else** (`dashboard/dashboard.html` opened in a browser, or on this repository's GitHub Pages site): keys and GitHub work, and Claude's steps are copied and pasted into claude.ai.
+
+## Running on your own accounts, without paid APIs
+
+Open **Settings & accounts** and choose how each model is reached:
+
+| Model | Inside claude.ai | Outside claude.ai |
+|---|---|---|
+| Claude | **Your claude.ai plan** (default). The page asks Claude directly; the first call asks you to allow it. | **Copy and paste into claude.ai** (default), or an Anthropic API key. |
+| ChatGPT | **Copy and paste into your free ChatGPT** (default), or **Let Claude do ChatGPT's steps**. | **Copy and paste** (default), or an OpenAI API key. |
+| Gemini | **Copy and paste into your free Gemini** (default), or **Let Claude do Gemini's steps**. | **Free Google AI Studio key** (default), or copy and paste. |
+
+- **Copy and paste.** ChatGPT's free plan has no API, so for each ChatGPT step the dashboard shows the prompt with a **Copy prompt** button and an **Open ChatGPT** link. Paste it into a new chat, paste the whole reply back into the box, and press **Use this reply** (or **Skip this step**). The same works for Gemini (gemini.google.com) and for Claude outside claude.ai (claude.ai/new). Token counts for these steps are estimates (about 4 characters a token). If a chat says a prompt is too long, lower **Code excerpt characters helpers read** in Settings.
+- **Free Gemini key.** Get one at [aistudio.google.com/apikey](https://aistudio.google.com/apikey) with your Google account; no billing is needed. The default model is `gemini-flash-latest`. The free tier has per-minute and per-day limits, and which models it covers changes, so press **Load model lists from my keys** to see what your key can use. When Gemini answers 429 or 503, the dashboard waits as long as Gemini asks (or 15, 30, 45 seconds) and retries up to 3 times; when a model has no free quota left it says so.
+- **Let Claude do a helper's steps.** Inside claude.ai you can have Claude stand in for ChatGPT or Gemini, so a run needs no pasting at all. Those steps count towards Claude on the meter and use your claude.ai limits. **Claude answer depth** (quick, default, complex) sets how hard Claude works on your plan; the final decision and planning use it as set, and the helper steps it stands in for use at most default.
+- **Fewer pastes.** Untick **Let a helper scout the code** to have the dashboard pick the code by keywords instead, and untick **Helpers critique each other** to skip the two critique steps. A Lean run with both off and both helpers on copy and paste is about 4 pastes.
+- **GitHub inside claude.ai.** Pages inside claude.ai can't reach any other website, so there the dashboard can't sync from GitHub or open pull requests. Press **Load files from my computer** and pick your local `banners-of-hollowmere` folder (run `git pull` first); it reads the README, CHANGELOG, MODELS.md, notes and `index.html` and never uploads them. When Claude approves, press **Copy pull-request request for Claude Code** and paste it into a Claude Code session with this repo, which opens the pull request (it is told not to merge), or press **Download changed files** and commit them yourself. Outside claude.ai, GitHub works exactly as before.
 
 ## Quick start
 
-1. Open **Settings & keys** and add your Anthropic, OpenAI and Google keys, plus a GitHub token (see [GitHub token](#github-token)). The repository is already set to `deemo1221/banners-of-hollowmere` on `main`.
-2. Press **Sync from GitHub** in the Game repo card. This loads the README, CHANGELOG, MODELS.md, notes and `index.html` into the page and indexes every function in the game. No model is called and no tokens are used.
+1. Open **Settings & accounts** and pick how each model is reached (see above). Outside claude.ai, add a GitHub token for pull requests (see [GitHub token](#github-token)). The repository is already set to `deemo1221/banners-of-hollowmere` on `main`.
+2. Press **Sync from GitHub** in the Game repo card (inside claude.ai: **Load files from my computer**). This loads the README, CHANGELOG, MODELS.md, notes and `index.html` into the page and indexes every function in the game. No model is called and no tokens are used.
 3. Press **Rebuild brief with a helper**. Gemini (or ChatGPT) reads the README, the latest changelog entries and the notes, and writes a 500 to 800 word game brief. You can edit it. Claude never writes the brief.
 4. Type what you want in **Ask the council**, pick the kind of work and press **Run council** (or Ctrl/Cmd+Enter).
 
-To try it without keys, tick **Demo mode** in Settings. Demo mode gives fake answers, makes no model calls and opens no pull requests.
+To try it without any accounts, tick **Demo mode** in Settings. Demo mode gives fake answers, makes no model calls and opens no pull requests.
 
 ## How a run works
 
@@ -41,6 +60,8 @@ The other routes:
 When Claude answers **revise**, press **Send back to the helpers**. The merger reworks the candidate with Claude's notes, the patch is checked again, Gemini writes a new digest and Claude decides again.
 
 ## Saving Claude's tokens
+
+On your claude.ai plan there is no per-token bill, but these still keep Claude inside your plan's usage limits. Prompt caching, effort and the server-side fallback apply only to the Anthropic API key route.
 
 - Claude never reads the game files, the README or the drafts. It reads a digest, the check result and the patch.
 - Scouting, drafting, critique, merging, patch fixing, digests and the brief all run on the helpers.
@@ -74,17 +95,20 @@ Without a token the dashboard can still sync this public repo. GitHub allows 60 
 
 ## Keys and privacy
 
-Keys go straight from the page to each provider, and the GitHub token only to api.github.com. They stay in the tab unless you tick **Remember keys and token in this browser**. The game files are kept in memory only (`index.html` is too big for browser storage), so after a reload the next run syncs again. Export and Import cover the canon, brief, history and token counts, never keys.
+On your claude.ai plan and with copy and paste there are no keys at all; prompts go only where you paste them. Keys go straight from the page to each provider, and the GitHub token only to api.github.com. They stay in the tab unless you tick **Remember keys and token in this browser**. The game files are kept in memory only (`index.html` is too big for browser storage), so after a reload the next run syncs again. Export and Import cover the canon, brief, history and token counts, never keys.
 
 ## Settings reference
 
 | Setting | Default | What it does |
 |---|---|---|
-| Planner model / Final-decision model | `claude-sonnet-5-5` / `claude-opus-5-5` | Claude models for planning and judging. |
+| How Claude / ChatGPT / Gemini is reached | your plan inside claude.ai, else copy and paste / copy and paste / copy and paste inside claude.ai, else free AI Studio key | See [Running on your own accounts](#running-on-your-own-accounts-without-paid-apis). Options a host can't use are greyed out. Older saves with an API key keep using it outside claude.ai. |
+| Claude answer depth | default | quick, default or complex, for Claude on your plan. |
+| Let a helper scout the code | on | Off: the dashboard picks code by keywords, one fewer step. |
+| Planner model / Final-decision model | `claude-sonnet-5-5` / `claude-opus-5-5` | Claude models for planning and judging, API key route only. |
 | Claude effort | low | Thinking effort on Claude calls. |
 | Brief cache lifetime | 5 minutes | Prompt-cache lifetime for the brief, or off. |
 | Server-side fallback | on | Retries a declined Claude request on another Claude model. Turn it off if your account or model rejects it. |
-| ChatGPT / Gemini model | `gpt-5.6-luna` / `gemini-3.8-flash` | Helper models. **Load model lists** fills the pickers from your accounts. |
+| ChatGPT / Gemini model | `gpt-5.6-luna` / `gemini-flash-latest` | Helper models for the key routes. **Load model lists** fills the pickers from your keys. |
 | Owner / Repository / Base branch | `deemo1221` / `banners-of-hollowmere` / `main` | Where the game lives and where pull requests go. |
 | Open the pull request as soon as Claude approves | on | Otherwise press the button yourself. |
 | Open pull requests as drafts | off | |
@@ -96,6 +120,15 @@ Keys go straight from the page to each provider, and the GitHub token only to ap
 | Helper / Claude max output tokens | 8,192 / 4,000 | |
 
 ## Changes
+
+### Free accounts and your claude.ai plan (2026-12-16)
+
+- Claude can run on your own claude.ai plan when the dashboard is opened inside claude.ai: no Anthropic key. Outside claude.ai, Claude's steps can be copied and pasted into claude.ai.
+- ChatGPT and Gemini can run on free accounts by copy and paste: each step shows the prompt, a Copy button, a link to the chat, and a box for the reply.
+- Gemini's default is a free Google AI Studio key with `gemini-flash-latest`, and it now waits and retries when the free tier says to slow down.
+- Inside claude.ai, Claude can do ChatGPT's or Gemini's steps instead, so a run needs no pasting.
+- New **Load files from my computer** to read the repo from a local folder (the only way inside claude.ai, where GitHub can't be reached), plus **Copy pull-request request for Claude Code** and **Download changed files** in place of opening the pull request there.
+- New settings: how each model is reached, Claude answer depth, and an option to skip the scout step. **Settings & keys** is now **Settings & accounts**. Paid API keys still work outside claude.ai.
 
 ### Renamed (2026-12-16)
 
