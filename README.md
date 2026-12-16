@@ -791,7 +791,7 @@ The Heroes' Graveyard lists every fallen hero with their class, level, the day t
 ## About this repository
 
 - `index.html` is the whole game.
-- `dashboard/` is the AI council dashboard used to develop the game: ChatGPT and Gemini scout the code, draft, critique each other and summarize, and Claude makes the final call on each change and opens it as a pull request that waits for a person to merge. Open `dashboard/index.html` in a browser; see [dashboard/README.md](dashboard/README.md).
+- `dashboard/` is the AI council dashboard used to develop the game: ChatGPT and Gemini scout the code, draft, critique each other and summarize, and Claude makes the final call on each change and opens it as a pull request that waits for a person to merge. Open `dashboard/dashboard.html` in a browser; see [dashboard/README.md](dashboard/README.md).
 - [CHANGELOG.md](CHANGELOG.md) has the full history of changes, one entry per published build.
 - [MODELS.md](MODELS.md) has pictures of every hero, monster, building, lair and place in the wilds.
 - `models/` holds the screenshots and model sheets used in these docs. The MODELS.md pictures were all redrawn from 0.89.4, and the old art-style test images (isometric, timber, farmland, flat and semi-3D units, early painted sprites) were removed.
