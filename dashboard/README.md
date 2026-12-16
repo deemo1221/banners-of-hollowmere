@@ -56,12 +56,12 @@ The default **Lean** route uses one Claude call:
 | Step | Who | What it does |
 |---|---|---|
 | Load the game | Dashboard | Syncs from GitHub if the page has no copy yet. No tokens. |
-| Scout | Gemini | Gets only the list of function names, README headings and file names, and picks the functions, README sections and files the task needs. It also writes the approach and one task per helper. |
-| Cut out excerpts | Dashboard | Copies those functions and sections out of the real files, character for character. No tokens. |
+| Scout | Gemini | Gets only the list of function names, data table names (`MT`, `LT`, `WILD_KINDS` and the like, with their sizes), README headings and file names, and picks the functions, tables, README sections and files the task needs. It also writes the approach and one short task per helper, and for a code change judges whether the ask is too big for one run and, if so, proposes ordered steps. If its reply is cut off, the dashboard keeps whatever lists did arrive instead of falling back to a keyword guess. |
+| Cut out excerpts | Dashboard | Copies those functions, tables and sections out of the real files, character for character. Names are matched exactly, then ignoring case, then by a unique partial match; the step lists what it cut and any names it couldn't find. No tokens. |
 | Drafts | ChatGPT and Gemini | Each writes a full proposal from the excerpts, with the code change if one is needed. |
 | Cross-critique | ChatGPT and Gemini | Each reviews the other's draft: bugs, wrong assumptions about the code, canon conflicts, balance problems and missing README or CHANGELOG changes. |
 | Merge | ChatGPT | Combines the drafts and the critiques into one candidate. |
-| Check the patch | Dashboard | Applies every block to the synced files. Each SEARCH must match exactly once, README.md must be changed, and CHANGELOG.md must be changed when any other file is. No tokens. |
+| Check the patch | Dashboard | Applies every block to the synced files. Each SEARCH must match exactly once, README.md must be changed, and CHANGELOG.md must be changed when any other file is. No tokens. It reads blocks with the path on the SEARCH line (as asked), the path on its own line above, inside code fences, or with `<` and `>` escaped. |
 | Fix the patch | ChatGPT | If the check fails, the problems go back to the helper (2 tries by default). Claude never pays for a broken patch. |
 | Digest | Gemini | Writes a digest of at most 220 words for Claude: what it does, fit with the game, open risks, where the helpers disagreed, files touched. |
 | Final decision | Claude | Reads the digest, the check result and the patch (up to 14,000 characters), and answers **approve**, **revise** or **reject**, with the additions for the canon and the pull request title and summary. It can add a few small fixes of its own as extra blocks. |
@@ -75,6 +75,13 @@ The other routes:
 **Result** picks between a code change for a pull request and design only. It switches to design only by itself for story, level and art work; you can change it back.
 
 When Claude answers **revise**, press **Send back to the helpers**. The merger reworks the candidate with Claude's notes, the patch is checked again, Gemini writes a new digest and Claude decides again.
+
+## Big asks, cut-off replies and the brief
+
+- **Big asks are split into batches.** When a code-change request asks for more than 5 things at once ("create 20 new and unique monsters"), Run council offers to split it: **Split into 4 runs of up to 5**, or **Run it as one anyway**. Each batch is a full council run that Claude judges. An approved batch is applied to the in-memory copy of the files, so the next batch sees it, builds on it and adds to the same CHANGELOG entry. When every batch is approved, the dashboard combines them into **one** change and opens one pull request (if that's turned on). If Claude doesn't approve a batch, the run pauses. Use **Send back to the helpers**, then **Continue batches**, or **Stop and combine what was approved**, or **Cancel the batch run**. Change the batch size in Settings (0 turns it off).
+- **Any ask that is too big is split into steps.** For a code change, the scout also judges how big the request is. When doing it well would need more than about 6,000 words of new code and docs in one reply (a whole new system, or many new things at once), it proposes 2 to 5 ordered steps: data first, then behaviour, then UI, art and docs, each a complete change that works on its own. Run council then shows **Split into N steps** with the steps listed, or **Run it as one anyway** (which reuses the scout's pick, so nothing is asked twice). Steps run exactly like batches: Claude judges each one, each sees the ones before, the helpers are told which steps come later so they don't jump ahead, and the approved steps end in **one** pull request. Counted asks ("20 monsters") still split by count. The same batch setting turns this off (0).
+- **Cut-off replies are caught.** Gemini's thinking counts toward its output limit, so a reply can stop mid-word. The dashboard reads Gemini's and OpenAI's "hit the limit" signals, asks once more with twice the room, and marks the step in red if it is still cut off. The verdict then says how many steps were cut off.
+- **No brief yet?** Runs use the design pillars, core loop and code map from `GAME_CONTEXT.md` as the brief until you press **Rebuild brief with a helper**, and the brief card says so.
 
 ## Saving Claude's tokens
 
@@ -135,10 +142,21 @@ On your claude.ai plan and with copy and paste there are no keys at all; prompts
 | Helper patch-fix attempts | 2 | |
 | Digest length for Claude | 220 words | |
 | Patch characters Claude reads | 14,000 | Longer patches are trimmed for Claude; the dashboard still checks all of it. |
-| Code excerpt characters helpers read | 36,000 | |
-| Helper / Claude max output tokens | 8,192 / 4,000 | |
+| Code excerpt characters helpers read | 36,000 | Functions are cut at 9,000 characters each and data tables at 12,000. |
+| Split big asks into batches of | 5 | Asks for more than this many things (for example "20 new monsters") are offered as batches. 0 turns it off. |
+| Helper / Claude max output tokens | 8,192 / 4,000 | A reply that hits the limit is asked for again once with twice the room (key routes only). The scout gets 4,096 and the digest 2,048. |
 
 ## Changes
+
+### Fixes from a 20-monster run (2026-12-16)
+
+- The patch check now reads blocks whose path is on the line above `<<<<<<< SEARCH`, blocks in code fences and blocks with `&lt;`/`&gt;` escapes. Before, it said "no SEARCH/REPLACE blocks" for all of these.
+- The scout's reply has more room (4,096 tokens), its tasks are kept short, and a cut-off reply still keeps the picks that arrived. Before, a cut-off reply fell back to a keyword guess that picked unrelated code (night lighting, sound).
+- The scout can pick data tables such as `MT` (monster types), `LT` (lairs) and `WILD_KINDS`, and helpers see their real contents. Names are matched more loosely, and the step shows what it couldn't find.
+- Replies that hit the output limit are retried once with twice the room. The digest gets 2,048 tokens instead of 900.
+- Big asks can be split into batches that end in one combined pull request.
+- Any code change the scout judges too big for one run can be split into ordered steps, run like batches into one pull request.
+- With no brief, runs fall back to `GAME_CONTEXT.md`.
 
 ### Game context document (2026-12-16)
 
