@@ -146,6 +146,7 @@ main{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:20px;p
         <button class="go" id="bRun">Run council</button>
       </div>
       <p class="hint" id="modehint"></p><p class="hint" id="keyhint"></p>
+      <button id="bAuto" class="sm" hidden>Set up fully automatic runs (free Gemini)</button>
       <div class="pipe" id="pipe"></div>
       <div id="verdict"></div>
     </section>
@@ -200,6 +201,7 @@ dialog::backdrop{background:#000a}
 <dialog id="dSet"><div class="dlg">
   <h2>Settings &amp; accounts</h2>
   <p class="hint" id="hostHint"></p>
+  <div class="bar" style="justify-content:flex-start;margin-top:8px" id="autoBar"><button id="bAuto2" class="go">Make it fully automatic (free Gemini)</button><span class="st" style="align-self:center">Gemini does both helpers' steps on two free models, so nothing needs pasting until Claude's decision.</span></div>
 
   <h3><span class="dot" style="--c:var(--claude)"></span>Claude — final decider and PR author</h3>
   <div class="g3">
@@ -224,6 +226,7 @@ dialog::backdrop{background:#000a}
   <div class="g3">
     <div><label for="viaO">How ChatGPT is reached</label><select id="viaO">
       <option value="relay">Copy and paste into my free ChatGPT</option>
+      <option value="gemini">Let Gemini do ChatGPT's steps (free key, automatic)</option>
       <option value="claude">Let Claude do ChatGPT's steps (your plan)</option>
       <option value="api">OpenAI API key (paid)</option></select></div>
     <div><label for="kO">API key (only for "OpenAI API key")</label><input id="kO" type="password" autocomplete="off" placeholder="sk-…"></div>
@@ -239,6 +242,7 @@ dialog::backdrop{background:#000a}
       <option value="claude">Let Claude do Gemini's steps (your plan)</option></select></div>
     <div><label for="kG">AI Studio key</label><input id="kG" type="password" autocomplete="off" placeholder="AIza…"></div>
     <div><label for="mG">Model</label><input id="mG" list="lG"></div>
+    <div><label for="mG2">Model when Gemini does ChatGPT's steps</label><input id="mG2" list="lG"></div>
   </div>
   <p class="hint">Get a free key at <a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener">aistudio.google.com/apikey</a> with your Google account (no billing needed). The free tier has per-minute and per-day limits; the dashboard waits and retries when Gemini says to slow down. Press <b>Load model lists</b> to see which models your key can use.</p>
   <datalist id="lA"></datalist><datalist id="lO"></datalist><datalist id="lG"></datalist>
@@ -305,7 +309,7 @@ const defaults={title:'Hollowmere',brief:'',summary:'',approved:[],rejected:[],h
     gOwner:'deemo1221',gRepo:'banners-of-hollowmere',gBase:'main',autoPR:true,draftPR:false,
     xcrit:true,fixes:2,dWords:220,pCap:14000,xCap:36000,
     maxH:8192,maxC:4000,pAi:'',pAo:'',pOi:'',pOo:'',pGi:'',pGo:'',demo:false,remember:false,
-    viaA:'',viaO:'',viaG:'',tier:'default',scout:true}};
+    viaA:'',viaO:'',viaG:'',tier:'default',scout:true,mG2:'gemini-flash-lite-latest'}};
 let S=Object.assign(structuredClone(defaults),store.get(SKEY)||{});
 S.cfg=Object.assign({},defaults.cfg,S.cfg);S.total=Object.assign(zero(),S.total);for(const p of MODELS)S.total[p]=Object.assign({i:0,o:0,n:0,c:0,w:0},S.total[p]);
 if(!S.brief&&S.summary)S.brief=S.summary; // older saves kept the canon summary here
@@ -320,7 +324,7 @@ if(IN_ART){window.claude.use('sample').then(x=>{SAMPLE=x;drawMeters()},()=>{});w
 if(!S.cfg.viaA)S.cfg.viaA=IN_ART?'plan':K.a?'api':'relay';
 if(!S.cfg.viaO)S.cfg.viaO=!IN_ART&&K.o?'api':'relay';
 if(!S.cfg.viaG)S.cfg.viaG=IN_ART?'relay':'api';
-if(IN_ART){if(S.cfg.viaA==='api')S.cfg.viaA='plan';if(S.cfg.viaO==='api')S.cfg.viaO='relay';if(S.cfg.viaG==='api')S.cfg.viaG='relay'}
+if(IN_ART){if(S.cfg.viaA==='api')S.cfg.viaA='plan';if(S.cfg.viaO==='api'||S.cfg.viaO==='gemini')S.cfg.viaO='relay';if(S.cfg.viaG==='api')S.cfg.viaG='relay'}
 if(!IN_ART){if(S.cfg.viaA==='plan')S.cfg.viaA='relay';if(S.cfg.viaO==='claude')S.cfg.viaO='relay';if(S.cfg.viaG==='claude')S.cfg.viaG='api'}
 if(S.cfg.mG==='gemini-3.8-flash'&&!K.g)S.cfg.mG='gemini-flash-latest';
 const via=p=>p==='claude'?S.cfg.viaA:p==='chatgpt'?S.cfg.viaO:S.cfg.viaG;
@@ -409,6 +413,7 @@ function viaRelay(p,system,user,d){
 }
 const wait=ms=>new Promise(r=>setTimeout(r,ms));
 const has=p=>{if(S.cfg.demo)return true;const v=via(p);
+  if(v==='gemini')return !IN_ART&&!!K.g;
   if(v==='relay')return true;if(v==='plan'||v==='claude')return IN_ART;
   if(IN_ART)return false; // the page can't reach provider APIs from inside claude.ai
   return !!(p==='claude'?K.a:p==='chatgpt'?K.o:K.g)};
@@ -418,6 +423,7 @@ async function call(p,model,system,user,max,tag,d){
   if(S.cfg.demo)r=await fake(p,tag,sysText(system),user);
   else if(v==='relay')r=await viaRelay(p,system,user,d);
   else if(v==='plan'||v==='claude'){who='claude';r=await viaPlan(system,user,tag)}
+  else if(v==='gemini'){who='gemini';r=await api.gemini(S.cfg.mG2||S.cfg.mG,system,user,max,d)} // Gemini's second free model stands in for ChatGPT
   else r=await api[p](model,system,user,max,d);
   for(const u of[session[who],S.total[who]]){u.i+=r.i;u.o+=r.o;u.n++;u.c+=r.c||0;u.w+=r.w||0}
   if(cur)cur.use[who]=(cur.use[who]||0)+r.i+r.o;
@@ -589,6 +595,7 @@ function localStep(title,text,good){const d=stepEl('local',title);d.classList.re
   if(text){const det=document.createElement('details');det.innerHTML=`<summary>Show details</summary><div class="out"></div>`;det.querySelector('.out').textContent=text;d.append(det)}}
 async function runStep(p,model,title,sys,user,max,tag){
   if(p!=='claude'&&via(p)==='claude'&&!S.cfg.demo)title=title.replace(P[p].name,`Claude (for ${P[p].name})`);
+  if(p==='chatgpt'&&via(p)==='gemini'&&!S.cfg.demo)title=title.replace(P[p].name,`Gemini ${S.cfg.mG2||S.cfg.mG} (for ChatGPT)`);
   const d=stepEl(p,title);
   try{const r=await call(p,model,sys,user,max,tag,d);stepDone(d,r,null,r.est?`≈${r.i.toLocaleString()} in · ≈${r.o.toLocaleString()} out (estimated)${r.cut?' · cut short':''}`:undefined);return r}
   catch(e){stepDone(d,null,e);return null}
@@ -868,9 +875,21 @@ function drawMeters(){
   $('keyhint').textContent=S.cfg.demo?'Demo mode is on: answers are fake, no model calls are made and no pull requests are opened.'
     :miss.length?`Not set up yet: ${miss.join(', ')}. Choose how to reach ${miss.length>1?'them':'it'} under Settings & accounts${miss.includes('Claude')?'':' (the council still runs with the models you have)'}.`
     :`${relays.length?`${relays.join(' and ')} ${relays.length>1?'run':'runs'} by copy and paste: each step shows a prompt to copy and a box for the reply. `:''}${IN_ART?'Inside claude.ai the page cannot reach GitHub: load the repo from your computer, and copy the approved change into Claude Code to open the pull request.':!K.h?'Add a GitHub token in Settings so Claude can open pull requests.':''}`;
+  $('bAuto').hidden=IN_ART||S.cfg.demo||(via('chatgpt')==='gemini'&&via('gemini')==='api'&&!!K.g);
   drawModeHint();
 }
-const VIA_LABEL={plan:'your claude.ai plan',claude:'done by Claude',relay:'copy and paste',api:'API key'};const viaLabel=p=>p==='gemini'&&via(p)==='api'?'AI Studio key':VIA_LABEL[via(p)];
+/* One click: Gemini (free AI Studio key) does every helper step on two free models, so a run goes from the request
+   to Claude's decision with nothing to paste. Claude decides with an API key if one is set, else one paste into claude.ai. */
+function setupAuto(){
+  if(IN_ART)return;
+  const inDlg=$('dSet').open;
+  if(inDlg){$('viaG').value='api';$('viaO').value='gemini';if(!$('mG').value.trim())$('mG').value='gemini-flash-latest';if(!$('mG2').value.trim())$('mG2').value='gemini-flash-lite-latest';if($('viaA').value!=='api'||!$('kA').value.trim())$('viaA').value='relay'}
+  else{Object.assign(S.cfg,{viaG:'api',viaO:'gemini',mG:S.cfg.mG||'gemini-flash-latest',mG2:S.cfg.mG2||'gemini-flash-lite-latest'});if(S.cfg.viaA!=='api'||!K.a)S.cfg.viaA='relay';save();openSet()}
+  const st=$('autoBar').querySelector('.st');
+  st.textContent=$('kG').value.trim()?'Done. Gemini now does both helpers. Press Save & close.':'Done. Now paste your free key from aistudio.google.com/apikey into "AI Studio key" below, then Save & close.';
+  if(!$('kG').value.trim())$('kG').focus();
+}
+const VIA_LABEL={plan:'your claude.ai plan',claude:'done by Claude',relay:'copy and paste',api:'API key',gemini:'done by Gemini'};const viaLabel=p=>p==='gemini'&&via(p)==='api'?'AI Studio key':VIA_LABEL[via(p)];
 function drawModeHint(){
   const m=$('mode').value;
   $('modehint').textContent=m==='lean'?'Gemini picks the code to read, both helpers draft and critique each other, ChatGPT merges, the dashboard checks the patch, Gemini writes a digest, and Claude makes one decision.'
@@ -897,12 +916,13 @@ function drawCanon(){
 }
 
 /* ---------- settings ---------- */
-const cfgIds=['viaA','viaO','viaG','tier','mAp','mAj','mO','mG','eff','ttl','gOwner','gRepo','gBase','fixes','dWords','pCap','xCap','maxH','maxC','pAi','pAo','pOi','pOo','pGi','pGo'];
+const cfgIds=['viaA','viaO','viaG','tier','mAp','mAj','mO','mG','mG2','eff','ttl','gOwner','gRepo','gBase','fixes','dWords','pCap','xCap','maxH','maxC','pAi','pAo','pOi','pOo','pGi','pGo'];
 const cfgChecks=['fallback','autoPR','draftPR','xcrit','scout','demo','remember'];
 function openSet(){
   /* Options this host can't use are disabled, with the reason in the hint. */
   for(const [id,v] of [['viaA','api'],['viaO','api'],['viaG','api']])$(id).querySelector(`option[value="${v}"]`).disabled=IN_ART;
   for(const id of ['viaA','viaO','viaG'])$(id).querySelectorAll('option[value="plan"],option[value="claude"]').forEach(o=>o.disabled=!IN_ART);
+  $('viaO').querySelector('option[value="gemini"]').disabled=IN_ART;$('autoBar').hidden=IN_ART;
   $('hostHint').textContent=IN_ART?'This dashboard is open inside claude.ai, so Claude runs on your own plan with no API key. Pages inside claude.ai cannot reach other websites, so ChatGPT and Gemini run by copy and paste (or Claude can do their steps), and the repo is loaded from your computer.'
     :'This dashboard is open outside claude.ai. Claude runs by copy and paste into claude.ai (or an API key); open the claude.ai version to have Claude run on your plan automatically. Keys go straight from this page to each provider, and the GitHub token only to api.github.com. They stay in this tab unless you tick "remember".';
   $('ghArtHint').textContent=IN_ART?'Inside claude.ai the GitHub settings below are not used: the page cannot reach GitHub from here.':'';
@@ -937,7 +957,7 @@ $('kind').onchange=e=>{$('out').value=/Story|Art|Level/.test(e.target.value)?'de
 $('bResetUse').onclick=()=>{if($('scope').value==='total')S.total=zero();session=zero();save();drawMeters()};
 $('bRun').onclick=runCouncil;
 $('req').onkeydown=e=>{if(e.key==='Enter'&&(e.metaKey||e.ctrlKey))runCouncil()};
-$('bSettings').onclick=openSet;$('bClose').onclick=closeSet;$('bModels').onclick=loadModels;
+$('bSettings').onclick=openSet;$('bAuto').onclick=setupAuto;$('bAuto2').onclick=setupAuto;$('bClose').onclick=closeSet;$('bModels').onclick=loadModels;
 $('bSync').onclick=()=>syncRepo().catch(e=>{$('repoSt').textContent=e.message});
 $('bLocal').onclick=()=>$('fRepo').click();$('fRepo').onchange=e=>{loadLocal(e.target.files).catch(x=>$('repoSt').textContent=x.message);e.target.value=''};$('bBrief').onclick=rebuildBrief;
 $('dSet').addEventListener('cancel',e=>{e.preventDefault();closeSet()});
