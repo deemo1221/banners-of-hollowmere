@@ -1,0 +1,814 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Hollowmere — AI council</title>
+<meta name="claude:search" content="A local dashboard that runs a three-model AI council for developing Banners of Hollowmere. ChatGPT and Gemini scout the code, draft, cross-critique, merge and digest; Claude reads only a compact digest and makes the final call, then opens a GitHub pull request that waits for a person to merge. Tracks tokens per model, caches the game brief on Claude calls, and keeps a canon of approved and rejected ideas.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@100..125,400..800&family=IBM+Plex+Mono:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#f3f2ee,#101317);--panel:light-dark(#fff,#181c22);--line:light-dark(#d9d6cf,#2a3039);--ink:light-dark(#16181b,#e9ecef);--mute:light-dark(#62676e,#9099a4);--claude:#d97757;--gpt:#10a37f;--gem:#4285f4;--loc:#8a8f98;--bad:#d64545;--ok:#3a9a5b;--r:10px}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Archivo,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-stretch:112%;line-height:1.05;margin:0}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer;border:1px solid var(--line);background:var(--panel);border-radius:8px;padding:10px 14px;min-height:44px}
+button:disabled{opacity:.5;cursor:default}
+button.go{background:var(--claude);border-color:var(--claude);color:#fff;font-weight:700}
+button:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-visible{outline:3px solid var(--gem);outline-offset:2px}
+input,select,textarea{width:100%;border:1px solid var(--line);background:var(--bg);border-radius:8px;padding:10px 12px;font-size:16px}
+textarea{resize:vertical}
+label{display:block;font-size:14px;color:var(--mute);margin:10px 0 4px}
+pre,.out{font:14px/1.5 "IBM Plex Mono",ui-monospace,monospace;white-space:pre-wrap;overflow-wrap:anywhere;margin:0}
+.wrap{max-width:1240px;margin:0 auto;padding:0 16px}
+a{color:var(--gem)}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+header{background:#0b0d10;color:#e9ecef;padding:22px 0 26px}
+header .wrap{display:flex;flex-wrap:wrap;gap:16px;align-items:flex-end;justify-content:space-between}
+header h1{font-size:clamp(32px,5vw,50px);font-weight:800}
+header h1 input{all:unset;field-sizing:content;min-width:3ch;max-width:14ch;border-bottom:2px dashed #3a414b;cursor:text}
+header p{margin:6px 0 0;color:#9099a4;max-width:62ch}
+header .acts{display:flex;gap:8px;flex-wrap:wrap}
+header button,.meters button{background:#181c22;border-color:#2a3039;color:#e9ecef}
+</style>
+<header><div class="wrap">
+  <div>
+    <h1><input id="ptitle" aria-label="Project title" value="Hollowmere"> council</h1>
+    <p>ChatGPT and Gemini scout the code, draft, critique each other and boil it all down. Claude reads only the digest, makes the final call, and proposes the change to GitHub as a pull request that waits for you to merge.</p>
+  </div>
+  <div class="acts">
+    <button id="bSettings">Settings &amp; keys</button>
+    <button id="bExport">Export project</button>
+    <button id="bImport">Import</button>
+    <input type="file" id="fImport" accept=".json" hidden>
+  </div>
+</div></header>
+
+<style>
+.meters{background:#0b0d10;color:#e9ecef;padding:0 0 22px}
+.mgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,230px),1fr));gap:12px}
+.m{background:#181c22;border:1px solid #2a3039;border-radius:var(--r);padding:14px 16px;border-top:4px solid var(--c)}
+.m h3{font-size:15px;display:flex;justify-content:space-between;gap:8px}
+.m h3 span{color:#9099a4;font-weight:400;font-size:13px}
+.m .big{font-size:34px;font-weight:800;font-stretch:112%;margin:6px 0 2px}
+.m .sub{font-size:13px;color:#9099a4}
+.share{margin-top:14px;display:flex;height:14px;border-radius:7px;overflow:hidden;background:#2a3039}
+.share i{display:block;height:100%}
+.shareleg{font-size:13px;color:#9099a4;margin-top:6px}
+.shareleg b{color:#e9ecef}
+.target{display:flex;flex-wrap:wrap;gap:10px;align-items:center;font-size:14px;color:#9099a4;margin-top:10px}
+.target input{width:160px;accent-color:var(--claude)}
+.target select{width:auto;background:#181c22;border-color:#2a3039;padding:6px 10px}
+</style>
+<section class="meters"><div class="wrap">
+  <div class="mgrid" id="meters"></div>
+  <div class="share" id="share" aria-label="Token share by model"></div>
+  <div class="shareleg" id="shareleg"></div>
+  <div class="target">
+    <label for="cap" style="margin:0;color:inherit">Keep Claude under</label>
+    <input type="range" id="cap" min="5" max="80" step="5" value="20">
+    <b id="capv">20%</b> of all tokens
+    <span style="flex:1"></span>
+    <label for="scope" style="margin:0;color:inherit">Show</label>
+    <select id="scope"><option value="session">this session</option><option value="total">all time</option></select>
+    <button id="bResetUse" style="min-height:36px;padding:6px 12px">Reset counts</button>
+  </div>
+</div></section>
+
+<style>
+main{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:20px;padding-top:22px;padding-bottom:40px}
+@media(max-width:900px){main{grid-template-columns:minmax(0,1fr)}}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:var(--r);padding:16px}
+.card+.card{margin-top:16px}
+.card h2{font-size:22px;margin-bottom:8px}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:end}
+.row>div{flex:1 1 160px}
+.hint{font-size:13px;color:var(--mute);margin:6px 0 0}
+.pipe{display:grid;gap:10px;margin-top:16px}
+.step{border:1px solid var(--line);border-left:5px solid var(--c);border-radius:8px;padding:10px 14px;background:var(--bg)}
+.step header{all:unset;display:flex;gap:10px;align-items:center;justify-content:space-between;flex-wrap:wrap}
+.step b{font-size:15px}
+.st{font-size:13px;color:var(--mute)}
+.st.err{color:var(--bad)}
+.st.good{color:var(--ok)}
+.step details{margin-top:8px}
+.step summary{cursor:pointer;font-size:14px;color:var(--mute)}
+.step .out{margin-top:8px;max-height:420px;overflow:auto}
+.dot{display:inline-block;width:9px;height:9px;border-radius:50%;background:var(--c);margin-right:6px}
+.busy .dot{animation:p 1s infinite}
+@keyframes p{50%{opacity:.25}}
+.verdict{border:2px solid var(--claude);border-radius:var(--r);padding:16px;margin-top:16px;background:var(--panel)}
+.verdict h3{font-size:20px;margin-bottom:6px}
+.verdict h4{font-size:16px;margin:14px 0 6px;font-stretch:112%}
+.chip{display:inline-block;font-size:12px;border-radius:20px;padding:2px 9px;border:1px solid var(--line);color:var(--mute);margin-left:6px}
+.chip.ok{border-color:var(--ok);color:var(--ok)}.chip.bad{border-color:var(--bad);color:var(--bad)}.chip.warn{border-color:var(--claude);color:var(--claude)}
+.list{list-style:none;padding:0;margin:8px 0 0}
+.list li{border-top:1px solid var(--line);padding:10px 0;display:flex;gap:10px;justify-content:space-between;align-items:flex-start}
+.list li p{margin:2px 0 0;font-size:14px;color:var(--mute)}
+.list li button{min-height:36px;padding:4px 10px;font-size:13px;flex:none}
+.empty{color:var(--mute);font-size:14px;padding:8px 0}
+.copy,.sm{min-height:34px;padding:4px 10px;font-size:13px}
+.blk{border:1px solid var(--line);border-radius:8px;margin-top:8px;overflow:hidden}
+.blk .bh{font:600 13px "IBM Plex Mono",monospace;padding:6px 10px;background:var(--bg);display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap}
+.blk pre{padding:8px 10px;max-height:260px;overflow:auto;font-size:13px}
+.blk .del{background:light-dark(#fdecec,#2a1717)}.blk .add{background:light-dark(#e9f7ee,#14261b)}
+.prbox{border-top:1px solid var(--line);margin-top:14px;padding-top:12px}
+.kv{display:grid;grid-template-columns:auto 1fr;gap:2px 12px;font-size:14px}
+.kv dt{color:var(--mute)}.kv dd{margin:0;overflow-wrap:anywhere}
+</style>
+<main class="wrap">
+  <div>
+    <section class="card">
+      <h2>Ask the council</h2>
+      <label for="req">What do you want to add, fix or work out in the game?</label>
+      <textarea id="req" rows="4" placeholder="e.g. Rangers should stop chasing monsters into unexplored fog at night"></textarea>
+      <div class="row">
+        <div><label for="kind">Kind of work</label>
+          <select id="kind"><option>Feature / mechanic</option><option>Code</option><option>Bug / problem</option><option>Balance / numbers</option><option>Story / lore</option><option>Level / content</option><option>Art / audio direction</option><option>Docs / README</option></select></div>
+        <div><label for="out">Result</label>
+          <select id="out"><option value="patch">Code change for a pull request</option><option value="design">Design only (no code)</option></select></div>
+        <div><label for="mode">Routing</label>
+          <select id="mode">
+            <option value="lean">Lean (Gemini routes, 1 Claude call)</option>
+            <option value="plan">Claude plans (2 Claude calls)</option>
+            <option value="helpers">Helpers only (0 Claude calls)</option>
+          </select></div>
+        <button class="go" id="bRun">Run council</button>
+      </div>
+      <p class="hint" id="modehint"></p><p class="hint" id="keyhint"></p>
+      <div class="pipe" id="pipe"></div>
+      <div id="verdict"></div>
+    </section>
+    <section class="card">
+      <h2>Run history</h2>
+      <ul class="list" id="hist"></ul>
+    </section>
+  </div>
+
+  <aside>
+    <section class="card">
+      <h2>Game repo</h2>
+      <dl class="kv" id="repoInfo"></dl>
+      <div class="row" style="margin-top:10px">
+        <button id="bSync" class="sm">Sync from GitHub</button>
+        <button id="bBrief" class="sm">Rebuild brief with a helper</button>
+      </div>
+      <p class="hint" id="repoSt"></p>
+    </section>
+    <section class="card">
+      <h2>Game brief</h2>
+      <label for="brief">What every model knows about the game. A helper writes it from the README, changelog and notes; edit it freely.</label>
+      <textarea id="brief" rows="9" placeholder="Sync the repo, then rebuild the brief. Or write: genre, core loop, systems, code layout, conventions…"></textarea>
+      <p class="hint" id="briefHint">Claude gets this brief as a cached prompt prefix, so after the first call it is read at a small fraction of the normal price.</p>
+    </section>
+    <section class="card">
+      <h2>Approved additions <span class="chip" id="nApp">0</span></h2>
+      <ul class="list" id="app"></ul>
+      <button id="bUndo" style="margin-top:10px" disabled>Undo last decision</button>
+    </section>
+    <section class="card">
+      <h2>Rejected ideas <span class="chip" id="nRej">0</span></h2>
+      <p class="hint">Sent to every model so the same ideas don't keep coming back.</p>
+      <ul class="list" id="rej"></ul>
+    </section>
+  </aside>
+</main>
+
+<style>
+dialog{border:1px solid var(--line);border-radius:var(--r);background:var(--panel);color:var(--ink);padding:0;width:min(780px,96vw);max-height:92vh}
+dialog::backdrop{background:#000a}
+.dlg{padding:20px;overflow:auto;max-height:92vh}
+.dlg h2{font-size:24px}
+.dlg h3{font-size:16px;margin-top:18px;display:flex;align-items:center;gap:6px}
+.g3{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,200px),1fr));gap:0 12px}
+.check{display:flex;gap:8px;align-items:center;color:var(--ink);font-size:15px}
+.check input{width:auto}
+.dlg .bar{display:flex;gap:8px;flex-wrap:wrap;margin-top:18px;justify-content:flex-end}
+</style>
+<dialog id="dSet"><div class="dlg">
+  <h2>Settings &amp; keys</h2>
+  <p class="hint">Keys go straight from this page to each provider (and the GitHub token only to api.github.com), and nowhere else. They're kept in this tab only, unless you tick "remember" to keep them in this browser.</p>
+
+  <h3><span class="dot" style="--c:var(--claude)"></span>Claude (Anthropic) — final decider and PR author</h3>
+  <div class="g3">
+    <div><label for="kA">API key</label><input id="kA" type="password" autocomplete="off" placeholder="sk-ant-…"></div>
+    <div><label for="mAp">Planner model</label><input id="mAp" list="lA"></div>
+    <div><label for="mAj">Final-decision model</label><input id="mAj" list="lA"></div>
+    <div><label for="eff">Claude effort</label><select id="eff"><option value="low">low (fewest tokens)</option><option value="medium">medium</option><option value="high">high</option><option value="">model default</option></select></div>
+    <div><label for="ttl">Brief cache lifetime</label><select id="ttl"><option value="5m">5 minutes</option><option value="1h">1 hour (runs far apart)</option><option value="off">off</option></select></div>
+  </div>
+  <label class="check"><input type="checkbox" id="fallback"> Fall back to another Claude model if a request is declined (server-side fallback beta)</label>
+  <h3><span class="dot" style="--c:var(--gpt)"></span>ChatGPT (OpenAI) — drafter and merger</h3>
+  <div class="g3">
+    <div><label for="kO">API key</label><input id="kO" type="password" autocomplete="off" placeholder="sk-…"></div>
+    <div><label for="mO">Model</label><input id="mO" list="lO"></div>
+  </div>
+  <h3><span class="dot" style="--c:var(--gem)"></span>Gemini (Google) — scout, critic and digest writer</h3>
+  <div class="g3">
+    <div><label for="kG">API key</label><input id="kG" type="password" autocomplete="off" placeholder="AIza…"></div>
+    <div><label for="mG">Model</label><input id="mG" list="lG"></div>
+  </div>
+  <datalist id="lA"></datalist><datalist id="lO"></datalist><datalist id="lG"></datalist>
+  <div class="bar" style="justify-content:flex-start"><button id="bModels">Load model lists from my accounts</button><span class="st" id="modelsSt" style="align-self:center"></span></div>
+
+  <h3>GitHub — where Claude's pull requests go</h3>
+  <div class="g3">
+    <div><label for="kH">Token (fine-grained)</label><input id="kH" type="password" autocomplete="off" placeholder="github_pat_…"></div>
+    <div><label for="gOwner">Owner</label><input id="gOwner"></div>
+    <div><label for="gRepo">Repository</label><input id="gRepo"></div>
+    <div><label for="gBase">Base branch</label><input id="gBase"></div>
+  </div>
+  <p class="hint">Give the token access to this one repository only, with <b>Contents: read and write</b> and <b>Pull requests: read and write</b>. Public repos sync without a token. The dashboard creates a branch, one commit and a pull request. It never merges, and it never pushes to the base branch.</p>
+  <label class="check"><input type="checkbox" id="autoPR"> Open the pull request as soon as Claude approves a code change</label>
+  <label class="check"><input type="checkbox" id="draftPR"> Open pull requests as drafts</label>
+
+  <h3>How much work the helpers do</h3>
+  <label class="check"><input type="checkbox" id="xcrit"> Helpers critique each other's drafts before merging</label>
+  <div class="g3">
+    <div><label for="fixes">Helper patch-fix attempts</label><input id="fixes" type="number" min="0" max="4"></div>
+    <div><label for="dWords">Digest length for Claude (words)</label><input id="dWords" type="number" min="80" step="20"></div>
+    <div><label for="pCap">Patch characters Claude reads</label><input id="pCap" type="number" min="2000" step="1000"></div>
+    <div><label for="xCap">Code excerpt characters helpers read</label><input id="xCap" type="number" min="4000" step="2000"></div>
+  </div>
+
+  <h3>Token limits</h3>
+  <div class="g3">
+    <div><label for="maxH">Helper max output tokens</label><input id="maxH" type="number" min="256" step="256"></div>
+    <div><label for="maxC">Claude max output tokens</label><input id="maxC" type="number" min="256" step="256"></div>
+  </div>
+
+  <h3>Prices (optional, per 1M tokens, for the cost estimate)</h3>
+  <div class="g3">
+    <div><label for="pAi">Claude input $</label><input id="pAi" type="number" step="0.01" min="0"></div>
+    <div><label for="pAo">Claude output $</label><input id="pAo" type="number" step="0.01" min="0"></div>
+    <div><label for="pOi">ChatGPT input $</label><input id="pOi" type="number" step="0.01" min="0"></div>
+    <div><label for="pOo">ChatGPT output $</label><input id="pOo" type="number" step="0.01" min="0"></div>
+    <div><label for="pGi">Gemini input $</label><input id="pGi" type="number" step="0.01" min="0"></div>
+    <div><label for="pGo">Gemini output $</label><input id="pGo" type="number" step="0.01" min="0"></div>
+  </div>
+  <p class="hint">Fill in the prices from your provider's pricing page. Claude's cached reads are costed at a tenth of the input price and cache writes at 1.25×. Leave blank to see token counts only.</p>
+
+  <h3>Options</h3>
+  <label class="check"><input type="checkbox" id="remember"> Remember keys and token in this browser</label>
+  <label class="check"><input type="checkbox" id="demo"> Demo mode (fake answers, no API calls and no pull requests, for trying the dashboard)</label>
+
+  <div class="bar"><button id="bClose" class="go">Save &amp; close</button></div>
+</div></dialog>
+
+<script>
+{
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const P={claude:{name:'Claude',c:'var(--claude)'},chatgpt:{name:'ChatGPT',c:'var(--gpt)'},gemini:{name:'Gemini',c:'var(--gem)'},local:{name:'Dashboard',c:'var(--loc)'}};
+const MODELS=['claude','chatgpt','gemini'];
+const SKEY='gameCouncil.v1',KKEY='gameCouncil.keys';
+const store={get(k){try{return JSON.parse(localStorage.getItem(k))}catch{return null}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch{}},del(k){try{localStorage.removeItem(k)}catch{}}};
+
+const zero=()=>({claude:{i:0,o:0,n:0,c:0,w:0},chatgpt:{i:0,o:0,n:0,c:0,w:0},gemini:{i:0,o:0,n:0,c:0,w:0}});
+const defaults={title:'Hollowmere',brief:'',summary:'',approved:[],rejected:[],history:[],total:zero(),cap:20,repo:{},
+  cfg:{mAp:'claude-sonnet-5-5',mAj:'claude-opus-5-5',mO:'gpt-5.6-luna',mG:'gemini-3.8-flash',eff:'low',ttl:'5m',fallback:true,
+    gOwner:'deemo1221',gRepo:'banners-of-hollowmere',gBase:'main',autoPR:true,draftPR:false,
+    xcrit:true,fixes:2,dWords:220,pCap:14000,xCap:36000,
+    maxH:8192,maxC:4000,pAi:'',pAo:'',pOi:'',pOo:'',pGi:'',pGo:'',demo:false,remember:false}};
+let S=Object.assign(structuredClone(defaults),store.get(SKEY)||{});
+S.cfg=Object.assign({},defaults.cfg,S.cfg);S.total=Object.assign(zero(),S.total);for(const p of MODELS)S.total[p]=Object.assign({i:0,o:0,n:0,c:0,w:0},S.total[p]);
+if(!S.brief&&S.summary)S.brief=S.summary; // older saves kept the canon summary here
+let session=zero(),K=Object.assign({a:'',o:'',g:'',h:''},store.get(KKEY)||{}),undoSnap=null,running=false;
+let R={sha:'',files:{},tree:[],fns:[],sections:[]}; // repo files live in memory only (index.html is too big for localStorage)
+let cur=null; // the run on screen
+const save=()=>store.set(SKEY,S);
+
+/* ---------- providers ---------- */
+async function jfetch(name,url,opt){
+  const r=await fetch(url,opt);const t=await r.text();let j;try{j=JSON.parse(t)}catch{j=null}
+  if(!r.ok)throw new Error(`${name} ${r.status}: ${j?.error?.message||j?.message||t.slice(0,300)}`);return j;
+}
+const aH=()=>{const h={'content-type':'application/json','x-api-key':K.a,'anthropic-version':'2023-06-01','anthropic-dangerous-direct-browser-access':'true'};if(S.cfg.fallback)h['anthropic-beta']='server-side-fallback-2026-07-01';return h};
+const api={
+  /* system is a list of {text,cache} blocks: the stable game brief goes first and is cached. */
+  async claude(model,system,user,max){
+    const ttl=S.cfg.ttl;const blocks=system.map(b=>{const o={type:'text',text:b.text};if(b.cache&&ttl!=='off')o.cache_control=ttl==='1h'?{type:'ephemeral',ttl:'1h'}:{type:'ephemeral'};return o});
+    const body={model,max_tokens:max,system:blocks,messages:[{role:'user',content:user}]};
+    if(S.cfg.eff)body.output_config={effort:S.cfg.eff};
+    if(S.cfg.fallback)body.fallbacks='default';
+    const j=await jfetch('Claude','https://api.anthropic.com/v1/messages',{method:'POST',headers:aH(),body:JSON.stringify(body)});
+    if(j.stop_reason==='refusal')throw new Error('Claude declined this request'+(j.stop_details?.explanation?': '+j.stop_details.explanation:''));
+    const u=j.usage||{};const c=u.cache_read_input_tokens||0,w=u.cache_creation_input_tokens||0;
+    return{text:(j.content||[]).filter(b=>b.type==='text').map(b=>b.text).join(''),i:(u.input_tokens||0)+c+w,o:u.output_tokens||0,c,w,cut:j.stop_reason==='max_tokens'};
+  },
+  async chatgpt(model,system,user,max){
+    const j=await jfetch('ChatGPT','https://api.openai.com/v1/responses',{method:'POST',headers:{'content-type':'application/json',authorization:'Bearer '+K.o},body:JSON.stringify({model,instructions:sysText(system),input:user,max_output_tokens:max})});
+    const text=j.output_text??(j.output||[]).filter(x=>x.type==='message').flatMap(x=>x.content||[]).filter(c=>c.type==='output_text').map(c=>c.text).join('');
+    return{text,i:j.usage?.input_tokens||0,o:j.usage?.output_tokens||0,c:j.usage?.input_tokens_details?.cached_tokens||0,w:0};
+  },
+  async gemini(model,system,user,max){
+    const j=await jfetch('Gemini',`https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent`,{method:'POST',headers:{'content-type':'application/json','x-goog-api-key':K.g},body:JSON.stringify({systemInstruction:{parts:[{text:sysText(system)}]},contents:[{role:'user',parts:[{text:user}]}],generationConfig:{maxOutputTokens:max}})});
+    const parts=j.candidates?.[0]?.content?.parts||[];const u=j.usageMetadata||{};
+    return{text:parts.filter(p=>!p.thought).map(p=>p.text||'').join(''),i:u.promptTokenCount||0,o:(u.candidatesTokenCount||0)+(u.thoughtsTokenCount||0),c:u.cachedContentTokenCount||0,w:0};
+  }
+};
+const sysText=s=>Array.isArray(s)?s.map(b=>b.text).join('\n\n'):s;
+const wait=ms=>new Promise(r=>setTimeout(r,ms));
+const has=p=>S.cfg.demo||!!(p==='claude'?K.a:p==='chatgpt'?K.o:K.g);
+const modelOf=p=>p==='chatgpt'?S.cfg.mO:S.cfg.mG;
+async function call(p,model,system,user,max,tag){
+  const r=S.cfg.demo?await fake(p,tag,sysText(system),user):await api[p](model,system,user,max);
+  for(const u of[session[p],S.total[p]]){u.i+=r.i;u.o+=r.o;u.n++;u.c+=r.c||0;u.w+=r.w||0}
+  if(cur)cur.use[p]=(cur.use[p]||0)+r.i+r.o;
+  save();drawMeters();return r;
+}
+
+/* ---------- GitHub (reads, and the pull-request flow; there is no merge call anywhere) ---------- */
+const gcfg=()=>({o:S.cfg.gOwner.trim(),r:S.cfg.gRepo.trim(),b:S.cfg.gBase.trim()||'main'});
+const gH=(raw)=>{const h={accept:raw?'application/vnd.github.raw+json':'application/vnd.github+json','x-github-api-version':'2022-11-28'};if(K.h)h.authorization='Bearer '+K.h;return h};
+const gh=(path,opt={})=>jfetch('GitHub',`https://api.github.com/repos/${gcfg().o}/${gcfg().r}${path}`,{...opt,headers:{...gH(),...(opt.body?{'content-type':'application/json'}:{})}});
+const encPath=p=>p.split('/').map(encodeURIComponent).join('/');
+async function ghFile(path,ref){
+  const {o,r}=gcfg();
+  const url=K.h?`https://api.github.com/repos/${o}/${r}/contents/${encPath(path)}?ref=${ref}`:`https://raw.githubusercontent.com/${o}/${r}/${ref}/${encPath(path)}`;
+  const res=await fetch(url,{headers:K.h?gH(true):{}});
+  if(res.status===404)return null;
+  if(!res.ok)throw new Error(`GitHub ${res.status} reading ${path}`);
+  return res.text();
+}
+const CTX_FILES=p=>/^(README\.md|CHANGELOG\.md|MODELS\.md|index\.html)$/.test(p)||/^(notes|\.lattice\/context)\/[^/]+\.md$/.test(p);
+async function syncRepo(quiet){
+  if(S.cfg.demo&&!S.cfg.gOwner){loadDemoRepo();return}
+  const st=$('repoSt');st.textContent='Syncing…';
+  try{
+    const {b}=gcfg();
+    let head,want;
+    try{
+      head=await gh(`/commits/${encodeURIComponent(b)}`);
+      const tree=await gh(`/git/trees/${head.sha}?recursive=1`);
+      R={sha:head.sha,files:{},tree:(tree.tree||[]).filter(t=>t.type==='blob').map(t=>t.path),fns:[],sections:[]};
+      want=R.tree.filter(CTX_FILES);
+    }catch(e){
+      if(K.h)throw e;
+      /* No token and the GitHub API refused (often its 60-an-hour limit for anonymous use): read the main files straight from raw.githubusercontent.com. */
+      head={sha:b,commit:{message:'latest on '+b+' (read without the API)'}};
+      R={sha:b,files:{},tree:['README.md','CHANGELOG.md','index.html'],fns:[],sections:[]};want=R.tree.slice();
+    }
+    await Promise.all(want.map(async p=>{const t=await ghFile(p,head.sha);if(t!=null)R.files[p]=t}));
+    indexRepo();
+    S.repo={sha:head.sha,msg:head.commit?.message?.split('\n')[0]||'',when:new Date().toLocaleString(),version:latestVersion(),files:R.tree.length,fns:R.fns.length};
+    save();drawRepo();st.textContent=quiet?'':`Synced ${want.length} files. Nothing was sent to any model.`;
+  }catch(e){
+    st.textContent=e.message+(S.cfg.demo?' — using a small demo repo instead.':'');
+    if(S.cfg.demo)loadDemoRepo();else throw e;
+  }
+}
+function loadDemoRepo(){
+  R={sha:'demo',tree:['README.md','CHANGELOG.md','index.html'],fns:[],sections:[],files:{
+    'README.md':'# Banners of Hollowmere\n\nA fantasy kingdom sim with indirect control.\n\n## Heroes\n\nHeroes decide for themselves what to fight.\n\n## About this repository\n\n- `index.html` is the whole game.\n',
+    'CHANGELOG.md':'# Changelog\n\nAll notable changes to Banners of Hollowmere, newest first. Each entry matches a published build.\n\n## 0.90.3 — Melee monsters go straight in\n- Melee monsters walk straight at their target.\n',
+    'index.html':'<script>\nfunction heroThink(h){\n  if(h.hp<h.maxHp*0.3){h.task="retreat";return}\n  h.task="hunt";\n}\nfunction dayTick(dt){ world.t+=dt; }\n<\/script>\n'}};
+  indexRepo();S.repo={sha:'demo',msg:'demo repo',when:new Date().toLocaleString(),version:latestVersion(),files:3,fns:R.fns.length};save();drawRepo();
+}
+const latestVersion=()=>(R.files['CHANGELOG.md']||'').match(/^##\s+(\d+\.\d+\.\d+)/m)?.[1]||'';
+const nextVersion=v=>{const m=v.match(/^(\d+)\.(\d+)\.(\d+)$/);return m?`${m[1]}.${m[2]}.${+m[3]+1}`:''};
+
+/* ---------- local code index: free, no tokens ---------- */
+function blockEnd(s,i){ // i = index of '{'; skips strings, template literals and comments. Returns the index after the matching '}'.
+  const st=[];const lim=Math.min(s.length,i+60000);
+  for(let k=i;k<lim;k++){const ch=s[k];
+    if(st[st.length-1]==='t'){if(ch==='\\')k++;else if(ch==='`')st.pop();else if(ch==='$'&&s[k+1]==='{'){st.push('e');k++}continue}
+    if(ch==='/'&&s[k+1]==='/'){k=s.indexOf('\n',k);if(k<0)return -1;continue}
+    if(ch==='/'&&s[k+1]==='*'){k=s.indexOf('*/',k+2);if(k<0)return -1;k++;continue}
+    if(ch==='"'||ch==="'"){for(k++;k<lim&&s[k]!==ch&&s[k]!=='\n';k++)if(s[k]==='\\')k++;continue}
+    if(ch==='/'){let j=k-1;while(j>=0&&/\s/.test(s[j]))j--;if(j<0||'(,=:[!&|?{};+-*%<>~^'.includes(s[j])||/\b(return|typeof|case)$/.test(s.slice(Math.max(0,j-6),j+1))){let cls=false;for(k++;k<lim&&s[k]!=='\n';k++){if(s[k]==='\\'){k++;continue}if(s[k]==='[')cls=true;else if(s[k]===']')cls=false;else if(s[k]==='/'&&!cls)break}}continue}
+    if(ch==='`'){st.push('t');continue}
+    if(ch==='{'){st.push('b');continue}
+    if(ch==='}'){st.pop();if(!st.length)return k+1}
+  }
+  return -1;
+}
+function indexRepo(){
+  const code=R.files['index.html']||'';R.fns=[];
+  const re=/(?:^|[\s;{}])(?:async\s+)?function\s*\*?\s*([\w$]+)\s*\(|(?:^|[\s;{}])(?:const|let|var)\s+([\w$]+)\s*=\s*(?:async\s*)?(?:function\b|\([^()]*\)\s*=>\s*\{|[\w$]+\s*=>\s*\{)/g;let m;
+  while((m=re.exec(code))){const name=m[1]||m[2];const open=code.indexOf('{',m.index+m[0].length-1);if(open<0)continue;
+    let end=blockEnd(code,open);if(end<0)end=Math.min(code.length,open+4000);
+    const start=m.index+(/^[\s;{}]/.test(m[0])?1:0);
+    R.fns.push({name,start,end});
+    if(end-start<60000)re.lastIndex=Math.max(re.lastIndex,open+1);}
+  R.sections=[];const md=R.files['README.md']||'';const hs=[...md.matchAll(/^(##+)\s+(.+)$/gm)];
+  hs.forEach((h,ix)=>R.sections.push({title:h[2].trim(),level:h[1].length,text:md.slice(h.index,ix+1<hs.length?hs[ix+1].index:md.length)}));
+}
+const fnText=f=>(R.files['index.html']||'').slice(f.start,f.end);
+function keywordPick(req){
+  const words=[...new Set(req.toLowerCase().match(/[a-z]{4,}/g)||[])].filter(w=>!/^(that|this|with|from|should|would|when|they|them|their|into|make|have|more|less|than|about|game|some)$/.test(w));
+  const score=f=>{const n=f.name.toLowerCase(),t=fnText(f).toLowerCase().slice(0,8000);return words.reduce((s,w)=>s+(n.includes(w.slice(0,5))?5:0)+Math.min(3,t.split(w).length-1),0)};
+  const fns=R.fns.map(f=>({f,s:score(f)})).filter(x=>x.s>0).sort((a,b)=>b.s-a.s).slice(0,6).map(x=>x.f.name);
+  const secs=R.sections.map(s=>({s,v:words.reduce((a,w)=>a+(s.text.toLowerCase().split(w).length-1),0)})).filter(x=>x.v).sort((a,b)=>b.v-a.v).slice(0,3).map(x=>x.s.title);
+  return{functions:fns,readme_sections:secs,other_files:[]};
+}
+function buildExcerpts(pick){
+  const cap=+S.cfg.xCap||36000;let out='',used=0;const seen=new Set();
+  for(const name of (pick.functions||[])){const f=R.fns.find(x=>x.name===name);if(!f||seen.has(name))continue;seen.add(name);
+    let t=fnText(f);if(t.length>9000)t=t.slice(0,9000)+'\n/* …function continues; not shown */';
+    if(used+t.length>cap)break;out+=`\n--- index.html · ${name} ---\n${t}\n`;used+=t.length}
+  for(const title of (pick.readme_sections||[])){const s=R.sections.find(x=>x.title===title);if(!s)continue;const t=s.text.slice(0,6000);if(used+t.length>cap*1.3)break;out+=`\n--- README.md · ${title} ---\n${t}\n`;used+=t.length}
+  for(const p of (pick.other_files||[])){const t=R.files[p];if(!t||p==='index.html'||p==='README.md')continue;const x=t.slice(0,5000);out+=`\n--- ${p} ---\n${x}\n`;used+=x.length}
+  const cl=(R.files['CHANGELOG.md']||'').split(/\n(?=## )/).slice(0,2).join('\n').slice(0,2500);
+  if(cl)out+=`\n--- CHANGELOG.md (top) ---\n${cl}\n`;
+  return out.trim();
+}
+
+/* ---------- patches: SEARCH/REPLACE blocks, checked locally before any model pays to read them ---------- */
+const PATCH_RE=/^<{7} SEARCH[ \t]+([^\n]+?)[ \t]*\n([\s\S]*?)^={7}[ \t]*\n([\s\S]*?)^>{7} REPLACE[ \t]*$/gm;
+function parsePatch(t){const out=[];for(const m of String(t||'').matchAll(PATCH_RE))out.push({path:m[1].trim().replace(/^\.?\//,''),search:m[2].replace(/\n$/,''),replace:m[3].replace(/\n$/,'')});return out}
+const patchText=bl=>bl.map(b=>`<<<<<<< SEARCH ${b.path}\n${b.search}${b.search?'\n':''}=======\n${b.replace}${b.replace?'\n':''}>>>>>>> REPLACE`).join('\n\n');
+const badPath=p=>!p||p.includes('..')||p.startsWith('/')||/^\.github\//.test(p)||/[\\:*?"<>|]/.test(p);
+async function getFile(p,ref){if(ref===R.sha&&p in R.files)return R.files[p];if(S.cfg.demo&&R.sha==='demo')return R.files[p]??null;const t=await ghFile(p,ref);if(ref===R.sha&&t!=null)R.files[p]=t;return t}
+async function applyPatch(blocks,ref){
+  const files={},errs=[];
+  for(const [ix,b] of blocks.entries()){
+    if(badPath(b.path)){errs.push(`Block ${ix+1}: path "${b.path}" is not allowed.`);continue}
+    if(!(b.path in files)){files[b.path]={orig:R.tree.includes(b.path)||(ref===R.sha&&b.path in R.files)?await getFile(b.path,ref):null}; files[b.path].now=files[b.path].orig}
+    const f=files[b.path];
+    if(b.search===''){if(f.now!=null){errs.push(`Block ${ix+1}: ${b.path} already exists, so SEARCH must quote the text to replace.`);continue}f.now=b.replace;continue}
+    if(f.now==null){errs.push(`Block ${ix+1}: ${b.path} does not exist. Use an empty SEARCH to create it.`);continue}
+    const n=f.now.split(b.search).length-1;
+    if(n!==1){errs.push(`Block ${ix+1} (${b.path}): SEARCH text found ${n} times, must be exactly once. Starts: ${JSON.stringify(b.search.slice(0,90))}`);continue}
+    f.now=f.now.replace(b.search,()=>b.replace);
+  }
+  const paths=Object.keys(files);
+  if(blocks.length&&!paths.includes('README.md'))errs.push('Project rule: every change must update README.md. Add a README.md block that documents it.');
+  if(blocks.length&&paths.some(p=>p!=='README.md'&&p!=='CHANGELOG.md')&&!paths.includes('CHANGELOG.md'))errs.push('Add a CHANGELOG.md entry at the top for the next version.');
+  return{files,errs,paths};
+}
+
+/* ---------- prompts ---------- */
+const canonTitles=()=>`APPROVED (titles): ${S.approved.map(a=>a.title).join('; ')||'none'}\nREJECTED (titles): ${S.rejected.map(a=>a.title).join('; ')||'none'}`;
+const canonFull=()=>`APPROVED ADDITIONS:\n${S.approved.map(a=>`- ${a.title} [${a.type}]: ${a.description}`).join('\n')||'none'}\nREJECTED (do not re-propose): ${S.rejected.map(a=>`${a.title} (${a.reason})`).join('; ')||'none'}`;
+const briefTxt=()=>`PROJECT: ${S.title}\nGAME BRIEF:\n${S.brief||'(no brief yet)'}`;
+const tot=u=>MODELS.reduce((s,p)=>s+u[p].i+u[p].o,0);
+const shareTxt=()=>{const t=tot(session);return t?MODELS.map(p=>`${P[p].name} ${Math.round(100*(session[p].i+session[p].o)/t)}%`).join(', '):'no usage yet'};
+const parseJSON=t=>{const m=String(t||'').match(/\{[\s\S]*\}/);if(!m)return null;try{return JSON.parse(m[0])}catch{return null}};
+const HELPER_SYS=role=>`You are the ${role} on a small AI team developing the browser game described below. Claude is the lead: it reads only a short digest of your work and makes the final decision, so be concrete, complete and self-checking; no preamble. Respect the approved canon and never re-propose rejected ideas.\n\n${briefTxt()}`;
+const PATCH_RULES=()=>`CODE CHANGE FORMAT. Give every file edit as a SEARCH/REPLACE block, exactly like this:
+<<<<<<< SEARCH path/to/file
+exact existing text, copied character for character from the excerpts
+=======
+new text
+>>>>>>> REPLACE
+Rules: SEARCH must match exactly one place in the file, so quote enough lines to be unique but keep blocks small. An empty SEARCH creates a new file. Paths are relative to the repo root. The game is one file, index.html; mark changed code with a short comment like /* ${nextVersion(latestVersion())||'x.y.z'}: what changed */, as the repo does. Every change MUST also include (1) a README.md block that documents the change in plain player-facing words, in the section it belongs to, and (2) a CHANGELOG.md block that inserts a new entry "## ${nextVersion(latestVersion())||'x.y.z'} — Short title" above the current top entry, in the same style as the existing entries, ending with a "README: … updated." line. Never touch .github/.`;
+
+/* ---------- pipeline UI ---------- */
+function stepEl(p,title){
+  const d=document.createElement('div');d.className='step busy';d.style.setProperty('--c',P[p].c);
+  d.innerHTML=`<header><b><span class="dot"></span>${esc(title)}</b><span class="st">working…</span></header>`;
+  $('pipe').append(d);return d;
+}
+function stepDone(d,r,err,note){
+  d.classList.remove('busy');const st=d.querySelector('.st');
+  if(err){st.textContent=err.message||String(err);st.classList.add('err');return}
+  st.textContent=note??(`${r.i.toLocaleString()} in${r.c?` (${r.c.toLocaleString()} cached)`:''} · ${r.o.toLocaleString()} out${r.cut?' · hit the output limit':''}`);
+  if(r?.text){const det=document.createElement('details');det.innerHTML=`<summary>Show output</summary><div class="out"></div>`;det.querySelector('.out').textContent=r.text;d.append(det)}
+}
+function localStep(title,text,good){const d=stepEl('local',title);d.classList.remove('busy');const st=d.querySelector('.st');st.textContent=good===false?'problems found':'no tokens';st.classList.add(good===false?'err':'good');
+  if(text){const det=document.createElement('details');det.innerHTML=`<summary>Show details</summary><div class="out"></div>`;det.querySelector('.out').textContent=text;d.append(det)}}
+async function runStep(p,model,title,sys,user,max,tag){
+  const d=stepEl(p,title);
+  try{const r=await call(p,model,sys,user,max,tag);stepDone(d,r);return r}
+  catch(e){stepDone(d,null,e);return null}
+}
+const helpersAvail=()=>['chatgpt','gemini'].filter(has);
+const pickHelper=(...pref)=>pref.find(p=>has(p))||null;
+
+/* ---------- the council ---------- */
+async function runCouncil(){
+  const req=$('req').value.trim();if(!req||running)return;
+  const mode=$('mode').value,kind=$('kind').value,patch=$('out').value==='patch';
+  const helpers=helpersAvail();
+  if(mode!=='helpers'&&!has('claude')){openSet();return}
+  if(mode==='helpers'&&!helpers.length){openSet();return}
+  running=true;$('bRun').disabled=true;$('pipe').innerHTML='';$('verdict').innerHTML='';
+  cur={req,kind,patch,mode,use:{},drafts:[],crit:[],merged:'',blocks:[],errs:[],digest:'',rounds:0};
+  try{
+    if(!R.sha||(R.sha!=='demo'&&S.repo.sha!==R.sha)||!Object.keys(R.files).length){
+      const d=stepEl('local','Load the game from GitHub');
+      try{await syncRepo(true);stepDone(d,null,null,`${R.fns.length} functions indexed · no tokens`)}catch(e){stepDone(d,null,e)}
+    }
+    /* 1. scout: a helper picks the code and docs that matter; the dashboard cuts them out locally */
+    let pick=null,tasks=null;const scout=pickHelper('gemini','chatgpt');
+    if(scout&&R.fns.length){
+      const sys=HELPER_SYS('scout');
+      const user=`REQUEST (${kind}): ${req}\n\nFUNCTIONS IN index.html:\n${R.fns.map(f=>f.name).join(', ')}\n\nREADME SECTIONS:\n${R.sections.map(s=>s.title).join(' | ')}\n\nOTHER FILES:\n${R.tree.filter(p=>/\.(md|mjs|js|json|py)$/.test(p)).slice(0,150).join(', ')}\n\nPick what the team must read to do this well. Reply ONLY with JSON: {"functions":["up to 8 exact names"],"readme_sections":["up to 4 exact titles"],"other_files":["up to 3 paths"],"approach":"3 sentences on how to do it","tasks":[{"to":"chatgpt","prompt":"self-contained instruction"},{"to":"gemini","prompt":"self-contained instruction"}]}`;
+      const r=await runStep(scout,modelOf(scout),`${P[scout].name} · scout the code`,sys,user,1200,'scout');
+      pick=r&&parseJSON(r.text);
+    }
+    if(!pick||!(pick.functions||[]).length){const k=keywordPick(req);pick=Object.assign(pick||{},{functions:pick?.functions?.length?pick.functions:k.functions,readme_sections:pick?.readme_sections?.length?pick.readme_sections:k.readme_sections})}
+    cur.excerpts=buildExcerpts(pick);cur.approach=pick.approach||'';
+    localStep(`Cut out ${(pick.functions||[]).length} functions and ${(pick.readme_sections||[]).length} README sections`,cur.excerpts.slice(0,4000)+(cur.excerpts.length>4000?'\n…':''));
+    if(mode==='plan'&&helpers.length){
+      const sys=claudeSys(`Split the request into at most 3 sub-tasks for your helpers (${helpers.join(', ')}). Helpers are cheaper: give them all drafting, code-writing and critique. Current token share: ${shareTxt()}; keep Claude under ${S.cap}% of tokens. Reply ONLY with JSON: {"tasks":[{"to":"chatgpt|gemini","prompt":"self-contained instruction"}],"look_for":"what you will judge on"}`);
+      const r=await runStep('claude',S.cfg.mAp,'Claude · plan',sys,`${canonTitles()}\n\nKIND: ${kind}\nREQUEST: ${req}\nSCOUT'S APPROACH: ${cur.approach}\nCODE IN SCOPE: ${(pick.functions||[]).join(', ')}`,1500,'plan');
+      const j=r&&parseJSON(r.text);if(j?.tasks?.length)tasks=j.tasks;cur.lookFor=j?.look_for||'';
+    }
+    tasks=(tasks||pick.tasks||[]).filter(t=>helpers.includes(t.to)&&t.prompt).slice(0,3);
+    if(!tasks.length)tasks=helpers.map((h,ix)=>({to:h,prompt:ix===0
+      ?`Produce a complete, concrete proposal for this request (${kind}): specifics, numbers and${patch?' the full code change':' steps'}.`
+      :`Produce an independent take on this request (${kind})${patch?' with its own code change':''}. Then list the top risks, edge cases or exploits any version must handle.`}));
+    /* 2. drafts */
+    const ctx=`${canonFull()}\n\nKIND: ${kind}\nREQUEST: ${req}\n${cur.approach?`SCOUT'S APPROACH: ${cur.approach}\n`:''}\nRELEVANT FILES (exact text):\n${cur.excerpts||'(repo not loaded)'}`;
+    cur.ctx=ctx;
+    const dr=await Promise.all(tasks.map(t=>runStep(t.to,modelOf(t.to),`${P[t.to].name} · ${t.prompt.slice(0,58)}${t.prompt.length>58?'…':''}`,
+      HELPER_SYS(t.to==='chatgpt'?'drafter':'drafter and critic'),`${ctx}\n\nYOUR TASK: ${t.prompt}\n\n${patch?PATCH_RULES():'Design only: no code blocks needed.'}`,+S.cfg.maxH,'draft').then(r=>({to:t.to,r}))));
+    cur.drafts=dr.filter(d=>d.r);
+    if(!cur.drafts.length)throw new Error('No helper produced a draft.');
+    /* 3. cross-critique: each helper reviews the other one's work */
+    if(S.cfg.xcrit&&cur.drafts.length>1){
+      const cr=await Promise.all(cur.drafts.map((d,ix)=>{const other=cur.drafts[(ix+1)%cur.drafts.length];const critic=other.to===d.to?d.to:other.to;
+        return runStep(critic,modelOf(critic),`${P[critic].name} · critique ${P[d.to].name}'s draft`,HELPER_SYS('reviewer'),
+          `${ctx}\n\n=== ${d.to.toUpperCase()} DRAFT TO REVIEW ===\n${d.r.text}\n\nReview it hard, in under 250 words: bugs, wrong assumptions about the code, canon conflicts, balance problems, SEARCH blocks that do not match the excerpts exactly, and a missing README.md or CHANGELOG.md change. Finish with one line: KEEP, FIX or DROP.`,1500,'critique').then(r=>({of:d.to,by:critic,r}))}));
+      cur.crit=cr.filter(c=>c.r);
+    }
+    /* 4. merge into one candidate */
+    await mergeAndCheck('');
+    /* 5. digest + Claude */
+    if(mode==='helpers'){showHelpersOnly();}
+    else await digestAndJudge();
+  }catch(e){const d=stepEl('local','Stopped');stepDone(d,null,e)}
+  running=false;$('bRun').disabled=false;
+}
+
+async function mergeAndCheck(notes){
+  const c=cur,merger=pickHelper('chatgpt','gemini');
+  if(c.drafts.length===1&&!c.crit.length&&!notes){c.merged=c.drafts[0].r.text;c.mergedBy=c.drafts[0].to}
+  else{
+    const user=`${c.ctx}\n\n${c.drafts.map(d=>`=== ${d.to.toUpperCase()} DRAFT ===\n${d.r.text}`).join('\n\n')}\n\n${c.crit.map(x=>`=== ${x.by.toUpperCase()} ON ${x.of.toUpperCase()} ===\n${x.r.text}`).join('\n\n')}${c.merged&&notes?`\n\n=== CURRENT CANDIDATE ===\n${c.merged}`:''}${notes?`\n\n=== CLAUDE'S NOTES (follow these) ===\n${notes}`:''}\n\nWrite the single best final version, taking the strongest parts of each draft and fixing every valid criticism. Start with "PROPOSAL:" and at most 300 words on what changes and why${c.patch?', then the complete set of SEARCH/REPLACE blocks (one patch, nothing left out).\n\n'+PATCH_RULES():'.'}`;
+    const r=await runStep(merger,modelOf(merger),`${P[merger].name} · merge into one ${notes?'revised ':''}candidate`,HELPER_SYS('merger'),user,+S.cfg.maxH,'merge');
+    if(!r)throw new Error('The merge step failed.');
+    c.merged=r.text;c.mergedBy=merger;
+  }
+  c.blocks=c.patch?parsePatch(c.merged):[];c.errs=[];
+  if(!c.patch)return;
+  if(!c.blocks.length){c.errs=['The candidate has no SEARCH/REPLACE blocks.'];}
+  let chk=c.blocks.length?await applyPatch(c.blocks,R.sha):{errs:c.errs,paths:[]};c.errs=chk.errs;
+  localStep(`Check the patch against ${R.sha==='demo'?'the demo repo':'main @ '+R.sha.slice(0,7)}`,chk.errs.length?chk.errs.join('\n'):`${c.blocks.length} blocks apply cleanly to ${chk.paths.join(', ')}. README.md and CHANGELOG.md are updated.`,!chk.errs.length);
+  for(let a=0;a<(+S.cfg.fixes||0)&&c.errs.length;a++){
+    const fixer=pickHelper(c.mergedBy,'chatgpt','gemini');
+    const near=c.blocks.map(b=>b.path).filter((p,i,a)=>a.indexOf(p)===i).filter(p=>p!=='index.html'&&R.files[p]).map(p=>`--- ${p} (start) ---\n${R.files[p].slice(0,3000)}`).join('\n');
+    const r=await runStep(fixer,modelOf(fixer),`${P[fixer].name} · fix the patch (try ${a+1})`,HELPER_SYS('patch fixer'),
+      `${c.ctx}\n${near}\n\n=== CANDIDATE ===\n${c.merged}\n\n=== PROBLEMS FOUND BY THE DASHBOARD ===\n${c.errs.join('\n')}\n\nReturn the whole candidate again ("PROPOSAL:" then every SEARCH/REPLACE block), fixed so that every block applies. Copy SEARCH text exactly from the files above.\n\n${PATCH_RULES()}`,+S.cfg.maxH,'fix');
+    if(!r)break;c.merged=r.text;c.blocks=parsePatch(c.merged);
+    chk=c.blocks.length?await applyPatch(c.blocks,R.sha):{errs:['Still no SEARCH/REPLACE blocks.'],paths:[]};c.errs=chk.errs;
+    localStep(`Check the fixed patch`,chk.errs.length?chk.errs.join('\n'):`${c.blocks.length} blocks apply cleanly to ${chk.paths.join(', ')}.`,!chk.errs.length);
+  }
+}
+
+const proposalOf=t=>String(t||'').split(/^<{7} SEARCH/m)[0].replace(/^\s*PROPOSAL:\s*/i,'').trim();
+function claudeSys(task){
+  return[{text:`You are Claude, lead developer and FINAL decision-maker for the game below. Two cheaper helper models (ChatGPT and Gemini) do the scouting, drafting, cross-critique, merging and summarizing; you see only a compact digest and the exact patch. Your call decides what gets added to the game, and approved code changes go to GitHub as a pull request in your name that a person merges. Spend tokens carefully: judge, don't rewrite. Project rule: every change must update README.md.\n\n${briefTxt()}`,cache:true},{text:task}];
+}
+async function digestAndJudge(prev){
+  const c=cur;
+  const dg=pickHelper('gemini','chatgpt');const words=+S.cfg.dWords||220;
+  const dr=await runStep(dg,modelOf(dg),`${P[dg].name} · digest for Claude (≤${words} words)`,HELPER_SYS('editor who briefs the lead'),
+    `KIND: ${c.kind}\nREQUEST: ${c.req}\n\n=== FINAL CANDIDATE ===\n${c.merged}\n\n${c.crit.map(x=>`=== ${x.by.toUpperCase()} ON ${x.of.toUpperCase()} ===\n${x.r.text}`).join('\n\n')}\n\nDASHBOARD CHECK: ${c.patch?(c.errs.length?c.errs.join(' '):'patch applies cleanly; README and CHANGELOG updated'):'design only'}\n\nWrite a digest for the lead in at most ${words} words with these headings: WHAT IT DOES, FIT WITH THE GAME, OPEN RISKS, WHERE THE HELPERS DISAGREED, FILES TOUCHED. Plain facts, no praise.`,900,'digest');
+  c.digest=dr?.text||proposalOf(c.merged).slice(0,2000);
+  let pt=c.patch?patchText(c.blocks):'';const cap=+S.cfg.pCap||14000;
+  const cut=pt.length>cap;if(cut)pt=pt.slice(0,cap)+'\n[… patch trimmed for length; the rest was checked by the dashboard]';
+  const task=`Judge the candidate. Approve only what fits the game and works. If it is close, approve and give tiny fixes as extra SEARCH/REPLACE blocks in "claude_patch" (they apply after the helpers' patch). If it needs real work, choose "revise" with short notes the helpers will follow. Reply ONLY with JSON:
+{"decision":"approve|revise|reject","verdict":"2-3 sentences","approved":[{"title":"","type":"mechanic|code|story|content|balance|art|fix|docs","description":"one or two sentences","source":"chatgpt|gemini|claude|merged"}],"rejected":[{"title":"","reason":""}],"revise_notes":"","claude_patch":"","pr":{"title":"short title, no version number","summary":"3-6 bullet lines for the pull request"},"next_steps":[""]}`;
+  const user=`${canonTitles()}\n\nKIND: ${c.kind}\nREQUEST: ${c.req}${c.lookFor?`\nYOU SAID YOU WOULD JUDGE ON: ${c.lookFor}`:''}${prev?`\nYOUR LAST VERDICT: ${prev}`:''}\n\n=== DIGEST (by ${P[dg].name}) ===\n${c.digest}\n\n${c.patch?`=== DASHBOARD CHECK ===\n${c.errs.length?'PROBLEMS: '+c.errs.join(' '):'All blocks apply cleanly to '+(R.sha==='demo'?'the demo repo':'main @ '+R.sha.slice(0,7))+'; README.md and CHANGELOG.md are updated.'}\n\n=== PATCH (${c.blocks.length} blocks${cut?', trimmed':''}) ===\n${pt||'(none)'}`:`=== PROPOSAL ===\n${proposalOf(c.merged).slice(0,3000)}`}`;
+  const rj=await runStep('claude',S.cfg.mAj,`Claude · final decision${c.rounds?' (round '+(c.rounds+1)+')':''}`,claudeSys(task),user,+S.cfg.maxC,'judge');
+  const dec=rj&&parseJSON(rj.text);
+  if(rj&&!dec){$('verdict').innerHTML=`<div class="verdict"><h3>Claude's reply</h3><p class="hint">It didn't come back as structured data, so nothing was added to the canon.</p><pre class="out"></pre></div>`;$('verdict').querySelector('pre').textContent=rj.text;return}
+  if(!dec)return;
+  let finalBlocks=c.blocks.slice(),extraErr=[];
+  const cp=parsePatch(dec.claude_patch);
+  if(cp.length){finalBlocks=finalBlocks.concat(cp);const chk=await applyPatch(finalBlocks,R.sha);extraErr=chk.errs;localStep(`Apply Claude's ${cp.length} small fix${cp.length===1?'':'es'}`,extraErr.join('\n')||'Applies cleanly.',!extraErr.length)}
+  c.rounds++;
+  applyDecision(dec,finalBlocks,extraErr.length?extraErr:c.errs);
+}
+
+function showHelpersOnly(){
+  const c=cur;
+  $('verdict').innerHTML=`<div class="verdict" style="border-color:var(--gpt)"><h3>Helpers' candidate <span class="chip">not judged by Claude</span></h3>
+    <p class="hint">Nothing was added to the canon and no pull request can be opened until Claude approves it.</p><pre class="out p" style="margin-top:8px;max-height:420px;overflow:auto"></pre>
+    ${c.patch?`<p><b>Patch:</b> ${c.blocks.length} blocks ${c.errs.length?`<span class="chip bad">${c.errs.length} problem${c.errs.length===1?'':'s'}</span>`:'<span class="chip ok">applies cleanly</span>'}</p>`:''}
+    <div class="row" style="margin-top:10px"><button class="go" id="bJudge">Ask Claude to judge it</button></div></div>`;
+  $('verdict').querySelector('.p').textContent=proposalOf(c.merged);
+  $('bJudge').onclick=async()=>{if(!has('claude')){openSet();return}if(running)return;running=true;$('bJudge').disabled=true;await digestAndJudge();running=false};
+}
+
+function applyDecision(dec,blocks,errs){
+  undoSnap=JSON.stringify({approved:S.approved,rejected:S.rejected,history:S.history});
+  const now=new Date().toLocaleString(),id=Date.now(),c=cur;
+  const approve=dec.decision==='approve'||(!dec.decision&&(dec.approved||[]).length);
+  if(approve){
+    (dec.approved||[]).forEach((a,ix)=>S.approved.push({id:id+'-'+ix,title:a.title||'Untitled',type:a.type||'',description:a.description||'',source:a.source||'',date:now}));
+  }
+  (dec.rejected||[]).forEach((a,ix)=>S.rejected.push({id:id+'-r'+ix,title:a.title||'Untitled',reason:a.reason||'',date:now}));
+  const total=MODELS.reduce((s,p)=>s+(c.use[p]||0),0);
+  const h={id,date:now,req:c.req,kind:c.kind,decision:approve?'approve':dec.decision||'reject',verdict:dec.verdict||'',deliver:proposalOf(c.merged),from:c.mergedBy||'',
+    next:dec.next_steps||[],nApp:approve?(dec.approved||[]).length:0,revise:dec.revise_notes||'',
+    patch:c.patch?patchText(blocks):'',errs:errs||[],digest:c.digest,pr:null,prTitle:dec.pr?.title||'',prSummary:dec.pr?.summary||'',approvedTitles:approve?(dec.approved||[]).map(a=>a.title):[],
+    base:R.sha,use:{...c.use},claudePct:total?Math.round(100*(c.use.claude||0)/total):0,model:S.cfg.mAj};
+  if(h.patch.length>200000)h.patch=h.patch.slice(0,200000);
+  S.history.unshift(h);S.history=S.history.slice(0,50);
+  save();drawCanon();$('bUndo').disabled=false;
+  showVerdict(h,true);
+  if(approve&&h.patch&&!h.errs.length&&S.cfg.autoPR&&(K.h||S.cfg.demo))openPR(h);
+}
+
+function blocksHTML(t){
+  return parsePatch(t).map(b=>`<div class="blk"><div class="bh"><span>${esc(b.path)}</span><span class="st">${b.search?'edit':'new file'}</span></div>${b.search?`<pre class="del">${esc(b.search.length>3000?b.search.slice(0,3000)+'\n…':b.search)}</pre>`:''}<pre class="add">${esc(b.replace.length>3000?b.replace.slice(0,3000)+'\n…':b.replace)}</pre></div>`).join('');
+}
+function showVerdict(h,live){
+  const src=h.from?`merged by ${P[h.from]?.name||h.from}`:'';
+  const chip=h.decision==='approve'?'<span class="chip ok">approved</span>':h.decision==='revise'?'<span class="chip warn">needs revision</span>':'<span class="chip bad">rejected</span>';
+  const canPR=h.decision==='approve'&&h.patch&&!h.errs.length;
+  $('verdict').innerHTML=`<div class="verdict">
+    <h3>Claude's decision ${chip}</h3><p class="v"></p>
+    ${h.revise?`<p><b>Notes for the helpers:</b> <span class="rv"></span></p>`:''}
+    ${h.use?`<p class="hint">This run: ${MODELS.filter(p=>h.use[p]).map(p=>`${P[p].name} ${h.use[p].toLocaleString()}`).join(' · ')} tokens. Claude's share: <b>${h.claudePct}%</b>.</p>`:''}
+    ${h.deliver?`<div class="row" style="justify-content:space-between;align-items:center;margin-top:10px"><b>Proposal <span class="chip">${esc(src)}</span></b><button class="copy" data-copy="d">Copy</button></div><pre class="out d" style="margin-top:8px;max-height:360px;overflow:auto;border-top:1px solid var(--line);padding-top:10px"></pre>`:''}
+    ${h.patch?`<h4>Patch · ${parsePatch(h.patch).length} blocks ${h.errs.length?`<span class="chip bad">doesn't apply</span>`:'<span class="chip ok">applies cleanly</span>'} <button class="copy" data-copy="p">Copy patch</button></h4>${h.errs.length?`<pre class="out" style="color:var(--bad)">${esc(h.errs.join('\n'))}</pre>`:''}${blocksHTML(h.patch)}`:''}
+    ${h.next.length?`<h4>Next steps</h4><ul style="margin-top:4px">${h.next.map(n=>`<li>${esc(n)}</li>`).join('')}</ul>`:''}
+    <p class="hint">${h.nApp} addition${h.nApp===1?'':'s'} added to the canon.</p>
+    ${h.patch?`<div class="prbox"><b>Pull request</b> <span class="st" id="prSt"></span><div class="row" style="margin-top:8px">${canPR?`<button class="go" id="bPR">${h.pr?'Open another pull request':'Open pull request'}</button>`:''}${live&&cur&&h.decision==='revise'?`<button id="bRevise">Send back to the helpers</button>`:''}</div></div>`:(live&&cur&&h.decision==='revise'?`<div class="row" style="margin-top:8px"><button id="bRevise">Send back to the helpers</button></div>`:'')}
+  </div>`;
+  const v=$('verdict');v.querySelector('.v').textContent=h.verdict;
+  if(h.revise)v.querySelector('.rv').textContent=h.revise;
+  if(h.deliver)v.querySelector('.d').textContent=h.deliver;
+  v.querySelectorAll('[data-copy]').forEach(b=>b.onclick=e=>navigator.clipboard?.writeText(b.dataset.copy==='p'?h.patch:h.deliver).then(()=>e.target.textContent='Copied',()=>{}));
+  drawPR(h);
+  if($('bPR'))$('bPR').onclick=()=>openPR(h);
+  if($('bRevise'))$('bRevise').onclick=async()=>{if(running)return;running=true;$('bRevise').disabled=true;try{await mergeAndCheck(h.revise||h.verdict);await digestAndJudge(h.verdict)}catch(e){stepDone(stepEl('local','Stopped'),null,e)}running=false};
+}
+function drawPR(h){const st=$('prSt');if(!st)return;
+  if(h.pr)st.innerHTML=` · <a href="${esc(h.pr.url)}" target="_blank" rel="noopener">${h.pr.demo?'demo only, nothing was opened':'#'+h.pr.number}</a> on <code>${esc(h.pr.branch)}</code>, waiting for you to merge`;
+  else if(h.decision!=='approve')st.textContent=' · only an approved change can be proposed';
+  else if(h.errs.length)st.textContent=' · fix the patch first';
+  else if(!K.h&&!S.cfg.demo)st.textContent=' · add a GitHub token in Settings to open it';
+  else st.textContent='';
+}
+
+/* Claude's proposal to GitHub: branch → commit → pull request. Never merges. */
+async function openPR(h){
+  const st=$('prSt'),b=$('bPR');const say=t=>{if(st)st.textContent=' · '+t};
+  if(b)b.disabled=true;
+  try{
+    const blocks=parsePatch(h.patch);
+    const ver=(h.patch.match(/^##\s+(\d+\.\d+\.\d+)/m)||[])[1]||'';
+    const title=(ver?ver+': ':'')+(h.prTitle||h.req).slice(0,100);
+    const branch=`council/${(h.prTitle||h.req).toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'').slice(0,40)||'change'}-${Date.now().toString(36)}`;
+    const body=`${h.prSummary||h.verdict}\n\n**Claude's verdict** (${h.model}): ${h.verdict}\n\n${h.approvedTitles?.length?`**Approved additions:** ${h.approvedTitles.join('; ')}\n\n`:''}**Files:** ${[...new Set(blocks.map(x=>x.path))].map(p=>'`'+p+'`').join(', ')}\n\n**Request:** ${h.req}\n\n---\nProposed by the AI council dashboard: ChatGPT and Gemini scouted, drafted, cross-critiqued and merged the change; Claude reviewed a digest and the patch and approved it. The README is updated as the project requires. This pull request waits for a person to review and merge; the dashboard never merges.`;
+    if(S.cfg.demo&&!K.h){await wait(600);h.pr={url:'#',number:0,branch,demo:true};save();drawCanon();drawPR(h);return}
+    say('reading main…');
+    const {b:base}=gcfg();
+    const ref=await gh(`/git/ref/heads/${encodeURIComponent(base)}`);const headSha=ref.object.sha;
+    const commit=await gh(`/git/commits/${headSha}`);
+    if(headSha!==R.sha){say('main moved; fetching the changed files again…');R.tree=(await gh(`/git/trees/${headSha}?recursive=1`)).tree.filter(t=>t.type==='blob').map(t=>t.path)}
+    const chk=await applyPatch(blocks,headSha);
+    if(chk.errs.length)throw new Error((headSha!==h.base?'main has changed since this run and the patch no longer applies: ':'')+chk.errs.join(' '));
+    say('uploading files…');
+    const entries=[];
+    for(const p of chk.paths){const blob=await gh('/git/blobs',{method:'POST',body:JSON.stringify({content:chk.files[p].now,encoding:'utf-8'})});entries.push({path:p,mode:'100644',type:'blob',sha:blob.sha})}
+    const tree=await gh('/git/trees',{method:'POST',body:JSON.stringify({base_tree:commit.tree.sha,tree:entries})});
+    const nc=await gh('/git/commits',{method:'POST',body:JSON.stringify({message:`${title}\n\nApproved by Claude (${h.model}) in the AI council.`,tree:tree.sha,parents:[headSha]})});
+    say('creating the branch…');
+    await gh('/git/refs',{method:'POST',body:JSON.stringify({ref:'refs/heads/'+branch,sha:nc.sha})});
+    say('opening the pull request…');
+    const pr=await gh('/pulls',{method:'POST',body:JSON.stringify({title,head:branch,base,body,draft:!!S.cfg.draftPR,maintainer_can_modify:true})});
+    h.pr={url:pr.html_url,number:pr.number,branch};save();drawCanon();drawPR(h);if(b)b.textContent='Open another pull request';
+  }catch(e){if(st){st.textContent=' · '+e.message;st.classList.add('err')}}
+  if(b)b.disabled=false;
+}
+
+/* ---------- brief ---------- */
+async function rebuildBrief(){
+  if(running)return;const p=pickHelper('gemini','chatgpt');
+  if(!Object.keys(R.files).length){try{await syncRepo(true)}catch(e){$('repoSt').textContent=e.message;return}}
+  if(!p){$('repoSt').textContent='Add a ChatGPT or Gemini key first; Claude never writes the brief.';return}
+  running=true;$('bBrief').disabled=true;$('pipe').innerHTML='';
+  const notes=Object.keys(R.files).filter(f=>/^(notes|\.lattice)\//.test(f)).map(f=>`--- ${f} ---\n${R.files[f].slice(0,6000)}`).join('\n');
+  const cl=(R.files['CHANGELOG.md']||'').split(/\n(?=## )/).slice(0,6).join('\n').slice(0,14000);
+  const tree=R.tree.filter(t=>!/\.(png|jpe?g|webp|gif|jsonl)$/.test(t)).join(', ');
+  const r=await runStep(p,modelOf(p),`${P[p].name} · write the game brief`,`You write compact briefs that other AI models read before every task. Be exact; no fluff.`,
+    `Write a brief of 500 to 800 words about this game for AI developers. Sections: GAME (genre, core loop, win/lose), SYSTEMS (one line each, with the key numbers), CODE (how the repo is laid out, notable globals and naming), CONVENTIONS (how changes are recorded: changelog format and versioning, code comments, the README rule, tests and how to run them), CURRENT VERSION and RECENT CHANGES (last 3 to 5), OPEN THREADS. Latest version: ${latestVersion()||'unknown'}.\n\nFILES IN THE REPO: ${tree}\n\n--- README.md ---\n${(R.files['README.md']||'').slice(0,90000)}\n\n--- CHANGELOG.md (latest) ---\n${cl}\n\n${notes}`,3000,'brief');
+  if(r?.text){S.brief=r.text.trim();$('brief').value=S.brief;save();drawBriefHint()}
+  running=false;$('bBrief').disabled=false;
+}
+
+/* ---------- demo answers ---------- */
+async function fake(p,tag,system,user){
+  await wait(350+Math.random()*550);
+  const i=Math.round((system.length+user.length)/4);let o=p==='claude'?250+Math.round(Math.random()*250):500+Math.round(Math.random()*500);
+  const fn=R.fns[0]?.name||'heroThink',fnBody=R.fns[0]?fnText(R.fns[0]):'';
+  const ver=nextVersion(latestVersion())||'0.90.4';
+  const demoPatch=()=>{const first=fnBody.split('\n').slice(0,2).join('\n');
+    return `<<<<<<< SEARCH index.html\n${first}\n=======\n${first}\n  /* ${ver}: demo change */\n>>>>>>> REPLACE\n\n<<<<<<< SEARCH README.md\n## About this repository\n=======\n## About this repository\n\n- Demo: the council added this line.\n>>>>>>> REPLACE\n\n<<<<<<< SEARCH CHANGELOG.md\n${(R.files['CHANGELOG.md']||'').match(/^## .+$/m)?.[0]||'## 0.90.3'}\n=======\n## ${ver} — Demo change\n- A demo entry.\n- README: About this repository is updated.\n\n${(R.files['CHANGELOG.md']||'').match(/^## .+$/m)?.[0]||'## 0.90.3'}\n>>>>>>> REPLACE`};
+  let text;
+  if(tag==='scout')text=JSON.stringify({functions:R.fns.slice(0,2).map(f=>f.name),readme_sections:R.sections.slice(0,1).map(s=>s.title),other_files:[],approach:'Demo approach: change the hero think loop, document it, add a changelog entry.',tasks:[{to:'chatgpt',prompt:'Draft the change with exact numbers and the patch.'},{to:'gemini',prompt:'Draft an alternative and list the risks.'}]});
+  else if(tag==='plan')text=JSON.stringify({tasks:[{to:'chatgpt',prompt:'Draft the core change with the patch.'},{to:'gemini',prompt:'List edge cases, then an alternative.'}],look_for:'Fit with indirect control.'});
+  else if(tag==='critique')text='1. Numbers look fine.\n2. The README line could say more.\nFIX';
+  else if(tag==='merge'||tag==='fix'||(tag==='draft'&&/SEARCH\/REPLACE/.test(user)))text=`PROPOSAL: (${P[p].name} demo) a small change to ${fn}, documented in the README and changelog.\n\n${demoPatch()}`;
+  else if(tag==='digest')text='WHAT IT DOES: demo change.\nFIT WITH THE GAME: fine.\nOPEN RISKS: none.\nWHERE THE HELPERS DISAGREED: wording of the README line.\nFILES TOUCHED: index.html, README.md, CHANGELOG.md';
+  else if(tag==='brief')text='GAME: demo brief. A kingdom sim with indirect control.\nCONVENTIONS: every change updates README.md and adds a CHANGELOG entry.';
+  else if(tag==='judge')text=JSON.stringify({decision:'approve',verdict:'Demo verdict: the merged candidate is solid and the README covers it.',approved:[{title:'Demo: council change',type:'code',description:'A demo line in the code, the README and the changelog.',source:'merged'}],rejected:[{title:'Demo: a stamina bar',reason:'Heroes are not controlled directly.'}],revise_notes:'',claude_patch:'',pr:{title:'Demo change from the council',summary:'- Demo change\n- README updated'},next_steps:['Play a test game']});
+  else text=`(${P[p].name} demo draft)\n\n1. Proposal…\n2. Numbers…\n3. Risks…`;
+  return{text,i,o,c:p==='claude'&&tag==='judge'?Math.round(i*.6):0,w:0};
+}
+
+/* ---------- drawing ---------- */
+function money(p,u){
+  const k={claude:['pAi','pAo'],chatgpt:['pOi','pOo'],gemini:['pGi','pGo']}[p];const a=S.cfg[k[0]],b=S.cfg[k[1]];
+  if(a===''&&b==='')return'';const pi=+a||0;const plain=Math.max(0,u.i-u.c-u.w);
+  const inCost=p==='claude'?plain*pi+u.c*pi*.1+u.w*pi*1.25:u.i*pi;
+  return' · $'+((inCost+u.o*(+b||0))/1e6).toFixed(3);
+}
+function drawMeters(){
+  const U=$('scope').value==='total'?S.total:session,t=tot(U);
+  $('meters').innerHTML=MODELS.map(p=>{const u=U[p],pct=t?Math.round(100*(u.i+u.o)/t):0;
+    return`<div class="m" style="--c:${P[p].c}"><h3>${P[p].name}<span>${p==='claude'?'decides':'helper'}${has(p)?'':' · no key'}</span></h3><div class="big">${(u.i+u.o).toLocaleString()}</div><div class="sub">${u.i.toLocaleString()} in${u.c?` (${u.c.toLocaleString()} cached)`:''} · ${u.o.toLocaleString()} out · ${u.n} call${u.n===1?'':'s'}${money(p,u)} · ${pct}%</div></div>`}).join('');
+  $('share').innerHTML=MODELS.map(p=>`<i style="width:${t?100*(U[p].i+U[p].o)/t:0}%;background:${P[p].c}"></i>`).join('');
+  const cp=t?Math.round(100*(U.claude.i+U.claude.o)/t):0;
+  $('shareleg').innerHTML=t?`Claude is at <b>${cp}%</b> of tokens ${cp>S.cap?'— over your limit; try Lean or Helpers only routing, a shorter digest, or a lower patch limit':'— within your limit'}`:'No tokens used yet.';
+  const miss=MODELS.filter(p=>!has(p)).map(p=>P[p].name);
+  $('keyhint').textContent=S.cfg.demo?'Demo mode is on: answers are fake, no API calls are made and no pull requests are opened.':miss.length?`Missing keys: ${miss.join(', ')}. Add them under Settings & keys${miss.includes('Claude')?'':' (the council still runs with the models you have)'}.`:(!K.h?'Add a GitHub token in Settings so Claude can open pull requests.':'');
+  drawModeHint();
+}
+function drawModeHint(){
+  const m=$('mode').value;
+  $('modehint').textContent=m==='lean'?'Gemini picks the code to read, both helpers draft and critique each other, ChatGPT merges, the dashboard checks the patch, Gemini writes a digest, and Claude makes one decision.'
+    :m==='plan'?'Same as Lean, but Claude also splits the work before the helpers start. Costs a second, small Claude call.'
+    :'The helpers do everything and Claude is not called. Nothing is added to the canon; you can ask Claude to judge the result afterwards.';
+}
+function drawRepo(){
+  const r=S.repo||{};const {o,r:rp,b}=gcfg();
+  $('repoInfo').innerHTML=`<dt>Repo</dt><dd><a href="https://github.com/${esc(o)}/${esc(rp)}" target="_blank" rel="noopener">${esc(o)}/${esc(rp)}</a> · ${esc(b)}</dd>
+    <dt>Commit</dt><dd>${r.sha?`<code>${esc(String(r.sha).slice(0,7))}</code> ${esc(r.msg||'')}`:'not synced'}</dd>
+    <dt>Version</dt><dd>${esc(r.version||'—')}${r.version?` · next is ${esc(nextVersion(r.version))}`:''}</dd>
+    <dt>Indexed</dt><dd>${R.fns.length?`${R.fns.length} functions, ${R.sections.length} README sections`:r.fns?`${r.fns} functions (sync to reload)`:'—'}</dd>
+    <dt>Synced</dt><dd>${esc(r.when||'—')}</dd>`;
+}
+function drawBriefHint(){const w=(S.brief||'').split(/\s+/).filter(Boolean).length;$('briefHint').textContent=`${w} words. Claude gets this brief as a cached prompt prefix, so after the first call it is read at a small fraction of the normal price.${w<350&&S.cfg.ttl!=='off'?' Under about 400 words it is too short to cache, which is fine.':''}`}
+function drawCanon(){
+  const li=(a,kind)=>`<li><div><b></b>${a.type?`<span class="chip">${esc(a.type)}</span>`:''}${a.source?`<span class="chip">${esc(a.source)}</span>`:''}<p></p></div><button data-k="${kind}" data-id="${esc(a.id)}">Remove</button></li>`;
+  const fill=(el,arr,kind,textKey)=>{el.innerHTML=arr.length?arr.map(a=>li(a,kind)).join(''):`<li class="empty">Nothing yet.</li>`;
+    [...el.querySelectorAll('li:not(.empty)')].forEach((n,i)=>{n.querySelector('b').textContent=arr[i].title;n.querySelector('p').textContent=arr[i][textKey]})};
+  fill($('app'),S.approved,'approved','description');fill($('rej'),S.rejected,'rejected','reason');
+  $('nApp').textContent=S.approved.length;$('nRej').textContent=S.rejected.length;
+  $('hist').innerHTML=S.history.length?S.history.map((h,i)=>`<li><div><b></b>${h.pr?`<span class="chip ok">PR ${h.pr.demo?'demo':'#'+h.pr.number}</span>`:h.decision?`<span class="chip">${esc(h.decision)}</span>`:''}<p></p></div><button data-h="${i}">View</button></li>`).join(''):`<li class="empty">No runs yet.</li>`;
+  [...$('hist').querySelectorAll('li:not(.empty)')].forEach((n,i)=>{n.querySelector('b').textContent=S.history[i].req;n.querySelector('p').textContent=S.history[i].date+' · '+S.history[i].verdict});
+}
+
+/* ---------- settings ---------- */
+const cfgIds=['mAp','mAj','mO','mG','eff','ttl','gOwner','gRepo','gBase','fixes','dWords','pCap','xCap','maxH','maxC','pAi','pAo','pOi','pOo','pGi','pGo'];
+const cfgChecks=['fallback','autoPR','draftPR','xcrit','demo','remember'];
+function openSet(){cfgIds.forEach(i=>$(i).value=S.cfg[i]);cfgChecks.forEach(i=>$(i).checked=!!S.cfg[i]);$('kA').value=K.a;$('kO').value=K.o;$('kG').value=K.g;$('kH').value=K.h;$('dSet').showModal()}
+function closeSet(){
+  const repoBefore=JSON.stringify(gcfg());
+  cfgIds.forEach(i=>S.cfg[i]=$(i).value.trim());cfgChecks.forEach(i=>S.cfg[i]=$(i).checked);
+  K={a:$('kA').value.trim(),o:$('kO').value.trim(),g:$('kG').value.trim(),h:$('kH').value.trim()};
+  if(S.cfg.remember)store.set(KKEY,K);else store.del(KKEY);
+  if(JSON.stringify(gcfg())!==repoBefore){R={sha:'',files:{},tree:[],fns:[],sections:[]};S.repo={}}
+  save();drawMeters();drawRepo();$('dSet').close();
+}
+async function loadModels(){
+  K={...K,a:$('kA').value.trim(),o:$('kO').value.trim(),g:$('kG').value.trim()};const out=[];$('modelsSt').textContent='Loading…';
+  const fill=(id,arr)=>$(id).innerHTML=arr.map(m=>`<option value="${esc(m)}">`).join('');
+  await Promise.all([
+    K.a&&jfetch('Claude','https://api.anthropic.com/v1/models?limit=100',{headers:aH()}).then(j=>{fill('lA',j.data.map(m=>m.id));out.push('Claude')}).catch(e=>out.push(e.message)),
+    K.o&&jfetch('ChatGPT','https://api.openai.com/v1/models',{headers:{authorization:'Bearer '+K.o}}).then(j=>{fill('lO',j.data.map(m=>m.id).filter(x=>/^(gpt|o\d|chat)/.test(x)).sort());out.push('ChatGPT')}).catch(e=>out.push(e.message)),
+    K.g&&jfetch('Gemini','https://generativelanguage.googleapis.com/v1beta/models?pageSize=200',{headers:{'x-goog-api-key':K.g}}).then(j=>{fill('lG',j.models.filter(m=>m.supportedGenerationMethods?.includes('generateContent')).map(m=>m.name.replace('models/','')));out.push('Gemini')}).catch(e=>out.push(e.message))
+  ]);
+  $('modelsSt').textContent=out.length?'Loaded: '+out.join(' · ')+'. Click a model box to pick.':'Enter at least one key first.';
+}
+
+/* ---------- events ---------- */
+$('ptitle').value=S.title;$('brief').value=S.brief;$('cap').value=S.cap;$('capv').textContent=S.cap+'%';
+$('ptitle').oninput=e=>{S.title=e.target.value||'Hollowmere';document.title=S.title+' — AI council';save()};
+$('brief').oninput=e=>{S.brief=e.target.value;save();drawBriefHint()};
+$('cap').oninput=e=>{S.cap=+e.target.value;$('capv').textContent=S.cap+'%';save();drawMeters()};
+$('scope').onchange=drawMeters;$('mode').onchange=drawModeHint;
+$('kind').onchange=e=>{$('out').value=/Story|Art|Level/.test(e.target.value)?'design':'patch'};
+$('bResetUse').onclick=()=>{if($('scope').value==='total')S.total=zero();session=zero();save();drawMeters()};
+$('bRun').onclick=runCouncil;
+$('req').onkeydown=e=>{if(e.key==='Enter'&&(e.metaKey||e.ctrlKey))runCouncil()};
+$('bSettings').onclick=openSet;$('bClose').onclick=closeSet;$('bModels').onclick=loadModels;
+$('bSync').onclick=()=>syncRepo().catch(()=>{});$('bBrief').onclick=rebuildBrief;
+$('dSet').addEventListener('cancel',e=>{e.preventDefault();closeSet()});
+document.querySelector('aside').onclick=e=>{const b=e.target.closest('button[data-k]');if(!b)return;S[b.dataset.k]=S[b.dataset.k].filter(a=>a.id!==b.dataset.id);save();drawCanon()};
+$('hist').onclick=e=>{const b=e.target.closest('button[data-h]');if(!b)return;$('pipe').innerHTML='';cur=null;showVerdict(S.history[+b.dataset.h],false);$('verdict').scrollIntoView({behavior:'smooth'})};
+$('bUndo').onclick=()=>{if(!undoSnap)return;Object.assign(S,JSON.parse(undoSnap));undoSnap=null;save();drawCanon();$('verdict').innerHTML='';$('bUndo').disabled=true};
+$('bExport').onclick=()=>{const {cfg,...data}=S;const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(data,null,2)],{type:'application/json'}));a.download=(S.title||'game').replace(/[^\w -]/g,'')+' council.json';a.click();URL.revokeObjectURL(a.href)};
+$('bImport').onclick=()=>$('fImport').click();
+$('fImport').onchange=async e=>{const f=e.target.files[0];if(!f)return;try{const d=JSON.parse(await f.text());['title','brief','summary','approved','rejected','history','total','cap','repo'].forEach(k=>{if(k in d)S[k]=d[k]});if(!S.brief&&S.summary)S.brief=S.summary;S.total=Object.assign(zero(),S.total);save();location.reload()}catch{$('keyhint').textContent='That file is not a council export.'}e.target.value=''};
+
+document.title=S.title+' — AI council';
+drawMeters();drawCanon();drawRepo();drawBriefHint();
+}
+</script>
+</body>
+</html>
