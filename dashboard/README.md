@@ -2,7 +2,7 @@
 
 A single HTML file that runs a three-model council for developing **Banners of Hollowmere** ([deemo1221/banners-of-hollowmere](https://github.com/deemo1221/banners-of-hollowmere)). ChatGPT and Gemini do almost all of the reading and writing. Claude reads only a short digest and the exact patch, makes the final call on what gets added, and proposes approved code changes to GitHub as a pull request that waits for a person to merge.
 
-Open `dashboard/index.html` in a browser, or the `dashboard/` page of this repository's GitHub Pages site. There is nothing to install, and nothing is sent anywhere until you add keys.
+Open `dashboard/dashboard.html` in a browser, or `dashboard/dashboard.html` on this repository's GitHub Pages site. There is nothing to install, and nothing is sent anywhere until you add keys.
 
 ## Quick start
 
@@ -96,6 +96,10 @@ Keys go straight from the page to each provider, and the GitHub token only to ap
 | Helper / Claude max output tokens | 8,192 / 4,000 | |
 
 ## Changes
+
+### Renamed (2026-12-16)
+
+- The dashboard file is now `dashboard/dashboard.html` (was `dashboard/index.html`), so it isn't confused with the game's `index.html`.
 
 ### Hollowmere update (2026-12-16)
 
