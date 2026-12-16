@@ -267,7 +267,7 @@ dialog::backdrop{background:#000a}
     <div><label for="dWords">Digest length for Claude (words)</label><input id="dWords" type="number" min="80" step="20"></div>
     <div><label for="pCap">Patch characters Claude reads</label><input id="pCap" type="number" min="2000" step="1000"></div>
     <div><label for="xCap">Code excerpt characters helpers read</label><input id="xCap" type="number" min="4000" step="2000"></div>
-    <div><label for="batch">Split big asks into batches of (0 = never)</label><input id="batch" type="number" min="0" max="20"></div>
+    <div><label for="batch">Split big asks into batches of (0 = never split, by count or into steps)</label><input id="batch" type="number" min="0" max="20"></div>
   </div>
 
   <h3>Token limits</h3>
@@ -629,8 +629,9 @@ const shareTxt=()=>{const t=tot(session);return t?MODELS.map(p=>`${P[p].name} ${
 const parseJSON=t=>{const m=String(t||'').match(/\{[\s\S]*\}/);if(!m)return null;try{return JSON.parse(m[0])}catch{return null}};
 /* For a reply that was cut off mid-JSON: pull out whichever lists and strings did arrive. */
 function parseLoose(t){const j=parseJSON(t);if(j)return j;const s=String(t||''),o={};
-  for(const k of ['functions','tables','readme_sections','other_files']){const m=s.match(new RegExp(`"${k}"\\s*:\\s*\\[([^\\]]*)\\]?`));if(m)o[k]=[...m[1].matchAll(/"((?:[^"\\]|\\.)*)"/g)].map(x=>x[1])}
+  for(const k of ['functions','tables','readme_sections','other_files','steps']){const m=s.match(new RegExp(`"${k}"\\s*:\\s*\\[([^\\]]*)\\]?`));if(m)o[k]=[...m[1].matchAll(/"((?:[^"\\]|\\.)*)"/g)].map(x=>x[1])}
   const a=s.match(/"approach"\s*:\s*"((?:[^"\\]|\\.)*)"/);if(a)o.approach=a[1];
+  const z=s.match(/"size"\s*:\s*"(\w+)"/);if(z)o.size=z[1];
   return Object.keys(o).length?o:null}
 const HELPER_SYS=role=>`You are the ${role} on a small AI team developing the browser game described below. Claude is the lead: it reads only a short digest of your work and makes the final decision, so be concrete, complete and self-checking; no preamble. Respect the approved canon and never re-propose rejected ideas.${CTX_RULE()}\n\n${briefTxt()}${gameCtx(/scout|editor/.test(role))}`;
 const PATCH_RULES=()=>`CODE CHANGE FORMAT. Give every file edit as a SEARCH/REPLACE block, exactly like this:
@@ -684,21 +685,36 @@ function runOrAsk(){
   $('pipe').innerHTML='';$('verdict').innerHTML=`<div class="verdict" style="border-color:var(--gem)"><h3>Split this into ${k} runs?</h3>
     <p>This asks for ${n} things in one change. One helper reply can hold about ${(+S.cfg.maxH||8192).toLocaleString()} tokens, so ${n} at once usually comes back cut off or half done. The dashboard can make them ${b} at a time: Claude judges each batch, each batch builds on the ones before, and all the approved batches go into <b>one</b> pull request at the end.</p>
     <div class="row"><button class="go" id="bSplit">Split into ${k} runs of up to ${b}</button><button id="bOne">Run it as one anyway</button></div></div>`;
-  $('bSplit').onclick=()=>runBatches(req,n,b);$('bOne').onclick=()=>runCouncil();
+  $('bSplit').onclick=()=>{const parts=[];for(let i=0;i*b<n;i++){const from=i*b+1,to=Math.min((i+1)*b,n);parts.push(`in this run make only items ${from} to ${to} of the ${n} (${to-from+1} of them), complete and fully wired in.`)}startBatches(req,parts,'Batch')};$('bOne').onclick=()=>runCouncil();
 }
-async function runBatches(req,n,b,resume){
+async function startBatches(req,parts,label){ // label: 'Batch' for counted asks, 'Step' for steps the scout proposed
   if(running)return;
-  if(!resume){if(!R.sha||!Object.keys(R.files).length){try{await syncRepo(true)}catch(e){$('repoSt').textContent=e.message;return}}
-    BT={req,n,b,k:Math.ceil(n/b),i:0,orig:{...R.files},origTree:R.tree.slice(),blocks:[],ver:nextVersion(latestVersion()),runs:[]}}
+  if(!R.sha||!Object.keys(R.files).length){try{await syncRepo(true)}catch(e){$('repoSt').textContent=e.message;return}}
+  BT={req,parts,label,k:parts.length,i:0,orig:{...R.files},origTree:R.tree.slice(),blocks:[],ver:nextVersion(latestVersion()),runs:[]};
+  runBatches();
+}
+async function runBatches(){
+  if(running)return;
   while(BT&&BT.i<BT.k){
-    const i=BT.i+1,from=(i-1)*BT.b+1,to=Math.min(i*BT.b,BT.n);
-    const part=`${BT.req}\n\nBATCH ${i} OF ${BT.k}: in this run make only items ${from} to ${to} of the ${BT.n} (${to-from+1} of them), complete and fully wired in.${i>1?` Batches 1 to ${i-1} are already applied to the files you see and listed in the approved canon: build on them and don't repeat them.`:''}`;
+    const i=BT.i+1,L=BT.label.toUpperCase(),pl=BT.label.toLowerCase()+'s';
+    const part=`${BT.req}\n\n${L} ${i} OF ${BT.k}: ${BT.parts[i-1]}${BT.label==='Step'?' Do only this step, complete and working on its own; later steps come in later runs.':''}${i>1?` ${BT.label}s 1 to ${i-1} are already applied to the files you see and listed in the approved canon: build on them and don't repeat them.`:''}${i<BT.k&&BT.label==='Step'?`\nLATER ${pl.toUpperCase()} (don't do these now): ${BT.parts.slice(i).join(' | ')}`:''}`;
     BT.i=i;await runCouncil(part);
     const h=S.history[0];
     if(!h||h.batch!==`${i}/${BT.k}`||h.decision!=='approve'||!h.patch||h.errs.length){BT.i=i-1;showBatchStop(h);return}
     await keepBatch(h);
   }
   if(BT)await finishBatches();
+}
+function showSplitOffer(req,pick){ // the scout judged the ask too big for one run
+  const st=pick.steps.slice(0,5);
+  const box=document.createElement('div');box.className='verdict';box.style.borderColor='var(--gem)';
+  box.innerHTML=`<h3>Split this into ${st.length} steps?</h3>
+    <p>The scout judged this too big to do well in one run (one helper reply holds about ${(+S.cfg.maxH||8192).toLocaleString()} tokens). It suggests these steps, in order. Claude judges each one, each builds on the ones before, and all the approved steps go into <b>one</b> pull request at the end.</p>
+    <ol>${st.map(x=>`<li>${esc(x)}</li>`).join('')}</ol>
+    <div class="row"><button class="go" id="bSplitS">Split into ${st.length} steps</button><button id="bOneS">Run it as one anyway</button></div>`;
+  $('verdict').append(box);
+  $('bSplitS').onclick=()=>{box.remove();startBatches(req,st,'Step')};
+  $('bOneS').onclick=()=>{box.remove();runCouncil(req,{one:true,pick})};
 }
 async function keepBatch(h){ // apply an approved batch to the in-memory files so the next batch builds on it
   const bl=parsePatch(h.patch),chk=await applyPatch(bl,R.sha);
@@ -707,10 +723,11 @@ async function keepBatch(h){ // apply an approved batch to the in-memory files s
 }
 function showBatchStop(h){
   const box=document.createElement('div');box.className='verdict';box.style.borderColor='var(--gem)';
-  box.innerHTML=`<h3>Batch ${BT.i+1} of ${BT.k} wasn't approved</h3><p class="hint">${BT.i} batch${BT.i===1?'':'es'} approved so far. Use "Send back to the helpers" above until Claude approves it, then continue. Or open a pull request with the batches approved so far.</p>
-    <div class="row"><button class="go" id="bBtCont">Continue batches</button>${BT.i?'<button id="bBtStop">Stop and combine what was approved</button>':''}<button id="bBtDrop">Cancel the batch run</button></div>`;
+  const L=BT.label,l=L.toLowerCase(),ls=L==='Batch'?'batches':'steps';
+  box.innerHTML=`<h3>${L} ${BT.i+1} of ${BT.k} wasn't approved</h3><p class="hint">${BT.i} ${BT.i===1?l:ls} approved so far. Use "Send back to the helpers" above until Claude approves it, then continue. Or open a pull request with the ${ls} approved so far.</p>
+    <div class="row"><button class="go" id="bBtCont">Continue ${ls}</button>${BT.i?'<button id="bBtStop">Stop and combine what was approved</button>':''}<button id="bBtDrop">Cancel the ${l} run</button></div>`;
   $('verdict').append(box);
-  $('bBtCont').onclick=async()=>{const h2=S.history[0];if(h2&&h2.batch===`${BT.i+1}/${BT.k}`&&h2.decision==='approve'&&h2.patch&&!h2.errs.length){BT.i++;await keepBatch(h2)}runBatches(null,0,0,true)};
+  $('bBtCont').onclick=async()=>{const h2=S.history[0];if(h2&&h2.batch===`${BT.i+1}/${BT.k}`&&h2.decision==='approve'&&h2.patch&&!h2.errs.length){BT.i++;await keepBatch(h2)}runBatches()};
   if($('bBtStop'))$('bBtStop').onclick=()=>finishBatches();
   $('bBtDrop').onclick=()=>{R.files=BT.orig;R.tree=BT.origTree;indexRepo();BT=null;box.remove()};
 }
@@ -719,36 +736,41 @@ async function finishBatches(){
   const chk=await applyPatch(B.blocks,R.sha);
   const now=new Date().toLocaleString(),use={};for(const h of B.runs)for(const p of MODELS)use[p]=(use[p]||0)+(h.use?.[p]||0);
   const total=MODELS.reduce((s,p)=>s+(use[p]||0),0);
-  const h={id:Date.now(),date:now,req:B.req,kind:B.runs[0]?.kind||'',decision:'approve',verdict:`${B.runs.length} batch${B.runs.length===1?'':'es'} approved by Claude, combined into one change.`,
-    deliver:B.runs.map((r,ix)=>`Batch ${ix+1}: ${r.deliver}`).join('\n\n'),from:'',next:[],nApp:0,revise:'',patch:patchText(B.blocks),errs:chk.errs,digest:'',pr:null,
-    prTitle:B.runs[0]?.prTitle||B.req,prSummary:B.runs.map((r,ix)=>`Batch ${ix+1}: ${r.prSummary||r.verdict}`).join('\n'),approvedTitles:B.runs.flatMap(r=>r.approvedTitles||[]),
-    base:R.sha,use,claudePct:total?Math.round(100*(use.claude||0)/total):0,model:S.cfg.mAj,combined:B.runs.length};
+  const h={id:Date.now(),date:now,req:B.req,kind:B.runs[0]?.kind||'',decision:'approve',verdict:`${B.runs.length} ${B.label==='Step'?(B.runs.length===1?'step':'steps'):(B.runs.length===1?'batch':'batches')} approved by Claude, combined into one change.`,
+    deliver:B.runs.map((r,ix)=>`${B.label} ${ix+1}: ${r.deliver}`).join('\n\n'),from:'',next:[],nApp:0,revise:'',patch:patchText(B.blocks),errs:chk.errs,digest:'',pr:null,
+    prTitle:B.runs[0]?.prTitle||B.req,prSummary:B.runs.map((r,ix)=>`${B.label} ${ix+1}: ${r.prSummary||r.verdict}`).join('\n'),approvedTitles:B.runs.flatMap(r=>r.approvedTitles||[]),
+    base:R.sha,use,claudePct:total?Math.round(100*(use.claude||0)/total):0,model:S.cfg.mAj,combined:B.runs.length,unit:B.label==='Step'?'steps':'batches'};
   S.history.unshift(h);S.history=S.history.slice(0,50);save();drawCanon();cur=null;showVerdict(h,false);
   if(h.patch&&!h.errs.length&&S.cfg.autoPR&&!IN_ART&&(K.h||S.cfg.demo))openPR(h);
 }
 
 /* ---------- the council ---------- */
-async function runCouncil(reqIn){
+async function runCouncil(reqIn,opts={}){
   const req=typeof reqIn==='string'?reqIn:$('req').value.trim();if(!req||running)return;
   const mode=$('mode').value,kind=$('kind').value,patch=$('out').value==='patch';
   const helpers=helpersAvail();
   if(mode!=='helpers'&&!has('claude')){openSet();return}
   if(mode==='helpers'&&!helpers.length){openSet();return}
   running=true;$('bRun').disabled=true;$('pipe').innerHTML='';$('verdict').innerHTML='';
-  cur={req,kind,patch,mode,use:{},drafts:[],crit:[],merged:'',blocks:[],errs:[],digest:'',rounds:0,batch:BT?`${BT.i}/${BT.k}`:''};
-  if(BT)localStep(`Batch ${BT.i} of ${BT.k}`,req);
+  cur={req,kind,patch,mode,use:{},drafts:[],crit:[],merged:'',blocks:[],errs:[],digest:'',rounds:0,batch:BT?`${BT.i}/${BT.k}`:'',unit:BT?(BT.label==='Step'?'steps':'batches'):''};
+  if(BT)localStep(`${BT.label} ${BT.i} of ${BT.k}`,req);
   try{
     if(!BT&&(!R.sha||(R.sha!=='demo'&&!R.local&&S.repo.sha!==R.sha)||!Object.keys(R.files).length)){
       const d=stepEl('local','Load the game from GitHub');
       try{await syncRepo(true);stepDone(d,null,null,`${R.fns.length} functions indexed · no tokens`)}catch(e){stepDone(d,null,e)}
     }
     /* 1. scout: a helper picks the code and docs that matter; the dashboard cuts them out locally */
-    let pick=null,tasks=null;const scout=pickHelper('gemini','chatgpt');
-    if(scout&&R.fns.length&&S.cfg.scout!==false){
+    let pick=opts.pick||null,tasks=null;const scout=pickHelper('gemini','chatgpt');
+    const askSize=!BT&&!opts.one&&patch&&(+S.cfg.batch||0)>0;
+    if(opts.pick)localStep('Reuse the scout\'s pick','Running as one change, with the code the scout already picked · no tokens');
+    else if(scout&&R.fns.length&&S.cfg.scout!==false){
       const sys=HELPER_SYS('scout');
-      const user=`REQUEST (${kind}): ${req}\n\nFUNCTIONS IN index.html:\n${R.fns.map(f=>f.name).join(', ')}\n\nDATA TABLES IN index.html (const NAME = {…} or […]; pick these when the change adds or edits entries, so the team sees the real schema):\n${(R.tables||[]).map(t=>`${t.name} (${Math.max(1,Math.round((t.end-t.start)/1000))}k)`).join(', ')}\n\nREADME SECTIONS:\n${R.sections.map(s=>s.title).join(' | ')}\n\nOTHER FILES:\n${R.tree.filter(p=>/\.(md|mjs|js|json|py)$/.test(p)).slice(0,150).join(', ')}\n\nPick what the team must read to do this well. Reply ONLY with JSON, kept short: {"functions":["up to 8 exact names"],"tables":["up to 4 exact table names"],"readme_sections":["up to 4 exact titles"],"other_files":["up to 3 paths"],"approach":"3 sentences on how to do it","tasks":[{"to":"chatgpt","prompt":"self-contained instruction, under 60 words"},{"to":"gemini","prompt":"self-contained instruction, under 60 words"}]}`;
+      const user=`REQUEST (${kind}): ${req}\n\nFUNCTIONS IN index.html:\n${R.fns.map(f=>f.name).join(', ')}\n\nDATA TABLES IN index.html (const NAME = {…} or […]; pick these when the change adds or edits entries, so the team sees the real schema):\n${(R.tables||[]).map(t=>`${t.name} (${Math.max(1,Math.round((t.end-t.start)/1000))}k)`).join(', ')}\n\nREADME SECTIONS:\n${R.sections.map(s=>s.title).join(' | ')}\n\nOTHER FILES:\n${R.tree.filter(p=>/\.(md|mjs|js|json|py)$/.test(p)).slice(0,150).join(', ')}\n\nPick what the team must read to do this well. Reply ONLY with JSON, kept short: {"functions":["up to 8 exact names"],"tables":["up to 4 exact table names"],"readme_sections":["up to 4 exact titles"],"other_files":["up to 3 paths"],"approach":"3 sentences on how to do it","tasks":[{"to":"chatgpt","prompt":"self-contained instruction, under 60 words"},{"to":"gemini","prompt":"self-contained instruction, under 60 words"}]${askSize?',"size":"one or split","steps":["only when size is split"]':''}}${askSize?`\n\nSIZE: set "size" to "split" only when doing this well needs more than about 6,000 words of new code and docs in one reply, such as a whole new system or many new things. Then give 2 to 5 "steps" in build order (data first, then behaviour, then UI, art and docs), each a complete, working, testable change described in under 40 words. Otherwise set "size" to "one" and leave "steps" out.`:''}`;
       const r=await runStep(scout,modelOf(scout),`${P[scout].name} · scout the code`,sys,user,4096,'scout');
       pick=r&&parseLoose(r.text);
+      if(askSize&&pick&&pick.size==='split'&&Array.isArray(pick.steps)&&pick.steps.filter(x=>String(x).trim()).length>1){
+        pick.steps=pick.steps.map(x=>unesc(String(x)).trim()).filter(Boolean);
+        showSplitOffer(req,pick);running=false;$('bRun').disabled=false;return}
     }
     if(!pick||!((pick.functions||[]).length||(pick.tables||[]).length)){const k=keywordPick(req);pick=Object.assign(pick||{},{functions:pick?.functions?.length?pick.functions:k.functions,readme_sections:pick?.readme_sections?.length?pick.readme_sections:k.readme_sections})}
     cur.excerpts=buildExcerpts(pick);cur.approach=pick.approach||'';
@@ -861,7 +883,7 @@ function applyDecision(dec,blocks,errs){
   const h={id,date:now,req:c.req,kind:c.kind,decision:approve?'approve':dec.decision||'reject',verdict:dec.verdict||'',deliver:proposalOf(c.merged),from:c.mergedBy||'',
     next:dec.next_steps||[],nApp:approve?(dec.approved||[]).length:0,revise:dec.revise_notes||'',
     patch:c.patch?patchText(blocks):'',errs:errs||[],digest:c.digest,pr:null,prTitle:dec.pr?.title||'',prSummary:dec.pr?.summary||'',approvedTitles:approve?(dec.approved||[]).map(a=>a.title):[],
-    base:R.sha,use:{...c.use},claudePct:total?Math.round(100*(c.use.claude||0)/total):0,model:S.cfg.mAj,batch:c.batch||''};
+    base:R.sha,use:{...c.use},claudePct:total?Math.round(100*(c.use.claude||0)/total):0,model:S.cfg.mAj,batch:c.batch||'',unit:c.unit||''};
   if(h.patch.length>200000)h.patch=h.patch.slice(0,200000);
   S.history.unshift(h);S.history=S.history.slice(0,50);
   save();drawCanon();$('bUndo').disabled=false;
@@ -878,7 +900,7 @@ function showVerdict(h,live){
   const chip=h.decision==='approve'?'<span class="chip ok">approved</span>':h.decision==='revise'?'<span class="chip warn">needs revision</span>':'<span class="chip bad">rejected</span>';
   const canPR=h.decision==='approve'&&h.patch&&!h.errs.length&&!h.batch;
   $('verdict').innerHTML=`<div class="verdict">
-    <h3>${h.combined?`Combined change from ${h.combined} batches`:"Claude's decision"} ${chip}${h.batch?` <span class="chip">batch ${esc(h.batch)}</span>`:''}</h3><p class="v"></p>
+    <h3>${h.combined?`Combined change from ${h.combined} ${h.unit||'batches'}`:"Claude's decision"} ${chip}${h.batch?` <span class="chip">${h.unit==='steps'?'step':'batch'} ${esc(h.batch)}</span>`:''}</h3><p class="v"></p>
     ${h.revise?`<p><b>Notes for the helpers:</b> <span class="rv"></span></p>`:''}
     ${h.use?`<p class="hint">This run: ${MODELS.filter(p=>h.use[p]).map(p=>`${P[p].name} ${h.use[p].toLocaleString()}`).join(' · ')} tokens. Claude's share: <b>${h.claudePct}%</b>.</p>`:''}
     ${h.deliver?`<div class="row" style="justify-content:space-between;align-items:center;margin-top:10px"><b>Proposal <span class="chip">${esc(src)}</span></b><button class="copy" data-copy="d">Copy</button></div><pre class="out d" style="margin-top:8px;max-height:360px;overflow:auto;border-top:1px solid var(--line);padding-top:10px"></pre>`:''}

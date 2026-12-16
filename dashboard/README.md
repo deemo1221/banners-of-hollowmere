@@ -56,7 +56,7 @@ The default **Lean** route uses one Claude call:
 | Step | Who | What it does |
 |---|---|---|
 | Load the game | Dashboard | Syncs from GitHub if the page has no copy yet. No tokens. |
-| Scout | Gemini | Gets only the list of function names, data table names (`MT`, `LT`, `WILD_KINDS` and the like, with their sizes), README headings and file names, and picks the functions, tables, README sections and files the task needs. It also writes the approach and one short task per helper. If its reply is cut off, the dashboard keeps whatever lists did arrive instead of falling back to a keyword guess. |
+| Scout | Gemini | Gets only the list of function names, data table names (`MT`, `LT`, `WILD_KINDS` and the like, with their sizes), README headings and file names, and picks the functions, tables, README sections and files the task needs. It also writes the approach and one short task per helper, and for a code change judges whether the ask is too big for one run and, if so, proposes ordered steps. If its reply is cut off, the dashboard keeps whatever lists did arrive instead of falling back to a keyword guess. |
 | Cut out excerpts | Dashboard | Copies those functions, tables and sections out of the real files, character for character. Names are matched exactly, then ignoring case, then by a unique partial match; the step lists what it cut and any names it couldn't find. No tokens. |
 | Drafts | ChatGPT and Gemini | Each writes a full proposal from the excerpts, with the code change if one is needed. |
 | Cross-critique | ChatGPT and Gemini | Each reviews the other's draft: bugs, wrong assumptions about the code, canon conflicts, balance problems and missing README or CHANGELOG changes. |
@@ -79,6 +79,7 @@ When Claude answers **revise**, press **Send back to the helpers**. The merger r
 ## Big asks, cut-off replies and the brief
 
 - **Big asks are split into batches.** When a code-change request asks for more than 5 things at once ("create 20 new and unique monsters"), Run council offers to split it: **Split into 4 runs of up to 5**, or **Run it as one anyway**. Each batch is a full council run that Claude judges. An approved batch is applied to the in-memory copy of the files, so the next batch sees it, builds on it and adds to the same CHANGELOG entry. When every batch is approved, the dashboard combines them into **one** change and opens one pull request (if that's turned on). If Claude doesn't approve a batch, the run pauses. Use **Send back to the helpers**, then **Continue batches**, or **Stop and combine what was approved**, or **Cancel the batch run**. Change the batch size in Settings (0 turns it off).
+- **Any ask that is too big is split into steps.** For a code change, the scout also judges how big the request is. When doing it well would need more than about 6,000 words of new code and docs in one reply (a whole new system, or many new things at once), it proposes 2 to 5 ordered steps: data first, then behaviour, then UI, art and docs, each a complete change that works on its own. Run council then shows **Split into N steps** with the steps listed, or **Run it as one anyway** (which reuses the scout's pick, so nothing is asked twice). Steps run exactly like batches: Claude judges each one, each sees the ones before, the helpers are told which steps come later so they don't jump ahead, and the approved steps end in **one** pull request. Counted asks ("20 monsters") still split by count. The same batch setting turns this off (0).
 - **Cut-off replies are caught.** Gemini's thinking counts toward its output limit, so a reply can stop mid-word. The dashboard reads Gemini's and OpenAI's "hit the limit" signals, asks once more with twice the room, and marks the step in red if it is still cut off. The verdict then says how many steps were cut off.
 - **No brief yet?** Runs use the design pillars, core loop and code map from `GAME_CONTEXT.md` as the brief until you press **Rebuild brief with a helper**, and the brief card says so.
 
@@ -154,6 +155,7 @@ On your claude.ai plan and with copy and paste there are no keys at all; prompts
 - The scout can pick data tables such as `MT` (monster types), `LT` (lairs) and `WILD_KINDS`, and helpers see their real contents. Names are matched more loosely, and the step shows what it couldn't find.
 - Replies that hit the output limit are retried once with twice the room. The digest gets 2,048 tokens instead of 900.
 - Big asks can be split into batches that end in one combined pull request.
+- Any code change the scout judges too big for one run can be split into ordered steps, run like batches into one pull request.
 - With no brief, runs fall back to `GAME_CONTEXT.md`.
 
 ### Game context document (2026-12-16)
