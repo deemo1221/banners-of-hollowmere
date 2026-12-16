@@ -676,7 +676,19 @@ const pickHelper=(...pref)=>pref.find(p=>has(p))||null;
 /* ---------- big asks: split into batches, combined into one pull request ---------- */
 let BT=null; // the batch run in progress
 const WORDN={six:6,seven:7,eight:8,nine:9,ten:10,eleven:11,twelve:12,fifteen:15,twenty:20,thirty:30,forty:40,fifty:50};
-function bigCount(req){let n=0;for(const m of String(req).toLowerCase().matchAll(/\b(\d{1,3}|six|seven|eight|nine|ten|eleven|twelve|fifteen|twenty|thirty|forty|fifty)\s+(?:new\s+|more\s+|unique\s+|different\s+|distinct\s+|and\s+|extra\s+)*[a-z]/g)){const v=WORDN[m[1]]||+m[1];if(v>n&&v<=200)n=v}return n}
+const UNIT_RE=/^(?:minutes?|mins?|seconds?|secs?|hours?|hrs?|days?|weeks?|months?|years?|ms|percent|times|x|levels?|lvl|waves?|hp|dmg|damage|gold|coins?|tiles?|pixels?|px|fps|frames?|players?|points?|pts|stacks?|turns?|rounds?|meters?|m|steps?)\b/;
+const MAKE_RE=/\b(?:create|add|make|design|generate|write|build|introduce|draft|invent|come up with|give me|need|want|new)\b/;
+function bigCount(req){ // how many separate things a request asks to make; "13-15 minutes", "level 20" and the like don't count
+  const t=String(req).toLowerCase();let n=0;
+  for(const m of t.matchAll(/\b(\d{1,3}|six|seven|eight|nine|ten|eleven|twelve|fifteen|twenty|thirty|forty|fifty)\s+((?:new\s+|more\s+|unique\s+|different\s+|distinct\s+|and\s+|extra\s+)*)([a-z%]+)/g)){
+    const v=WORDN[m[1]]||+m[1];if(!(v>n&&v<=200))continue;
+    const before=t.slice(Math.max(0,m.index-60),m.index),after=t.slice(m.index+m[1].length);
+    if(/(?:\d\s*[-–—]|\bto|\bor|[:.,]\d*)\s*$/.test(before)||/^\s*(?:[-–—]|to\s+\d|or\s+\d)/.test(after))continue; // a range or a time like 1:15
+    if(UNIT_RE.test(m[3]))continue; // a measure, not things to make
+    const clause=before.split(/[.!?\n;]/).pop();
+    if(!MAKE_RE.test(clause)&&!/\bnew\b/.test(m[2]))continue; // no "create/add/make…" right before it
+    n=v}
+  return n}
 function runOrAsk(){
   const req=$('req').value.trim();if(!req||running)return;
   const n=bigCount(req),b=+S.cfg.batch||0,patch=$('out').value==='patch';
