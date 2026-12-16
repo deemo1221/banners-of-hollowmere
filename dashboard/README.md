@@ -40,6 +40,15 @@ Open **Settings & accounts** and choose how each model is reached:
 
 To try it without any accounts, tick **Demo mode** in Settings. Demo mode gives fake answers, makes no model calls and opens no pull requests.
 
+## Game context: keeping models to real mechanics
+
+[GAME_CONTEXT.md](../GAME_CONTEXT.md) at the repo root lists every mechanic and concept in the game, the design pillars, canonical names, the code layout, and a list of things that do **not** exist (no resources but gold, no direct hero control, no player-built walls and so on). The dashboard loads it with the other files when it syncs or loads your folder; the Game repo card shows whether it was found.
+
+- The helpers that draft, critique, merge and fix get the whole document. The scout, the digest writer and Claude get its key parts: the rules, the design pillars, the glossary and the "does not exist" list. On the API route Claude's part is cached with the brief.
+- Every helper is told to build only on mechanics in the context, the brief or the code excerpts, and to put **NEW:** in front of anything that doesn't exist yet. Critiques look for mechanics a draft assumes exist. The digest has a **NEW MECHANICS** heading. Claude approves only what builds on real mechanics or adds the new ones in the patch.
+- **Game context document** in Settings switches between that split (default), the full document to every model (longer prompts), or not sending it.
+- The full document is about 53,000 characters. That makes the helper prompts long. The automatic free-Gemini setup handles it easily, but if a free chat refuses a pasted prompt as too long, lower **Code excerpt characters helpers read** or choose **Don't send it**.
+
 ## How a run works
 
 The default **Lean** route uses one Claude call:
@@ -111,6 +120,7 @@ On your claude.ai plan and with copy and paste there are no keys at all; prompts
 |---|---|---|
 | How Claude / ChatGPT / Gemini is reached | your plan inside claude.ai, else copy and paste / copy and paste / copy and paste inside claude.ai, else free AI Studio key | See [Running on your own accounts](#running-on-your-own-accounts-without-paid-apis). Options a host can't use are greyed out. Older saves with an API key keep using it outside claude.ai. |
 | Claude answer depth | default | quick, default or complex, for Claude on your plan. |
+| Game context document | full to the helpers, key rules to Claude | What part of GAME_CONTEXT.md each model gets, or off. See [Game context](#game-context-keeping-models-to-real-mechanics). |
 | Let a helper scout the code | on | Off: the dashboard picks code by keywords, one fewer step. |
 | Planner model / Final-decision model | `claude-sonnet-5-5` / `claude-opus-5-5` | Claude models for planning and judging, API key route only. |
 | Claude effort | low | Thinking effort on Claude calls. |
@@ -129,6 +139,11 @@ On your claude.ai plan and with copy and paste there are no keys at all; prompts
 | Helper / Claude max output tokens | 8,192 / 4,000 | |
 
 ## Changes
+
+### Game context document (2026-12-16)
+
+- New `GAME_CONTEXT.md` at the repo root describes every current mechanic, the design, canonical names and what does not exist. The dashboard loads it and sends it to the models (full to the helpers, the key parts to Claude), tells them to label anything new with **NEW:**, checks for invented mechanics in the critique, digest and Claude's decision, and shows on the Game repo card whether it was loaded.
+- New setting: **Game context document**.
 
 ### Fully automatic on free Gemini (2026-12-16)
 

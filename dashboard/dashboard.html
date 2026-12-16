@@ -288,6 +288,10 @@ dialog::backdrop{background:#000a}
 
   <h3>Options</h3>
   <label class="check"><input type="checkbox" id="remember"> Remember keys and token in this browser</label>
+  <div class="g3"><div><label for="gctx">Game context document (GAME_CONTEXT.md)</label><select id="gctx">
+    <option value="helpers">Full to the helpers, key rules to Claude</option>
+    <option value="all">Full to every model (longer prompts)</option>
+    <option value="off">Don't send it</option></select></div></div>
   <label class="check"><input type="checkbox" id="scout"> Let a helper scout the code (one extra step; off means the dashboard picks the code by keywords)</label>
   <label class="check"><input type="checkbox" id="demo"> Demo mode (fake answers, no model calls and no pull requests, for trying the dashboard)</label>
 
@@ -309,7 +313,7 @@ const defaults={title:'Hollowmere',brief:'',summary:'',approved:[],rejected:[],h
     gOwner:'deemo1221',gRepo:'banners-of-hollowmere',gBase:'main',autoPR:true,draftPR:false,
     xcrit:true,fixes:2,dWords:220,pCap:14000,xCap:36000,
     maxH:8192,maxC:4000,pAi:'',pAo:'',pOi:'',pOo:'',pGi:'',pGo:'',demo:false,remember:false,
-    viaA:'',viaO:'',viaG:'',tier:'default',scout:true,mG2:'gemini-flash-lite-latest'}};
+    viaA:'',viaO:'',viaG:'',tier:'default',scout:true,gctx:'helpers',mG2:'gemini-flash-lite-latest'}};
 let S=Object.assign(structuredClone(defaults),store.get(SKEY)||{});
 S.cfg=Object.assign({},defaults.cfg,S.cfg);S.total=Object.assign(zero(),S.total);for(const p of MODELS)S.total[p]=Object.assign({i:0,o:0,n:0,c:0,w:0},S.total[p]);
 if(!S.brief&&S.summary)S.brief=S.summary; // older saves kept the canon summary here
@@ -443,7 +447,7 @@ async function ghFile(path,ref){
   if(!res.ok)throw new Error(`GitHub ${res.status} reading ${path}`);
   return res.text();
 }
-const CTX_FILES=p=>/^(README\.md|CHANGELOG\.md|MODELS\.md|index\.html)$/.test(p)||/^(notes|\.lattice\/context)\/[^/]+\.md$/.test(p);
+const CTX_FILES=p=>/^(README\.md|CHANGELOG\.md|MODELS\.md|GAME_CONTEXT\.md|index\.html)$/.test(p)||/^(notes|\.lattice\/context)\/[^/]+\.md$/.test(p);
 async function syncRepo(quiet){
   if(S.cfg.demo&&!S.cfg.gOwner){loadDemoRepo();return}
   if(IN_ART){if(S.cfg.demo){loadDemoRepo();return}throw new Error('Inside claude.ai this page cannot reach GitHub. Press "Load files from my computer" and pick your local copy of the repo folder (git pull first).')}
@@ -460,7 +464,7 @@ async function syncRepo(quiet){
       if(K.h)throw e;
       /* No token and the GitHub API refused (often its 60-an-hour limit for anonymous use): read the main files straight from raw.githubusercontent.com. */
       head={sha:b,commit:{message:'latest on '+b+' (read without the API)'}};
-      R={sha:b,files:{},tree:['README.md','CHANGELOG.md','index.html'],fns:[],sections:[]};want=R.tree.slice();
+      R={sha:b,files:{},tree:['README.md','CHANGELOG.md','GAME_CONTEXT.md','index.html'],fns:[],sections:[]};want=R.tree.slice();
     }
     await Promise.all(want.map(async p=>{const t=await ghFile(p,head.sha);if(t!=null)R.files[p]=t}));
     indexRepo();
@@ -486,6 +490,7 @@ async function loadLocal(fl){
 function loadDemoRepo(){
   R={sha:'demo',tree:['README.md','CHANGELOG.md','index.html'],fns:[],sections:[],files:{
     'README.md':'# Banners of Hollowmere\n\nA fantasy kingdom sim with indirect control.\n\n## Heroes\n\nHeroes decide for themselves what to fight.\n\n## About this repository\n\n- `index.html` is the whole game.\n',
+    'GAME_CONTEXT.md':'# Game context\n\n## Rules for models\n\nOnly use mechanics listed here.\n\n## Things that do not exist\n\n- Resources other than gold.\n',
     'CHANGELOG.md':'# Changelog\n\nAll notable changes to Banners of Hollowmere, newest first. Each entry matches a published build.\n\n## 0.90.3 — Melee monsters go straight in\n- Melee monsters walk straight at their target.\n',
     'index.html':'<script>\nfunction heroThink(h){\n  if(h.hp<h.maxHp*0.3){h.task="retreat";return}\n  h.task="hunt";\n}\nfunction dayTick(dt){ world.t+=dt; }\n<\/script>\n'}};
   indexRepo();S.repo={sha:'demo',msg:'demo repo',when:new Date().toLocaleString(),version:latestVersion(),files:3,fns:R.fns.length};save();drawRepo();
@@ -567,10 +572,20 @@ async function applyPatch(blocks,ref){
 const canonTitles=()=>`APPROVED (titles): ${S.approved.map(a=>a.title).join('; ')||'none'}\nREJECTED (titles): ${S.rejected.map(a=>a.title).join('; ')||'none'}`;
 const canonFull=()=>`APPROVED ADDITIONS:\n${S.approved.map(a=>`- ${a.title} [${a.type}]: ${a.description}`).join('\n')||'none'}\nREJECTED (do not re-propose): ${S.rejected.map(a=>`${a.title} (${a.reason})`).join('; ')||'none'}`;
 const briefTxt=()=>`PROJECT: ${S.title}\nGAME BRIEF:\n${S.brief||'(no brief yet)'}`;
+/* GAME_CONTEXT.md: the list of every mechanic that exists, so models don't build on ones that don't.
+   Full text for the helpers who write and check the change; the rules, pillars, glossary and "does not exist" list for Claude and the scout. */
+const CTX_KEY=['Rules for models','Design pillars','Glossary','Things that do not exist'];
+function gameCtx(short){
+  const t=R.files['GAME_CONTEXT.md'];if(!t||S.cfg.gctx==='off')return'';
+  const full=S.cfg.gctx==='all'||!short;
+  const body=full?t:t.split(/\n(?=## )/).filter(sec=>CTX_KEY.some(k=>sec.startsWith('## '+k))).join('\n');
+  return`\n\nGAME CONTEXT (${full?'everything that exists in the game':'key rules; the helpers had the full list of mechanics'}; anything not in it, the brief or the code excerpts is a NEW mechanic and must be labelled "NEW:"):\n${body.trim()}`;
+}
+const CTX_RULE=()=>R.files['GAME_CONTEXT.md']&&S.cfg.gctx!=='off'?' Build only on mechanics, names and numbers in the GAME CONTEXT, the brief or the code excerpts. Never assume a mechanic exists because it is common in the genre: put "NEW:" in front of anything that does not exist yet, and make the change add it.':'';
 const tot=u=>MODELS.reduce((s,p)=>s+u[p].i+u[p].o,0);
 const shareTxt=()=>{const t=tot(session);return t?MODELS.map(p=>`${P[p].name} ${Math.round(100*(session[p].i+session[p].o)/t)}%`).join(', '):'no usage yet'};
 const parseJSON=t=>{const m=String(t||'').match(/\{[\s\S]*\}/);if(!m)return null;try{return JSON.parse(m[0])}catch{return null}};
-const HELPER_SYS=role=>`You are the ${role} on a small AI team developing the browser game described below. Claude is the lead: it reads only a short digest of your work and makes the final decision, so be concrete, complete and self-checking; no preamble. Respect the approved canon and never re-propose rejected ideas.\n\n${briefTxt()}`;
+const HELPER_SYS=role=>`You are the ${role} on a small AI team developing the browser game described below. Claude is the lead: it reads only a short digest of your work and makes the final decision, so be concrete, complete and self-checking; no preamble. Respect the approved canon and never re-propose rejected ideas.${CTX_RULE()}\n\n${briefTxt()}${gameCtx(/scout|editor/.test(role))}`;
 const PATCH_RULES=()=>`CODE CHANGE FORMAT. Give every file edit as a SEARCH/REPLACE block, exactly like this:
 <<<<<<< SEARCH path/to/file
 exact existing text, copied character for character from the excerpts
@@ -648,7 +663,7 @@ async function runCouncil(){
     if(S.cfg.xcrit&&cur.drafts.length>1){
       const cr=await Promise.all(cur.drafts.map((d,ix)=>{const other=cur.drafts[(ix+1)%cur.drafts.length];const critic=other.to===d.to?d.to:other.to;
         return runStep(critic,modelOf(critic),`${P[critic].name} · critique ${P[d.to].name}'s draft`,HELPER_SYS('reviewer'),
-          `${ctx}\n\n=== ${d.to.toUpperCase()} DRAFT TO REVIEW ===\n${d.r.text}\n\nReview it hard, in under 250 words: bugs, wrong assumptions about the code, canon conflicts, balance problems, SEARCH blocks that do not match the excerpts exactly, and a missing README.md or CHANGELOG.md change. Finish with one line: KEEP, FIX or DROP.`,1500,'critique').then(r=>({of:d.to,by:critic,r}))}));
+          `${ctx}\n\n=== ${d.to.toUpperCase()} DRAFT TO REVIEW ===\n${d.r.text}\n\nReview it hard, in under 250 words: bugs, wrong assumptions about the code, canon conflicts, mechanics it assumes exist that are not in the GAME CONTEXT (and not added as NEW), balance problems, SEARCH blocks that do not match the excerpts exactly, and a missing README.md or CHANGELOG.md change. Finish with one line: KEEP, FIX or DROP.`,1500,'critique').then(r=>({of:d.to,by:critic,r}))}));
       cur.crit=cr.filter(c=>c.r);
     }
     /* 4. merge into one candidate */
@@ -687,17 +702,17 @@ async function mergeAndCheck(notes){
 
 const proposalOf=t=>String(t||'').split(/^<{7} SEARCH/m)[0].replace(/^\s*PROPOSAL:\s*/i,'').trim();
 function claudeSys(task){
-  return[{text:`You are Claude, lead developer and FINAL decision-maker for the game below. Two cheaper helper models (ChatGPT and Gemini) do the scouting, drafting, cross-critique, merging and summarizing; you see only a compact digest and the exact patch. Your call decides what gets added to the game, and approved code changes go to GitHub as a pull request in your name that a person merges. Spend tokens carefully: judge, don't rewrite. Project rule: every change must update README.md.\n\n${briefTxt()}`,cache:true},{text:task}];
+  return[{text:`You are Claude, lead developer and FINAL decision-maker for the game below. Two cheaper helper models (ChatGPT and Gemini) do the scouting, drafting, cross-critique, merging and summarizing; you see only a compact digest and the exact patch. Your call decides what gets added to the game, and approved code changes go to GitHub as a pull request in your name that a person merges. Spend tokens carefully: judge, don't rewrite. Project rule: every change must update README.md.${R.files['GAME_CONTEXT.md']&&S.cfg.gctx!=='off'?' Check that the candidate only builds on mechanics that exist (GAME CONTEXT below): anything else must be labelled NEW and added by the patch, or the candidate needs revising. A change that adds or changes a mechanic should also update GAME_CONTEXT.md.':''}\n\n${briefTxt()}${gameCtx(true)}`,cache:true},{text:task}];
 }
 async function digestAndJudge(prev){
   const c=cur;
   const dg=pickHelper('gemini','chatgpt');const words=+S.cfg.dWords||220;
   const dr=await runStep(dg,modelOf(dg),`${P[dg].name} · digest for Claude (≤${words} words)`,HELPER_SYS('editor who briefs the lead'),
-    `KIND: ${c.kind}\nREQUEST: ${c.req}\n\n=== FINAL CANDIDATE ===\n${c.merged}\n\n${c.crit.map(x=>`=== ${x.by.toUpperCase()} ON ${x.of.toUpperCase()} ===\n${x.r.text}`).join('\n\n')}\n\nDASHBOARD CHECK: ${c.patch?(c.errs.length?c.errs.join(' '):'patch applies cleanly; README and CHANGELOG updated'):'design only'}\n\nWrite a digest for the lead in at most ${words} words with these headings: WHAT IT DOES, FIT WITH THE GAME, OPEN RISKS, WHERE THE HELPERS DISAGREED, FILES TOUCHED. Plain facts, no praise.`,900,'digest');
+    `KIND: ${c.kind}\nREQUEST: ${c.req}\n\n=== FINAL CANDIDATE ===\n${c.merged}\n\n${c.crit.map(x=>`=== ${x.by.toUpperCase()} ON ${x.of.toUpperCase()} ===\n${x.r.text}`).join('\n\n')}\n\nDASHBOARD CHECK: ${c.patch?(c.errs.length?c.errs.join(' '):'patch applies cleanly; README and CHANGELOG updated'):'design only'}\n\nWrite a digest for the lead in at most ${words} words with these headings: WHAT IT DOES, FIT WITH THE GAME, NEW MECHANICS (anything not already in the game, and whether the patch adds it), OPEN RISKS, WHERE THE HELPERS DISAGREED, FILES TOUCHED. Plain facts, no praise.`,900,'digest');
   c.digest=dr?.text||proposalOf(c.merged).slice(0,2000);
   let pt=c.patch?patchText(c.blocks):'';const cap=+S.cfg.pCap||14000;
   const cut=pt.length>cap;if(cut)pt=pt.slice(0,cap)+'\n[… patch trimmed for length; the rest was checked by the dashboard]';
-  const task=`Judge the candidate. Approve only what fits the game and works. If it is close, approve and give tiny fixes as extra SEARCH/REPLACE blocks in "claude_patch" (they apply after the helpers' patch). If it needs real work, choose "revise" with short notes the helpers will follow. Reply ONLY with JSON:
+  const task=`Judge the candidate. Approve only what fits the game and works, and only builds on mechanics that exist or that the patch adds. If it is close, approve and give tiny fixes as extra SEARCH/REPLACE blocks in "claude_patch" (they apply after the helpers' patch). If it needs real work, choose "revise" with short notes the helpers will follow. Reply ONLY with JSON:
 {"decision":"approve|revise|reject","verdict":"2-3 sentences","approved":[{"title":"","type":"mechanic|code|story|content|balance|art|fix|docs","description":"one or two sentences","source":"chatgpt|gemini|claude|merged"}],"rejected":[{"title":"","reason":""}],"revise_notes":"","claude_patch":"","pr":{"title":"short title, no version number","summary":"3-6 bullet lines for the pull request"},"next_steps":[""]}`;
   const user=`${canonTitles()}\n\nKIND: ${c.kind}\nREQUEST: ${c.req}${c.lookFor?`\nYOU SAID YOU WOULD JUDGE ON: ${c.lookFor}`:''}${prev?`\nYOUR LAST VERDICT: ${prev}`:''}\n\n=== DIGEST (by ${P[dg].name}) ===\n${c.digest}\n\n${c.patch?`=== DASHBOARD CHECK ===\n${c.errs.length?'PROBLEMS: '+c.errs.join(' '):'All blocks apply cleanly to '+(R.sha==='demo'?'the demo repo':R.local?'the local copy of the repo':'main @ '+R.sha.slice(0,7))+'; README.md and CHANGELOG.md are updated.'}\n\n=== PATCH (${c.blocks.length} blocks${cut?', trimmed':''}) ===\n${pt||'(none)'}`:`=== PROPOSAL ===\n${proposalOf(c.merged).slice(0,3000)}`}`;
   const rj=await runStep('claude',S.cfg.mAj,`Claude · final decision${c.rounds?' (round '+(c.rounds+1)+')':''}`,claudeSys(task),user,+S.cfg.maxC,'judge');
@@ -902,6 +917,7 @@ function drawRepo(){
     <dt>Commit</dt><dd>${r.sha?`<code>${esc(String(r.sha).slice(0,7))}</code> ${esc(r.msg||'')}`:'not synced'}</dd>
     <dt>Version</dt><dd>${esc(r.version||'—')}${r.version?` · next is ${esc(nextVersion(r.version))}`:''}</dd>
     <dt>Indexed</dt><dd>${R.fns.length?`${R.fns.length} functions, ${R.sections.length} README sections`:r.fns?`${r.fns} functions (sync to reload)`:'—'}</dd>
+    <dt>Game context</dt><dd>${R.files['GAME_CONTEXT.md']?`GAME_CONTEXT.md loaded (${Math.round(R.files['GAME_CONTEXT.md'].length/1000)}k characters)${S.cfg.gctx==='off'?', not sent':''}`:Object.keys(R.files).length?'no GAME_CONTEXT.md in the repo':'—'}</dd>
     <dt>Synced</dt><dd>${esc(r.when||'—')}</dd>`;
 }
 function drawBriefHint(){const w=(S.brief||'').split(/\s+/).filter(Boolean).length;$('briefHint').textContent=`${w} words. Claude gets this brief as a cached prompt prefix, so after the first call it is read at a small fraction of the normal price.${w<350&&S.cfg.ttl!=='off'?' Under about 400 words it is too short to cache, which is fine.':''}`}
@@ -916,7 +932,7 @@ function drawCanon(){
 }
 
 /* ---------- settings ---------- */
-const cfgIds=['viaA','viaO','viaG','tier','mAp','mAj','mO','mG','mG2','eff','ttl','gOwner','gRepo','gBase','fixes','dWords','pCap','xCap','maxH','maxC','pAi','pAo','pOi','pOo','pGi','pGo'];
+const cfgIds=['viaA','viaO','viaG','tier','gctx','mAp','mAj','mO','mG','mG2','eff','ttl','gOwner','gRepo','gBase','fixes','dWords','pCap','xCap','maxH','maxC','pAi','pAo','pOi','pOo','pGi','pGo'];
 const cfgChecks=['fallback','autoPR','draftPR','xcrit','scout','demo','remember'];
 function openSet(){
   /* Options this host can't use are disabled, with the reason in the hint. */

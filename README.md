@@ -792,6 +792,7 @@ The Heroes' Graveyard lists every fallen hero with their class, level, the day t
 
 - `index.html` is the whole game.
 - `dashboard/` is the AI council dashboard used to develop the game: ChatGPT and Gemini scout the code, draft, critique each other and summarize, and Claude makes the final call on each change and opens it as a pull request that waits for a person to merge. Open `dashboard/dashboard.html` in a browser, or the dashboard published inside claude.ai, where Claude runs on your own claude.ai plan; ChatGPT and Gemini can run on free accounts by copy and paste or a free Gemini key, with no paid API keys needed, and with one click a free Gemini key runs every helper step automatically. See [dashboard/README.md](dashboard/README.md).
+- [GAME_CONTEXT.md](GAME_CONTEXT.md) is the game context for AI models: every mechanic and concept that exists now, the design pillars, canonical names, the code layout, and a list of things that do **not** exist. The dashboard sends it to every model so that new ideas build on real mechanics instead of invented ones. Update it whenever a mechanic is added, changed or removed.
 - [CHANGELOG.md](CHANGELOG.md) has the full history of changes, one entry per published build.
 - [MODELS.md](MODELS.md) has pictures of every hero, monster, building, lair and place in the wilds.
 - `models/` holds the screenshots and model sheets used in these docs. The MODELS.md pictures were all redrawn from 0.89.4, and the old art-style test images (isometric, timber, farmland, flat and semi-3D units, early painted sprites) were removed.
