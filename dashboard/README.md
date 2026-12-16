@@ -46,8 +46,8 @@ To try it without any accounts, tick **Demo mode** in Settings. Demo mode gives 
 
 - The helpers that draft, critique, merge and fix get the whole document. The scout, the digest writer and Claude get its key parts: the rules, the design pillars, the glossary and the "does not exist" list. On the API route Claude's part is cached with the brief.
 - Every helper is told to build only on mechanics in the context, the brief or the code excerpts, and to put **NEW:** in front of anything that doesn't exist yet. Critiques look for mechanics a draft assumes exist. The digest has a **NEW MECHANICS** heading. Claude approves only what builds on real mechanics or adds the new ones in the patch.
-- **Game context document** in Settings switches between that split (default), the full document to every model (longer prompts, more pastes' worth of text), or not sending it.
-- The full document is about 53,000 characters. With copy and paste that makes the helper prompts long; if a free chat refuses them, choose **Full to the helpers** only for automatic Gemini, or **Don't send it**.
+- **Game context document** in Settings switches between that split (default), the full document to every model (longer prompts), or not sending it.
+- The full document is about 53,000 characters. That makes the helper prompts long. The automatic free-Gemini setup handles it easily, but if a free chat refuses a pasted prompt as too long, lower **Code excerpt characters helpers read** or choose **Don't send it**.
 
 ## How a run works
 
