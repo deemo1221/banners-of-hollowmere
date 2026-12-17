@@ -183,7 +183,7 @@ These 27 spells are the whole list (`SPELLS`).
   - WIS: +0.8% nerve per point, and healers heal 4% more.
   - CHA: 2% shop discount per point (up to 50%), +0.8% nerve, and better odds of leading a party.
 - **Levels:** XP for the next level is 20 + 20 × level + 4 × level². Each level gives 3 stat points (1 primary, 2 random), +8% health and +4% damage. There is no level cap in the README. Monsters cap at 8.
-- **XP sources:**
+- **XP sources** (every one goes through `gainXp`, which multiplies it by `HERO_XP_MULT` = 1.15, so heroes get 15% more than the base numbers below; King's Bargain passes `raw` and still grants exactly one level):
   - **Kills.** Shared with every hero within 200 px, and the killer gets 1.5× a helper's share. Kills by guards, towers or the Keep are split evenly among heroes within 200 px.
   - **Attacks.** 0.5 XP per attack on a monster or lair.
   - **Other.** Destroying lairs, healing allies, Sunken Library lessons and King's Bargain.

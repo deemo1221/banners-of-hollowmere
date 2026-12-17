@@ -2,6 +2,14 @@
 
 All notable changes to Banners of Hollowmere, newest first. Each entry matches a published build.
 
+## 0.90.8 — Heroes learn faster
+- **+15% hero experience.** Heroes now get 15% more experience from every source: kills (killer and helpers), kills by the town, attacks, destroying lairs, healing allies and the Sunken Library. It is one multiplier, `HERO_XP_MULT = 1.15`, applied inside `gainXp`, so any future XP source gets it too. An attack now gives 0.575 XP instead of 0.5, and a hero reaches level 2 after 38.3 base XP instead of 44.
+- **King's Bargain unchanged.** It still grants exactly one level (it passes the new `raw` flag to `gainXp`).
+- The Sunken Library's floating "+N xp" now shows the amount after the bonus.
+- Monster experience is unchanged.
+- **Tests.** New `tools/tests/hero-xp.test.mjs` (6 tests).
+- README: Experience and About this repository are updated. GAME_CONTEXT updated too.
+
 ## 0.90.7 — Buildings mend on their own
 - **Self-repair.** A standing building that has gone 20 s without taking damage, and isn't burning, regains 0.4% of its health a second until it is full: 2.8 health a second for a 700-health Sellsword Hall, 9.6 for the Keep. Any damage, from a hit, fire or anything else, starts the 20 s over. A peasant repairs 14 + 8 × Keep tier health a second, about ten times faster, so peasants still matter after a raid. Before, buildings never healed on their own.
 - **Ruins and unfinished buildings don't mend.** A wrecked house, decoration or Tavern stays a ruin until peasants rebuild it, and a construction site only rises while peasants work on it, as before.

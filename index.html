@@ -475,7 +475,7 @@ function poiUse(h,p){if(!p||dist(h,p)>p.r+50)return;const sc=1+S.t/1800;
  if(p.used)return;
  if(p.type==='hoard'){const gs=poiGuards(p);if(gs.length){h.foe=nearest(gs,h,1e9);return}}
  p.used=true;
- if(p.type==='library'){const xp=Math.round(xpNeed(h)*R(.4,.6));gainXp(h,xp);floatT(h.x,h.y-34,'+'+xp+' xp','#c8b8ff');logMsg(`<b>${esc(h.name)}</b> studied the old books of a sunken library.`);say(h,'So that is how it is done.');return}
+ if(p.type==='library'){const xp=Math.round(xpNeed(h)*R(.4,.6));gainXp(h,xp);floatT(h.x,h.y-34,'+'+Math.round(xp*HERO_XP_MULT)+' xp','#c8b8ff');logMsg(`<b>${esc(h.name)}</b> studied the old books of a sunken library.`);say(h,'So that is how it is done.');return}
  const gd=Math.round((p.type==='hoard'?R(150,300):R(60,150))*sc);earn(h,gd);floatT(h.x,h.y-34,'+'+gd+'g','#ffe28a');
  logMsg(`<b>${esc(h.name)}</b> found ${gd} gold in ${p.type==='hoard'?'a barrow hoard':'an old ruin'}.`);say(h,pick(['Treasure!','Finders keepers.','Look at this!']))}
 function poiPanel(p){const st=poiState(p),S2={held:'Held by monsters. The heroes who free it split '+HAM_PAY+' gold.',free:'Free. The villagers are going about their work.',rest:`Recharging, ready in ${Math.ceil(p.cd-S.t)} seconds.`,ready:'Ready to bless a hero.',used:'Already searched.',guarded:'Its guardians are awake.',open:'Not yet searched.'}[st];
@@ -996,7 +996,8 @@ const KILL_XP_R=200,KILL_XP_KILLER=1.5;
 /* 0.88.14: when a guard, watchtower or the Keep makes the kill there is no killer's share: heroes within 200 px split the XP evenly */
 function shareKillXp(hero,f,xp){const crew=S.her.filter(h=>h!==hero&&!h.dead&&!h.inside&&dist(h,f)<KILL_XP_R);if(!hero&&!crew.length)return;const unit=xp/((hero?KILL_XP_KILLER:0)+crew.length);if(hero)gainXp(hero,unit*KILL_XP_KILLER);for(const h of crew)gainXp(h,unit)}
 const xpNeed=h=>20+h.lvl*20+h.lvl*h.lvl*4;
-function gainXp(h,n){if(h.dead)return;h.xp+=n;while(h.xp>=xpNeed(h)){h.xp-=xpNeed(h);h.lvl++;
+const HERO_XP_MULT=1.15; // global hero XP gain multiplier (every source goes through gainXp)
+function gainXp(h,n,raw){if(h.dead)return;h.xp+=raw?n:n*HERO_XP_MULT;while(h.xp>=xpNeed(h)){h.xp-=xpNeed(h);h.lvl++;
   const ups=[pick(h.C.prims),pick(STATS),pick(STATS)];for(const k of ups)h.s[k]++;floatT(h.x,h.y-40,ups.map(k=>k.toUpperCase()+'+1').join(' '),'#ffe28a');
   if(h.lvl===10&&!h.sub)evolve(h);const ti=HTIER.indexOf(h.lvl);if(ti>0)learn(h,ti);refresh(h);h.hp=h.maxhp;floatT(h.x,h.y-30,'Level '+h.lvl+'!','#e8b94a');sfxAt('level',h.x,h.y);if(h.lvl!==10)say(h,'I grow stronger!');if(h.lvl%3===0&&h.lvl!==10)logMsg(`<b>${esc(h.name)}</b> reached level ${h.lvl}.`)}}
 /* level 10: pick one of two subclasses, odds weighted by the squared stats that each favors */
@@ -2287,7 +2288,7 @@ const SPELLS={
   {n:'Royal Decree',lv:1,cost:200,cd:45,r:160,st:'mask',c:'#e8d870',d:'The Pallid King commands courage: heroes in the area stop running and fight 20% harder for 10 seconds.',
    fn(x,y,r){herosIn(x,y,r).forEach(h=>{h.fear=null;if(h.st==='flee'&&h.hp>h.maxhp*.3)h.st='';spBuff(h,.2,10)})}},
   {n:"King's Bargain",lv:2,cost:550,cd:90,r:16,st:'mask',c:'#ffe28a',tgt:'hero',d:'Click a hero: the King grants them a whole level of experience at once.',
-   fn(x,y,r,t){if(t){loyAdd(t,SP_AID*3);gainXp(t,xpNeed(t)-t.xp+1)}}},
+   fn(x,y,r,t){if(t){loyAdd(t,SP_AID*3);gainXp(t,xpNeed(t)-t.xp+1,true)}}},
   {n:'Masque of Blood',lv:3,cost:900,cd:130,r:200,st:'blood',c:'#c83a4a',d:'Heroes in the area join the King\'s masque: for 20 seconds they heal 50% of the damage they deal.',
    fn(x,y,r){herosIn(x,y,r).forEach(h=>{h.lsT=S.t+20;loyAdd(h,SP_AID)})}}]};
 function spReady(b,i){const sp=SPELLS[b.type][i];if(!b.done||b.ruin)return'Temple not finished';if((b.tlv||1)<sp.lv)return`Needs temple level ${sp.lv}`;const cd=(b.spCd&&b.spCd[i]||0)-S.t;if(cd>0)return`Ready in ${Math.ceil(cd)}s`;if(S.gold<sp.cost)return'Not enough gold';return''}
