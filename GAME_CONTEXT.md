@@ -350,7 +350,7 @@ These 27 items are the whole list (`IT`). The README lists their prices and effe
 
 ## Monsters
 
-- **Levelling:** monsters level up by fighting, up to level 8. Each level gives +15% health and +12% damage, and they learn skills at levels 3, 5 and 7. Exception (0.90.6): past level 4 a Mire Titan gains only +2% damage a level, and its health regen (out of combat and from skills) falls by 15% of itself a level (×0.4 at level 8). Code: `soft:{lv,atk,regen}` on the monster type, read by `monAtkK` and `monRegK`. They also gain XP for killing other monsters.
+- **Levelling:** monsters level up by fighting, up to level 8. Each level gives +15% health and +12% damage, and they learn skills at levels 3, 5 and 7. Exception (0.90.6): past level 4 a Mire Titan gains only +6% damage a level, and it has two regen rates that don't change with level: full out of combat (3%/s plus skill regen), a quarter of that in combat (has a foe, falling back, or hit in the last 5 s), with no ×3 while falling back. Code: `soft:{lv,atk,inC}` on the monster type, read by `monAtkK`, `monRegK` and `monInC`.
 - **Evolution:** some evolve at a set level, but only after 20 s out of combat.
 - **Game-time scaling:** ×(1 + minutes ÷ 20) on all monsters.
 - **Veteran spawns:** lairs and town spawners hatch +1 level every 8 minutes (rounded at random), up to level 5. Wandering bands aren't affected.

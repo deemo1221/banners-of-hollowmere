@@ -3,20 +3,20 @@
 All notable changes to Banners of Hollowmere, newest first. Each entry matches a published build.
 
 ## 0.90.6 — Mire Titans can be killed at high level
-- **Softer damage scaling.** Past level 4 a Mire Titan gains +2% damage a level instead of +12%. At level 7 it hits for ×1.42 its base damage (was ×1.72), at level 8 ×1.44 (was ×1.84).
-- **Softer regen scaling.** Past level 4 a Mire Titan's health regen falls by 15% of itself a level: ×0.85 at level 5, ×0.55 at level 7, ×0.4 at level 8. That covers its 3% a second out of combat (tripled while it falls back) and regen from skills (Bog Regrowth, Primordial). Before, regen was a share of its health, so a level 8 Titan healed 41% more a second than a level 4 one and reset to full after every lost chase. Now it heals less a second than a level 4 one (about 55% as much at level 8).
-- Morale counts the Titan's damage the same way, so a high-level Titan judges itself a little weaker against a party and its nerve can break slightly sooner.
-- Health scaling (+15% a level), skills and everything up to level 4 are unchanged. No other monster is affected: the change is a `soft` setting on the Mire Titan type that other monsters can use later.
+- **Softer damage scaling.** Past level 4 a Mire Titan gains +6% damage a level instead of +12%. At level 7 it hits for ×1.54 its base damage (was ×1.72), at level 8 ×1.60 (was ×1.84). Up to level 4 its damage is unchanged.
+- **Two regen rates.** A Mire Titan now regenerates at full rate out of combat and at a quarter of it in combat. In combat means it has a foe, is falling back, or was hit in the last 5 s. That covers its own 3% a second and regen from skills (Bog Regrowth, Primordial): out of combat 3% a second plus skills, in combat 0.75% a second plus a quarter of skill regen. Regen no longer triples while it falls back, which used to heal it about half its health every time its nerve broke. Neither rate changes with level.
+- Morale counts the Titan's damage the same way, so a high-level Titan judges itself a little weaker against a party.
+- Health scaling (+15% a level) and skills are unchanged. No other monster is affected: the change is a `soft` setting on the Mire Titan type that other monsters can use later.
 - **Sim.** New `tools/sim/titan-sim.mjs`: 4 level 8 heroes (Sellsword, Stonewarden, Hexwright, Tidecaller) against one Mire Titan at its mire, monster strength ×1.5 (about 10 minutes in), 20 fights per titan level, normal AI.
 
   | Titan level | 4 | 5 | 6 | 7 | 8 |
   |---|---|---|---|---|---|
   | Heroes win, 0.90.5 | 25% | 30% | 5% | 0% | 5% |
-  | Heroes win, 0.90.6 | 55% | 60% | 45% | 50% | 50% |
-  | Hero deaths per fight, 0.90.5 → 0.90.6 | 1.45 → 0.9 | 1.6 → 0.7 | 2.4 → 1.3 | 2.1 → 1.15 | 1.8 → 0.85 |
+  | Heroes win, 0.90.6 | 90% | 40% | 30% | 35% | 50% |
+  | Hero deaths per fight, 0.90.5 → 0.90.6 | 1.45 → 0.4 | 1.6 → 1.45 | 2.4 → 1.85 | 2.1 → 1.35 | 1.8 → 1.2 |
 
-  Level 4 plays the same in both builds, so its gap (25% vs 55%) is run-to-run noise in the sim: expect about ±20 points at 20 fights. A level 10 party of 5 already beat every Titan on 0.90.5; on 0.90.6 it kills a level 7 Titan in 12.7 s instead of 19 s.
-- **Tests.** New `tools/tests/titan-scaling.test.mjs` (all 3 fail on 0.90.5). `fights-back`, `war-leader` and `melee-approach` tests pass.
+  Expect about ±20 points of run-to-run noise at 20 fights.
+- **Tests.** New `tools/tests/titan-scaling.test.mjs` (4 tests). `fights-back`, `war-leader` and `melee-approach` tests pass.
 - README: Monsters (Levelling) and About this repository are updated. GAME_CONTEXT updated too.
 
 ## 0.90.5 — Monsters fight back
