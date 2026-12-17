@@ -2,6 +2,14 @@
 
 All notable changes to Banners of Hollowmere, newest first. Each entry matches a published build.
 
+## 0.90.7 — Buildings mend on their own
+- **Self-repair.** A standing building that has gone 20 s without taking damage, and isn't burning, regains 0.4% of its health a second until it is full: 2.8 health a second for a 700-health Sellsword Hall, 9.6 for the Keep. Any damage, from a hit, fire or anything else, starts the 20 s over. A peasant repairs 14 + 8 × Keep tier health a second, about ten times faster, so peasants still matter after a raid. Before, buildings never healed on their own.
+- **Ruins and unfinished buildings don't mend.** A wrecked house, decoration or Tavern stays a ruin until peasants rebuild it, and a construction site only rises while peasants work on it, as before.
+- The info panel of a building that is mending reads "Standing, mending on its own", and the peasant's description now says they repair far faster than buildings mend.
+- **Tests.** New `tools/tests/self-repair.test.mjs` (all 6 tests fail on 0.90.5).
+- README: Building your town and About this repository are updated. GAME_CONTEXT updated too.
+- Numbered 0.90.7 because 0.90.6 (Mire Titans) is still an open pull request; the two touch different code, but both add a CHANGELOG entry at the top, so whichever merges second needs its entry placed under the other.
+
 ## 0.90.5 — Monsters fight back
 - **Fix: monsters stood still while heroes hit them.** Two lock-outs added in 0.90.2 to stop target flipping left a monster passive even while it was being hacked or shot at. One walking back after giving up a chase ignored every enemy that wasn't right on top of it for up to 6 s. One whose nerve had broken (shaken) never went back in while its health was low, so a hurt Broodling, Gnarling Cutter or Bog Hulk let a hero shoot it to death. In headless games, idle time with a hero within 100 px had risen about 45% over 0.88 (316 to 465 monster-seconds over 6 games), all of it from these two.
   - Now an enemy that hit a monster in the last 1.5 s from within 260 px is fought back in both cases. Not one it is ignoring after giving up on it, not while it is falling back, and not in the first 1.5 s after it gave up a chase, so it doesn't drop one hero and take up another at once. A monster that turns on its attacker this way holds its nerve for 4 s instead of breaking again the moment it arrives.

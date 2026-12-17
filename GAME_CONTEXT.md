@@ -1,6 +1,6 @@
 # Banners of Hollowmere: game context for AI models
 
-This is the reference that AI models read before they propose anything for the game, most often through the AI council dashboard (`dashboard/dashboard.html`). It describes every mechanic and concept that exists in the game as of **0.90.3**, how they fit together, and the design rules behind them.
+This is the reference that AI models read before they propose anything for the game, most often through the AI council dashboard (`dashboard/dashboard.html`). It describes every mechanic and concept that exists in the game as of **0.90.7**, how they fit together, and the design rules behind them.
 
 **What it's for:** proposals have to build on what is really in the game. If an idea needs a mechanic that isn't listed here, it is a **new mechanic**. Say so plainly, and the proposal has to add it. Never write code or design text that assumes it already exists.
 
@@ -103,7 +103,7 @@ The game has **no saving or loading**. Each game is one session.
 
 ## The town
 
-Peasants build everything the player places. A new building starts at 10% health and only rises while peasants work on it (up to 3 at once). **Buildings never heal on their own**: peasants repair them. Any building except the Keep can be demolished.
+Peasants build everything the player places. A new building starts at 10% health and only rises while peasants work on it (up to 3 at once). **Buildings slowly mend on their own**: once a standing building has gone 20 s without taking damage and isn't burning, it regains 0.4% of its health a second (2.8 health a second for a 700-health Sellsword Hall, 9.6 for the Keep), until it is full. Any damage starts the 20 s over. That is about a tenth of what one peasant repairs, so peasants are still the real way to fix a town after a raid. Ruins and unfinished buildings don't mend: peasants have to rebuild or finish them. While a building is mending, its info panel reads "Standing, mending on its own". Peasants repair much faster (`MEND_DELAY`, `MEND_RATE`, `mendTick` in `index.html`). Any building except the Keep can be demolished.
 
 ### Buildings the player can place
 
