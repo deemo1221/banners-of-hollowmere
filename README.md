@@ -272,10 +272,11 @@ At **level 10** every hero evolves into one of two subclasses and gets a new loo
 
 ### Experience
 
+- **+15% on everything.** Heroes get 15% more experience from every source below, through one multiplier (`HERO_XP_MULT` in `index.html`). The numbers below are before the bonus: a 0.5 XP attack gives 0.575. King's Bargain is the exception: it still grants exactly one level.
 - **Kills.** A kill's experience is shared between the killer and every hero within 200 px. The killer's share is 1.5 times a helper's.
 - **Kills by the town.** When a Keep guard, a watchtower or the Keep kills a monster, the heroes within 200 px split its experience evenly.
 - **Fighting.** Every attack on a monster or lair gives 0.5 XP.
-- **Other sources:** destroying lairs and healing allies.
+- **Other sources:** destroying lairs, healing allies and reading in a Sunken Library (whose floating "+N xp" shows the amount after the bonus).
 - **Skills.** Heroes learn a new skill every few levels. Each skill comes from a pool for their class or subclass. The hero's panel lists them.
 
 ## Classes
@@ -808,6 +809,7 @@ The Heroes' Graveyard lists every fallen hero with their class, level, the day t
   - `retarget.test.mjs`: monsters commit to a target. Four heroes fight a spider nest, a bog hulk mire and a troll den for 2 minutes each, and whole 10-minute games are played in the Gloomweald, Frostfang Reach and Hollowmere Vale. No monster may take a target while falling back, re-take an enemy it is ignoring, or switch heroes within 2 s, and target **flips** (a living hero dropped within 1.5 s of being taken, or a hero taken within 1.5 s of dropping one) stay rare.
   - `fights-back.test.mjs`: monsters fight back. A Broodling, Frost Troll and Gnarling Cutter walking back after a chase, and a hurt, shaken Broodling, Gnarling Cutter and Bog Hulk, each strike a hero who hits them (the shaken ones without breaking again within 1.5 s), and a Broodmother with brood nearby strikes a hero already in her reach. A monster that gave up a chase less than 1.5 s ago, or is hit by the hero it is ignoring, doesn't turn on them, and a shaken monster nobody hits stays out of the fight.
   - `self-repair.test.mjs`: a damaged Sellsword Hall with no peasants about doesn't mend for 20 s, then regains 0.4% of its health a second up to full. A hit starts the wait over, a burning building keeps losing health, ruins and unfinished buildings don't mend, and mending is at least 5 times slower than one peasant.
+  - `hero-xp.test.mjs`: heroes get 15% more experience from direct gains, attacks and shared kills (killer and helper), level up 15% sooner, and King's Bargain still grants exactly one level.
   - `war-leader.test.mjs`: a Warchief at level 7 stays a Warchief and one that reaches level 8 through kills becomes the Goblin War Leader; one given level 8 by hatching, as a big village does, does not.
   - `titan-scaling.test.mjs`: a Mire Titan's damage scales as before up to level 4 and by +6% a level after (×1.60 at level 8), its health scaling is unchanged, it regenerates 3% a second out of combat and 0.75% in combat at every level, and Bog Hulks and Frost Giants keep the old scaling and regen.
   - `melee-approach.test.mjs`: melee monsters (Gnarling Cutters, Gnarling Brutes, Dirgehounds) placed on one side of a hero each step straight at them, less than 1 degree off the line, and a Gnarling Slinger in range stands still to shoot.
