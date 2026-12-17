@@ -365,7 +365,7 @@ const SCOUT_FIRST=240,SCOUT_EVERY=[150,240],SCOUT_N=[5,6],SCOUT_POW=.78,SCOUT_LI
 const SCOUT_KINDS=[['cutter',5],['slinger',4],['hexer',2]];
 const scoutAvoid=o=>o.T.fam==='hulk'||o.T.ai==='troll'||o.T.ai==='colossus';
 const scouts=B=>S.mon.filter(m=>!m.dead&&m.scout===B);
-function scoutTick(dt){for(const l of S.lairs){if(l.dead||l.type!=='warren')continue;if(l.scoutT==null)l.scoutT=SCOUT_FIRST+R(0,90);if((l.scoutT-=dt)>0)continue;l.scoutT=R(...SCOUT_EVERY);
+function scoutTick(dt){for(const l of S.lairs){if(l.dead||l.type!=='warren')continue;if(l.scoutT==null)l.scoutT=SCOUT_FIRST+R(0,90);if((l.scoutT-=dt*gnLull(l))>0)continue;l.scoutT=R(...SCOUT_EVERY);
  if(S.mon.some(m=>!m.dead&&m.scout&&m.scout.l===l))continue;sendScouts(l)}}
 function sendScouts(l){const B={l,until:S.t+R(...SCOUT_LIFE),lead:null,wp:null,won:0},n=Math.round(R(...SCOUT_N));
  for(let i=0;i<n;i++){const m=spawnMon({x:l.x,y:l.y,r:l.r,type:'wild',T:{n:'scouts',m:SCOUT_KINDS,town:false},m:SCOUT_KINDS});m.mult*=SCOUT_POW;monStats(m);m.hp=m.maxhp;m.home=l;m.scout=B;m.role='scout';if(!B.lead)B.lead=m}
@@ -1860,6 +1860,14 @@ const GOB_DEF_R=320;function gobThreat(l){if(l.thrAt!=null&&S.t-l.thrAt<.5)retur
 const pw=e=>e.dead?0:(e.maxhp||e.hp||1)*atkOf(e)/(e.cdMax||1.2);
 const defPow=(x,y,r)=>{let s=0;for(const h of S.her)if(!h.dead&&(r==null||dist(h,{x,y})<r))s+=pw(h);for(const u of S.town)if(u.kind==='guard'&&!u.dead&&(r==null||dist(u,{x,y})<r))s+=pw(u);return s};
 const GN_DARE=.7,GN_ROUT=.5,GN_LOCAL=2;
+/* 0.90.9: post-raid lull. While a village's warband (or the War Leader's army) is out, and for GN_LULL s after it is routed,
+   the village breeds slowly (a War Leader's march counts for every village, since he took goblins from all of them): its spawn timer, its Goblin Huts and its scout bands run at GN_LULL_SP of their usual speed,
+   or GN_LULL_K / difficulty if that is lower, so late in the game the village refills no faster than it did at the start.
+   This gives heroes time to strike back at a village that has just emptied itself into a raid. */
+const GN_LULL=150,GN_LULL_SP=.35,GN_LULL_K=.8;
+const gnLullOn=l=>!!l&&!l.dead&&l.type==='warren'&&(!!l.band||!!S.wlOut||l.lullT>S.t);
+const gnLull=l=>gnLullOn(l)?Math.min(GN_LULL_SP,GN_LULL_K/diff()):1;
+function gnLullStart(l,msg){const was=gnLullOn(l);l.lullT=Math.max(l.lullT||0,S.t+GN_LULL);if(msg&&!was&&seen(l.x,l.y))logMsg(`With its warriors away, the ${l.name||l.T.n} is thinly held. Now is the time to strike it.`)}
 /* 0.88.8: warband formation. Members used to aim for a tight ring around the Warchief, so they piled into him and
    the crowd push slowed the whole army. Each member now keeps to a rough spot behind and beside him */
 
@@ -1882,7 +1890,7 @@ function gobCap(t){const n=gobOn(t);if(!n||t.gobSince==null)t.gobSince=S.t;retur
 function gobFoe(m,t,ag){if(m.foe===t||gobOn(t)<gobCap(t))return t;let best=null,bs=1e9;
  for(const a of [S.her,S.town,S.cols])for(const o of a){if(o.dead||o.inside||o===t||(o.vanT>0))continue;const dd=dist(m,o);if(dd>ag||gobOn(o)>=gobCap(o))continue;if(dd<bs){bs=dd;best=o}}return best}
 function gnRout(l,why){const b=l.band;if(!b)return;for(const m of b.mem)if(!m.dead){m.raid=false;m.band=null;m.army=null;m.goal=null;m.hunt=null;if(m.foe&&isUnit(m.foe)&&!m.foe.dead)m.routT=S.t+R(1,3);else{m.foe=null;m.flee=14}if(m.wl)m.wl={phase:'rest',t:R(70,100),tours:0}}
- l.band=null;l.regroupT=R(70,100);logMsg(`The gnarling warband ${why} and flees back to its warren!`);toast('The gnarling warband is routed!')}
+ l.band=null;l.regroupT=R(70,100);if(b.chief.T===MT.warlord){S.wlOut=0;for(const v of S.lairs)if(!v.dead&&v.type==='warren')gnLullStart(v)}else gnLullStart(l);logMsg(`The gnarling warband ${why} and flees back to its warren!`);toast('The gnarling warband is routed!')}
 /* ---------- 0.88.20: the Goblin War Leader ----------
    0.90.4: a Warchief at level 8 (the cap), reached through its own kills, may evolve into the Goblin War Leader once it is calm at home.
    Levels from its village's size no longer count (see klvOf); 0.88.41 had already dropped the old "village size 3" path.
@@ -1905,7 +1913,7 @@ function wlTick(dt){const w=S.mon.find(o=>!o.dead&&o.T===MT.warlord);if(!w)retur
  /* tour finished: march if strong enough, or after enough tours */
  W.tours++;const army=S.mon.filter(m=>!m.dead&&m.army===w);const war=army.reduce((s,m)=>s+pw(m),pw(w)),def=defPow();
  if(army.length>=6&&S.t>300&&(war>=def*GN_DARE||W.tours>=WL_TOURS)){const l=w.home;w.raid=true;w.band=w;w.goal=null;for(const m of army){m.raid=true;m.band=w;m.goal=null}
-  l.band={chief:w,mem:[w,...army],n:army.length+1,chk:1};W.phase='march';W.tours=0;logMsg(`The Goblin War Leader marches on Hollowmere with an army of ${army.length+1}!`);toast('The Goblin War Leader marches with his army!');sfx('roar')}
+  l.band={chief:w,mem:[w,...army],n:army.length+1,chk:1};S.wlOut=1;for(const v of S.lairs)if(!v.dead&&v.type==='warren')gnLullStart(v,1);W.phase='march';W.tours=0;logMsg(`The Goblin War Leader marches on Hollowmere with an army of ${army.length+1}!`);toast('The Goblin War Leader marches with his army!');sfx('roar')}
  else{W.q=null;W.phase='rest';W.t=R(30,45)}}
 /* each lair runs its family's own plan: warbands, hunger, ash storms, swarms, risings */
 const MACRO={den:'Every so often a hungry troll leaves the den to smash the nearest house, then trudges home.',spire:'During blizzards every wisp hunts your heroes across the map, ignoring buildings.',rift:'Imps gather in the rift until it erupts and they pour out toward your town together. Later eruptions are led by a Magma Fiend.',nest:'Spits out broodlings at any hero who comes close, sends hunting parties after your heroes, and in time grows a Broodmother.',
@@ -2111,11 +2119,11 @@ function drawWander(m,ap){const {x,y,r}=m,T=m.T,f=m.face||1,t=S.t,id=m.id,A0=g.g
   poly(dk,hx-f*.5*s,hy-1.5*s,hx+f*.5*s,hy-4.5*s,hx+f*1.5*s,hy-1.5*s);circ(hx+f*2.4*s,hy-.6*s,.7*s,'#e8e0ff');
   g.globalAlpha=A0;return}}
 function satTick(l,dt){const P=l.par;if(!P||P.dead){l.dead=true;S.fx.push({k:'puff',x:l.x,y:l.y,t:.8,r:l.r});return}const sz=P.size||1;l.t1=(l.t1??R(0,3))-dt;
- if(l.type==='ghut'){if(l.t1<=0){l.t1=R(40,60)/diff();const n=S.mon.filter(m=>m.home===P&&!m.dead&&!m.raid).length;if(n<(P.cap||8)+2*P.out.filter(o=>!o.dead&&o.type==='ghut').length){const m=spawnMon(P);m.x=l.x+R(-8,8);m.y=l.y+l.r+4}}}
+ if(l.type==='ghut'){if(gnLullOn(P))l.t1+=dt*(1-gnLull(P));if(l.t1<=0){l.t1=R(40,60)/diff();const n=S.mon.filter(m=>m.home===P&&!m.dead&&!m.raid).length;if(n<(P.cap||8)+2*P.out.filter(o=>!o.dead&&o.type==='ghut').length){const m=spawnMon(P);m.x=l.x+R(-8,8);m.y=l.y+l.r+4}}}
  else if(l.type==='gtower'){if(l.t1<=0){const t=nearest(S.her,l,GTOW_RNG,h=>!h.inside&&!h.dead);if(t){l.t1=1.7;S.proj.push({x:l.x,y:l.y-26,t,dmg:8+3*sz,src:l,sp:340,k:'arrow'});sfxAt('bow',l.x,l.y)}else l.t1=.5}}
  else if(l.type==='gtotem'){if(l.t1<=0){l.t1=1;for(const m of S.mon)if(!m.dead&&m.T.fam==='gnar'&&dist(m,l)<130){m.hp=Math.min(m.maxhp,m.hp+m.maxhp*.02);if(!(m.buffT>.5)){m.buffT=1.2;m.buffAtk=.15}}}}}
 function upLair(l,dt){l.flash-=dt;if(l.T.sat){satTick(l,dt);return}const T=l.T,mine=S.mon.filter(m=>m.home===l&&!m.dead),home=mine.filter(m=>!m.raid&&!m.army&&!m.scout&&m.T!==MT.warlord);
- l.spawnT-=dt*(S.nightK?(()=>{const F=NIGHT_FAM[lairFam(l)];return F&&F.sp?1+(F.sp-1)*S.nightK:1})():1);if(l.spawnT<=0){l.spawnT=spawnGap(T)/diff()/(l.spMul||1);const cap=l.buried?2+Math.floor(l.buried.length/5):l.cap||T.cap;if(home.length<cap){spawnMon(l);if(Math.random()<.15&&home.length+1<cap)spawnMon(l)}}
+ l.spawnT-=dt*gnLull(l)*(S.nightK?(()=>{const F=NIGHT_FAM[lairFam(l)];return F&&F.sp?1+(F.sp-1)*S.nightK:1})():1);if(l.spawnT<=0){l.spawnT=spawnGap(T)/diff()/(l.spMul||1);const cap=l.buried?2+Math.floor(l.buried.length/5):l.cap||T.cap;if(home.length<cap){spawnMon(l);if(Math.random()<.15&&home.length+1<cap)spawnMon(l)}}
  if(l.macroT===undefined)l.macroT=T.town?R(40,60):({warren:R(200,260),mire:R(240,300),cairn:R(260,320),den:R(240,300),spire:R(260,320),rift:R(220,280),nest:R(200,260)})[l.type]||R(200,300);l.macroT-=dt;if(l.calmTill>S.t&&l.macroT<5)l.macroT=5;if(l.calmTill&&S.t>=l.calmTill){l.calmTill=0;if(!S.farWoke){S.farWoke=1;logMsg('Ten minutes in: the <b>far lairs</b> stir and will now raid your town too.');toast('The far lairs stir!')}}const where=seen(l.x,l.y)?'the '+(l.name||T.n):'a hidden lair';
  switch(l.type){
  case'warren':{gtownGrow(l,dt);if(!l.out){l.out=[];gtownBuild(l,l.size||1);for(const t of GSTART)gtownOut(l,t)}/* 0.88.43: rebuilding a lost outbuilding takes a minute longer (first after 150 s, then every 140-170 s, was 90 and 80-110) */
@@ -2129,7 +2137,7 @@ function upLair(l,dt){l.flash-=dt;if(l.T.sat){satTick(l,dt);return}const T=l.T,m
    else if(b.chk<=0){b.chk=1;const c=b.chief,war=alive.reduce((s,m)=>s+pw(m),0),def=defPow(c.x,c.y,260);if(def>war*GN_LOCAL)gnRout(l,'sees your defenders massing')}}
   else if(chief&&S.t>300&&!(l.calmTill>S.t)&&!(l.regroupT>0)&&home.length>=Math.min(T.cap,5+Math.floor(S.t/500))){l.scoutT=(l.scoutT||0)-dt;
    const war=home.reduce((s,m)=>s+pw(m),0),def=defPow();
-   if(war>=def*GN_DARE){for(const m of home){m.raid=true;m.band=chief;m.goal=null}l.band={chief,mem:home.slice(),n:home.length,chk:1};logMsg(`A gnarling warband of ${home.length} marches out of ${where}!`);toast('A gnarling warband marches on Hollowmere!')}
+   if(war>=def*GN_DARE){for(const m of home){m.raid=true;m.band=chief;m.goal=null}l.band={chief,mem:home.slice(),n:home.length,chk:1};gnLullStart(l,1);logMsg(`A gnarling warband of ${home.length} marches out of ${where}!`);toast('A gnarling warband marches on Hollowmere!')}
    else if(l.scoutT<=0){l.scoutT=R(80,120);logMsg(`Gnarling scouts from ${where} size up your defenders and decide to wait.`)}}
   break}
  case'mire':case'den':if(l.macroT<=0){l.macroT=R(130,170)/diff();const h=home.find(m=>!m.hunt),tg=nearest(S.bld,l,1e9,b=>b.type==='house'&&!b.ruin);if(h&&tg){h.hunt=tg;logMsg(`A hungry ${h.T.n} ${l.type==='den'?'stomps':'lumbers'} out of ${where} toward your houses.`);toast(`A hungry ${h.T.n} is coming for your houses!`)}}break;
