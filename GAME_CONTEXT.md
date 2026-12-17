@@ -406,6 +406,7 @@ Lairs release monsters on a timer that speeds up over time, up to a home cap. At
   - **War Totem** (180 health): goblins within 130 px heal 2% per second and deal +15% damage.
   - Each outbuilding (except the starting towers) adds 0.4 to the hatch level, up to 5.
 - **Warbands:** once a Warchief rises and the village is full, a warband marches on the town, but only if it's at least 70% as strong as your defenders. It is routed if the Warchief dies, half the band falls, or the defenders get twice its strength.
+- **Post-raid lull:** while a warband is out and for 150 s after it is routed, its village's spawning, Goblin Huts and scout bands run at min(35%, 0.8 ÷ difficulty) speed, so heroes have time to counter-attack. A War Leader's march brings the lull to every village. Code: `GN_LULL`, `GN_LULL_SP`, `GN_LULL_K`, `gnLull(l)`, `gnLullStart(l)`.
 - **Goblin War Leader:** a Warchief at level 8 can evolve into him (one per map). Only levels earned from kills count, not the levels goblins hatch with from their village's size. He tours the villages, gathers an army, and marches it on the town.
 - **Scouts:** every village sends a scout band (5 or 6 goblins at 78% strength) every 2½ to 4 minutes, from about 4 minutes in. They hunt wandering monsters within 1,500 px and avoid big beasts. They mostly die, which feeds the wanderers XP.
 

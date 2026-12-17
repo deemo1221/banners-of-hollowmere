@@ -2,6 +2,22 @@
 
 All notable changes to Banners of Hollowmere, newest first. Each entry matches a published build.
 
+## 0.90.9 — Goblin villages pause after a raid
+- **Post-raid lull.** Once a gnarling warband marches out, its village breeds slowly while the band is out and for 150 s after it is routed (`GN_LULL = 150`). Its spawn timer, its Goblin Huts and its scout bands all run at `min(GN_LULL_SP, GN_LULL_K / difficulty)` speed, with `GN_LULL_SP = 0.35` and `GN_LULL_K = 0.8`: 35% early on, about 25% at 15 minutes and 15% at 30 minutes. So at any point in the game the village refills during the lull no faster than it did at the start, and heroes have time to counter-attack. Before, late-game villages refilled 5 times faster than early ones the moment the band left.
+- The log says when a village's warband leaves it thinly held. A War Leader's march brings the lull to every village, since his army takes goblins from all of them.
+- **Sim.** New `tools/sim/lull-sim.mjs`: 12 headless 30-minute games on Hollowmere Vale and Frostfang Reach, 4 halls, 10 heroes, no player input.
+
+  | | 0.90.8 | 0.90.9 |
+  |---|---|---|
+  | Goblins at home 90 s after the march | 17.1 | 12.3 |
+  | At home 60 s after the rout | 15.2 | 11.2 |
+  | At home 150 s after the rout | 10.0 | 4.3 |
+  | Goblins hatched per minute, march to rout + 150 s | 8.7 | 5.3 |
+
+  The goblins at home just after a rout are mostly the band's survivors walking back, which the lull doesn't touch.
+- **Tests.** New `tools/tests/raid-lull.test.mjs` (4 tests): at 30 minutes a village with its band out hatches 8 goblins in 150 s instead of 50, its huts 5 instead of 35 in 300 s.
+- README: Goblin villages and About this repository are updated. GAME_CONTEXT updated too.
+
 ## 0.90.8 — Heroes learn faster
 - **+15% hero experience.** Heroes now get 15% more experience from every source: kills (killer and helpers), kills by the town, attacks, destroying lairs, healing allies and the Sunken Library. It is one multiplier, `HERO_XP_MULT = 1.15`, applied inside `gainXp`, so any future XP source gets it too. An attack now gives 0.575 XP instead of 0.5, and a hero reaches level 2 after 38.3 base XP instead of 44.
 - **King's Bargain unchanged.** It still grants exactly one level (it passes the new `raw` flag to `gainXp`).
