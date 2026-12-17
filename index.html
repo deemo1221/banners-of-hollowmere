@@ -279,7 +279,7 @@ const MT={
  chief:{ar:0.3,mr:0.1,n:'Gnarling Warchief',fam:'gnar',ai:'pack',hp:260,atk:15,rng:8,cd:1.1,spd:56,r:12,xp:120,loot:60,thr:2.8,col:'#6a5a2a',aura:1,evo:'warlord',elv:8},
  warlord:{ar:0.4,mr:0.15,n:'Goblin War Leader',fam:'gnar',ai:'pack',hp:560,atk:24,rng:9,cd:1.1,spd:58,r:15,xp:320,loot:160,thr:5,col:'#8a6a1a',aura:1,spr:'chief',glow:'#ffcc44'},
  hulk:{ar:0.45,mr:0,n:'Bog Hulk',fam:'hulk',ai:'ambush',hp:190,atk:17,rng:8,cd:1.4,spd:34,r:14,xp:70,loot:30,thr:2.2,col:'#55603a',regen:.03,evo:'titan',elv:4},
- titan:{ar:0.55,mr:0.05,n:'Mire Titan',fam:'hulk',ai:'ambush',hp:480,atk:32,rng:10,cd:1.6,spd:30,r:19,xp:200,loot:90,thr:4.2,col:'#3f4a2a',regen:.03},
+ titan:{ar:0.55,mr:0.05,n:'Mire Titan',fam:'hulk',ai:'ambush',hp:480,atk:32,rng:10,cd:1.6,spd:30,r:19,xp:200,loot:90,thr:4.2,col:'#3f4a2a',regen:.03,soft:{lv:4,atk:.02,regen:.15}},
  wraith:{ar:0.3,mr:0,magic:1,n:'Ash Wraith',fam:'wraith',ai:'kite',hp:85,atk:8,rng:90,cd:1.3,spd:66,r:10,xp:50,loot:22,thr:1.8,col:'#cbbbe8',dodge:.12,evo:'revenant',elv:4},
  revenant:{ar:0.5,mr:0.15,magic:1,n:'Ash Revenant',fam:'wraith',ai:'kite',hp:190,atk:15,rng:120,cd:1.1,spd:72,r:12,xp:130,loot:50,thr:3.2,col:'#e8a7a0',dodge:.2},
  rat:{ar:0,mr:0,n:'Sewer Rat',fam:'rat',ai:'swarm',hp:20,atk:4,rng:4,cd:.7,spd:74,r:5,xp:4,loot:3,thr:.3,col:'#6e625a',evo:'plague',elv:3},
@@ -860,7 +860,12 @@ function reveal(x,y,rt){const tx=Math.floor(x/T),ty=Math.floor(y/T);for(let j=-r
 function nearest(list,e,maxd,pred){let best=null,bd=maxd;for(const o of list){if(o.dead||o===e)continue;const d=Math.hypot(o.x-e.x,o.y-e.y)-(o.r||0);if(d<bd&&(!pred||pred(o))){bd=d;best=o}}return best}
 const power=h=>h.lvl*Math.max(.5,1+(bon(h,h.C.prim)+bon(h,'con'))*.025)*(1+(h.eq?eqScore(h):0)*.05)*(h.sub?1.3:1);
 const atkOf=e=>baseAtk(e)*(e.mom?1+.06*e.mom:1)*(e.aff&&e.aff.wither?1-e.aff.wither.v:1)*(e.form?(e.form==='cat'?1.5:1.3)+(e.P?e.P.formp:0):1)*(e.P?e.P.atk:1)*(e.buffT>0?1+(e.buffAtk||0):1);
-const baseAtk=e=>e.kind==='guard'?6*(1+.2*(S.keepTier-1)):e.kind==='hero'?e.C.atk*Math.max(.5,1+bon(e,e.C.prim)*.05)*(1+.04*(e.lvl-1))*(e.sub&&e.sub.atk||1)+(e.P&&e.P.atkF||0):e.kind==='bld'?8:e.T.atk*e.mult*(S.nightK?nf(e,'atk'):1)*(1+.12*(e.lvl-1))*(S.mon.some(o=>o!==e&&!o.dead&&o.T.aura&&o.T.fam===e.T.fam&&dist(o,e)<160)?1.25:1);
+/* 0.90.6: softer level scaling. A monster type with soft:{lv,atk,regen} (the Mire Titan) gains the usual +12% damage a level only up to
+   level lv, then atk a level; past lv its health regen (out of combat and from skills) drops by regen of itself a level (floor 25%), so the
+   health it heals a second no longer grows with its level-scaled health. Below lv nothing changes. */
+const monAtkK=m=>{const L=(m.lvl||1)-1,s=m.T&&m.T.soft;return s&&L>s.lv-1?1+.12*(s.lv-1)+s.atk*(L-s.lv+1):1+.12*L};
+const monRegK=m=>{const s=m.T&&m.T.soft;return s&&m.lvl>s.lv?Math.max(.25,1-s.regen*(m.lvl-s.lv)):1};
+const baseAtk=e=>e.kind==='guard'?6*(1+.2*(S.keepTier-1)):e.kind==='hero'?e.C.atk*Math.max(.5,1+bon(e,e.C.prim)*.05)*(1+.04*(e.lvl-1))*(e.sub&&e.sub.atk||1)+(e.P&&e.P.atkF||0):e.kind==='bld'?8:e.T.atk*e.mult*(S.nightK?nf(e,'atk'):1)*monAtkK(e)*(S.mon.some(o=>o!==e&&!o.dead&&o.T.aura&&o.T.fam===e.T.fam&&dist(o,e)<160)?1.25:1);
 function step(e,tx,ty,spd,dt){if(e.kind!=='mon'&&e.aff&&e.aff.chill)spd*=1-e.aff.chill.v;if(e.kind==='mon'&&S.nightK)spd*=nf(e,'spd');const dx=tx-e.x,dy=ty-e.y,d=Math.hypot(dx,dy);if(d<1)return;const m=Math.min(d,spd*dt);e.x=clamp(e.x+dx/d*m,10,WW-10);e.y=clamp(e.y+dy/d*m,10,WH-10);e.face=dx<0?-1:1;e.walk+=dt}
 
 /* ---------- town growth ---------- */
@@ -1643,7 +1648,7 @@ function trySkill(e,a){const f=e.foe,dm=atkOf(e),col=e.kind==='hero'?(isMagic(e)
  case'taunt':if(!f)return false;for(const m of S.mon)if(!m.dead&&dist(m,e)<a.r&&!(m.flee>0))m.foe=e;return true; /* 0.90.2: a monster that is falling back doesn't hear it */
  case'blink':{const th=foesOf(e).find(o=>!o.dead&&o.kind!=='bld'&&o.kind!=='lair'&&dist(o,e)<45);if(!th)return false;const dx=e.x-th.x,dy=e.y-th.y,d=Math.hypot(dx,dy)||1;e.x=clamp(e.x+dx/d*110,20,WW-20);e.y=clamp(e.y+dy/d*110,20,WH-20);return true}}
  return false}
-function tick(e,dt){if(e.buffT>0)e.buffT-=dt;if(e.hasteT>0)e.hasteT-=dt;if(e.shT>0)e.shT-=dt;if(e.P&&e.P.regen&&e.hp<e.maxhp)e.hp=Math.min(e.maxhp,e.hp+e.maxhp*e.P.regen*dt);if(e.stun>0){e.stun-=dt;return true}return false}
+function tick(e,dt){if(e.buffT>0)e.buffT-=dt;if(e.hasteT>0)e.hasteT-=dt;if(e.shT>0)e.shT-=dt;if(e.P&&e.P.regen&&e.hp<e.maxhp)e.hp=Math.min(e.maxhp,e.hp+e.maxhp*e.P.regen*(e.kind==='mon'?monRegK(e):1)*dt);if(e.stun>0){e.stun-=dt;return true}return false}
 /* ---------- monsters, lairs, buildings ---------- */
 /* 0.89.0: closest enemy first. Almost every monster goes for the nearest hero, guard, pet or townsfolk (pets and townsfolk
    count from a little closer in, as before). Ash Wraiths still hunt the weakest hero, spiders the most isolated one (Spinners the nearest not yet webbed); imps and undead still go for buildings
@@ -1670,7 +1675,7 @@ function monTarget(m,ag){const ai=m.T.ai;
    for 3 to 6 s (hulks 6 s), then may fight again; it can't break again for 6 s after. Undead, trolls, the Rider, the
    Cairnback and goblin warbands don't use it (warbands rout as a group) */
 const MORALE={pack:.3,swarm:.45,arson:.45,ambush:.3,kite:.25,wisp:.25,web:.3,stalker:.3,mimic:.3,scav:.4};
-const pwM=o=>o.maxhp*o.T.atk*(o.mult||1)*(1+.12*((o.lvl||1)-1))/(o.cdMax||1.2);
+const pwM=o=>o.maxhp*o.T.atk*(o.mult||1)*monAtkK(o)/(o.cdMax||1.2);
 /* 0.90.2: morale can be read at another spot (p): a shaken monster asks how it would feel standing next to a target before it goes back in */
 function morale(m,p=m){const F=m.T.fam;let al=pwM(m)*(m.hp/m.maxhp),fo=0,lead=0;
  for(const o of S.mon){if(o===m||o.dead||o.T.fam!==F||o.sub||dist(o,p)>160)continue;if(dist(o,p)<140)al+=pwM(o)*(o.hp/o.maxhp);if(o.T.aura)lead=.1}
@@ -1814,7 +1819,7 @@ function upMon(m,dt){const T=m.T;affTick(m,dt);if(m.dead)return;if(m.markT>0)m.m
   if(Math.hypot(m.x-m.chA.x,m.y-m.chA.y)>m.leash){giveUp(m,m.chA);if(seen(m.x,m.y)&&Math.random()<.3)floatT(m.x,m.y-m.r-12,'...','#d8d2c4')}}
  else if(!m.foe)m.chA=null;
  if(m.ignT>0&&(m.ignT-=dt)<=0)m.ignore=null;
- if(T.regen&&!m.foe)m.hp=Math.min(m.maxhp,m.hp+m.maxhp*T.regen*dt*(m.flee>0?3:1));
+ if(T.regen&&!m.foe)m.hp=Math.min(m.maxhp,m.hp+m.maxhp*T.regen*monRegK(m)*dt*(m.flee>0?3:1));
  if(T.evo&&m.lvl>=T.elv&&!m.foe&&m.calm>EVO_CALM&&(T.evo!=='warlord'||(klvOf(m)>=T.elv&&wlCan(m))))monEvolve(m);
  if(T.heal){m.healT-=dt;if(m.healT<=0){m.healT=2.5;let tg=null,lo=.85;for(const o of S.mon){if(o.dead||o.T.fam!==T.fam||dist(o,m)>130)continue;const f=o.hp/o.maxhp-(T.fam==='gnar'&&o.T.aura&&o.hp<o.maxhp*.85?.5:0);if(f<lo){lo=f;tg=o}}
   if(tg){const amt=Math.round(T.heal*m.mult*(1+.15*(m.lvl-1)));tg.hp=Math.min(tg.maxhp,tg.hp+amt);S.fx.push({k:'heal',x:m.x,y:m.y-10,x2:tg.x,y2:tg.y-6,t:.5,c:'#9fe07a'});monXp(m,2)}}}

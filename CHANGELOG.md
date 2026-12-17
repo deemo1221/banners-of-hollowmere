@@ -2,6 +2,23 @@
 
 All notable changes to Banners of Hollowmere, newest first. Each entry matches a published build.
 
+## 0.90.6 — Mire Titans can be killed at high level
+- **Softer damage scaling.** Past level 4 a Mire Titan gains +2% damage a level instead of +12%. At level 7 it hits for ×1.42 its base damage (was ×1.72), at level 8 ×1.44 (was ×1.84).
+- **Softer regen scaling.** Past level 4 a Mire Titan's health regen falls by 15% of itself a level: ×0.85 at level 5, ×0.55 at level 7, ×0.4 at level 8. That covers its 3% a second out of combat (tripled while it falls back) and regen from skills (Bog Regrowth, Primordial). Before, regen was a share of its health, so a level 8 Titan healed 41% more a second than a level 4 one and reset to full after every lost chase. Now it heals less a second than a level 4 one (about 55% as much at level 8).
+- Morale counts the Titan's damage the same way, so a high-level Titan judges itself a little weaker against a party and its nerve can break slightly sooner.
+- Health scaling (+15% a level), skills and everything up to level 4 are unchanged. No other monster is affected: the change is a `soft` setting on the Mire Titan type that other monsters can use later.
+- **Sim.** New `tools/sim/titan-sim.mjs`: 4 level 8 heroes (Sellsword, Stonewarden, Hexwright, Tidecaller) against one Mire Titan at its mire, monster strength ×1.5 (about 10 minutes in), 20 fights per titan level, normal AI.
+
+  | Titan level | 4 | 5 | 6 | 7 | 8 |
+  |---|---|---|---|---|---|
+  | Heroes win, 0.90.5 | 25% | 30% | 5% | 0% | 5% |
+  | Heroes win, 0.90.6 | 55% | 60% | 45% | 50% | 50% |
+  | Hero deaths per fight, 0.90.5 → 0.90.6 | 1.45 → 0.9 | 1.6 → 0.7 | 2.4 → 1.3 | 2.1 → 1.15 | 1.8 → 0.85 |
+
+  Level 4 plays the same in both builds, so its gap (25% vs 55%) is run-to-run noise in the sim: expect about ±20 points at 20 fights. A level 10 party of 5 already beat every Titan on 0.90.5; on 0.90.6 it kills a level 7 Titan in 12.7 s instead of 19 s.
+- **Tests.** New `tools/tests/titan-scaling.test.mjs` (all 3 fail on 0.90.5). `fights-back`, `war-leader` and `melee-approach` tests pass.
+- README: Monsters (Levelling) and About this repository are updated. GAME_CONTEXT updated too.
+
 ## 0.90.5 — Monsters fight back
 - **Fix: monsters stood still while heroes hit them.** Two lock-outs added in 0.90.2 to stop target flipping left a monster passive even while it was being hacked or shot at. One walking back after giving up a chase ignored every enemy that wasn't right on top of it for up to 6 s. One whose nerve had broken (shaken) never went back in while its health was low, so a hurt Broodling, Gnarling Cutter or Bog Hulk let a hero shoot it to death. In headless games, idle time with a hero within 100 px had risen about 45% over 0.88 (316 to 465 monster-seconds over 6 games), all of it from these two.
   - Now an enemy that hit a monster in the last 1.5 s from within 260 px is fought back in both cases. Not one it is ignoring after giving up on it, not while it is falling back, and not in the first 1.5 s after it gave up a chase, so it doesn't drop one hero and take up another at once. A monster that turns on its attacker this way holds its nerve for 4 s instead of breaking again the moment it arrives.
