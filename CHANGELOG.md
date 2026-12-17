@@ -2,6 +2,13 @@
 
 All notable changes to Banners of Hollowmere, newest first. Each entry matches a published build.
 
+## 0.90.7 — Buildings mend on their own
+- **Self-repair.** A standing building that has gone 20 s without taking damage, and isn't burning, regains 0.4% of its health a second until it is full: 2.8 health a second for a 700-health Sellsword Hall, 9.6 for the Keep. Any damage, from a hit, fire or anything else, starts the 20 s over. A peasant repairs 14 + 8 × Keep tier health a second, about ten times faster, so peasants still matter after a raid. Before, buildings never healed on their own.
+- **Ruins and unfinished buildings don't mend.** A wrecked house, decoration or Tavern stays a ruin until peasants rebuild it, and a construction site only rises while peasants work on it, as before.
+- The info panel of a building that is mending reads "Standing, mending on its own", and the peasant's description now says they repair far faster than buildings mend.
+- **Tests.** New `tools/tests/self-repair.test.mjs` (all 6 tests fail on 0.90.5).
+- README: Building your town and About this repository are updated. GAME_CONTEXT updated too.
+
 ## 0.90.6 — Mire Titans can be killed at high level
 - **Softer damage scaling.** Past level 4 a Mire Titan gains +6% damage a level instead of +12%. At level 7 it hits for ×1.54 its base damage (was ×1.72), at level 8 ×1.60 (was ×1.84). Up to level 4 its damage is unchanged.
 - **Two regen rates.** A Mire Titan now regenerates at full rate out of combat and at a quarter of it in combat. In combat means it has a foe, is falling back, or was hit in the last 5 s. That covers its own 3% a second and regen from skills (Bog Regrowth, Primordial): out of combat 3% a second plus skills, in combat 0.75% a second plus a quarter of skill regen. Regen no longer triples while it falls back, which used to heal it about half its health every time its nerve broke. Neither rate changes with level.
