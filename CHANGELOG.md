@@ -8,7 +8,23 @@ All notable changes to Banners of Hollowmere, newest first. Each entry matches a
 - The info panel of a building that is mending reads "Standing, mending on its own", and the peasant's description now says they repair far faster than buildings mend.
 - **Tests.** New `tools/tests/self-repair.test.mjs` (all 6 tests fail on 0.90.5).
 - README: Building your town and About this repository are updated. GAME_CONTEXT updated too.
-- Numbered 0.90.7 because 0.90.6 (Mire Titans) is still an open pull request; the two touch different code, but both add a CHANGELOG entry at the top, so whichever merges second needs its entry placed under the other.
+
+## 0.90.6 — Mire Titans can be killed at high level
+- **Softer damage scaling.** Past level 4 a Mire Titan gains +6% damage a level instead of +12%. At level 7 it hits for ×1.54 its base damage (was ×1.72), at level 8 ×1.60 (was ×1.84). Up to level 4 its damage is unchanged.
+- **Two regen rates.** A Mire Titan now regenerates at full rate out of combat and at a quarter of it in combat. In combat means it has a foe, is falling back, or was hit in the last 5 s. That covers its own 3% a second and regen from skills (Bog Regrowth, Primordial): out of combat 3% a second plus skills, in combat 0.75% a second plus a quarter of skill regen. Regen no longer triples while it falls back, which used to heal it about half its health every time its nerve broke. Neither rate changes with level.
+- Morale counts the Titan's damage the same way, so a high-level Titan judges itself a little weaker against a party.
+- Health scaling (+15% a level) and skills are unchanged. No other monster is affected: the change is a `soft` setting on the Mire Titan type that other monsters can use later.
+- **Sim.** New `tools/sim/titan-sim.mjs`: 4 level 8 heroes (Sellsword, Stonewarden, Hexwright, Tidecaller) against one Mire Titan at its mire, monster strength ×1.5 (about 10 minutes in), 20 fights per titan level, normal AI.
+
+  | Titan level | 4 | 5 | 6 | 7 | 8 |
+  |---|---|---|---|---|---|
+  | Heroes win, 0.90.5 | 25% | 30% | 5% | 0% | 5% |
+  | Heroes win, 0.90.6 | 90% | 40% | 30% | 35% | 50% |
+  | Hero deaths per fight, 0.90.5 → 0.90.6 | 1.45 → 0.4 | 1.6 → 1.45 | 2.4 → 1.85 | 2.1 → 1.35 | 1.8 → 1.2 |
+
+  Expect about ±20 points of run-to-run noise at 20 fights.
+- **Tests.** New `tools/tests/titan-scaling.test.mjs` (4 tests). `fights-back`, `war-leader` and `melee-approach` tests pass.
+- README: Monsters (Levelling) and About this repository are updated. GAME_CONTEXT updated too.
 
 ## 0.90.5 — Monsters fight back
 - **Fix: monsters stood still while heroes hit them.** Two lock-outs added in 0.90.2 to stop target flipping left a monster passive even while it was being hacked or shot at. One walking back after giving up a chase ignored every enemy that wasn't right on top of it for up to 6 s. One whose nerve had broken (shaken) never went back in while its health was low, so a hurt Broodling, Gnarling Cutter or Bog Hulk let a hero shoot it to death. In headless games, idle time with a hero within 100 px had risen about 45% over 0.88 (316 to 465 monster-seconds over 6 games), all of it from these two.
