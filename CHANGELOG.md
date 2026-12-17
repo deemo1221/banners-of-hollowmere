@@ -2,6 +2,15 @@
 
 All notable changes to Banners of Hollowmere, newest first. Each entry matches a published build.
 
+## 0.90.5 — Monsters fight back
+- **Fix: monsters stood still while heroes hit them.** Two lock-outs added in 0.90.2 to stop target flipping left a monster passive even while it was being hacked or shot at. One walking back after giving up a chase ignored every enemy that wasn't right on top of it for up to 6 s. One whose nerve had broken (shaken) never went back in while its health was low, so a hurt Broodling, Gnarling Cutter or Bog Hulk let a hero shoot it to death. In headless games, idle time with a hero within 100 px had risen about 45% over 0.88 (316 to 465 monster-seconds over 6 games), all of it from these two.
+  - Now an enemy that hit a monster in the last 1.5 s from within 260 px is fought back in both cases. Not one it is ignoring after giving up on it, not while it is falling back, and not in the first 1.5 s after it gave up a chase, so it doesn't drop one hero and take up another at once. A monster that turns on its attacker this way holds its nerve for 4 s instead of breaking again the moment it arrives.
+  - In the same 6 headless games (3 regions, 2 seeds, 10 minutes each) hits that a walking-back or shaken monster took without fighting back fell from 88 to 26. Target flips stay within the 0.90.2 limits (127 in the three whole games of `retarget.test.mjs` before, 130 after).
+- **Fix: the Broodmother didn't strike a hero beside her.** With 2 or more brood within 200 px she held back until 2 of them were on her target, even when the hero was already within her reach, so she stood next to them without attacking until they hit her. She now strikes anyone already in reach.
+- Most of the hits a monster still takes without fighting back land while its nerve has broken and it is falling back (about 17% of all hits on monsters, about the same as in 0.88).
+- **Tests.** New `tools/tests/fights-back.test.mjs`: 7 of its 10 tests fail on 0.90.3. All of `retarget.test.mjs` and `melee-approach.test.mjs` pass.
+- README: Monsters (Leash, Morale, Fighting back, Spiders) and About this repository are updated.
+
 ## 0.90.4 — The War Leader needs a level 8 Warchief
 - **Level 8, not 7.** A Gnarling Warchief now evolves into the Goblin War Leader only at level 8, the monster level cap.
 - **Village size no longer helps.** Goblins hatch at up to level 5 from their village's buildings, so a Warchief from a big village started most of the way to the War Leader. Now only levels a monster earns from kills count toward him: each monster keeps a second level, counted from level 1 with only kill experience (840 to reach 8). The info panel of a Warchief shows it ("3 of 8 so far"). Other evolutions are unchanged.

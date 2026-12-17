@@ -360,6 +360,7 @@ These 27 items are the whole list (`IT`). The README lists their prices and effe
   - **Committing to a target:** a monster takes no target while falling back, and doesn't take up enemies more than about 380 px away (some kinds have their own limits).
   - **Nearest enemy first,** with family exceptions: wraiths take the weakest hero, spiders the most isolated, and imps and undead go for buildings.
   - A monster smashing a building often turns on a defender who hits it.
+  - **Fighting back:** a monster walking back after a chase, or shaken after falling back, still turns on an enemy that hits it from within 260 px (not one it is ignoring), and then holds its nerve for 4 s.
 - **Morale:**
   - About twice a second, a monster checks health fraction × (0.5 + its family's share of nearby strength), with a bonus near a family leader.
   - Below its family's threshold it falls back for 3 to 6 s and stays **shaken** afterwards.
