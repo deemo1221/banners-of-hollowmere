@@ -371,7 +371,7 @@ These 27 items are the whole list (`IT`). The README lists their prices and effe
 
 | Family | Monsters (evolves into, level) | Behaviour | Monster skill pool |
 |---|---|---|---|
-| Gnarlings / goblins | Cutter (Brute, 3), Slinger (Sharpeye, 4), Hexer (Elder Hexer, 4), Brute (Warchief, 6), Warchief (Goblin War Leader, 7; one per map) | Pack fighters, at most 4 on one target at first. Hexers heal. The Warchief boosts damage | Dirty Fighter, Twitchy, Scavenger, Pack Tactics, Sneaky, Gnarl Grit, War Drum, Smoke Bomb, Frenzy, Warlord's Shout, Bloodfury, Gang Up |
+| Gnarlings / goblins | Cutter (Brute, 3), Slinger (Sharpeye, 4), Hexer (Elder Hexer, 4), Brute (Warchief, 6), Warchief (Goblin War Leader, 8 from its own kills; one per map) | Pack fighters, at most 4 on one target at first. Hexers heal. The Warchief boosts damage | Dirty Fighter, Twitchy, Scavenger, Pack Tactics, Sneaky, Gnarl Grit, War Drum, Smoke Bomb, Frenzy, Warlord's Shout, Bloodfury, Gang Up |
 | Bog Hulks | Bog Hulk (Mire Titan, 4) | Submerge in ambush near the mire and lunge. Regenerate. A hungry hulk smashes houses | Crushing Weight, Mud Hide, Bog Regrowth, Swamp Grasp, Thick Moss, Belly Flop, Quagmire, Bog Rage, Rotting Spores, Earthquake, Primordial, Swallow |
 | Ash Wraiths | Ash Wraith (Ash Revenant, 4) | Ranged; hunt the weakest hero. Ash storms | Ashen Heart, Fade, Chill Aura, Wail, Ember Volley, Drain, Cinder Storm, Phase Shift, Haunting, Pyre, Soul Rend, Wraithform |
 | Frost | Frost Troll (Frost Giant, 4), Rime Wisp (Rime Specter, 4) | Trolls charge, never retreat and rage below half health. Wisps flock, slow, burst on death, blink away. Blizzards | Frozen Hide, Cold Blood, Glacial Bulk, Frost Breath, Ice Shards, Thick Fur, Avalanche, Winter's Fury, Shatter, Blizzard, Ice Tomb, Permafrost |
@@ -406,7 +406,7 @@ Lairs release monsters on a timer that speeds up over time, up to a home cap. At
   - **War Totem** (180 health): goblins within 130 px heal 2% per second and deal +15% damage.
   - Each outbuilding (except the starting towers) adds 0.4 to the hatch level, up to 5.
 - **Warbands:** once a Warchief rises and the village is full, a warband marches on the town, but only if it's at least 70% as strong as your defenders. It is routed if the Warchief dies, half the band falls, or the defenders get twice its strength.
-- **Goblin War Leader:** a Warchief at level 7 can evolve into him (one per map). He tours the villages, gathers an army, and marches it on the town.
+- **Goblin War Leader:** a Warchief at level 8 can evolve into him (one per map). Only levels earned from kills count, not the levels goblins hatch with from their village's size. He tours the villages, gathers an army, and marches it on the town.
 - **Scouts:** every village sends a scout band (5 or 6 goblins at 78% strength) every 2½ to 4 minutes, from about 4 minutes in. They hunt wandering monsters within 1,500 px and avoid big beasts. They mostly die, which feeds the wanderers XP.
 
 ## Wandering monsters

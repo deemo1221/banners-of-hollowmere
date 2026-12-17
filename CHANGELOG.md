@@ -11,6 +11,12 @@ All notable changes to Banners of Hollowmere, newest first. Each entry matches a
 - **Tests.** New `tools/tests/fights-back.test.mjs`: 7 of its 10 tests fail on 0.90.3. All of `retarget.test.mjs` and `melee-approach.test.mjs` pass.
 - README: Monsters (Leash, Morale, Fighting back, Spiders) and About this repository are updated.
 
+## 0.90.4 — The War Leader needs a level 8 Warchief
+- **Level 8, not 7.** A Gnarling Warchief now evolves into the Goblin War Leader only at level 8, the monster level cap.
+- **Village size no longer helps.** Goblins hatch at up to level 5 from their village's buildings, so a Warchief from a big village started most of the way to the War Leader. Now only levels a monster earns from kills count toward him: each monster keeps a second level, counted from level 1 with only kill experience (840 to reach 8). The info panel of a Warchief shows it ("3 of 8 so far"). Other evolutions are unchanged.
+- **Tests.** New `tools/tests/war-leader.test.mjs` (both tests fail on 0.90.3).
+- README: the monster table, Goblin villages and the War Leader, and About this repository are updated. GAME_CONTEXT updated too.
+
 ## 0.90.3 — Melee monsters go straight in
 - **No more surrounding.** Melee monsters walk straight at their target. The 0.89.0 behaviour that sent each melee monster within 140 px of its target (Dirgehounds 320 px) to its own spot on a ring around it, spread from the others, is gone. Ranged monsters are unchanged.
 - **Fewer target flips.** Going straight in turned up three places where monsters took a target and dropped it again a moment later. Over 18 headless 10-minute games (6 seeds in each region) straight-in melee alone gave about 35% more flips than 0.90.2; with these fixes it is about 12% more (1,197 against 1,068), most of it one Frostfang game where Gnarling Cutters fought over a busy village. The test games themselves are back under their limits.
