@@ -38,6 +38,7 @@ button.on{background:#6b4b22;border-color:var(--gold);color:#fff}button:disabled
 #toast.show{opacity:1}
 .side{display:flex;flex-direction:column;gap:8px;background:var(--wood);border:1px solid var(--line);border-radius:10px;padding:10px}
 #mini{width:100%;aspect-ratio:4/3;border-radius:6px;border:1px solid var(--line);cursor:pointer;background:#0e1412}
+#dirP{position:absolute;left:10px;top:10px;z-index:3;width:250px;padding:8px 12px;background:#14100ce6;border:1px solid #c8a04088;border-radius:6px;color:#e8dcc0;font-size:13px;line-height:1.5;pointer-events:none}#dirP[hidden]{display:none}#dirP h4{margin:4px 0 2px;color:var(--gold)}#dirP div{display:flex;justify-content:space-between;gap:10px}#dirP b{font-variant-numeric:tabular-nums}
 #info{min-height:200px;max-height:min(46vh,480px);overflow:auto;padding-right:4px}#info h2{font:600 19px/1.15 Cinzel,serif;margin:0 0 2px;color:var(--gold)}
 #info .sub{color:var(--dim);font-size:14px;margin-bottom:6px}#info p{margin:6px 0;font-size:15px}
 .kv{display:grid;grid-template-columns:auto 1fr;gap:1px 10px;font-size:15px}.kv span:nth-child(odd){color:var(--dim)}
@@ -139,6 +140,7 @@ button.on{background:#6b4b22;border-color:var(--gold);color:#fff}button:disabled
       <canvas id="cv"></canvas>
       <div id="pips"></div>
       <div id="toast"></div>
+      <div id="dirP" hidden></div>
       <div class="zoom"><button id="zin" aria-label="Zoom in">+</button><button id="zout" aria-label="Zoom out">&minus;</button></div>
       <div class="ov" id="intro">
         <div class="card">
@@ -365,7 +367,7 @@ const SCOUT_FIRST=240,SCOUT_EVERY=[150,240],SCOUT_N=[5,6],SCOUT_POW=.78,SCOUT_LI
 const SCOUT_KINDS=[['cutter',5],['slinger',4],['hexer',2]];
 const scoutAvoid=o=>o.T.fam==='hulk'||o.T.ai==='troll'||o.T.ai==='colossus';
 const scouts=B=>S.mon.filter(m=>!m.dead&&m.scout===B);
-function scoutTick(dt){for(const l of S.lairs){if(l.dead||l.type!=='warren')continue;if(l.scoutT==null)l.scoutT=SCOUT_FIRST+R(0,90);if((l.scoutT-=dt*gnLull(l))>0)continue;l.scoutT=R(...SCOUT_EVERY);
+function scoutTick(dt){for(const l of S.lairs){if(l.dead||l.type!=='warren')continue;if(l.scoutT==null)l.scoutT=SCOUT_FIRST+R(0,90);if((l.scoutT-=dt*dirSpawn(l)*gnLull(l))>0)continue;l.scoutT=R(...SCOUT_EVERY);
  if(S.mon.some(m=>!m.dead&&m.scout&&m.scout.l===l))continue;sendScouts(l)}}
 function sendScouts(l){const B={l,until:S.t+R(...SCOUT_LIFE),lead:null,wp:null,won:0},n=Math.round(R(...SCOUT_N));
  for(let i=0;i<n;i++){const m=spawnMon({x:l.x,y:l.y,r:l.r,type:'wild',T:{n:'scouts',m:SCOUT_KINDS,town:false},m:SCOUT_KINDS});m.mult*=SCOUT_POW;monStats(m);m.hp=m.maxhp;m.home=l;m.scout=B;m.role='scout';if(!B.lead)B.lead=m}
@@ -501,7 +503,7 @@ function drawPoi(p){const {x,y}=p,st=poiState(p),dim=st==='used';if(dim)g.global
   else{line('#5a4028',1.4,x+4,y-6,x+4,y-30);poly('#4f7fd0',x+4,y-30,x+16,y-26,x+4,y-22);g.globalAlpha=.3;circ(x-14,y-28-((S.t*6)%10),3,'#d8d2c4');g.globalAlpha=1}}
  g.globalAlpha=1}
 function newGame(){
- S={gold:1000,t:0,speed:1,paused:true,over:false,bld:[],her:[],mon:[],lairs:[],proj:[],fl:[],fx:[],bty:[],sel:null,tool:null,reward:100,log:[],ex:new Uint8Array(MW*MH),lit:new Float32Array(MW*MH).fill(-1e9),id:1,cam:{x:0,y:0,z:1},follow:false,houseT:6,revT:0,inc:0,tombs:[],fallen:[],res:new Set(['tonic']),rsch:{},tier:{smithy:1,market:1,magic:1},cols:[],colWait:[],town:[],townWait:[],keepTier:1,colT:2,banked:0};
+ S={gold:1000,t:0,speed:1,paused:true,over:false,bld:[],her:[],mon:[],lairs:[],proj:[],fl:[],fx:[],bty:[],sel:null,tool:null,reward:100,log:[],ex:new Uint8Array(MW*MH),lit:new Float32Array(MW*MH).fill(-1e9),id:1,cam:{x:0,y:0,z:1},follow:false,houseT:6,revT:0,inc:0,tombs:[],fallen:[],res:new Set(['tonic']),rsch:{},tier:{smithy:1,market:1,magic:1},cols:[],colWait:[],town:[],townWait:[],keepTier:1,colT:2,banked:0,dir:newDir()};
  const k=mkBld('keep',WW/2,WH/2,true);
  LV=window.FORCE_LV?LEVELS.find(v=>v.k===window.FORCE_LV):pick(LEVELS);S.lv=LV.k;
  placeLairs();placeWilds();
@@ -575,7 +577,7 @@ function spawnWild(){const p=wildSpot();if(!p)return 0;const lt=LT[wpick(wildKin
  if(S.t<900){tbl=tbl.slice().sort((p,q)=>MT[p[0]].thr-MT[q[0]].thr).slice(0,2)}
  const key=wpick(tbl),n=Math.random()<.35?1:Math.random()<.7?2:3,camp={x:p.x,y:p.y,r:0,dead:false,wild:true,T:{n:'the wilds',m:tbl,town:false}};
  const ms=[];for(let i=0;i<n;i++){const m=spawnMon({x:p.x,y:p.y,r:6,type:'wild',m:[[key,1]],T:camp.T});m.home=camp;m.wild=true;m.role='roam';m.x=p.x+R(-20,20);m.y=p.y+R(-20,20);ms.push(m)}if(S.t>60)walkIn(ms,p);return n}
-function wildTick(dt){scentTick(dt);ownWildTick(dt);cairnTick(dt);if(S.wildT==null){S.wildT=R(15,25);for(let i=0;i<WILD_START;i++)spawnWild()}if((S.wildT-=dt*(1+NIGHT_WILD*(S.nightK||0)))>0)return;S.wildT=R(...WILD_EVERY);
+function wildTick(dt){scentTick(dt);ownWildTick(dt);cairnTick(dt);if(S.wildT==null){S.wildT=R(15,25);for(let i=0;i<WILD_START;i++)spawnWild()}if((S.wildT-=dt*dirSpawn('wild')*(1+NIGHT_WILD*(S.nightK||0)))>0)return;S.wildT=R(...WILD_EVERY);
  if(S.mon.filter(m=>m.wild&&!m.dead&&!m.poi).length<WILD_MAX+2*((S.keepTier||1)-1)+Math.min(4,Math.floor(S.t/600)))spawnWild()}
 /* the band follows its first living member; that leader drifts 150-400 px at a time, keeping clear of the town and of lairs */
 /* 0.88.41: wandering bands keep away from trolls, bog hulks and the Cairnback (unless they are such beasts themselves):
@@ -1904,7 +1906,7 @@ function wlCan(m){return !m.raid&&m.home&&!m.home.dead&&!(m.home.calmTill>S.t)&&
 function wlTick(dt){const w=S.mon.find(o=>!o.dead&&o.T===MT.warlord);if(!w)return;
  if(!w.wl){w.wl={phase:'tour',q:null,tours:0};logMsg('A <b>Goblin War Leader</b> has risen! He will march to every goblin village and gather one great army.');toast('A Goblin War Leader has risen!');sfx('roar')}
  const W=w.wl;if(!w.home||w.home.dead){const v=wlVillages()[0]||S.lairs.find(l=>!l.dead&&l.type==='warren');if(v)w.home=v;else return}
- if(W.phase==='rest'){if((W.t-=dt)<=0){W.phase='tour';W.q=null}return}
+ if(W.phase==='rest'){if((W.t-=dt*dirRate('warlord'))<=0){W.phase='tour';W.q=null}return}
  if(W.phase==='march'){if(!w.raid&&!w.home.band){W.phase='rest';W.t=R(70,100)}return}
  if(!W.q){const vs=wlVillages();W.q=vs.sort((a,b)=>dist(a,w)-dist(b,w));W.to=W.q.shift()}
  while(W.to&&W.to.dead)W.to=W.q.shift();
@@ -1912,8 +1914,8 @@ function wlTick(dt){const w=S.mon.find(o=>!o.dead&&o.T===MT.warlord);if(!w)retur
    for(const m of take){m.army=w;m.band=w;m.goal=null;m.role=null}if(take.length&&seen(v.x,v.y))logMsg(`The Goblin War Leader takes ${take.length} goblin${take.length>1?'s':''} from the ${v.town||v.name} into his army.`);W.to=W.q.shift()}return}
  /* tour finished: march if strong enough, or after enough tours */
  W.tours++;const army=S.mon.filter(m=>!m.dead&&m.army===w);const war=army.reduce((s,m)=>s+pw(m),pw(w)),def=defPow();
- if(army.length>=6&&S.t>300&&(war>=def*GN_DARE||W.tours>=WL_TOURS)){const l=w.home;w.raid=true;w.band=w;w.goal=null;for(const m of army){m.raid=true;m.band=w;m.goal=null}
-  l.band={chief:w,mem:[w,...army],n:army.length+1,chk:1};S.wlOut=1;for(const v of S.lairs)if(!v.dead&&v.type==='warren')gnLullStart(v,1);W.phase='march';W.tours=0;logMsg(`The Goblin War Leader marches on Hollowmere with an army of ${army.length+1}!`);toast('The Goblin War Leader marches with his army!');sfx('roar')}
+ if(army.length>=6&&S.t>300&&(war>=def*GN_DARE||W.tours>=WL_TOURS)&&dirOk('warlord')){const l=w.home;w.raid=true;w.band=w;w.goal=null;for(const m of army){m.raid=true;m.band=w;m.goal=null}
+  l.band={chief:w,mem:[w,...army],n:army.length+1,chk:1};S.wlOut=1;for(const v of S.lairs)if(!v.dead&&v.type==='warren')gnLullStart(v,1);W.phase='march';W.tours=0;logMsg(`The Goblin War Leader marches on Hollowmere with an army of ${army.length+1}!`);toast('The Goblin War Leader marches with his army!');sfx('roar');dirSent('warlord',l,[w,...army])}
  else{W.q=null;W.phase='rest';W.t=R(30,45)}}
 /* each lair runs its family's own plan: warbands, hunger, ash storms, swarms, risings */
 const MACRO={den:'Every so often a hungry troll leaves the den to smash the nearest house, then trudges home.',spire:'During blizzards every wisp hunts your heroes across the map, ignoring buildings.',rift:'Imps gather in the rift until it erupts and they pour out toward your town together. Later eruptions are led by a Magma Fiend.',nest:'Spits out broodlings at any hero who comes close, sends hunting parties after your heroes, and in time grows a Broodmother.',
@@ -1953,9 +1955,9 @@ const WILDK=[{k:'fetch',from:0,w:2,n:[1,1]},{k:'crawler',from:0,w:2,n:[1,2]},{k:
 /* each region favours some of the true wanderers (weight multiplier); every kind can still turn up anywhere */
 const WILD_FAV={vale:{rider:1.8,hound:1.5},frost:{hound:2.2,fetch:1.5},ember:{crawler:2,rider:1.6},gloom:{fetch:2.2,crawler:1.6}};
 /* true wanderers keep their own timer and cap, separate from the lair kinds that wander: up to 2 bands + 1 per Keep tier */
-function ownWildTick(dt){if(S.ownT==null){S.ownT=R(25,40);for(let i=0;i<OWN_START;i++)spawnWanderer()}if((S.ownT-=dt)>0)return;S.ownT=R(...OWN_EVERY)*Math.max(.45,1-S.t/2400);if(new Set(S.mon.filter(m=>!m.dead&&m.T.wander&&m.T.ai!=='colossus').map(m=>m.home)).size<3+(S.keepTier||1)+Math.min(4,Math.floor(S.t/360)))spawnWanderer()}
+function ownWildTick(dt){if(S.ownT==null){S.ownT=R(25,40);for(let i=0;i<OWN_START;i++)spawnWanderer()}if((S.ownT-=dt*dirSpawn('wild'))>0)return;S.ownT=R(...OWN_EVERY)*Math.max(.45,1-S.t/2400);if(new Set(S.mon.filter(m=>!m.dead&&m.T.wander&&m.T.ai!=='colossus').map(m=>m.home)).size<3+(S.keepTier||1)+Math.min(4,Math.floor(S.t/360)))spawnWanderer()}
 /* the Cairnback has its own clock: the first walks in 15 to 17 minutes into the game, the next 4 to 7 minutes after the last one dies */
-function cairnTick(dt){if(S.t<90)return;if(S.mon.some(m=>!m.dead&&m.T.ai==='colossus')){S.cbT=R(240,420);return}if(S.cbT==null)S.cbT=R(0,60);if((S.cbT-=dt)<=0){S.cbT=30;spawnWanderer('cairnback')}}
+function cairnTick(dt){if(S.t<90)return;if(S.mon.some(m=>!m.dead&&m.T.ai==='colossus')){S.cbT=R(240,420);return}if(S.cbT==null)S.cbT=R(0,60);if((S.cbT-=dt*dirSpawn('wild'))<=0){S.cbT=30;spawnWanderer('cairnback')}}
 const isKind=(m,k)=>m.T===MT[k]||m.T.base===k||(k==='crawler'&&m.T===MT.wyrm);
 function spawnWanderer(force){const opts=WILDK.filter(o=>(force?o.k===force:o.w>0)&&S.t>=o.from&&!(o.max&&S.mon.some(m=>!m.dead&&isKind(m,o.k))));if(!opts.length)return 0;const o=force?opts[0]:wpick(opts.map(o=>[o,o.w*((WILD_FAV[LV.k]||{})[o.k]||1)*(S.mon.some(m=>!m.dead&&isKind(m,o.k))?.3:1)]));
  let p;if(o.k==='cairnback'){const rt=colRoute(R(0,6.283),Math.random()<.5?1:-1);p=rt.pts[0];if(S.her.some(h=>!h.dead&&dist(h,p)<300))return 0}else p=wildSpot();if(!p)return 0;
@@ -2119,37 +2121,108 @@ function drawWander(m,ap){const {x,y,r}=m,T=m.T,f=m.face||1,t=S.t,id=m.id,A0=g.g
   poly(dk,hx-f*.5*s,hy-1.5*s,hx+f*.5*s,hy-4.5*s,hx+f*1.5*s,hy-1.5*s);circ(hx+f*2.4*s,hy-.6*s,.7*s,'#e8e0ff');
   g.globalAlpha=A0;return}}
 function satTick(l,dt){const P=l.par;if(!P||P.dead){l.dead=true;S.fx.push({k:'puff',x:l.x,y:l.y,t:.8,r:l.r});return}const sz=P.size||1;l.t1=(l.t1??R(0,3))-dt;
- if(l.type==='ghut'){if(gnLullOn(P))l.t1+=dt*(1-gnLull(P));if(l.t1<=0){l.t1=R(40,60)/diff();const n=S.mon.filter(m=>m.home===P&&!m.dead&&!m.raid).length;if(n<(P.cap||8)+2*P.out.filter(o=>!o.dead&&o.type==='ghut').length){const m=spawnMon(P);m.x=l.x+R(-8,8);m.y=l.y+l.r+4}}}
+ if(l.type==='ghut'){{const k=gnLull(P)*dirSpawn(P);if(k!==1)l.t1+=dt*(1-k)}if(l.t1<=0){l.t1=R(40,60)/diff();const n=S.mon.filter(m=>m.home===P&&!m.dead&&!m.raid).length;if(n<(P.cap||8)+2*P.out.filter(o=>!o.dead&&o.type==='ghut').length){const m=spawnMon(P);m.x=l.x+R(-8,8);m.y=l.y+l.r+4}}}
  else if(l.type==='gtower'){if(l.t1<=0){const t=nearest(S.her,l,GTOW_RNG,h=>!h.inside&&!h.dead);if(t){l.t1=1.7;S.proj.push({x:l.x,y:l.y-26,t,dmg:8+3*sz,src:l,sp:340,k:'arrow'});sfxAt('bow',l.x,l.y)}else l.t1=.5}}
  else if(l.type==='gtotem'){if(l.t1<=0){l.t1=1;for(const m of S.mon)if(!m.dead&&m.T.fam==='gnar'&&dist(m,l)<130){m.hp=Math.min(m.maxhp,m.hp+m.maxhp*.02);if(!(m.buffT>.5)){m.buffT=1.2;m.buffAtk=.15}}}}}
-function upLair(l,dt){l.flash-=dt;if(l.T.sat){satTick(l,dt);return}const T=l.T,mine=S.mon.filter(m=>m.home===l&&!m.dead),home=mine.filter(m=>!m.raid&&!m.army&&!m.scout&&m.T!==MT.warlord);
- l.spawnT-=dt*gnLull(l)*(S.nightK?(()=>{const F=NIGHT_FAM[lairFam(l)];return F&&F.sp?1+(F.sp-1)*S.nightK:1})():1);if(l.spawnT<=0){l.spawnT=spawnGap(T)/diff()/(l.spMul||1);const cap=l.buried?2+Math.floor(l.buried.length/5):l.cap||T.cap;if(home.length<cap){spawnMon(l);if(Math.random()<.15&&home.length+1<cap)spawnMon(l)}}
- if(l.macroT===undefined)l.macroT=T.town?R(40,60):({warren:R(200,260),mire:R(240,300),cairn:R(260,320),den:R(240,300),spire:R(260,320),rift:R(220,280),nest:R(200,260)})[l.type]||R(200,300);l.macroT-=dt;if(l.calmTill>S.t&&l.macroT<5)l.macroT=5;if(l.calmTill&&S.t>=l.calmTill){l.calmTill=0;if(!S.farWoke){S.farWoke=1;logMsg('Ten minutes in: the <b>far lairs</b> stir and will now raid your town too.');toast('The far lairs stir!')}}const where=seen(l.x,l.y)?'the '+(l.name||T.n):'a hidden lair';
+/* ---------- 0.91.0: the monster director ----------
+   One place that (1) measures how strong the monsters are and how much of that strength is attacking the town, (2) decides when
+   every attack and lair event starts, and (3) sets how fast monsters spawn. The lairs only look after themselves.
+   With the default settings it changes nothing: every timer runs at its normal speed and no attack is held back. A later pacing
+   system steers it through S.dir:
+     attack, ev[event]   speed of all attack timers, and of one event's (1 normal, 2 twice as often, 0 never)
+     spawn, fam[family]  speed of all spawning, and of one monster family's ('wild' = wandering bands and true wanderers)
+     maxAtk              no new attack starts while the strength attacking the town (on the way or there) is at least this
+     gap                 seconds between the starts of two attacks (rat swarms don't count)
+     holdTill            no attack starts before this game time
+   dirPressure(k) turns attacks and spawning up or down together, and dirSend(event) starts an attack right away. */
+const DIR_NEAR=240,DIR_EVERY=.5,DIR_MAX=4,DIR_LOG=40;
+function newDir(){return{attack:1,ev:{},spawn:1,fam:{},maxAtk:Infinity,gap:0,holdTill:0,
+ str:{total:0,base:0,coming:0,attack:0,hunt:0,fam:{}},at:-1,last:-1e9,n:{},log:[]}}
+/* a monster's strength is its threat number (which already grows with level and game time) times the health it has left */
+const monStr=m=>m.thr*Math.max(0,m.hp/m.maxhp);
+/* total = every monster alive. base = attacking within DIR_NEAR px of a building, coming = raiders still on their way,
+   attack = both. hunt = out hunting heroes (blizzards, ash storms, spider parties) away from the town */
+function dirMeasure(){const D=S.dir,s={total:0,base:0,coming:0,attack:0,hunt:0,fam:{}};
+ for(const m of S.mon){if(m.dead)continue;const v=monStr(m),raider=m.raid||m.hunt,f=m.foe;s.total+=v;s.fam[m.T.fam]=(s.fam[m.T.fam]||0)+v;
+  if((raider||m.town||m.haunt>0||(f&&!f.dead&&f.kind!=='mon'))&&nearBld(m,DIR_NEAR))s.base+=v;else if(raider)s.coming+=v;else if(m.haunt>0)s.hunt+=v}
+ s.attack=s.base+s.coming;D.str=s;D.at=S.t;return s}
+function dirTick(){if(S.dir.at<0||S.t-S.dir.at>=DIR_EVERY)dirMeasure()}
+const dirRate=k=>S.dir.attack*(S.dir.ev[k]??1);
+const dirSpawn=l=>S.dir.spawn*(S.dir.fam[l==='wild'?l:lairFam(l)]??1);
+function dirPressure(k){S.dir.attack=S.dir.spawn=clamp(k,0,DIR_MAX)}
+/* may this event start now? An event that is due but held back starts as soon as it is allowed */
+function dirOk(k){const D=S.dir;return dirRate(k)>0&&S.t>=D.holdTill&&(D.maxAtk===Infinity||(D.at<0?dirMeasure():D.str).attack<D.maxAtk)&&(DIR_EV[k].minor||S.t-D.last>=D.gap)}
+function dirSent(k,l,ms){const D=S.dir;D.n[k]=(D.n[k]||0)+1;if(!DIR_EV[k].minor)D.last=S.t;D.at=-1;
+ D.log.push({t:S.t,k,lair:l.id,n:ms.length,str:ms.reduce((s,m)=>s+monStr(m),0)});if(D.log.length>DIR_LOG)D.log.shift()}
+const lairWhere=l=>seen(l.x,l.y)?'the '+(l.name||l.T.n):'a hidden lair';
+const lairHome=mine=>mine.filter(m=>!m.raid&&!m.army&&!m.scout&&m.T!==MT.warlord);
+const topLvl=ms=>ms.slice().sort((a,b)=>b.lvl-a.lvl)[0];
+function evolveTo(m,T){const f=m.hp/m.maxhp;m.T=T;monStats(m);m.hp=m.maxhp*Math.max(f,.8)}
+function hungryRaid(l,mine,home,where){const h=home.find(m=>!m.hunt),tg=nearest(S.bld,l,1e9,b=>b.type==='house'&&!b.ruin);if(!h||!tg)return null;
+ h.hunt=tg;logMsg(`A hungry ${h.T.n} ${l.type==='den'?'stomps':'lumbers'} out of ${where} toward your houses.`);toast(`A hungry ${h.T.n} is coming for your houses!`);return[h]}
+/* every attack and event. lairs = who can send it. first = seconds until a lair's first one, every = seconds between them after that
+   (divided by the difficulty, unless flat). can = ready to go? run starts it and returns the monsters sent, or null if there were none.
+   A warband has no fixed interval: first is the wait for a Warchief to rise, then it goes when the village is full and strong enough */
+const DIR_EV={
+ warband:{n:'Goblin warband',lairs:['warren'],first:[200,260],run(l,mine,home,where){const chief=home.find(m=>m.T.aura);if(!chief)return null;
+  for(const m of home){m.raid=true;m.band=chief;m.goal=null}l.band={chief,mem:home.slice(),n:home.length,chk:1};gnLullStart(l,1);
+  logMsg(`A gnarling warband of ${home.length} marches out of ${where}!`);toast('A gnarling warband marches on Hollowmere!');return home}},
+ warlord:{n:'War Leader army',lairs:[]}, /* started by wlTick at the end of his tour */
+ hulkraid:{n:'Bog hulk raid',lairs:['mire'],first:[240,300],every:[130,170],run:hungryRaid},
+ trollraid:{n:'Troll raid',lairs:['den'],first:[240,300],every:[130,170],run:hungryRaid},
+ blizzard:{n:'Blizzard',lairs:['spire'],first:[260,320],every:[120,160],run(l,mine,home,where){if(!mine.length)return null;mine.forEach(m=>m.haunt=35);
+  logMsg(`A blizzard howls out of ${where}. Its wisps are hunting your heroes.`);toast('Blizzard! Rime wisps are hunting your heroes!');return mine}},
+ ashstorm:{n:'Ash storm',lairs:['cairn'],first:[260,320],every:[120,160],run(l,mine,home,where){if(!mine.length)return null;mine.forEach(m=>m.haunt=35);
+  logMsg(`An ash storm howls out of ${where}. Its wraiths are hunting your heroes.`);toast('Ash storm! Wraiths are hunting your heroes!');return mine}},
+ eruption:{n:'Imp eruption',lairs:['rift'],first:[220,280],every:[150,190],can:(l,home)=>home.length>=3,run(l,mine,home){
+  if(S.t>360&&!home.some(m=>m.T.aura))evolveTo(topLvl(home),MT.fiend);home.forEach(m=>{m.raid=true;m.goal=null});
+  logMsg(`The ${seen(l.x,l.y)?l.T.n:'ground'} erupts: ${home.length} imps pour out toward your town!`);toast('An Ember Rift erupts! Imps pour toward Hollowmere!');return home}},
+ spiderhunt:{n:'Spider hunting party',lairs:['nest'],first:[200,260],every:[150,190],run(l,mine,home,where){
+  if(S.t>400&&!mine.some(m=>m.T.aura)&&home.length){evolveTo(topLvl(home),MT.mother);logMsg(`A <b>Broodmother</b> grows fat in ${where}.`)}
+  const party=home.filter((m,i)=>i%2===0);if(!party.length)return null;party.forEach(m=>m.haunt=30);
+  logMsg(`A spider hunting party creeps out of ${where} after your heroes.`);if(seen(l.x,l.y))toast('Spiders are hunting your heroes!');return party}},
+ vermin:{n:'Rat swarm',lairs:['grate'],first:[40,60],every:[40,60],flat:1,minor:1,can:(l,home)=>home.length>=l.T.cap,run(l,mine,home){
+  home.forEach(m=>{m.raid=true});logMsg('Rats boil out of a sewer grate!');return home}},
+ undead:{n:'Undead rising',lairs:['hgrave','grave'],first:[40,60],every:[220,280],run(l){const n=Math.min(3,1+Math.floor(S.t/900)),ms=[];
+  for(let i=0;i<n;i++){const m=spawnMon(l);m.raid=true;ms.push(m)}logMsg(`The dead rise from the ${l.T.n}: ${n} march on your town.`);toast('The dead are rising!');return ms}}};
+const DIR_OF={};for(const k in DIR_EV)for(const t of DIR_EV[k].lairs)DIR_OF[t]=k;
+/* winds a lair's attack timer (l.macroT). Far lairs stay quiet for the first 10 minutes */
+function dirClock(l,dt){const k=DIR_OF[l.type];if(!k)return;if(l.macroT===undefined)l.macroT=R(...DIR_EV[k].first);l.macroT-=dt*dirRate(k);if(l.calmTill>S.t&&l.macroT<5)l.macroT=5;
+ if(l.calmTill&&S.t>=l.calmTill){l.calmTill=0;if(!S.farWoke){S.farWoke=1;logMsg('Ten minutes in: the <b>far lairs</b> stir and will now raid your town too.');toast('The far lairs stir!')}}}
+/* starts a lair's event once its timer has run out, it is ready and the director allows it. Warbands start in upLair, which knows when the village is strong enough */
+function dirEvent(l,mine,home){const k=DIR_OF[l.type],E=DIR_EV[k];if(E&&E.every&&l.macroT<=0&&(!E.can||E.can(l,home))&&dirOk(k))dirFire(k,l,mine,home)}
+function dirFire(k,l,mine,home){const E=DIR_EV[k];if(E.every)l.macroT=R(...E.every)/(E.flat?1:diff());const ms=E.run(l,mine,home,lairWhere(l));if(ms)dirSent(k,l,ms);return!!ms}
+/* starts an event now, whatever the timers and limits say, from the lair with the most monsters at home. False if no lair can send it.
+   Quiet far lairs, villages with a band already out and events that aren't ready (too few imps, no Warchief) are skipped */
+function dirSend(k){const c=S.lairs.filter(l=>!l.dead&&DIR_OF[l.type]===k&&!(l.calmTill>S.t)&&!l.band).map(l=>{const mine=S.mon.filter(m=>m.home===l&&!m.dead);return{l,mine,home:lairHome(mine)}}).sort((a,b)=>b.home.length-a.home.length);
+ for(const o of c)if((!DIR_EV[k].can||DIR_EV[k].can(o.l,o.home))&&dirFire(k,o.l,o.mine,o.home))return true;return false}
+/* the read-out opened with M: strength now, settings, and what each event is up to */
+function dirPanel(){const el=$('dirP');if(el.hidden)return;const D=S.dir,s=D.str,f=v=>v.toFixed(1),x=v=>'×'+(+v.toFixed(2)),row=(a,b)=>`<div><span>${a}</span><b>${b}</b></div>`;
+ const evs=Object.keys(DIR_EV).map(k=>{const ls=S.lairs.filter(l=>!l.dead&&DIR_OF[l.type]===k),E=DIR_EV[k];if(!ls.length&&!D.n[k])return'';
+  const r=dirRate(k),t=E.every&&r>0&&ls.length?Math.min(...ls.map(l=>(l.macroT??1e9)/r)):null;return row(E.n,`${D.n[k]||0} sent${t==null?'':t<=0?', due':t<1e6?`, next ${Math.ceil(t)} s`:''}`)}).join('');
+ el.innerHTML='<h4>Monster director</h4>'+row('Total strength',f(s.total))+row('Attacking the town',f(s.attack))+row('&nbsp; at the buildings',f(s.base))+row('&nbsp; on the way',f(s.coming))+row('Hunting heroes',f(s.hunt))
+  +row('Attack speed',x(D.attack))+row('Spawn speed',x(D.spawn))+'<h4>Attacks</h4>'+evs}
+/* each lair looks after itself here (spawning, village growth, warband morale); the director winds its attack timer and starts its attacks */
+function upLair(l,dt){l.flash-=dt;if(l.T.sat){satTick(l,dt);return}const T=l.T,mine=S.mon.filter(m=>m.home===l&&!m.dead),home=lairHome(mine);
+ l.spawnT-=dt*dirSpawn(l)*gnLull(l)*(S.nightK?(()=>{const F=NIGHT_FAM[lairFam(l)];return F&&F.sp?1+(F.sp-1)*S.nightK:1})():1);if(l.spawnT<=0){l.spawnT=spawnGap(T)/diff()/(l.spMul||1);const cap=l.buried?2+Math.floor(l.buried.length/5):l.cap||T.cap;if(home.length<cap){spawnMon(l);if(Math.random()<.15&&home.length+1<cap)spawnMon(l)}}
+ dirClock(l,dt);const where=lairWhere(l);
  switch(l.type){
  case'warren':{gtownGrow(l,dt);if(!l.out){l.out=[];gtownBuild(l,l.size||1);for(const t of GSTART)gtownOut(l,t)}/* 0.88.43: rebuilding a lost outbuilding takes a minute longer (first after 150 s, then every 140-170 s, was 90 and 80-110) */
   l.rbT=(l.rbT??150)-dt;if(l.rbT<=0){l.rbT=R(140,170);const want=[...GSTART];for(let z=1;z<=(l.size||1);z++)want.push(...GOUT[z]);const have=l.out.filter(o=>!o.dead).map(o=>o.type);for(const t of want){const i=have.indexOf(t);if(i>=0)have.splice(i,1);else{gtownOut(l,t);if(seen(l.x,l.y))logMsg(`The goblins rebuild a ${LT[t].n}.`);break}}}let chief=home.find(m=>m.T.aura);
   if(!chief&&home.length>=4&&l.macroT<=0){chief=home.slice().sort((a,b)=>b.lvl-a.lvl)[0];const f=chief.hp/chief.maxhp;chief.T=MT.chief;monStats(chief);chief.hp=chief.maxhp*Math.max(f,.8);l.macroT=R(60,90)/diff();
    logMsg(`A <b>Gnarling Warchief</b> rises at ${where} and starts gathering a warband.`);if(seen(l.x,l.y))toast('A Gnarling Warchief is gathering a warband!')}
-  if(l.regroupT>0)l.regroupT-=dt;
+  if(l.regroupT>0)l.regroupT-=dt*dirRate('warband');
   if(l.band){const b=l.band,alive=b.mem.filter(m=>!m.dead);b.chk-=dt;
    if(b.chief.dead)gnRout(l,'loses its Warchief');
    else if(alive.length<=Math.ceil(b.n*GN_ROUT))gnRout(l,`loses ${b.n-alive.length} of ${b.n} warriors`);
    else if(b.chk<=0){b.chk=1;const c=b.chief,war=alive.reduce((s,m)=>s+pw(m),0),def=defPow(c.x,c.y,260);if(def>war*GN_LOCAL)gnRout(l,'sees your defenders massing')}}
   else if(chief&&S.t>300&&!(l.calmTill>S.t)&&!(l.regroupT>0)&&home.length>=Math.min(T.cap,5+Math.floor(S.t/500))){l.scoutT=(l.scoutT||0)-dt;
    const war=home.reduce((s,m)=>s+pw(m),0),def=defPow();
-   if(war>=def*GN_DARE){for(const m of home){m.raid=true;m.band=chief;m.goal=null}l.band={chief,mem:home.slice(),n:home.length,chk:1};gnLullStart(l,1);logMsg(`A gnarling warband of ${home.length} marches out of ${where}!`);toast('A gnarling warband marches on Hollowmere!')}
+   if(war>=def*GN_DARE&&dirOk('warband'))dirFire('warband',l,mine,home);
    else if(l.scoutT<=0){l.scoutT=R(80,120);logMsg(`Gnarling scouts from ${where} size up your defenders and decide to wait.`)}}
   break}
- case'mire':case'den':if(l.macroT<=0){l.macroT=R(130,170)/diff();const h=home.find(m=>!m.hunt),tg=nearest(S.bld,l,1e9,b=>b.type==='house'&&!b.ruin);if(h&&tg){h.hunt=tg;logMsg(`A hungry ${h.T.n} ${l.type==='den'?'stomps':'lumbers'} out of ${where} toward your houses.`);toast(`A hungry ${h.T.n} is coming for your houses!`)}}break;
- case'spire':if(l.macroT<=0){l.macroT=R(120,160)/diff();if(mine.length){mine.forEach(m=>m.haunt=35);logMsg(`A blizzard howls out of ${where}. Its wisps are hunting your heroes.`);toast('Blizzard! Rime wisps are hunting your heroes!')}}break;
- case'rift':if(l.macroT<=0&&home.length>=3){l.macroT=R(150,190)/diff();if(S.t>360&&!home.some(m=>m.T.aura)){const b=home.slice().sort((a,b)=>b.lvl-a.lvl)[0],f=b.hp/b.maxhp;b.T=MT.fiend;monStats(b);b.hp=b.maxhp*Math.max(f,.8)}
-  home.forEach(m=>{m.raid=true;m.goal=null});logMsg(`The ${seen(l.x,l.y)?l.T.n:'ground'} erupts: ${home.length} imps pour out toward your town!`);toast('An Ember Rift erupts! Imps pour toward Hollowmere!')}break;
- case'nest':{l.ambT=(l.ambT||0)-dt;if(l.ambT<=0){const h=nearest(S.her,l,170,o=>!o.inside&&!o.dead);if(h){l.ambT=R(28,40);const n=2+(Math.random()<.4);for(let i=0;i<n;i++){const m=spawnMon(l);m.T=MT.brood;monStats(m);m.hp=m.maxhp;m.foe=h}if(seen(l.x,l.y))logMsg(`Broodlings swarm out of the ${l.T.n} at ${h.name}!`)}else l.ambT=2}
-  if(l.macroT<=0){l.macroT=R(150,190)/diff();if(S.t>400&&!mine.some(m=>m.T.aura)&&home.length){const b=home.slice().sort((a,b)=>b.lvl-a.lvl)[0],f=b.hp/b.maxhp;b.T=MT.mother;monStats(b);b.hp=b.maxhp*Math.max(f,.8);logMsg(`A <b>Broodmother</b> grows fat in ${where}.`)}
-   const party=home.filter((m,i)=>i%2===0);if(party.length){party.forEach(m=>m.haunt=30);logMsg(`A spider hunting party creeps out of ${where} after your heroes.`);if(seen(l.x,l.y))toast('Spiders are hunting your heroes!')}}break}
- case'cairn':if(l.macroT<=0){l.macroT=R(120,160)/diff();if(mine.length){mine.forEach(m=>m.haunt=35);logMsg(`An ash storm howls out of ${where}. Its wraiths are hunting your heroes.`);toast('Ash storm! Wraiths are hunting your heroes!')}}break;
- case'grate':if(home.length>=T.cap&&l.macroT<=0){l.macroT=R(40,60);home.forEach(m=>{m.raid=true});logMsg('Rats boil out of a sewer grate!')}break;
- case'hgrave':case'grave':if(l.macroT<=0){l.macroT=R(220,280)/diff();const n=Math.min(3,1+Math.floor(S.t/900));for(let i=0;i<n;i++){const m=spawnMon(l);m.raid=true}logMsg(`The dead rise from the ${T.n}: ${n} march on your town.`);toast('The dead are rising!')}break}}
+ case'nest':{l.ambT=(l.ambT||0)-dt*dirSpawn(l);if(l.ambT<=0){const h=nearest(S.her,l,170,o=>!o.inside&&!o.dead);if(h){l.ambT=R(28,40);const n=2+(Math.random()<.4);for(let i=0;i<n;i++){const m=spawnMon(l);m.T=MT.brood;monStats(m);m.hp=m.maxhp;m.foe=h}if(seen(l.x,l.y))logMsg(`Broodlings swarm out of the ${l.T.n} at ${h.name}!`)}else l.ambT=2}break}}
+ dirEvent(l,mine,home)}
 /* 0.90.7: self-repair. A standing building that has taken no damage for MEND_DELAY s (and isn't burning) slowly mends itself,
    MEND_RATE of its health a second: 2.8 hp/s for the 700 hp Sellsword Hall, about a tenth of what one peasant repairs (14 + 8 per Keep tier),
    so peasants still matter. Ruins and unfinished buildings don't mend: peasants have to rebuild or finish them.
@@ -2176,7 +2249,7 @@ function oops(err,e){try{const k=(err&&err.message)||String(err);if(!ERRSEEN.has
  if(e&&typeof e==='object'){e.errN=(e.errN||0)+1;if(e.kind==='hero'||e.kind==='peas'||e.kind==='walk'||e.kind==='guard'||e.kind==='pet'){e.foe=null;e.goal=null;e.fear=null;if(e.kind==='hero')e.bounty=null}if(e.errN>40&&e.type!=='keep'&&e.kind!=='hero')e.dead=true}}catch(_){}}
 const SAFE=(f,e,dt)=>{try{f(e,dt)}catch(x){oops(x,e)}};
 function update(dt){S.t+=dt;S.inc=0;
- for(const b of S.bld)SAFE(upBld,b,dt);if((S.roadT=(S.roadT||0)-dt)<=0){S.roadT=1;SAFE(townRoads)}SAFE(colGrowth,dt);SAFE(wildTick,dt);SAFE(wlTick,dt);SAFE(spellTick,dt);SAFE(loyTick,dt);for(const c of S.cols)if(!c.dead)SAFE(upCol,c,dt);SAFE(townCrew,dt);SAFE(researchTick,dt);for(const u of S.town)if(!u.dead)SAFE(u.kind==='pet'?upPet:u.kind==='guard'?upGuard:u.kind==='walk'?upWalk:upPeas,u,dt);
+ for(const b of S.bld)SAFE(upBld,b,dt);if((S.roadT=(S.roadT||0)-dt)<=0){S.roadT=1;SAFE(townRoads)}SAFE(colGrowth,dt);SAFE(dirTick,dt);SAFE(wildTick,dt);SAFE(wlTick,dt);SAFE(spellTick,dt);SAFE(loyTick,dt);for(const c of S.cols)if(!c.dead)SAFE(upCol,c,dt);SAFE(townCrew,dt);SAFE(researchTick,dt);for(const u of S.town)if(!u.dead)SAFE(u.kind==='pet'?upPet:u.kind==='guard'?upGuard:u.kind==='walk'?upWalk:upPeas,u,dt);
  SAFE(townGrowth,dt);
  if(S.corpses){for(const c of S.corpses)c.t-=dt;S.corpses=S.corpses.filter(c=>c.t>0)}for(const l of S.lairs)SAFE(upLair,l,dt);
  for(const h of S.her)if(!h.dead)SAFE(upHero,h,dt);
@@ -3707,7 +3780,7 @@ cv.addEventListener('wheel',e=>{e.preventDefault();zoomAt(e.deltaY<0?1.12:1/1.12
 $('zin').onclick=()=>zoomAt(1.2);$('zout').onclick=()=>zoomAt(1/1.2);
 mini.addEventListener('click',e=>{const r=mini.getBoundingClientRect(),w=miniToWorld((e.clientX-r.left)/r.width*mini.width,(e.clientY-r.top)/r.height*mini.height);S.follow=false;centerOn(w.x,w.y)});
 addEventListener('keydown',e=>{if(e.target.closest&&e.target.closest('input,textarea'))return;keys[e.key.toLowerCase()]=true;
- if(e.key===' '){e.preventDefault();if(!S.paused&&!S.over)setSpeed(S.speed?0:1)}if(e.key==='Escape'){if(S.cast){S.cast=null;infoKey='';renderInfo();return}S.tool=null;S.sel=null;syncTools();renderInfo()}if(e.key.toLowerCase()==='b'){S.tool=S.tool==='bounty'?null:'bounty';syncTools()}});
+ if(e.key===' '){e.preventDefault();if(!S.paused&&!S.over)setSpeed(S.speed?0:1)}if(e.key==='Escape'){if(S.cast){S.cast=null;infoKey='';renderInfo();return}S.tool=null;S.sel=null;syncTools();renderInfo()}if(e.key.toLowerCase()==='m'&&!e.repeat&&!e.ctrlKey&&!e.metaKey){$('dirP').hidden=!$('dirP').hidden;dirPanel()}if(e.key.toLowerCase()==='b'){S.tool=S.tool==='bounty'?null:'bounty';syncTools()}});
 addEventListener('keyup',e=>{keys[e.key.toLowerCase()]=false});
 $('faithL').addEventListener('click',e=>{const b=e.target.closest('[data-f]');if(b)pickFaith(b.dataset.f)});
 /* 0.88.15: region picker on the start screen. Picking a region builds that map behind the card; Random rolls one when you start */
@@ -3751,7 +3824,7 @@ function frame(now){requestAnimationFrame(frame);if(TOUCHUI&&now-lastDraw<15)ret
  const pan=600*dt/S.cam.z;let px=0,py=0;if(keys.a||keys.arrowleft)px-=pan;if(keys.d||keys.arrowright)px+=pan;if(keys.w||keys.arrowup)py-=pan;if(keys.s||keys.arrowdown)py+=pan;if(px||py){S.follow=false;S.cam.x+=px;S.cam.y+=py;clampCam()}
  if(S.follow&&S.sel&&S.sel.kind==='hero'&&!S.sel.dead){centerOn(S.sel.x,S.sel.y);if(SHOFF.x||SHOFF.y){S.cam.x+=SHOFF.x/S.cam.z;S.cam.y+=SHOFF.y/S.cam.z;clampCam()}}
  try{draw()}catch(x){oops(x);try{g=G0;for(let i=0;i<64;i++)G0.restore();G0.setTransform(1,0,0,1,0,0);G0.globalAlpha=1}catch(_){}}
- if(now-lastUi>200){lastUi=now;try{renderTop();renderInfo();sheetSync()}catch(x){oops(x);infoKey=''}}if(now-lastMini>400){lastMini=now;try{drawMini()}catch(x){oops(x)}}}
+ if(now-lastUi>200){lastUi=now;try{renderTop();renderInfo();dirPanel();sheetSync()}catch(x){oops(x);infoKey=''}}if(now-lastMini>400){lastMini=now;try{drawMini()}catch(x){oops(x)}}}
 /* fewer plain-damage skills: most attacks carry a rider (slow, bleed, knockback, chain, execute ...) and trade some raw damage for it */
 const SKRIDE={"Cleave": {"bleed": 0.25}, "Whirlwind": {"kb": 30, "mm": 0.8}, "Executioner": {"exec": 1, "mm": 0.75}, "Fireburst": {"bleed": 0.3}, "Chain Lightning": {"chain": 3, "mm": 0.7}, "Meteor": {"kb": 35, "st": 1, "mm": 0.8}, "Arcane Storm": {"weak": 0.25, "expose": 0.15}, "Multishot": {"slow": 0.25}, "Rain of Arrows": {"slow": 0.3, "sd": 3}, "Piercing Shot": {"expose": 0.25}, "Arrowstorm": {"daze": 0.8}, "Gang Up": {"expose": 0.2}, "Belly Flop": {"kb": 30}, "Rotting Spores": {"bleed": 0.3, "weak": 0.15}, "Swallow": {"drain": 0.5, "mm": 0.8}, "Ember Volley": {"bleed": 0.2}, "Cinder Storm": {"weak": 0.2}, "Pyre": {"bleed": 0.35, "mm": 0.75}, "Soul Rend": {"drain": 0.4, "mm": 0.8}, "Frost Breath": {"slow": 0.35}, "Ice Shards": {"slow": 0.2}, "Shatter": {"exec": 0.8, "mm": 0.8}, "Fire Spit": {"bleed": 0.25}, "Firebomb": {"kb": 25}, "Eruption": {"kb": 35, "bleed": 0.2, "mm": 0.8}, "Pounce": {"pull": 0, "daze": 1}, "Venom Spray": {"bleed": 0.3, "weak": 0.15}, "Neurotoxin": {"slow": 0.45, "sd": 5}, "Plague Cloud": {"bleed": 0.3}, "Pestilence": {"weak": 0.25}, "Gnawing Horde": {"bleed": 0.15}, "Rattle": {"daze": 0.7}, "Bone Spear": {"expose": 0.2}, "Soul Reap": {"drain": 0.4, "mm": 0.8}, "Necrotic Wave": {"weak": 0.25, "mm": 0.8}, "Tidal Wave": {"kb": 40}, "Crashing Surf": {"slow": 0.35, "kb": 20}, "Moonfall": {"shAlly": 3, "mm": 0.8}, "Falling Star": {"daze": 0.8}, "Star Lance": {"expose": 0.25}, "Constellation": {"chain": 2, "mm": 0.7}, "Comet": {"kb": 35}, "Supernova": {"fear": 3, "mm": 0.8}, "Galaxy": {"slow": 0.3, "pull": 0.5}, "Thornburst": {"bleed": 0.35}, "Maul": {"daze": 1, "bleed": 0.2}, "Wrath of the Wild": {"pull": 0.6, "mm": 0.85}, "Soul Bolt": {"drain": 0.4}, "Corpse Explosion": {"kb": 30, "weak": 0.2}, "Reaper's Harvest": {"exec": 1, "drain": 0.25, "mm": 0.75}, "Crushing Depths": {"slow": 0.35, "pull": 0.5}, "Void Bolt": {"expose": 0.2}, "Eldritch Blast": {"daze": 0.6}, "Rift": {"pull": 0.7}, "Thousand Eyes": {"fear": 2, "mm": 0.85}, "Flurry": {"cdr": 2}, "Masque of Blades": {"bleed": 0.3}, "Final Act": {"exec": 1.2, "mm": 0.75}, "Unmasking": {"expose": 0.3}, "Riposte": {"haste": 4, "mm": 0.85}, "Blade Dance": {"cdr": 2}, "Bladestorm": {"kb": 25, "bleed": 0.2, "mm": 0.8}, "Thousand Cuts": {"bleed": 0.5, "mm": 0.7}, "Deathblow": {"exec": 1.2, "mm": 0.75}, "Ball Lightning": {"chain": 2, "mm": 0.75}, "Lightning Storm": {"daze": 0.8}, "Sky Bolt": {"chain": 3, "mm": 0.7}, "Chain Storm": {"chain": 4, "mm": 0.65}, "Glyph Bolt": {"weak": 0.3}, "Headshot": {"exec": 1, "mm": 0.8}, "Ricochet": {"chain": 3, "mm": 0.7}, "Explosive Arrow": {"kb": 30}, "Killshot": {"exec": 1.5, "mm": 0.7}, "Thorn Volley": {"bleed": 0.25}, "Splinter Shot": {"slow": 0.3}, "Forest Wrath": {"pull": 0.5, "bleed": 0.2, "mm": 0.8}, "Solar Flare": {"fear": 2.5, "mm": 0.85}, "Wrath of the Sun": {"weak": 0.3}, "Blazing Smite": {"shAlly": 3, "mm": 0.85}, "Breaker": {"kb": 35}, "Tsunami": {"kb": 50, "mm": 0.8}, "Hailstorm": {"slow": 0.4}, "Typhoon": {"pull": 0.7, "slow": 0.25, "mm": 0.8}, "Moonbeam": {"shAlly": 3}, "Meteor Shard": {"daze": 0.6}, "Comet Rain": {"slow": 0.25}, "Star Collapse": {"pull": 0.8, "mm": 0.8}, "Meteor Storm": {"kb": 30, "mm": 0.85}, "Fault Line": {"slow": 0.4}, "Boulder Smash": {"kb": 40, "daze": 1}, "Rend": {"bleed": 0.4, "mm": 0.8}, "Devour": {"drain": 0.5, "mm": 0.8}, "Feeding Frenzy": {"drain": 0.2}, "Thrashing Horror": {"fear": 2.5, "mm": 0.8}, "Star Rift": {"pull": 0.6}, "Unmaking": {"expose": 0.35, "mm": 0.8}, "Void Tendrils": {"slow": 0.3}, "Gate of a Thousand Eyes": {"fear": 3, "mm": 0.85}, "Lunge": {"haste": 4}, "Whirling Silk": {"daze": 0.8}, "Riposte of Masks": {"drain": 0.3}, "Death of a Thousand Masks": {"bleed": 0.5, "mm": 0.75}, "Coup de Grace": {"exec": 1.5, "mm": 0.7}, "Requiem": {"fear": 2.5, "mm": 0.85}, "Rotting Nova": {"weak": 0.3}, "Spirit Swarm": {"slow": 0.25}, "Rampage": {"kb": 30, "haste": 4, "mm": 0.85}};
 (()=>{const seen=new Set();const go=pool=>{for(const row of pool)for(const [n,d] of row){const r=SKRIDE[n],a=d.a;if(!r||!a||seen.has(a))continue;seen.add(a);const {mm,...rest}=r;Object.assign(a,rest);if(a.m)a.m=Math.round(a.m*(mm||.85)*100)/100}};for(const k in SK)go(SK[k]);for(const k in SUBSK)go(SUBSK[k])})();

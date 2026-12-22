@@ -1,6 +1,6 @@
 # Banners of Hollowmere: game context for AI models
 
-This is the reference that AI models read before they propose anything for the game, most often through the AI council dashboard (`dashboard/dashboard.html`). It describes every mechanic and concept that exists in the game as of **0.90.7**, how they fit together, and the design rules behind them.
+This is the reference that AI models read before they propose anything for the game, most often through the AI council dashboard (`dashboard/dashboard.html`). It describes every mechanic and concept that exists in the game as of **0.91.0**, how they fit together, and the design rules behind them.
 
 **What it's for:** proposals have to build on what is really in the game. If an idea needs a mechanic that isn't listed here, it is a **new mechanic**. Say so plainly, and the proposal has to add it. Never write code or design text that assumes it already exists.
 
@@ -397,6 +397,16 @@ Lairs release monsters on a timer that speeds up over time, up to a home cap. At
 | Ember Rift | 520 | Cinder and Flamecaller Imps | 8 | 15 s | Erupts in one wave at the town |
 | Spider Nest | 560 | Broodlings, Web Spinners | 9 | 14 s | Ambushes, hunting parties |
 
+### The monster director
+
+One system (`S.dir`) measures monster strength, starts every attack and sets spawn rates. All its controls are neutral today: **nothing in the game changes them yet**, so there is no adaptive difficulty. A pacing system that does would be NEW, and should steer these controls instead of adding timers.
+
+- **Strength** = threat (`m.thr`) × remaining health share, summed twice a second into `S.dir.str`: `total`, `fam[family]`, `base` (attacking within 240 px of a building), `coming` (raiders on the way), `attack` (= base + coming), `hunt` (hunting heroes away from town).
+- **Attacks** are the entries of `DIR_EV`: `warband`, `warlord`, `hulkraid`, `trollraid`, `blizzard`, `ashstorm`, `eruption`, `spiderhunt`, `vermin`, `undead`. A new attack belongs in this table, never in a lair's own timer.
+- **Controls:** `attack`, `ev[event]` (attack speed), `spawn`, `fam[family or 'wild']` (spawn speed), `maxAtk` (hold new attacks at this attacking strength), `gap` (seconds between attacks), `holdTill` (no attacks before this time). Helpers: `dirPressure(k)` (0 to 4, attacks and spawning together), `dirSend(event)` (start one now).
+- **History:** `S.dir.n` (sent per event), `S.dir.log` (the last 40, with time, size and strength), `S.dir.last` (time of the last one, rat swarms excluded).
+- **M** toggles a read-out for testing.
+
 ### Goblin villages, warbands and the War Leader
 
 - **Growth:** a village grows through 5 sizes on its own, at about 4½, 10, 14 and 18 minutes. The sizes are Gnarling Camp, Village, Town, Stronghold and Warcity. Each size adds seat health, home cap, spawn speed, new goblin types and outbuildings.
@@ -457,7 +467,7 @@ These are indestructible: the only answer is to kill what comes out.
 
 - **Controls:**
   - Drag, WASD or the arrow keys pan the map. The wheel or the +/− buttons zoom.
-  - Click selects. B opens the bounty tool. Space pauses. Esc cancels.
+  - Click selects. B opens the bounty tool. M shows the monster director's read-out. Space pauses. Esc cancels.
   - Speed buttons: pause, 1x, 2x, 3x. There's a sound button and a volume slider.
   - Touch: one-finger pan, pinch zoom, tap to select, tap-to-place outlines for buildings and area powers.
 - **Panels:**
@@ -503,7 +513,7 @@ These are often assumed for the genre, but **none of them are in the game**. A p
   - Town and faith: `BUILD` (placeable buildings) and the building definitions, `FAITH` (faiths and temples), `SPELLS` (god powers).
   - Heroes: `HC` (hero classes, their stats and `sub` subclasses), `SK` (skill pools), `SUBSK` (subclass skill pools), `SIG` (signatures), `MUTS` (Deepcaller mutations), `PERS` (personalities), `PERS_LOYAL` and `CLS_LOYAL` (loyalty).
   - Items: `IT`.
-  - Monsters and the wilds: `MT` (monster types), `LT` (lair types), `POI` (places in the wilds), `NIGHT_FAM` (night creatures), `WILD_KINDS` (wanderers).
+  - Monsters and the wilds: `MT` (monster types), `LT` (lair types), `POI` (places in the wilds), `NIGHT_FAM` (night creatures), `DIR_EV` (attacks and lair events), `WILD_KINDS` (wanderers).
   - Tuning constants such as `GUILD_TAX`, `SHOP_CUT`, `LEASH`, `MORALE`, `DAY_LEN` and `REST_HEAL`.
 - **Main functions:**
   - The game loop: `update` (per frame) → `step` → `tick`.

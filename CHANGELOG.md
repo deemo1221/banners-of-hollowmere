@@ -2,6 +2,26 @@
 
 All notable changes to Banners of Hollowmere, newest first. Each entry matches a published build.
 
+## 0.91.0 — The monster director
+- **One director for all monsters.** It lives in `S.dir` and does three jobs that were spread over the lairs' own timers:
+  - **Tracks strength.** Twice a second `dirMeasure()` adds up every monster's threat number times its remaining health into `S.dir.str`: `total`, `fam` (per family), `base` (attacking within 240 px of a building), `coming` (raiders on the way), `attack` (both) and `hunt` (hunting heroes away from town).
+  - **Starts every attack.** The new `DIR_EV` table holds all ten: goblin warbands, the War Leader's army, bog hulk raids, troll raids, blizzards, ash storms, imp eruptions, spider hunting parties, rat swarms and undead risings, with their timing and what they do. `dirClock` winds the timers, `dirOk` allows or holds back an attack, and each launch is counted and logged with its strength.
+  - **Sets spawn rates.** `dirSpawn(l)` scales lair spawning, Goblin Huts, scout bands, nest broodlings, wandering bands and true wanderers.
+- **Controls for a later pacing system,** all neutral for now: `attack` and `ev[event]` (attack speed), `spawn` and `fam[family]` (spawn speed), `maxAtk` (no new attack while this much strength is attacking), `gap` (seconds between attacks), `holdTill` (truce). `dirPressure(k)` turns attacks and spawning together from 0 to 4, and `dirSend(event)` starts an attack at once.
+- **No balance change.** With the same random rolls, 8 full headless games (4 regions, 2 seeds, up to 20 minutes) played out identically to 0.90.9, down to every monster's position and health.
+- **The dial works.** 9-minute headless games with no player, one seed per region, attacks and events sent:
+
+  | Pressure | Hollowmere Vale | Gloomweald | Emberscar |
+  |---|---|---|---|
+  | ×0.5 | 2 | 2 | 0 |
+  | ×1 | 12 | 16 | 9 |
+  | ×2 | 37 | 52 | 31 |
+
+- **Read-out.** Press **M** to show the director's numbers in the corner of the map.
+- **Tests.** New `tools/tests/director.test.mjs` (10 tests).
+- **Known test failure.** `retarget.test.mjs`'s "spider nest: at most 0.5 target flips" now fails. A lair's first attack timer takes one random roll instead of seven, so the test's fixed seed plays out differently. The behaviour is the same: over 10 other seeds 0.90.9 averages 1.01 flips a minute and 0.91.0 averages 0.96, and both miss the 0.5 limit on every one.
+- README: new section The monster director; Controls, Interface and About this repository are updated. GAME_CONTEXT updated too.
+
 ## 0.90.9 — Goblin villages pause after a raid
 - **Post-raid lull.** Once a gnarling warband marches out, its village breeds slowly while the band is out and for 150 s after it is routed (`GN_LULL = 150`). Its spawn timer, its Goblin Huts and its scout bands all run at `min(GN_LULL_SP, GN_LULL_K / difficulty)` speed, with `GN_LULL_SP = 0.35` and `GN_LULL_K = 0.8`: 35% early on, about 25% at 15 minutes and 15% at 30 minutes. So at any point in the game the village refills during the lull no faster than it did at the start, and heroes have time to counter-attack. Before, late-game villages refilled 5 times faster than early ones the moment the band left.
 - The log says when a village's warband leaves it thinly held. A War Leader's march brings the lull to every village, since his army takes goblins from all of them.
