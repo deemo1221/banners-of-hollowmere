@@ -1,0 +1,281 @@
+# Pending idea: hero subclass redesign
+
+Design notes only, written against version 0.93.0 on December 23, 2026. **None of this is in the game**, and every number is an untested starting point.
+
+Every one of the 26 subclasses gets a new twist on its class ability, and 75 of the 81 subclass passives are replaced or reworked into effects you can see in a fight. The flat damage and health bonuses that now define most subclasses shrink to make room. Nothing here is in the game yet.
+
+Three rules shape every change:
+
+- **A guaranteed twist at level 10.** Becoming a subclass changes how the class ability works, right away. Skills are random picks, one of three at each of levels 10, 15 and 20, so about 30% of heroes never learn a subclass passive. The twist makes sure every hero still feels different.
+- **Passives that do something.** A new passive has a trigger and a visible result. Six passives stay as they are because they already build on the class ability.
+- **No new controls.** Everything fires on its own, since you never command heroes.
+
+The active skills stay as they are.
+
+## Subclass roles, today and proposed
+
+Today 20 of the 26 subclasses are mainly “more damage” or “harder to kill”, including 11 of the 12 melee ones. In version 0.93.0, 67 of the 81 subclass passives only raise plain stats such as damage, health, armor or critical chance. Among the melee subclasses, only the Assassin has a passive that touches its class ability.
+
+| Class | First subclass | Second subclass |
+| --- | --- | --- |
+| Sellsword | **Blademaster:** damage → duelist who builds up on one foe | **Bulwark:** tank → turns hits taken into a shockwave |
+| Stonewarden | **Mountainheart:** tank → holds a piece of ground | **Quakefist:** damage → disrupts crowds and breaks lairs |
+| Deepcaller | **Leviathan Spawn:** tank → grows, grabs and drags | **Abyssal Maw:** damage → eats monsters to mutate |
+| Thief | **Assassin:** damage → ambusher who slips in and out | **Shadowshot:** damage → trickster with decoys and pins |
+| Pallid Mask | **Masked Duelist:** damage → leaps from kill to kill | **Tattered Saint:** tank → executions that heal the party |
+| Sun Friar | **Dawnkeeper:** healer → shields, cleansing and daylight | **Battle Friar:** damage → walking bonfire that heals others |
+| Hexwright | **Stormcaller:** damage → lightning that jumps between foes | **Runeward:** tank → bursts that shield and silence |
+| Pathfinder | **Deadeye:** damage → patient hunter of one big target | **Thornwarden:** tank → trapper who slows groups |
+| Tidecaller | **Stormtide:** damage → pushes and pulls the crowd | **Moonwell:** healer → healing pools on the ground |
+| Starseer | **Astromancer:** damage → draws star patterns that explode | **Starward:** tank → drops shields on allies in danger |
+| Grovekeeper | **Packcaller:** beasts → one coordinated pack | **Wildshaper:** shapeshifter → every change of form is an attack |
+| Gravebinder | **Bonecaller:** minions → minions that earn promotions | **Plaguebringer:** afflictions → a real contagion |
+| Voidseer | **Outer Herald:** damage → madness that spreads | **Mindwarden:** tank → turns monsters into bodyguards |
+
+## Melee classes
+
+The six melee classes change the most. All numbers are starting points for testing.
+
+### Sellsword
+
+**Momentum today:** each kill gives a stack, up to 5. A stack adds 6% damage and 4% attack speed, and all stacks are lost after 8 seconds without a foe.
+
+- **Blademaster twist, Flowing Blade:** every third hit in a row on the same foe also gives a Momentum stack, so it builds up against a single tough monster too. At full Momentum its swings also cut foes within 45 px for 40% damage. Base bonus: damage +45% → +25%, attacks 15% → 10% faster.
+- **Bulwark twist, Stand Firm:** it gains a stack for every 3 hits it takes, as well as from kills. Each stack cuts the damage it takes by 4% and no longer adds damage or speed. Base bonus: health +60% → +40%, damage taken −30% → −10%.
+
+| Subclass | Level | Replaces | New passive | What it does |
+| --- | --- | --- | --- | --- |
+| Blademaster | 10 | Keen Edge | Parry | Every 5 s it blocks the next melee hit completely and strikes back for 120% damage |
+| Blademaster | 15 | Duelist | Unfinished Business | Momentum carries over between fights, fading by one stack every 4 s instead of vanishing |
+| Blademaster | 20 | Sword Saint | Perfect Cut | A kill at full Momentum makes all its skills ready again, at most once every 8 s |
+| Bulwark | 10 | Thick Plate | Shove Back | Every fourth hit it takes, it shoves the attacker back 25 px and stuns it for 0.8 s |
+| Bulwark | 15 | Iron Will | Cover the Retreat | Monsters chasing a hero who is falling back within 120 px turn on the Bulwark instead |
+| Bulwark | 20 | Fortress | Break the Wave | At full Momentum it spends every stack on a 90 px shockwave: 40% damage per stack, a 40 px knockback, and 4% of its health back per stack. At most once every 12 s |
+
+### Stonewarden
+
+**Guardian today:** it takes 25% of the damage dealt to heroes within 90 px onto itself.
+
+- **Mountainheart twist, Rooted Bastion:** after 2 seconds of fighting on one spot it takes root. Guardian then reaches 140 px and takes 35%, until it moves. Base bonus: health +70% → +50%, damage taken −35% → −20%.
+- **Quakefist twist, Aftershock:** damage it takes through Guardian is stored in its fists. Every fourth hit slams the ground, striking foes within 60 px for 60% damage plus half of what it has stored. The store holds up to 3 times its attack damage. Base bonus: damage +50% → +20%.
+
+| Subclass | Level | Replaces | New passive | What it does |
+| --- | --- | --- | --- | --- |
+| Mountainheart | 10 | Deep Roots | Stone Debt | Half the damage it takes for others comes back as health over the next 6 s |
+| Mountainheart | 15 | Ore Veins | Cairn Stones | While rooted it raises a cairn every 10 s. Monsters within 50 px of a cairn move 30% slower. Each lasts 8 s |
+| Mountainheart | 20 | Mountain Form | Petrify | A killing blow turns it to stone instead. It can’t act or be hurt for 4 s, then wakes with 25% health. Once every 90 s |
+| Quakefist | 10 | Rock Knuckles | Cracked Ground | Each slam leaves broken ground for 5 s that slows monsters by 30% |
+| Quakefist | 15 | Momentum | Rolling Quake | Each monster hit by a slam cuts its skill cooldowns by 0.5 s, up to 2.5 s per slam |
+| Quakefist | 20 | Earthbreaker | Lairbreaker | Slams hit lairs and goblin towers twice as hard, and stop a lair from spawning for 6 s |
+
+Replacing the Quakefist’s Momentum also ends a name clash with the Sellsword’s class ability.
+
+### Deepcaller
+
+**Mutation today:** it grows up to 3 permanent mutations of its own (4 as Leviathan Spawn) and can give 2 more to allies.
+
+- **Leviathan Spawn twist, Ever Growing:** it keeps the extra slot, and each mutation now also makes it visibly bigger. Every mutation adds 10 px of reach, and its swings hit every other foe in reach for 35% damage. Base bonus: health +70% → +45%, damage taken −30% → −15%.
+- **Abyssal Maw twist, Consume:** each monster it kills gives it a random temporary mutation for 25 seconds, up to 2 at a time on top of its permanent ones. This replaces the 25% stronger mutations it gives allies. Base bonus: damage +50% → +25%, attacks 15% → 10% faster.
+
+| Subclass | Level | Replaces | New passive | What it does |
+| --- | --- | --- | --- | --- |
+| Leviathan Spawn | 10 | Barnacle Hide | Barnacle Crust | Carries 3 crusts. Each absorbs 60% of one big hit (over 8% of its health) and breaks off, then regrows in 10 s |
+| Leviathan Spawn | 15 | Tidal Bulk | Dragged Under | A monster within reach that turns on another hero is dragged back and forced to fight it, once every 3 s |
+| Leviathan Spawn | 20 | Kraken Form | Kraken Arms | Every 10 s it grabs the 2 nearest ranged monsters within 200 px and pulls them into melee |
+| Abyssal Maw | 10 | Rows of Teeth | Carrion Feast | Below 70% health it eats a monster corpse within 80 px for 15% of its health, once every 8 s. An eaten corpse can’t be raised by a Gravebinder |
+| Abyssal Maw | 10 | Frenzy of the Deep | Feast Together | When it consumes a monster, one ally within 160 px also gets a temporary mutation |
+| Abyssal Maw | 15 | Blood in the Water | Shed Flesh | Below 30% health it casts off a temporary mutation, healing 25% and stunning foes within 60 px for 1 s. Once every 20 s |
+| Abyssal Maw | 20 | Maw of the Sleeper | Apex Hunger | It can hold 4 temporary mutations, and they last until 10 s after the fight ends |
+
+### Thief
+
+**Backstab today:** dagger hits on a monster that is fighting someone else deal 60% more damage. Crossbow bolts never backstab.
+
+- **Assassin twist, From the Shadows:** when it picks a new target it vanishes for up to 3 seconds and closes in unseen. The first dagger strike out of hiding always backstabs. Once every 12 seconds. Base bonus: dagger damage +50% → +25%.
+- **Shadowshot twist, Blindside:** bolts can backstab too, for 40% more damage, if the target is fighting someone else and is more than 100 px away. Base bonus: bolt damage +45% → +30%.
+
+| Subclass | Level | Replaces | New passive | What it does |
+| --- | --- | --- | --- | --- |
+| Assassin | 10 | Killer Instinct | Open Wounds | Backstabs leave a bleed for 25% damage per second over 4 s |
+| Assassin | 15 | Cold Blood stays |  | +50 points of backstab damage and +10% damage |
+| Assassin | 20 | Perfect Kill | Clean Getaway | After a backstab kill every monster loses track of it, and From the Shadows is ready again |
+| Shadowshot | 10 | Steady Aim | Decoy | When a monster gets within 45 px it leaps back and leaves a dummy that monsters attack for 3 s. Once every 14 s |
+| Shadowshot | 15 | Eagle Eye | Loose Purse | The first backstab on each monster knocks 3 to 8 extra gold out of it |
+| Shadowshot | 20 | Deadshot | Pinned Shadow | Every fifth bolt pins its target in place for 1.5 s. A pinned monster always counts as backstabbed |
+
+### Pallid Mask
+
+**Execution today:** a hit that leaves a monster below 12% health kills it, and the Pallid Mask attacks faster for 3 seconds.
+
+- **Masked Duelist twist, Next Mask:** after an execution it dashes to the nearest monster within 120 px and strikes it at once. Base bonus: damage +50% → +25%, attacks 15% → 10% faster.
+- **Tattered Saint twist, Merciful End:** its executions heal every hero within 140 px for 8% of their health instead of speeding it up. Base bonus: health +40% → +30%, damage taken −20% → −10%.
+
+| Subclass | Level | Replaces | New passive | What it does |
+| --- | --- | --- | --- | --- |
+| Masked Duelist | 10 | Feint (reworked) | Feint | It always dodges the first hit from each new foe and strikes back for 100% damage |
+| Masked Duelist | 15 | Perfect Form | Measured Cuts | Each hit in a row on the same foe raises the health at which it can execute that foe by 1 point, up to 8 |
+| Masked Duelist | 20 | Grand Duelist | Masquerade | After an execution it wears the victim’s face. Monsters of that family don’t target it for 3 s, once every 10 s |
+| Tattered Saint | 10 | Holy Tatters | Shared Grace | Any hero’s hit can execute a monster within 90 px of the Saint, at half the Saint’s threshold |
+| Tattered Saint | 15 | Faded Grace | Kept Prayers | Each execution stores a prayer, up to 3. A hero within 160 px who drops below 25% health uses one to heal 20% |
+| Tattered Saint | 20 | Pallid Sainthood | The King Watches | Its executions frighten monsters within 90 px for 2 s, once every 6 s. Leaders are immune |
+
+### Sun Friar
+
+**Radiance today:** it burns undead and wraiths within 90 px every second. Against every other monster it does nothing.
+
+- **Dawnkeeper twist, Overflowing Light:** healing past full health becomes a shield worth up to 10% of the hero’s health for 6 seconds. It still heals everyone nearby at once. Base bonus: healing +70% → +50%.
+- **Battle Friar twist, Burning Zeal:** Radiance burns every monster, at half strength on those that aren’t undead or wraiths. A quarter of the burn damage heals the most hurt hero nearby. Base bonus: damage +80% → +40%, health +35% → +30%.
+
+| Subclass | Level | Replaces | New passive | What it does |
+| --- | --- | --- | --- | --- |
+| Dawnkeeper | 10 | Radiance | Purifying Light | Its heals also remove one affliction, such as rot or a slow |
+| Dawnkeeper | 15 | Halo | Warm Glow | Radiance also restores 1% health per second to every hero inside it |
+| Dawnkeeper | 20 | Saint of Dawn | Daybreak | Monsters within 140 px lose their night bonus. By day, Radiance reaches 140 px |
+| Battle Friar | 10 | Zeal | Sunbrand | Its mace brands the target for 5 s. Radiance burns a branded monster twice as hard, from up to 200 px away |
+| Battle Friar | 15 | Crusader Plate | Martyr’s Fire | Radiance widens as it gets hurt, from 90 px at full health to 150 px at 30% |
+| Battle Friar | 20 | Avatar of Light | Noonday | Every 8 s in a fight Radiance flares, burning for triple damage and stunning for 1 s |
+
+Replacing the Dawnkeeper’s Radiance passive also ends its name clash with the class ability.
+
+## Ranged and caster classes
+
+Grovekeeper and Gravebinder already have distinct subclasses, so they keep more of what they have.
+
+### Hexwright
+
+**Hex stacks today:** every hit marks a monster, splash included. The third mark bursts for 120% damage within 45 px. Splash marks whole crowds at once, which is why the class leads group damage by so much.
+
+- **Stormcaller twist, Arc Hexes:** the third mark no longer blasts an area. It strikes its target for 120% and jumps to the 3 nearest foes within 100 px for 70%, marking each. Splash damage no longer marks, and a monster can burst only once a second. Base bonus: damage +40% → +25%, splash stays 60% wider.
+- **Runeward twist, Ward Runes:** its bursts deal 40% less damage, but shield the 2 most hurt heroes within 140 px. Each shield absorbs half the burst’s damage and lasts 6 seconds. Splash no longer marks. Base bonus: health +50% → +35%, damage taken −25% → −15%.
+
+| Subclass | Level | Replaces | New passive | What it does |
+| --- | --- | --- | --- | --- |
+| Stormcaller | 10 | Static Charge | Conductor | Arcs hit slowed monsters 50% harder, so it pairs with Tidecallers and Thornwardens |
+| Stormcaller | 15 | Storm Speed | Ride the Lightning | When a monster gets within 45 px it flashes 110 px away and marks every foe it left behind. Once every 12 s |
+| Stormcaller | 20 | Eye of the Storm | Gathering Storm | After 10 bursts in one fight a storm forms for 6 s, striking a random marked monster for 60% damage every half second |
+| Runeward | 10 | Runed Skin | Rune of Silence | A burst stops the monsters it hits from using skills for 3 s |
+| Runeward | 15 | Inscribed | Reflecting Rune | A monster that breaks one of its shields takes a hex mark |
+| Runeward | 20 | Runic Mastery | Rune Circle | After 3 s standing still it draws an 80 px circle that lasts 10 s. Inside it, shields don’t expire and hexes burst at 2 marks |
+
+### Pathfinder
+
+**Hunter’s Mark today:** its current target takes 20% more damage from every hero.
+
+- **Deadeye twist, Kill Order:** the mark grows by 4 points with each of its hits on the same target, up to 40%. When the target dies, half the bonus passes to the nearest monster, and never less than the usual 20%. Base bonus: damage +50% → +30%, range stays +40.
+- **Thornwarden twist, Briar Mark:** its second arrow marks a second monster, and marked monsters move 20% slower. Base bonus: health +35% → +25%, and it still fires two arrows.
+
+| Subclass | Level | Replaces | New passive | What it does |
+| --- | --- | --- | --- | --- |
+| Deadeye | 10 | Steady Breath | Held Breath | After 2 s without moving, its next arrow passes through every monster in its path. Then it must settle again |
+| Deadeye | 15 | Sniper | First Blood | Its first arrow at a monster nobody has hurt yet deals 250% damage |
+| Deadeye | 20 | Eagle Spirit | Bounty Hunter | Its mark grows twice as fast on a monster with a bounty, and it finds monster bounties 50% more tempting |
+| Thornwarden | 10 | Bramble Hide | Briar Patch | When a monster gets within 60 px it drops thorns that root everything within 40 px for 1.5 s. Once every 10 s |
+| Thornwarden | 15 | Wild Spirit | Trailblazer | Heroes within 150 px travel 15% faster outside fights and can’t be slowed |
+| Thornwarden | 20 | Warden of the Wood | Living Thicket | When a marked monster dies, thorns burst from it. Monsters within 70 px are marked and slowed by 40% for 3 s |
+
+### Tidecaller
+
+**Tides today:** the tide turns every 10 seconds. At high tide its hits heal nearby heroes, and at low tide they slow foes.
+
+- **Stormtide twist, Push and Pull:** low-tide hits drag every splashed foe 12 px toward the target, bunching them up. High-tide hits push them 12 px away from the Stormtide. Base bonus: damage +40% → +25%, splash stays 60% wider.
+- **Moonwell twist, Moon Pool:** each time the tide turns it leaves a 60 px pool under the most hurt hero for 8 seconds. High-tide pools heal 3% health per second, and low-tide pools slow monsters by 30%. It still heals everyone nearby at once. Base bonus: healing +80% → +50%.
+
+| Subclass | Level | Replaces | New passive | What it does |
+| --- | --- | --- | --- | --- |
+| Stormtide | 10 | Salt Spray | Turning Tide | Each time the tide turns during a fight, a wave hits every foe within 90 px for 80% damage |
+| Stormtide | 15 | Storm Surge | Drowning Grip | The third low-tide hit on a monster holds it in place for 1.5 s, once every 8 s per monster |
+| Stormtide | 20 | Wrath of the Sea | Storm Tide | After a kill, both tides run at once for 3 s |
+| Moonwell | 10 | Silver Tide | Slack Water | A hero it heals while below 30% health also takes 25% less damage for 3 s |
+| Moonwell | 15 | Pale Light | Moonlit Night | At night its pools are twice as wide |
+| Moonwell | 20 | Mother Moon | Ever-full Well | Pools last 16 s and overlapping pools add up. At most 3 at once |
+
+### Starseer
+
+**Starfall today:** every fifth attack calls down a star for 200% damage within 70 px.
+
+- **Astromancer twist, Star Chart:** each fallen star leaves a point of light for 20 seconds. Three points join into a triangle that explodes, hitting everything inside it or within 30 px of its edges for 150% damage. Base bonus: damage +45% → +25%, range stays +40.
+- **Starward twist, Falling Shield:** if a hero within 190 px is below 60% health, the star falls on them instead. It shields them for 150% of its attack damage for 8 seconds and pushes monsters within 50 px back by 30 px. Base bonus: health +50% → +35%, damage taken −25% → −15%.
+
+| Subclass | Level | Replaces | New passive | What it does |
+| --- | --- | --- | --- | --- |
+| Astromancer | 10 | Starfire | Gravity’s Pull | Just before a star lands it drags monsters within 100 px 20 px closer |
+| Astromancer | 15 | Orbit | Reading the Crowd | Stars fall on the thickest crowd in range instead of on its target |
+| Astromancer | 20 | Cosmic Mind | Comet’s Return | A star that hits 4 or more monsters counts as 2 attacks toward the next one |
+| Starward | 10 | Nebula Cloak | Fated | A blow that would take over 25% of a nearby hero’s health misses, once every 20 s |
+| Starward | 15 | Astral Body | Borrowed Light | A shield that runs out unused gives 2 attacks toward the next star |
+| Starward | 20 | Heavenly Guard | Constant Stars | Damage to a shielded hero is split between all of its shields |
+
+### Grovekeeper
+
+**Shapeshifting today:** it turns into a bear when monsters come close, and calls beasts during fights. Damage skills such as Pack Howl don’t strengthen the beasts.
+
+- **Packcaller twist, Run as One:** its beasts all attack the Packcaller’s target. Its damage buffs work on them, and while it is a bear they deal 30% more damage. It keeps its 2 extra beasts, and its healing bonus stays +20%.
+- **Wildshaper twist, Changing Skins:** each change of form is an attack. Turning into a panther is a leap for 150% damage, and turning into a dire bear is a roar that pulls monsters within 80 px onto it. Each can happen once every 8 seconds. Base bonus: health stays +30%.
+
+| Subclass | Level | Replaces | New passive | What it does |
+| --- | --- | --- | --- | --- |
+| Packcaller | 10 | Alpha Bond stays |  | +1 beast |
+| Packcaller | 15 | Thicket Guardians | Bodyguard | The nearest beast within 60 px takes half of each hit meant for the Packcaller |
+| Packcaller | 20 | Lord of Beasts | Great Alpha | +1 beast, and one Dire Wolf becomes a Great Alpha with double health. Its kills heal the pack by 10% |
+| Wildshaper | 10 | Ursine Might stays |  | +30 points of beast form power and +10% armor |
+| Wildshaper | 15 | Feral Frenzy | Scent of Blood | As a panther it runs 50% faster toward foes below 30% health, and a kill heals it by 10% |
+| Wildshaper | 20 | Avatar of the Wild | Third Skin | Below 25% health it becomes a stag. It can’t attack, but it runs for safety and regains 4% health per second until it reaches 50%. Once every 60 s |
+
+### Gravebinder
+
+**Necromancy today:** it raises skeletons from corpses, and its hits rot monsters and sometimes weaken them.
+
+- **Bonecaller twist, Rising Through the Ranks:** a skeleton that makes 3 kills becomes a Skeleton Archer or a Bone Knight. It keeps its 2 extra minions and +20% health.
+- **Plaguebringer twist, Patient Zero:** rot jumps on its own. Each second, a rotting monster has a 15% chance to infect another within 60 px. In exchange, a new hit no longer renews an older, stronger rot, which is one reason the class leads single-target damage today. Rot still spreads on death. Base bonus: damage +20% → none.
+
+| Subclass | Level | Replaces | New passive | What it does |
+| --- | --- | --- | --- | --- |
+| Bonecaller | 10 | Grave Call stays |  | +1 minion |
+| Bonecaller | 15 | Ossuary Lord | Bone Armor | When a minion falls within 120 px its bones shield the Bonecaller for 6% of its health, up to 3 times over |
+| Bonecaller | 20 | Army of the Dead stays |  | +2 minions |
+| Bonecaller | 20 | Death Knight Vow (reworked) | Death Knight Vow | One Bone Knight becomes a Death Knight that pulls foes onto itself every 8 s and rises again 15 s after it falls |
+| Plaguebringer | 10 | Festering Wounds (reworked) | Festering Wounds | A monster with 3 different afflictions bursts for 100% damage within 50 px, once every 6 s per monster |
+| Plaguebringer | 15 | Virulence stays |  | +40 points of affliction strength and +10% critical chance |
+| Plaguebringer | 15 | Contagion (reworked) | Contagion | Corpses of rotting monsters infect any monster that walks within 40 px, for 10 s |
+| Plaguebringer | 20 | Plague Lord | Carrier | A rotting monster that runs home infects its lair, which loses 1% of its health per second for 5 s. Once every 30 s per lair |
+
+### Voidseer
+
+**Madness today:** each hit has a 12% chance to drive a monster mad for 4 seconds, so it attacks other monsters.
+
+- **Outer Herald twist, Spreading Madness:** when a mad monster hits another, there is a 25% chance that one goes mad too, for 3 seconds. At most 4 of its victims are mad at once. Base bonus: damage +45% → +25%, splash stays 70% wider.
+- **Mindwarden twist, Turncoat:** a monster it drives mad becomes a bodyguard instead. For 8 seconds it follows the most hurt hero nearby and fights whatever attacks them. One at a time. Base bonus: health +50% → +35%, damage taken −25% → −15%.
+
+| Subclass | Level | Replaces | New passive | What it does |
+| --- | --- | --- | --- | --- |
+| Outer Herald | 10 | Herald Voice | Glimpse Beyond | Mad monsters hit other monsters 40% harder |
+| Outer Herald | 15 | Cosmic Dread | Feeding Rift | When a mad monster kills another, a rift opens there, pulling in foes within 60 px for 60% damage |
+| Outer Herald | 20 | Herald Ascendant | Broken Loyalty | Warchiefs and other leaders lose their 50% chance to resist madness. When one goes mad, its followers within 120 px do too, for 2 s. Once every 20 s |
+| Mindwarden | 10 | Iron Sanity | Calm Mind | Heroes within 140 px can’t be frightened, and any already fleeing in fear steady themselves |
+| Mindwarden | 15 | Lucid | Mind Link | Stuns and slows on heroes within 140 px last half as long, and the attacker suffers the other half |
+| Mindwarden | 20 | Unbroken Mind | Two Puppets | It can hold 2 turncoats, and each is stunned for 2 s when its time runs out |
+
+## Building it
+
+The melee classes should come first, because that is where the sameness is worst. A sensible order:
+
+1. **Trial of four:** Bulwark, Quakefist, Abyssal Maw and Tattered Saint. They cover four different new roles, and the Abyssal Maw can use the game’s existing temporary mutations.
+2. **The other eight melee subclasses.**
+3. **Hexwright and Gravebinder,** whose twists also rein in the two strongest damage classes.
+4. **The remaining ten ranged subclasses.**
+
+Three new building blocks carry most of the ideas: shields that absorb a set amount of damage, areas on the ground that slow, heal or trap, and effects that trigger when a hero is hit. The stag, Death Knight, Great Alpha, decoy and cairn need new art or a recolor of existing art.
+
+### Balance risks
+
+None of these numbers has been tested. Each step needs simulated games before it goes in, compared with the current version.
+
+- **Tanks may become too fragile.** Bulwark, Mountainheart and Leviathan Spawn lose flat toughness and must earn it back through their new effects.
+- **Hexwright could drop too far.** Losing splash marks removes most of its group damage, which is the point, but the size of the drop needs measuring.
+- **Chain effects need their limits.** Perfect Cut, Next Mask, Spreading Madness and Patient Zero can all feed themselves, so their cooldowns and caps matter.
+- **Lair damage changes the length of a game.** Lairbreaker and Carrier are the first subclass passives aimed at lairs, and destroying lairs is how you win.
+
+### Open choices
+
+- [ ] Should skill picks always offer a subclass passive by level 20, so no hero misses out?
+- [ ] Is it fine for Loose Purse and Bounty Hunter to touch gold and bounties, or should subclasses stay combat only?
