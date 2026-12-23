@@ -11,14 +11,18 @@ namespace Hollowmere.Sim
 
     // ---------- numbers ----------
 
-    static int Bonus(Hero h, string stat) => h.Stats[stat] - 10;
+    static int Bonus(Hero h, string stat) => StatOf(h, stat) - 10;
+
+    /// <summary>A stat with what the hero's gear adds to it.</summary>
+    public static int StatOf(Hero h, string stat) =>
+      h.Stats[stat] + h.Gear.AllStats + (stat == h.Class.MainStat ? h.Gear.MainStat : 0) + (stat == "con" ? h.Gear.Con : stat == "dex" ? h.Gear.Dex : 0);
     static float Smart(Hero h) => Math.Max(.3f, .75f + Bonus(h, "int") * .05f);
     static float Nerve(Hero h) => Clamp(h.Class.Nerve + (h.Subclass?.Nerve ?? 0) + Bonus(h, "con") * .012f + Bonus(h, "wis") * .008f + Bonus(h, "cha") * .008f, 0, 1.3f);
     /// <summary>A hero's strength on the same scale as a monster's threat.</summary>
     public static float Power(Hero h) => h.Level * Math.Max(.5f, 1 + (Bonus(h, h.Class.MainStat) + Bonus(h, "con")) * .025f) * (h.Subclass != null ? 1.3f : 1);
     static float StrengthOf(Hero h) => Power(h) * h.HpShare;
     public static float XpNeeded(Hero h) => 20 + h.Level * 20 + h.Level * h.Level * 4;
-    public static float AttackOf(Hero h) => h.Class.Attack * Math.Max(.5f, 1 + Bonus(h, h.Class.MainStat) * .05f) * (1 + .04f * (h.Level - 1)) * (h.Subclass?.Attack ?? 1);
+    public static float AttackOf(Hero h) => h.Class.Attack * Math.Max(.5f, 1 + Bonus(h, h.Class.MainStat) * .05f) * (1 + .04f * (h.Level - 1)) * (h.Subclass?.Attack ?? 1) + h.Gear.Attack;
     static float HealOf(Hero h) => MathF.Round(h.Class.Heal * Math.Max(.5f, 1 + Bonus(h, "wis") * .04f) * (1 + .06f * (h.Level - 1)) * (h.Subclass?.Heal ?? 1));
     bool AtHome(Hero h) => h.Inside || NearBuilding(h.X, h.Y, NearTown);
     static bool Fit(Hero h) => !h.Inside && h.FearFor <= 0 && !h.Retreating;
@@ -63,12 +67,13 @@ namespace Hollowmere.Sim
 
     static void Refresh(Hero h)
     {
+      h.Gear = TotalGear(h);
       var c = h.Class;
       var s = h.Subclass;
-      h.MaxHp = MathF.Round(c.Hp * Math.Max(.5f, 1 + Bonus(h, "con") * .04f) * (1 + .08f * (h.Level - 1)) * (s?.Hp ?? 1));
+      h.MaxHp = MathF.Round(c.Hp * Math.Max(.5f, 1 + Bonus(h, "con") * .04f) * (1 + .08f * (h.Level - 1)) * (s?.Hp ?? 1) + h.Gear.Hp);
       h.Range = c.Range + (s?.Range ?? 0);
       h.AttackEvery = c.Cooldown * Clamp(1 - Bonus(h, "dex") * .015f, .5f, 1.2f) * (s?.Cooldown ?? 1);
-      h.Speed = c.Speed * Clamp(1 + Bonus(h, "dex") * .01f, .85f, 1.35f);
+      h.Speed = c.Speed * Clamp(1 + Bonus(h, "dex") * .01f, .85f, 1.35f) * h.Gear.Speed;
     }
 
     void GainXp(Hero h, float amount)
@@ -188,6 +193,13 @@ namespace Hollowmere.Sim
 
     void RunFrom(Hero h, Entity foe)
     {
+      if (Use(h, "draught"))
+      {
+        h.MightFor = 10; h.Might = .2f; h.Foe = foe;
+        Say(h, "Liquid courage! I stand!");
+        Float(h.X, h.Y - 30, "Bravery Draught", "#ffe28a");
+        return;
+      }
       h.FearX = foe.X; h.FearY = foe.Y; h.FearFor = Rng.Range(4, 7);
       h.Foe = null; h.Goal = null;
       if (h.Bounty != null) { Shun(h, h.Bounty, 30); h.Bounty = null; }
@@ -464,6 +476,8 @@ namespace Hollowmere.Sim
         return;
       }
 
+      if (GoShopping(h)) return;
+
       // out of town, if the town can spare them
       if (MayLeave(h) && LeaveTown(h, habits)) return;
       if (habits.Watch)
@@ -551,6 +565,8 @@ namespace Hollowmere.Sim
         Say(h, "Patched up. Back out there.");
         return;
       }
+      h.HasteFor -= dt; h.MightFor -= dt;
+      if (h.Gear.Regen > 0) h.Hp = Math.Min(h.MaxHp, h.Hp + h.MaxHp * h.Gear.Regen * dt);
       if (h.StunnedUntil > Time) return;
 
       var keep = h.Kingdom.Keep;
@@ -579,11 +595,14 @@ namespace Hollowmere.Sim
       if (h.Class.Heal > 0 && (h.HealIn -= dt) <= 0) { h.HealIn = 2.2f; HealAround(h); }
       if (h.Foe != null && (h.Foe.Dead || h.Distance(h.Foe) > 420)) h.Foe = null;
       if (h.ThinkIn <= 0) { h.ThinkIn = Rng.Range(1.2f, 2) * h.Personality.Slow; Think(h); if (h.FearFor > 0) return; }
+      UseItems(h, dt);
+      if (h.Foe != null && h.Foe.Dead) h.Foe = null;
       if (h.Foe != null) { Fight(h, h.Foe, h.Speed, dt); return; }
       if (h.Goal == null) return;
       if (h.Distance(h.Goal.X, h.Goal.Y) < 10 || h.Goal.Kind == GoalKind.Lair && h.Goal.About != null && h.Distance(h.Goal.About) < 140)
       {
-        if (h.Goal.Kind == GoalKind.Lair && h.Goal.About != null && !h.Goal.About.Dead) h.Foe = h.Goal.About;
+        if (h.Goal.Kind == GoalKind.Shop) Buy(h, (Building)h.Goal.About, h.Goal.Item);
+        else if (h.Goal.Kind == GoalKind.Lair && h.Goal.About != null && !h.Goal.About.Dead) h.Foe = h.Goal.About;
         h.Goal = null;
       }
       else Step(h, h.Goal.X, h.Goal.Y, h.Speed * (h.Goal.Kind == GoalKind.Wander || h.Goal.Kind == GoalKind.Watch ? .7f : 1), dt);

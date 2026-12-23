@@ -48,8 +48,14 @@ public class WorldTests
     if (k.KeepTier >= 2 && k.Faith == null) Send(w, CommandKind.ChooseFaith, new[] { "star", "earth", "old" }[w.Setup.Seed % 3]);
     foreach (var g in w.Buildings.Where(b => b.Type.Hero != null && b.Standing).ToList())
       if (w.HeroesOf(g) < 4 && k.Gold >= GameData.Heroes[g.Type.Hero].Cost) Send(w, CommandKind.Recruit, target: g.Id);
+    foreach (var shop in w.Buildings.Where(b => b.Type.Shop && b.Standing).ToList())
+    {
+      var next = GameData.Items.Values.FirstOrDefault(i => i.Shop == shop.Type.Key && i.Tier <= k.ShopTiers[i.Shop] && !k.Researched.Contains(i.Key));
+      if (next != null && k.Researching.All(r => r.Item.Shop != next.Shop) && k.Gold > next.ResearchCost + 130) Send(w, CommandKind.Research, next.Key);
+      if (next == null && k.ShopTiers[shop.Type.Key] < k.KeepTier && k.Gold > World.ShopUpgradeCost(k.ShopTiers[shop.Type.Key] + 1) + 130) Send(w, CommandKind.UpgradeShop, target: shop.Id);
+    }
     if (k.KeepTier < 3 && k.Gold > World.KeepUpgradeCost(k.KeepTier + 1) + 150) Send(w, CommandKind.UpgradeKeep);
-    var want = new[] { "hall", "lodge", "tower", "thief", "spire", "friary", "earthhall", "drowned", "tower", "grove", "voidspire", "tidetemple" };
+    var want = new[] { "hall", "lodge", "market", "smithy", "tower", "thief", "magic", "spire", "friary", "earthhall", "drowned", "tower", "grove", "voidspire", "tidetemple" };
     foreach (var key in want)
       if (w.Buildings.Count(b => b.Type.Key == key) < want.Count(x => x == key) && k.Gold >= w.CostOf(k, key) + 130 && w.Buildings.All(b => b.Done)) { Place(w, key); break; }
     var tower = w.Buildings.FirstOrDefault(b => b.Type.Key == "tower" && b.Standing && !b.Armed && b.Order == null);
@@ -183,6 +189,66 @@ public class WorldTests
     Assert.True(w.Won);
   }
 
+  /// <summary>A finished shop and one hero, with plenty of gold all round.</summary>
+  static (World, Building, Hero) ShopAndHero(string shopKey)
+  {
+    var w = NewGame();
+    Realm(w).Gold = 9000;
+    var hall = FinishedGuild(w);
+    var shop = FinishedGuild(w, shopKey);
+    Send(w, CommandKind.Recruit, target: hall.Id);
+    Run(w, 21);
+    w.Monsters.Clear();
+    return (w, shop, w.Heroes[0]);
+  }
+
+  [Fact]
+  public void HeroesBuyResearchedGearAndTheTownGetsACut()
+  {
+    var (w, smithy, hero) = ShopAndHero("smithy");
+    float before = World.AttackOf(hero);
+    int gold = Realm(w).Gold;
+    Send(w, CommandKind.Research, "iron");
+    Assert.True(Realm(w).Gold <= gold - 80 + Realm(w).Banked);
+    hero.Gold = 200;
+    Run(w, 20);
+    Assert.Null(hero.Weapon);
+    for (int i = 0; i < 240 && hero.Weapon == null; i++) { w.Monsters.Clear(); hero.Gold = 200; Run(w, 1); }
+    Assert.Equal("iron", hero.Weapon?.Key);
+    Assert.True(hero.Gold < 200);
+    Assert.Equal(before + 4, World.AttackOf(hero), 3);
+  }
+
+  [Fact]
+  public void ShopsNeedTheirTierBeforeBetterItems()
+  {
+    var (w, smithy, _) = ShopAndHero("smithy");
+    var k = Realm(w);
+    Send(w, CommandKind.Research, "steel");
+    Assert.Empty(k.Researching);
+    Send(w, CommandKind.UpgradeShop, target: smithy.Id);
+    Assert.Null(smithy.Order);
+    k.KeepTier = 2;
+    Send(w, CommandKind.UpgradeShop, target: smithy.Id);
+    for (int i = 0; i < 200 && k.ShopTiers["smithy"] == 1; i++) Run(w, 1);
+    Assert.Equal(2, k.ShopTiers["smithy"]);
+    Send(w, CommandKind.Research, "steel");
+    Send(w, CommandKind.Research, "iron");
+    Assert.Single(k.Researching);
+  }
+
+  [Fact]
+  public void AnElixirBringsAHeroBackOnce()
+  {
+    var (w, _, hero) = ShopAndHero("market");
+    hero.Pack["elixir"] = 1;
+    var killer = new Monster { Type = GameData.Monsters["giant"], Hp = 1e6f, MaxHp = 1e6f, Strength = 50, X = hero.X + 5, Y = hero.Y, Radius = 10, Range = 60, AttackEvery = .5f, Foe = hero, Raiding = true };
+    w.Monsters.Add(killer);
+    Run(w, 20);
+    Assert.Equal(0, hero.Pack["elixir"]);
+    Assert.True(hero.Dead);
+  }
+
   [Fact]
   public void TheSameSeedAndCommandsPlayOutTheSame()
   {
@@ -195,18 +261,14 @@ public class WorldTests
     Assert.Equal(Play(), Play());
   }
 
-  [Fact]
-  public void SeveralPlayersCanShareAKingdomInTheRules()
+  [Theory]
+  [InlineData(MatchMode.Allied)] [InlineData(MatchMode.Rivals)]
+  public void MultiplayerIsNotOfferedYet(MatchMode mode)
   {
-    var w = new World(new MatchSetup { Seed = 1, Region = "vale", Mode = MatchMode.SharedKingdom, Players = 2 });
-    Assert.Same(w.KingdomOf(0), w.KingdomOf(1));
-    Send(w, CommandKind.PostBounty, x: 500, y: 500, amount: 100, player: 1);
-    Assert.Equal(900, w.KingdomOf(0).Gold);
+    Assert.Throws<NotSupportedException>(() => new World(new MatchSetup { Mode = mode, Players = MatchSetup.MaxPlayers }));
+    Assert.Throws<ArgumentException>(() => new World(new MatchSetup { Mode = mode, Players = MatchSetup.MaxPlayers + 1 }));
+    Assert.Throws<ArgumentException>(() => new World(new MatchSetup { Mode = mode, Players = 1 }));
   }
-
-  [Fact]
-  public void RivalKingdomsAreNotOfferedYet() =>
-    Assert.Throws<NotSupportedException>(() => new World(new MatchSetup { Mode = MatchMode.RivalKingdoms, Players = 2 }));
 
   /// <summary>Plays whole games and prints how they went. It fails if the rules break or nothing happens.</summary>
   [Theory]
@@ -218,7 +280,7 @@ public class WorldTests
       var w = NewGame(region, seed);
       var k = Realm(w);
       var clock = System.Diagnostics.Stopwatch.StartNew();
-      for (int i = 0; i < 360 && !w.Over; i++)
+      for (int i = 0; i < 420 && !w.Over; i++)
       {
         PlayAlong(w, i);
         Run(w, 5);
@@ -230,7 +292,7 @@ public class WorldTests
         }
         Assert.True(k.Gold >= 0);
         if (i % 60 == 59 || w.Over)
-          output.WriteLine($"{region} {seed} {w.Time / 60:0} min: gold {k.Gold}, banked {k.Banked}, keep {k.KeepTier} hp {k.Keep.HpShare:P0}, buildings {w.Buildings.Count}, heroes {w.Heroes.Count} (top level {w.Heroes.Select(h => h.Level).DefaultIfEmpty().Max()}, {k.HeroesFallen} fell, {k.Roll.Sum(h => h.Kills)} kills), monsters {w.Monsters.Count}, lairs {w.Lairs.Count(l => !l.Type.Town)}, over {w.Over} {w.Won}, {w.Time / clock.Elapsed.TotalSeconds:0}x speed");
+          output.WriteLine($"{region} {seed} {w.Time / 60:0} min: gold {k.Gold}, banked {k.Banked}, keep {k.KeepTier} hp {k.Keep.HpShare:P0}, buildings {w.Buildings.Count}, heroes {w.Heroes.Count} (top level {w.Heroes.Select(h => h.Level).DefaultIfEmpty().Max()}, {k.HeroesFallen} fell, {k.Roll.Sum(h => h.Kills)} kills, gear {w.Heroes.Sum(h => (h.Weapon?.Tier ?? 0) + (h.Armor?.Tier ?? 0) + (h.Shield?.Tier ?? 0) + h.Rings.Sum(r => r.Tier))}, tonics {w.Heroes.Sum(h => h.Pack.Values.Sum())}), monsters {w.Monsters.Count}, lairs {w.Lairs.Count(l => !l.Type.Town)}, over {w.Over} {w.Won}, {w.Time / clock.Elapsed.TotalSeconds:0}x speed");
       }
       Assert.True(k.HeroesHired > 3);
       Assert.True(k.Roll.Sum(h => h.Kills) > 10);

@@ -35,6 +35,9 @@ namespace Hollowmere.Game
     {
       string prefix = "h_" + h.Class.Key;
       if (h.Subclass != null) return prefix + (h.Subclass == h.Class.Subclasses[0] ? "_s1" : "_s2");
+      // gear shows from tier 2: the starting look is already better than the tier 1 pictures. Gear pictures have no swing of their own
+      int tier = Mathf.Max(h.Weapon?.Tier ?? 0, h.Armor?.Tier ?? 0);
+      if (tier > 1 && Has(prefix + "_g" + tier)) return prefix + "_g" + tier;
       return prefix + (swinging ? "_atk" : "_base");
     }
 
@@ -42,11 +45,12 @@ namespace Hollowmere.Game
 
     public static string TownsmanName(Townsman t, bool swinging) => (t.Role == TownRole.Guard ? "t_guard" : "t_worker") + (swinging ? "_atk" : "");
 
-    public static string BuildingName(string type, int keepTier = 1, string faith = null, bool armed = false)
+    public static string BuildingName(string type, int tier = 1, string faith = null, bool armed = false)
     {
       string name = "b_" + type;
-      if (type == "keep" && (faith == null || keepTier < 3)) return name + keepTier;
+      if (type == "keep" && (faith == null || tier < 3)) return name + tier;
       if (faith != null && Has(name + "_" + faith)) return name + "_" + faith;
+      if (GameData.Buildings[type].Shop) return name + tier;
       return armed && Has(name + "A") ? name + "A" : name;
     }
 

@@ -60,7 +60,21 @@ namespace Hollowmere.Sim
     public string Key;
     public float Flee, Retreat, Roam, LikesHunts, LikesScouting;
     public float Hunt = 1, Aggro = 1, Duty = 1, Slow = 1, Greed = 1, ThiefWeight = 1;
+    /// <summary>Shopping: share of its gold it will spend. PotionCare: odds of winning above which it saves a potion.</summary>
+    public float Shopping = 1, PotionCare = 1;
+    public int PotionsCarried = 2;
     public bool Pack;
+  }
+
+  /// <summary>Something a shop sells: gear for a slot ("wpn", "arm", "off" or "ring"), or a consumable with a use.</summary>
+  public sealed class ItemType
+  {
+    public string Key, Name, Description, Shop, Slot, Use;
+    public int Tier, Price, ResearchCost;
+    public float Power, Attack, Armor, MagicResist, Hp, Dodge, Crit, Regen, LifeSteal, Speed = 1;
+    public int MainStat, Con, Dex, AllStats;
+    /// <summary>A ring that blasts the wearer's target every so many seconds.</summary>
+    public float BlastEvery, BlastRadius, BlastPower;
   }
 
   public sealed class MonsterType

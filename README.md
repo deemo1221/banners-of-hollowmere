@@ -1039,7 +1039,7 @@ The Heroes' Graveyard lists every fallen hero with their class, level, the day t
 
 ## Unity version (PC)
 
-`unity/` holds the start of a Unity version of the game, for PC only. The browser game stays the complete one. It is a first playable build: you build a town, hire heroes, post bounties and destroy every lair on any of the four maps, but many systems are still missing (see below).
+`unity/` holds the start of a Unity version of the game, for PC only. The browser game stays the complete one. It is a first playable build: you build a town, hire heroes, post bounties and destroy every lair on any of the four maps, but many systems are still missing (see below). Unity 0.2.0 adds shops and items.
 
 ### Opening it
 
@@ -1072,15 +1072,26 @@ The Heroes' Graveyard lists every fallen hero with their class, level, the day t
 
 Click the Crown Keep and press **Heroes** to see all your heroes. The list sorts by level (strongest first) or by class. Clicking a hero opens their details and moves the view to them. As in the browser game, their personality stays hidden, so you work it out from how they behave.
 
+Click a Marketplace, Blacksmith or Magic Store to run it. Its panel lists everything it can sell, with a button to research each item, a button to upgrade the shop's tier, and the progress of both. A hero's panel shows their attack, what they wear and what they carry, and their stats include what their gear adds.
+
 There are no touch controls and no phone layout.
 
 ### What is in it
 
-The numbers for buildings, classes, monsters, lairs and regions are the browser game's, copied from 0.96.0. In the game so far: the four regions with their eight lairs, fog, Keep tiers 1 to 3, faiths, all 13 classes with their guilds and temples, subclasses, ability scores, personalities, Watchtowers with archers, the Shrine of Renewal, houses that grow and get rebuilt, sewer grates, peasants, guards and tax collectors, bounties, the 0.96.0 class habits and bounty decisions, monster behaviours, levels and evolving, lair raids, the shared kill rewards, sound, and the win and lose screens.
+The numbers for buildings, classes, monsters, lairs and regions are the browser game's, copied from 0.96.0. In the game so far: the four regions with their eight lairs, fog, Keep tiers 1 to 3, faiths, all 13 classes with their guilds and temples, subclasses, ability scores, personalities, Watchtowers with archers, the Shrine of Renewal, houses that grow and get rebuilt, sewer grates, peasants, guards and tax collectors, bounties, the 0.96.0 class habits and bounty decisions, shops and items, monster behaviours, levels and evolving, lair raids, the shared kill rewards, sound, and the win and lose screens.
 
-**Not in it yet:** shops and items, the Marketplace, Blacksmith, Magic Store, Guild Hall, Heroes' Statue, tavern visits, loyalty, relationships, parties, skills and class signatures, god powers, goblin village growth and the War Leader, wandering bands, places in the wilds, day and night, the Heroes' Graveyard, decorations, thieves robbing the town, saved games, and online play.
+**Not in it yet:** the Guild Hall and Heroes' Statue (they only do parties and loyalty), tavern visits, loyalty, relationships, parties, skills and class signatures, god powers, goblin village growth and the War Leader, wandering bands, places in the wilds, day and night, the Heroes' Graveyard, decorations, thieves robbing the town, saved games, and online play.
 
-**Two temporary balance changes** make up for the missing gear, potions and skills. Heroes deal 15% more damage plus 6% per level after the first, and damage to them is divided by the same number (`Gear` in `World.Combat.cs`). Monsters in the Gloomweald have 0.85 power instead of 1.25 (`RegionPower` in `World.Monsters.cs`). Both should go when shops are ported.
+**Shops and items** follow the browser game:
+
+- The **Marketplace**, **Blacksmith** and **Magic Store** sell 27 items: nine consumables, nine weapons, armors and shields, and nine rings. A hero wears one weapon, one armor, one shield and up to two rings.
+- Heroes only buy what you have researched. The Healing Tonic is free from the start. Each kind of shop researches one item at a time, and needs a finished shop of that kind standing.
+- Shops go up to tier 3, and need the Keep at the same tier. A tier counts for every shop of that kind.
+- Heroes shop with their own gold when they are idle in town. Charisma lowers their price, and personality decides how much they spend and how many potions they carry. The town keeps 40% of each sale, which waits in the nearest Marketplace (or in the shop, if there is none) for a collector.
+- In a fight, a hero drinks a potion only when it thinks that turns a loss into a win. Clever heroes judge this better. Rations are eaten between fights, knives and fire flasks are thrown, a Bravery Draught is drunk instead of fleeing, and an Elixir of Life brings its owner back once.
+- Weapons and armor of tier 2 and 3 change how a hero looks, until they reach level 10 and take a subclass. Shops look better with each tier.
+
+**Two temporary balance changes** make up for the missing skills. Heroes deal 15% more damage plus 6% per level after the first (`Skill` in `World.Combat.cs`); since 0.2.0 this no longer protects them as well, because armor and potions do that now. Monsters in the Gloomweald have 0.85 power instead of 1.25 (`RegionPower` in `World.Monsters.cs`), because heroes still lose there without skills. Both should go when skills are ported.
 
 ### Multiplayer
 
@@ -1088,7 +1099,9 @@ There is no online play yet, and nothing in the menus offers it. The rules are b
 
 - Every player action is a small `Command` that the rules check before they carry it out, so it can be sent to another computer.
 - The rules run in fixed steps of 1/30 s with their own seeded dice. The same seed and commands play out the same game on the same machine.
-- Everything a realm owns belongs to a `Kingdom`. **Shared kingdom** (several players run one town) already works in the rules but has no connection or menu. **Rival kingdoms** is a named mode that is refused until it is built.
+- Everything a realm owns belongs to a `Kingdom`, and every player gets a kingdom of their own. Players never share one.
+- The host picks how the game is won. **Allied:** all players win together by destroying every lair. **Rivals:** you win by destroying the other players' Keeps. Both modes have a name in the rules (`MatchMode`), and starting one is refused until it is built.
+- A match holds up to 4 players (`MatchSetup.MaxPlayers`). The design leaves room for 8, so that number can be raised later.
 - The screen only talks to an `IGameSession`. Today that is `LocalSession`, the game on your own PC. An online session would take its place.
 
 ### How the project is laid out
@@ -1096,7 +1109,7 @@ There is no online play yet, and nothing in the menus offers it. The rules are b
 - `Assets/Hollowmere/Sim`: the rules, in plain C# that does not use Unity. `World` is split by subject (`World.Heroes.cs`, `World.Monsters.cs` and so on), and each class's behaviour is a row of numbers in `Habits`.
 - `Assets/Hollowmere/Game`: the map, interface, menus and sound. The ground, trees and sounds are made in code.
 - `Assets/Hollowmere/Editor`: sets up the project and makes the Windows build.
-- `Tests`: tests for the rules, run without Unity with `dotnet test unity/Tests` (needs the .NET 8 SDK). They cover building, hiring, prices, tax, bounties, refused commands, winning, losing and repeatable games, and play three 30-minute games on each map.
+- `Tests`: tests for the rules, run without Unity with `dotnet test unity/Tests` (needs the .NET 8 SDK). They cover building, hiring, prices, tax, bounties, refused commands, shops, gear, winning, losing and repeatable games, and play three games of up to 35 minutes on each map.
 - `tools/unity/export-data.mjs` copies the browser game's tables into `GameData.g.cs`, and `tools/unity/export-sprites.py` (needs Pillow and numpy) copies its pictures and removes the green rim that grass left around buildings and lairs. Run both again after changing them in `index.html`: `node tools/unity/export-data.mjs && python3 tools/unity/export-sprites.py`.
 
 ## About this repository

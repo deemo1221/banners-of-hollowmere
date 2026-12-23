@@ -108,6 +108,13 @@ namespace Hollowmere.Sim
         Log(k, "Archers take up their post in a Watchtower.");
         return;
       }
+      if (done.Kind == WorkKind.ShopTier)
+      {
+        int tier = ++k.ShopTiers[b.Type.Key];
+        Log(k, "Your " + b.Name + "s reach tier " + tier + ". New items can be researched.");
+        Toast(k, b.Name + " upgraded to tier " + tier);
+        return;
+      }
       k.KeepTier++;
       b.MaxHp += 800; b.Hp += 800;
       foreach (var t in Townsfolk) if (t.Kingdom == k && t.Role == TownRole.Guard) t.Hp = t.MaxHp = GuardHp(k);
@@ -124,6 +131,7 @@ namespace Hollowmere.Sim
         foreach (var b in Buildings) if (b.Kingdom == k && !b.Dead) k.Reveal(b.X, b.Y, b == k.Keep ? 12 : b.Type.Key == "tower" ? 8 : 4, Time);
       }
       if ((k.MeasureIn -= dt) <= 0) { k.MeasureIn = .5f; MeasureDefence(k); }
+      UpdateResearch(k, dt);
       GrowTown(k, dt);
       FillTownRoles(k, dt);
     }

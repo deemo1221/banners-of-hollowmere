@@ -2,7 +2,7 @@ using System;
 
 namespace Hollowmere.Sim
 {
-  public enum CommandKind { Build, Recruit, PostBounty, CancelBounty, UpgradeKeep, PostArchers, ChooseFaith, Demolish, SetCollectorLimit }
+  public enum CommandKind { Build, Recruit, PostBounty, CancelBounty, UpgradeKeep, PostArchers, ChooseFaith, Demolish, SetCollectorLimit, Research, UpgradeShop }
 
   /// <summary>Everything a player can do to the game. It is plain data, so it can be sent to another computer later.</summary>
   [Serializable]
@@ -10,7 +10,7 @@ namespace Hollowmere.Sim
   {
     public CommandKind Kind;
     public int Player;
-    /// <summary>Building key or faith key.</summary>
+    /// <summary>Building, faith or item key.</summary>
     public string Key;
     /// <summary>The building, monster, lair or bounty it is about.</summary>
     public int Target;
@@ -18,24 +18,38 @@ namespace Hollowmere.Sim
     public int Amount;
   }
 
-  /// <summary>How players share the map.</summary>
+  /// <summary>Who is on the map and how the game is won. Players never share a kingdom.</summary>
   public enum MatchMode
   {
     /// <summary>One player, one kingdom. The only mode the game offers today.</summary>
     Solo,
-    /// <summary>Several players run one kingdom together. The rules support it, but nothing connects the players yet.</summary>
-    SharedKingdom,
-    /// <summary>Each player has a kingdom of their own. Not built yet.</summary>
-    RivalKingdoms
+    /// <summary>Every player has a kingdom of their own, on the same side. They win together by destroying every lair. Not built yet.</summary>
+    Allied,
+    /// <summary>Every player has a kingdom of their own. Destroying the other players' Keeps wins. Not built yet.</summary>
+    Rivals
   }
 
   public sealed class MatchSetup
   {
+    /// <summary>The most players a multiplayer game offers. It can be raised up to PlayerCeiling.</summary>
+    public const int MaxPlayers = 4;
+    /// <summary>The most the game is designed for: nothing in the rules may assume fewer.</summary>
+    public const int PlayerCeiling = 8;
+
     public int Seed = 1;
     /// <summary>Region key, or null for a random one.</summary>
     public string Region;
     public MatchMode Mode = MatchMode.Solo;
     public int Players = 1;
+
+    /// <summary>Throws if this is not a game that can be played.</summary>
+    public void Check()
+    {
+      if (Mode == MatchMode.Solo && Players != 1) throw new ArgumentException("A solo game has exactly one player.");
+      if (Mode == MatchMode.Solo) return;
+      if (Players < 2 || Players > MaxPlayers) throw new ArgumentException("A multiplayer game has 2 to " + MaxPlayers + " players.");
+      throw new NotSupportedException("Multiplayer is planned but not built yet.");
+    }
   }
 
   /// <summary>Where the screen sends commands and which game it shows. Online play will be another version of this; the rest of the game will not notice.</summary>

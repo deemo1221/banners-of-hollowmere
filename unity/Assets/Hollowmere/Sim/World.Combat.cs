@@ -8,16 +8,16 @@ namespace Hollowmere.Sim
   {
     const float SharedKillReach = 200;
 
-    /// <summary>Stands in for the gear, potions and skills heroes buy in the browser game: how much harder they hit, and how much less they are hurt,
-    /// at level 1 and for each level after. Set both to 0 when shops and skills are ported.</summary>
-    const float GearBase = .15f, GearPerLevel = .06f;
-    static float Gear(Hero h) => 1 + GearBase + GearPerLevel * (h.Level - 1);
-
     static float GuardAttack(Kingdom k) => 6 * (1 + .2f * (k.KeepTier - 1));
+
+    /// <summary>Stands in for the skills heroes learn in the browser game: how much harder they hit at level 1, and for each level after.
+    /// Remove it when skills are ported.</summary>
+    const float SkillBase = .15f, SkillPerLevel = .06f;
+    static float Skill(Hero h) => 1 + SkillBase + SkillPerLevel * (h.Level - 1);
 
     float DamageOf(Unit u)
     {
-      if (u is Hero h) return AttackOf(h) * Gear(h);
+      if (u is Hero h) return AttackOf(h) * Skill(h) * (h.MightFor > 0 ? 1 + h.Might : 1);
       if (u is Monster m)
       {
         bool led = Monsters.Exists(o => o != m && !o.Dead && o.Type.Leader && o.Type.Family == m.Type.Family && o.Distance(m) < 160);
@@ -32,7 +32,7 @@ namespace Hollowmere.Sim
     {
       switch (e)
       {
-        case Hero h: armor = h.Class.Armor; magic = h.Class.MagicResist; break;
+        case Hero h: armor = Math.Min(.85f, h.Class.Armor + h.Gear.Armor); magic = Math.Min(.85f, h.Class.MagicResist + h.Gear.MagicResist); break;
         case Monster m: armor = m.Type.Armor; magic = m.Type.MagicResist; break;
         case Lair l: armor = l.Type.Armor; magic = l.Type.MagicResist; break;
         case Building b: armor = b.Type.Key == "keep" ? .5f : .3f; magic = b.Type.Key == "keep" ? .35f : .2f; break;
@@ -47,7 +47,7 @@ namespace Hollowmere.Sim
       if (u.Distance(foe) - foe.Radius - u.Radius > u.Range) { Step(u, foe.X, foe.Y, speed, dt); return; }
       u.Facing = foe.X < u.X ? -1 : 1;
       if (u.Cooldown > 0) return;
-      u.Cooldown = u.AttackEvery;
+      u.Cooldown = u.AttackEvery * (u is Hero h && h.HasteFor > 0 ? HasteSpeed : 1);
       Attack(u, foe);
     }
 
@@ -55,7 +55,11 @@ namespace Hollowmere.Sim
     {
       u.LastAttack = Time;
       float damage = DamageOf(u) * Rng.Range(.85f, 1.15f);
-      if (u is Hero h && (foe is Monster || foe is Lair)) GainXp(h, .5f);
+      if (u is Hero h && (foe is Monster || foe is Lair))
+      {
+        GainXp(h, .5f);
+        if (h.Gear.Crit > 0 && Rng.Chance(h.Gear.Crit)) { damage *= 2; Float(h.X, h.Y - 30, "Critical!", "#ffe28a"); }
+      }
       if (u is Monster m)
       {
         if (m.Type.Behaviour == "wisp") Chill(foe, .25f, 2.5f);
@@ -94,7 +98,8 @@ namespace Hollowmere.Sim
     void Hit(Entity target, float damage, Entity source)
     {
       if (target.Dead || target is Building ruin && ruin.Ruin || target is Lair inv && inv.Type.Invulnerable || target is Unit hidden && hidden.Inside) return;
-      if (target is Monster dodger && dodger.Type.Dodge > 0 && Rng.Chance(dodger.Type.Dodge)) { Float(target.X, target.Y - target.Radius - 8, "miss", "#cbbbe8"); return; }
+      float dodge = target is Monster dodger ? dodger.Type.Dodge : target is Hero nimble ? nimble.Gear.Dodge : 0;
+      if (dodge > 0 && Rng.Chance(dodge)) { Float(target.X, target.Y - target.Radius - 8, "miss", "#cbbbe8"); return; }
       var attacker = source as Monster;
       if (attacker != null && !attacker.Dead) MonsterXp(attacker, damage * (target is Building ? .06f : .35f));
       bool magic = DealsMagic(source);
@@ -102,11 +107,12 @@ namespace Hollowmere.Sim
       damage *= 1 - (magic ? resist : armor);
       if (target is Hero h)
       {
-        damage *= (1 - (h.Subclass?.DamageCut ?? 0)) / Gear(h);
+        damage *= 1 - (h.Subclass?.DamageCut ?? 0);
         if (h.Retreating && h.Class.Range <= 40 && h.Class.Key != "thief") damage *= .65f; // melee heroes keep their guard up while falling back
         if (h.Foe == null && h.FearFor <= 0 && !h.Retreating && attacker != null && !attacker.Dead) { if (WantsToFlee(h, attacker)) RunFrom(h, attacker); else h.Foe = attacker; }
       }
       target.Hp -= damage;
+      if (source is Hero thirsty && !thirsty.Dead && thirsty.Gear.LifeSteal > 0) thirsty.Hp = Math.Min(thirsty.MaxHp, thirsty.Hp + damage * thirsty.Gear.LifeSteal);
       target.Flash = .12f;
       if (target is Building b) { b.HurtAt = Time; if (attacker != null) Sound("alarm", b.X, b.Y); }
       else Sound(magic ? "zap" : "hit", target.X, target.Y);
@@ -147,6 +153,14 @@ namespace Hollowmere.Sim
       {
         riser.Risen = true; riser.Hp = riser.MaxHp * .5f; riser.Foe = null; riser.FleeFor = 1.5f;
         Float(riser.X, riser.Y - riser.Radius - 10, "Reassembles!", "#e6e0cf");
+        return;
+      }
+
+      if (dead is Hero saved && Use(saved, "elixir"))
+      {
+        saved.Hp = saved.MaxHp * .5f; saved.Foe = null;
+        Float(saved.X, saved.Y - 30, "Elixir of Life!", "#ffe28a");
+        Say(saved, "Not today!");
         return;
       }
 
