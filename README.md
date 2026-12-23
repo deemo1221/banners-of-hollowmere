@@ -516,9 +516,15 @@ In 8 full headless games (4 regions, 10 heroes, no player, up to 15 minutes) the
 - **Call home**: brings a set amount of strength back, quickest to arrive first, to the building under the strongest attack (or the Keep). Called heroes stay for 60 seconds and take no new bounties or hunts meanwhile. Heroes on a bounty, fighting a monster, hurt or running are left alone, and a called party leader brings the party.
 - **Send out**: sends a set amount of idle, healthy strength past the town's edge, strongest first.
 
-**See it at work.** Press **M** to show or hide both directors' read-out in the top left corner.
+**See it at work.** Press **M** to show or hide both directors' read-out in the top left corner. A graph at the top compares the two sides over the whole game, on one scale:
 
-![The hero director's figures above the monster director's](models/screenshot-hero-director.png)
+- The **blue** line is the strength defending the town: ready heroes, guards and armed towers.
+- The **red** line is the monster strength attacking it, at the buildings or on the way. When red rises above blue, the town is outmatched.
+- Hover over the graph to read both values at that moment.
+
+It adds a point every 2 seconds, with the average defence and the highest attack in that time so short raids stay visible. After 20 minutes neighbouring points are merged and the spacing doubles, so the graph always covers the whole game. Both directors' figures sit below it.
+
+![The graph of defence and attack above both directors' figures](models/screenshot-hero-director.png)
 
 ## Shops and items
 
@@ -699,7 +705,7 @@ Difficulty is 1 + minutes ÷ 7. Far lairs still stay quiet for the first 10 minu
 
 In 9-minute headless test games on three regions with no player, ×0.5 pressure gave 0 to 2 attacks and events, ×1 gave 9 to 16 and ×2 gave 31 to 52.
 
-**See it at work.** Press **M** to show or hide the read-out in the top left corner, below the [hero director](#the-hero-director)'s figures: the strength figures, the current speeds, and for each kind of attack how many have been sent and how long until the next one can go. It counts monsters you can't see, so it is meant for testing and tuning.
+**See it at work.** Press **M** to show or hide the read-out in the top left corner, next to the [hero director](#the-hero-director)'s figures: the strength figures, the current speeds, and for each kind of attack how many have been sent and how long until the next one can go. It counts monsters you can't see, so it is meant for testing and tuning.
 
 ![The monster director's read-out during a game](models/screenshot-director.png)
 
@@ -848,7 +854,7 @@ The Heroes' Graveyard lists every fallen hero with their class, level, the day t
 - **Minimap.** Shows the whole map. Click it to jump. Monsters only show where a hero or building can see them now.
 - **Bottom bar.** Two rows. The top row shows one page of buildings at a time, grouped by the Keep tier they need: tier 1 (Sellsword Hall, Pathfinder Lodge, Thieves' Guild, Blacksmith, Marketplace, Watchtower), tier 2 (Hexwright Spire, your faith's first two temples, Magic Store, Guild Hall) and tier 3 (your faith's third temple, the Shrine of Renewal and the Statue of the Crown). Use the arrows to page through them. The bottom row has the bounty tool and the **Powers** row with every god power your temples have unlocked.
 - **Top bar.** Shows your treasury, hero count, lairs left, the day (one per 3-minute day and night cycle) with a sun or moon for the time of day, and a **Time** clock with how long the game has run (minutes and seconds, then hours). The clock stops while the game is paused and speeds up at 2x and 3x.
-- **Director read-out.** Press **M** to see how strong your heroes are and how much of that is defending the town (see [The hero director](#the-hero-director)), and how strong the monsters are and when attacks are due (see [The monster director](#the-monster-director)). It needs a keyboard, so it isn't available on phones.
+- **Director read-out.** Press **M** to see a graph of the strength defending the town against the monsters attacking it, how strong your heroes are and how much of that is defending the town (see [The hero director](#the-hero-director)), and how strong the monsters are and when attacks are due (see [The monster director](#the-monster-director)). It needs a keyboard, so it isn't available on phones.
 - **Log and toasts.** Report raids, evolutions, lair events and deaths.
 - **Phones and small screens.** On screens narrower than 861 px, and on touch screens shorter than 561 px (a phone held sideways), the game switches to a full-screen layout. The page doesn't scroll; the map fills the screen between a compact top bar and the bottom bar.
   - The title is hidden and the counters sit on one line (on upright phones, above the speed and sound buttons). The volume slider is hidden; the Sound button still mutes.
@@ -895,7 +901,7 @@ The Heroes' Graveyard lists every fallen hero with their class, level, the day t
   - `fights-back.test.mjs`: monsters fight back. A Broodling, Frost Troll and Gnarling Cutter walking back after a chase, and a hurt, shaken Broodling, Gnarling Cutter and Bog Hulk, each strike a hero who hits them (the shaken ones without breaking again within 1.5 s), and a Broodmother with brood nearby strikes a hero already in her reach. A monster that gave up a chase less than 1.5 s ago, or is hit by the hero it is ignoring, doesn't turn on them, and a shaken monster nobody hits stays out of the fight.
   - `self-repair.test.mjs`: a damaged Sellsword Hall with no peasants about doesn't mend for 20 s, then regains 0.4% of its health a second up to full. A hit starts the wait over, a burning building keeps losing health, ruins and unfinished buildings don't mend, and mending is at least 5 times slower than one peasant.
   - `director.test.mjs`: the monster director adds up total and attacking strength correctly, every kind of attack starts through it, its limits hold a due attack back and release it, attack and spawn speeds change the timers, a new game resets it, and M shows its read-out.
-  - `hero-director.test.mjs`: the hero director adds up total, away, idle and resting strength correctly, guards and armed towers count toward the defence, it tells too few at home from too many idle, calling heroes home and sending them out move the right ones, roaming changes how long heroes stay away, a new game resets it, and M shows its read-out.
+  - `hero-director.test.mjs`: the M graph covers the whole game, keeps short raids and reads out on hover, and the hero director adds up total, away, idle and resting strength correctly, guards and armed towers count toward the defence, it tells too few at home from too many idle, calling heroes home and sending them out move the right ones, roaming changes how long heroes stay away, a new game resets it, and M shows its read-out.
   - `raid-lull.test.mjs`: a village whose warband is out hatches at 35% speed early on and 0.8 ÷ difficulty later (8 goblins instead of 50 in 150 s at 30 minutes), its Goblin Huts slow down the same way, and the lull ends 150 s after the band is routed.
   - `hero-xp.test.mjs`: heroes get 15% more experience from direct gains, attacks and shared kills (killer and helper), level up 15% sooner, and King's Bargain still grants exactly one level.
   - `war-leader.test.mjs`: a Warchief at level 7 stays a Warchief and one that reaches level 8 through kills becomes the Goblin War Leader; one given level 8 by hatching, as a big village does, does not.

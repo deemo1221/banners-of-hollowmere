@@ -8,8 +8,9 @@ All notable changes to Banners of Hollowmere, newest first. Each entry matches a
 - **Judges the balance.** `state` is `thin` (too few at home), `idle` (more than 30% of all strength idling that could be spared) or `even`. `lack` and `spare` say how much strength to move, and `S.hdir.time` counts the seconds spent in each state.
 - **Controls for a later balancing system,** all neutral for now: `roam`, `duty`, `min`, `margin`, `idleMax`, `hdirCall(str)` (bring heroes home for 60 s) and `hdirPush(str)` (send idle heroes out).
 - **No behaviour change.** With the same random rolls, 8 full headless games (4 regions, 2 seeds, up to 15 minutes) played out identically to 0.91.0, down to every hero's and monster's position and health. In those games the town had too few defenders 16% of the time, too many idle heroes 32% and an even balance 52%.
-- **Read-out.** **M** now shows the hero director's numbers above the monster director's.
-- **Tests.** New `tools/tests/hero-director.test.mjs` (8 tests).
+- **Graph.** **M** now opens with a graph of the strength defending the town (blue) against the monster strength attacking it (red), on one scale over the whole game, with a hover read-out. `S.hdir.hist` holds a point every 2 s (average defence, highest attack); at 600 points neighbours merge and the spacing doubles.
+- **Read-out.** The hero director's numbers sit below the graph, beside the monster director's.
+- **Tests.** New `tools/tests/hero-director.test.mjs` (9 tests).
 - README: new section The hero director; Controls, The monster director, Interface and About this repository are updated. GAME_CONTEXT updated too.
 
 ## 0.91.0 — The monster director

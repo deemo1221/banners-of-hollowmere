@@ -76,3 +76,18 @@ test('a new game starts neutral, and M shows the read-out', async () => {
   assert.match(await page.locator('#dirP').innerText(), /Hero director[\s\S]*Defending the town\s+[\d.]+[\s\S]*Monster director/i);
   await page.close();
 });
+
+test('the M graph keeps the whole game\'s defence and attack, and hovering reads a moment off it', async () => {
+  const page = await open(FILE, { width: 1400, height: 950 });
+  const r = await page.game(`${SETUP}put(0);S.dir.at=1e9;const hold=i=>{S.t+=.5;S.dir.str.attack=i===200?50:0;hdirTick()};
+   for(let i=0;i<400;i++)hold(i);const a={n:D.hist.length,def:D.hist[5].def,max:Math.max(...D.hist.map(p=>p.atk))};
+   for(let i=400;i<8000;i++)hold(i);const h=D.hist;return {a,want:D.str.def,n:h.length,first:h[0].t,last:h[h.length-1].t,now:S.t,max:Math.max(...h.map(p=>p.atk)),up:h.every((p,i)=>!i||p.t>h[i-1].t)}`);
+  assert.ok(r.a.n > 80 && r.a.n <= 101, String(r.a.n)); near(r.a.def, r.want); assert.equal(r.a.max, 50);
+  assert.ok(r.n < 600); assert.ok(r.up); assert.ok(r.first < 30 && r.now - r.last < 30); assert.equal(r.max, 50, 'a short raid survives merging');
+  await page.evaluate(() => { document.getElementById('intro').style.display = 'none'; });
+  await page.keyboard.press('m');
+  assert.equal(await page.locator('#dirG path').count(), 2);
+  const b = await page.locator('#dirG').boundingBox(); await page.mouse.move(b.x + b.width / 2, b.y + b.height / 2);
+  assert.match(await page.locator('#dirC').innerText(), /at \d+:\d\d/); assert.equal(await page.locator('#dirG circle').count(), 2);
+  assert.deepEqual(page.errors, []); await page.close();
+});

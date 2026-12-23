@@ -38,7 +38,7 @@ button.on{background:#6b4b22;border-color:var(--gold);color:#fff}button:disabled
 #toast.show{opacity:1}
 .side{display:flex;flex-direction:column;gap:8px;background:var(--wood);border:1px solid var(--line);border-radius:10px;padding:10px}
 #mini{width:100%;aspect-ratio:4/3;border-radius:6px;border:1px solid var(--line);cursor:pointer;background:#0e1412}
-#dirP{position:absolute;left:10px;top:10px;z-index:3;width:250px;padding:8px 12px;background:#14100ce6;border:1px solid #c8a04088;border-radius:6px;color:#e8dcc0;font-size:13px;line-height:1.5;pointer-events:none}#dirP[hidden]{display:none}#dirP h4{margin:4px 0 2px;color:var(--gold)}#dirP div{display:flex;justify-content:space-between;gap:10px}#dirP b{font-variant-numeric:tabular-nums}
+#dirP{position:absolute;left:10px;top:10px;z-index:3;width:500px;max-width:calc(100% - 20px);max-height:calc(100% - 20px);overflow:hidden;box-sizing:border-box;padding:8px 12px;background:#14100ce6;border:1px solid #c8a04088;border-radius:6px;color:#e8dcc0;font-size:13px;line-height:1.5;pointer-events:none}#dirP[hidden]{display:none}#dirP h4{margin:4px 0 2px;color:var(--gold)}#dirP .cols{columns:2;column-gap:24px}#dirP .rw{display:flex;justify-content:space-between;gap:10px;break-inside:avoid}#dirP h4{break-after:avoid}#dirP .cols>h4:first-child{margin-top:0}#dirG{display:block;width:100%;height:auto;pointer-events:auto}#dirG text{font-size:12px;fill:#b8a988}#dirP .lg{display:flex;gap:16px}#dirP .lg i{display:inline-block;width:14px;height:3px;border-radius:2px;margin-right:6px;vertical-align:middle}#dirP .lg span:last-child{margin-left:auto;color:#b8a988}#dirP b{font-variant-numeric:tabular-nums}
 #info{min-height:200px;max-height:min(46vh,480px);overflow:auto;padding-right:4px}#info h2{font:600 19px/1.15 Cinzel,serif;margin:0 0 2px;color:var(--gold)}
 #info .sub{color:var(--dim);font-size:14px;margin-bottom:6px}#info p{margin:6px 0;font-size:15px}
 .kv{display:grid;grid-template-columns:auto 1fr;gap:1px 10px;font-size:15px}.kv span:nth-child(odd){color:var(--dim)}
@@ -140,7 +140,7 @@ button.on{background:#6b4b22;border-color:var(--gold);color:#fff}button:disabled
       <canvas id="cv"></canvas>
       <div id="pips"></div>
       <div id="toast"></div>
-      <div id="dirP" hidden></div>
+      <div id="dirP" hidden><div id="dirC"></div><div class="cols" id="dirN"></div></div>
       <div class="zoom"><button id="zin" aria-label="Zoom in">+</button><button id="zout" aria-label="Zoom out">&minus;</button></div>
       <div class="ov" id="intro">
         <div class="card">
@@ -2199,10 +2199,10 @@ function dirFire(k,l,mine,home){const E=DIR_EV[k];if(E.every)l.macroT=R(...E.eve
 function dirSend(k){const c=S.lairs.filter(l=>!l.dead&&DIR_OF[l.type]===k&&!(l.calmTill>S.t)&&!l.band).map(l=>{const mine=S.mon.filter(m=>m.home===l&&!m.dead);return{l,mine,home:lairHome(mine)}}).sort((a,b)=>b.home.length-a.home.length);
  for(const o of c)if((!DIR_EV[k].can||DIR_EV[k].can(o.l,o.home))&&dirFire(k,o.l,o.mine,o.home))return true;return false}
 /* the read-out opened with M: strength now, settings, and what each event is up to */
-function dirPanel(){const el=$('dirP');if(el.hidden)return;const D=S.dir,s=D.str,f=v=>v.toFixed(1),x=v=>'×'+(+v.toFixed(2)),row=(a,b)=>`<div><span>${a}</span><b>${b}</b></div>`;
+function dirPanel(){const el=$('dirP');if(el.hidden)return;const D=S.dir,s=D.str,f=v=>v.toFixed(1),x=v=>'×'+(+v.toFixed(2)),row=(a,b)=>`<div class="rw"><span>${a}</span><b>${b}</b></div>`;
  const evs=Object.keys(DIR_EV).map(k=>{const ls=S.lairs.filter(l=>!l.dead&&DIR_OF[l.type]===k),E=DIR_EV[k];if(!ls.length&&!D.n[k])return'';
   const r=dirRate(k),t=E.every&&r>0&&ls.length?Math.min(...ls.map(l=>(l.macroT??1e9)/r)):null;return row(E.n,`${D.n[k]||0} sent${t==null?'':t<=0?', due':t<1e6?`, next ${Math.ceil(t)} s`:''}`)}).join('');
- el.innerHTML=hdirRows(row,f,x)+'<h4>Monster director</h4>'+row('Total strength',f(s.total))+row('Attacking the town',f(s.attack))+row('&nbsp; at the buildings',f(s.base))+row('&nbsp; on the way',f(s.coming))+row('Hunting heroes',f(s.hunt))
+ $('dirC').innerHTML=dirGraph();$('dirN').innerHTML=hdirRows(row,f,x)+'<h4>Monster director</h4>'+row('Total strength',f(s.total))+row('Attacking the town',f(s.attack))+row('&nbsp; at the buildings',f(s.base))+row('&nbsp; on the way',f(s.coming))+row('Hunting heroes',f(s.hunt))
   +row('Attack speed',x(D.attack))+row('Spawn speed',x(D.spawn))+'<h4>Attacks</h4>'+evs}
 /* ---------- 0.92.0: the hero director ----------
    The heroes' counterpart to the monster director. It measures how strong all your heroes are together and how much strength is
@@ -2215,9 +2215,9 @@ function dirPanel(){const el=$('dirP');if(el.hidden)return;const D=S.dir,s=D.str
      margin      how much stronger than the attack the defence should be
      idleMax     more than this share of the total hero strength idling in town is too many
    hdirCall(str) calls that much strength home, hdirPush(str) sends that much idle strength out. str.lack and str.spare say how much. */
-const HDIR_CALL=60,HDIR_FIT=.7;
+const HDIR_CALL=60,HDIR_FIT=.7,HIST_STEP=2,HIST_MAX=600;
 const newHstr=()=>({total:0,town:0,away:0,rest:0,ready:0,idle:0,coming:0,guards:0,towers:0,def:0,want:0,lack:0,spare:0,state:'even'});
-function newHdir(){return{roam:1,duty:1,min:.25,margin:1.25,idleMax:.3,str:newHstr(),at:-1,time:{thin:0,even:0,idle:0}}}
+function newHdir(){return{roam:1,duty:1,min:.25,margin:1.25,idleMax:.3,str:newHstr(),at:-1,time:{thin:0,even:0,idle:0},hist:[],step:HIST_STEP,acc:null}}
 /* a hero's strength is its power, the number it compares with monsters' threat, times the health it has left. Guards and towers have no
    power number, so theirs comes from health x damage per second. DEF_K puts that on the threat scale: it is the middle value of
    threat / sqrt(health x damage per second) over all monster types */
@@ -2239,7 +2239,27 @@ function hdirMeasure(){const D=S.hdir,s=newHstr();
  s.def=s.ready+s.guards+s.towers;s.want=Math.max(D.min*s.total,D.margin*S.dir.str.attack);
  s.lack=Math.max(0,s.want-s.def-s.coming);s.spare=clamp(s.def-s.want,0,s.idle);
  s.state=s.def<s.want?'thin':s.spare>D.idleMax*s.total?'idle':'even';D.str=s;D.at=S.t;return s}
-function hdirTick(){const D=S.hdir;if(D.at>=0&&S.t-D.at<DIR_EVERY)return;const gone=D.at<0?0:S.t-D.at;hdirMeasure();if(S.her.some(h=>!h.dead))D.time[D.str.state]+=gone}
+function hdirTick(){const D=S.hdir;if(D.at>=0&&S.t-D.at<DIR_EVERY)return;const gone=D.at<0?0:S.t-D.at;hdirMeasure();if(S.her.some(h=>!h.dead))D.time[D.str.state]+=gone;histAdd()}
+/* the graph's history: one point per step seconds with the average defence and the highest attack in that time, so short raids stay visible.
+   When it is full, neighbours are merged and the step doubles, so it always covers the whole game */
+function histAdd(){const D=S.hdir,a=D.acc||(D.acc={t0:D.hist.length?D.hist[D.hist.length-1].t:S.t,n:0,def:0,atk:0});a.n++;a.def+=D.str.def;a.atk=Math.max(a.atk,S.dir.str.attack);if(S.t-a.t0<D.step-1e-6)return;
+ D.hist.push({t:S.t,def:a.def/a.n,atk:a.atk});D.acc=null;
+ if(D.hist.length>=HIST_MAX){const h=D.hist,o=[];for(let i=0;i+1<h.length;i+=2)o.push({t:h[i+1].t,def:(h[i].def+h[i+1].def)/2,atk:Math.max(h[i].atk,h[i+1].atk)});D.hist=o;D.step*=2}}
+/* the graph in the M read-out: strength defending the town against monster strength attacking it, on one scale, over the whole game */
+const GR={w:476,h:170,l:34,r:8,t:8,b:20,def:'#3987e5',atk:'#e66767'};let dirHov=null;
+const niceStep=(v,n)=>{const q=v/n,p=10**Math.floor(Math.log10(q));return[1,2,5,10].find(k=>k*p>=q)*p};
+const mmss=t=>`${Math.floor(t/60)}:${String(Math.floor(t%60)).padStart(2,'0')}`;
+function dirGraph(){const H=S.hdir.hist,{w,h,l,r,t,b}=GR;if(H.length<2)return'<h4>Defence and attack</h4><div>The graph starts once the game is running.</div>';
+ const now=H[H.length-1],T1=now.t,top=Math.max(4,...H.map(p=>Math.max(p.def,p.atk))),ys=niceStep(top,4),Y=Math.ceil(top/ys)*ys,X=v=>l+(w-l-r)*v/T1,Yy=v=>h-b-(h-t-b)*v/Y;
+ const path=k=>'M'+H.map(p=>X(p.t).toFixed(1)+' '+Yy(p[k]).toFixed(1)).join('L');let o='';
+ for(let v=0;v<=Y+1e-9;v+=ys)o+=`<line x1="${l}" x2="${w-r}" y1="${Yy(v)}" y2="${Yy(v)}" stroke="#e8dcc0" stroke-opacity="${v?.12:.35}"/><text x="${l-6}" y="${Yy(v)+4}" text-anchor="end">${+v.toFixed(1)}</text>`;
+ const ts=[15,30,60,120,300,600,1200,1800,3600].find(q=>T1/q<=6)||7200;for(let v=ts;v<=T1;v+=ts)o+=`<text x="${Math.min(X(v),w-r-12)}" y="${h-4}" text-anchor="middle">${mmss(v)}</text>`;
+ let p=now;if(dirHov!=null){const q=(dirHov*w-l)/(w-l-r)*T1;p=H.reduce((a,c)=>Math.abs(c.t-q)<Math.abs(a.t-q)?c:a)}
+ o+=['def','atk'].map(k=>`<path d="${path(k)}" fill="none" stroke="${GR[k]}" stroke-width="2" stroke-linejoin="round"/>`).join('');
+ if(dirHov!=null)o+=`<line x1="${X(p.t)}" x2="${X(p.t)}" y1="${t}" y2="${h-b}" stroke="#e8dcc0" stroke-opacity=".5"/>`+['def','atk'].map(k=>`<circle cx="${X(p.t)}" cy="${Yy(p[k])}" r="4" fill="${GR[k]}" stroke="#14100c" stroke-width="2"/>`).join('');
+ return`<h4>Defence and attack</h4><div class="lg"><span><i style="background:${GR.def}"></i>Defending the town <b>${p.def.toFixed(1)}</b></span><span><i style="background:${GR.atk}"></i>Attacking monsters <b>${p.atk.toFixed(1)}</b></span><span>${dirHov!=null?'at '+mmss(p.t):'now'}</span></div><svg id="dirG" viewBox="0 0 ${w} ${h}" role="img" aria-label="Strength defending the town and monster strength attacking it, over the game">${o}</svg>`}
+$('dirP').addEventListener('pointermove',e=>{const v=$('dirG');if(!v)return;const q=v.getBoundingClientRect();dirHov=clamp((e.clientX-q.left)/q.width,0,1);dirPanel()});
+$('dirP').addEventListener('pointerleave',()=>{dirHov=null;dirPanel()});
 /* where called heroes gather: the building nearest to the strongest monster attacking the town, or the Keep */
 function hdirSpot(){let m=null;for(const o of S.mon)if(!o.dead&&(o.raid||o.hunt||o.town)&&nearBld(o,DIR_NEAR)&&(!m||monStr(o)>monStr(m)))m=o;return m&&nearest(S.bld,m,1e9,b=>!b.dead)||keep()}
 function postGoal(h){if(h.goal&&h.goal.k==='guard')return;const b=hdirSpot();if(!b)return;const a=R(0,6.283),d=b.r+R(20,90);h.goal={x:clamp(b.x+Math.cos(a)*d,40,WW-40),y:clamp(b.y+Math.sin(a)*d,40,WH-40),k:'guard'}}

@@ -414,6 +414,7 @@ One system (`S.hdir`) measures hero strength and the town's defence. It only wat
 - **Strength** = `power(h)` × remaining health share, on the same scale as monster threat, summed twice a second into `S.hdir.str`: `total` = `away` + `town` (within 240 px of a building); `town` = `ready` + `rest` (indoors, fleeing, falling back); `idle` (part of ready, nothing to do); `coming` (called home, not there yet).
 - **Defence:** `def` = `ready` + `guards` + `towers`. `want` = max(`min` × total, `margin` × `S.dir.str.attack`), with `min` 0.25 and `margin` 1.25. `lack` = strength missing, `spare` = idle strength that could leave.
 - **State:** `thin` (def below want), `idle` (spare above `idleMax` = 30% of total) or `even`. `S.hdir.time` holds the seconds spent in each.
+- **History:** `S.hdir.hist` holds `{t, def, atk}` points for the whole game, drawn as the graph at the top of the **M** read-out.
 - **Controls:** `roam` (urge to leave town), `duty` (range at which heroes notice raiders), `hdirCall(str, secs)` (bring heroes home and keep them there; never those on a bounty or in a fight with a monster), `hdirPush(str)` (send idle heroes out).
 
 ### Goblin villages, warbands and the War Leader
