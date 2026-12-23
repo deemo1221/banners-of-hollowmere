@@ -37,7 +37,7 @@ namespace Hollowmere.Sim
     public bool Inside;
   }
 
-  public enum GoalKind { Wander, Explore, Defend, Bounty, Lair, Watch }
+  public enum GoalKind { Wander, Explore, Defend, Bounty, Lair, Watch, Shop }
 
   public sealed class Goal
   {
@@ -45,6 +45,8 @@ namespace Hollowmere.Sim
     public GoalKind Kind;
     /// <summary>The monster or lair this trip is about, if any.</summary>
     public Entity About;
+    /// <summary>What it means to buy there.</summary>
+    public ItemType Item;
   }
 
   public sealed class Hero : Unit
@@ -66,8 +68,24 @@ namespace Hollowmere.Sim
     public float FearFor, FearX, FearY;
     public bool Retreating, DecidedToRetreat;
     public float NextRetreatRoll;
+    public ItemType Weapon, Armor, Shield;
+    public readonly List<ItemType> Rings = new List<ItemType>();
+    /// <summary>Consumables carried, by item key.</summary>
+    public readonly Dictionary<string, int> Pack = new Dictionary<string, int>();
+    /// <summary>Everything its gear adds up to.</summary>
+    public GearTotal Gear = new GearTotal();
+    public float HasteFor, MightFor, Might, ItemIn, BlastIn = 2, GutError = 1;
+    public Entity SizedUp;
     public override string Name => FullName;
     public string Title => Subclass != null ? Subclass.Name : Class.Name;
+  }
+
+  /// <summary>What a hero's weapon, armor, shield and rings add together.</summary>
+  public sealed class GearTotal
+  {
+    public float Attack, Armor, MagicResist, Hp, Dodge, Crit, Regen, LifeSteal, Speed = 1;
+    public int MainStat, Con, Dex, AllStats;
+    public ItemType Blast;
   }
 
   public struct Shunned { public float Until; public int Reward; }
@@ -110,7 +128,7 @@ namespace Hollowmere.Sim
     public override string Name => Type.Name;
   }
 
-  public enum WorkKind { KeepTier, Archers }
+  public enum WorkKind { KeepTier, Archers, ShopTier }
 
   public sealed class WorkOrder
   {

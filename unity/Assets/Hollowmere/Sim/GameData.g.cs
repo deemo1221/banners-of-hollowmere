@@ -124,16 +124,47 @@ namespace Hollowmere.Sim
 
     public static readonly Dictionary<string, Personality> Personalities = new Dictionary<string, Personality>
     {
-      ["reckless"] = new Personality { Key = "reckless", Flee = -0.1f, Retreat = -0.05f, Hunt = 1.4f, Aggro = 1.15f, LikesHunts = 0.4f, ThiefWeight = 2 },
+      ["reckless"] = new Personality { Key = "reckless", Flee = -0.1f, Retreat = -0.05f, Hunt = 1.4f, Aggro = 1.15f, PotionCare = 0.85f, LikesHunts = 0.4f, ThiefWeight = 2 },
       ["craven"] = new Personality { Key = "craven", Flee = 0.1f, Retreat = 0.06f, Hunt = 0.6f, Aggro = 0.9f, LikesHunts = -0.7f, LikesScouting = -0.2f, ThiefWeight = 2 },
-      ["greedy"] = new Personality { Key = "greedy", Greed = 1.3f, LikesHunts = 1, LikesScouting = 1, ThiefWeight = 3 },
+      ["greedy"] = new Personality { Key = "greedy", Greed = 1.3f, Shopping = 0.7f, LikesHunts = 1, LikesScouting = 1, ThiefWeight = 3 },
       ["dutiful"] = new Personality { Key = "dutiful", Retreat = -0.03f, Duty = 1.5f, LikesHunts = -0.4f, LikesScouting = -0.4f, ThiefWeight = 0.2f },
       ["glory"] = new Personality { Key = "glory", Flee = -0.05f, Hunt = 1.3f, LikesHunts = 1, LikesScouting = -1, ThiefWeight = 1 },
       ["wanderer"] = new Personality { Key = "wanderer", Hunt = 1.1f, Roam = 0.2f, LikesScouting = 1, ThiefWeight = 1 },
-      ["spendthrift"] = new Personality { Key = "spendthrift", Greed = 1.1f, LikesHunts = 0.4f, LikesScouting = 0.4f, ThiefWeight = 2 },
-      ["prudent"] = new Personality { Key = "prudent", Flee = 0.04f, Retreat = 0.04f, LikesHunts = -0.4f, ThiefWeight = 1 },
+      ["spendthrift"] = new Personality { Key = "spendthrift", Greed = 1.1f, Shopping = 1.25f, PotionsCarried = 3, LikesHunts = 0.4f, LikesScouting = 0.4f, ThiefWeight = 2 },
+      ["prudent"] = new Personality { Key = "prudent", Flee = 0.04f, Retreat = 0.04f, PotionCare = 1.3f, LikesHunts = -0.4f, ThiefWeight = 1 },
       ["companion"] = new Personality { Key = "companion", Flee = -0.04f, Pack = true, ThiefWeight = 0.4f },
       ["idler"] = new Personality { Key = "idler", Hunt = 0.7f, Slow = 1.25f, LikesHunts = -1, LikesScouting = -1, ThiefWeight = 2 },
+    };
+
+    public static readonly Dictionary<string, ItemType> Items = new Dictionary<string, ItemType>
+    {
+      ["iron"] = new ItemType { Key = "iron", Name = "Iron Blade", Description = "+4 damage", Shop = "smithy", Tier = 1, Slot = "wpn", Price = 60, ResearchCost = 80, Attack = 4 },
+      ["padded"] = new ItemType { Key = "padded", Name = "Padded Armor", Description = "+6% armor, +15 health", Shop = "smithy", Tier = 1, Slot = "arm", Price = 50, ResearchCost = 80, Armor = 0.06f, Hp = 15 },
+      ["buckler"] = new ItemType { Key = "buckler", Name = "Buckler", Description = "+4% armor, +3% dodge", Shop = "smithy", Tier = 1, Slot = "off", Price = 40, ResearchCost = 70, Armor = 0.04f, Dodge = 0.03f },
+      ["steel"] = new ItemType { Key = "steel", Name = "Steel Blade", Description = "+9 damage", Shop = "smithy", Tier = 2, Slot = "wpn", Price = 150, ResearchCost = 200, Attack = 9 },
+      ["chain"] = new ItemType { Key = "chain", Name = "Chainmail", Description = "+12% armor, +35 health", Shop = "smithy", Tier = 2, Slot = "arm", Price = 140, ResearchCost = 200, Armor = 0.12f, Hp = 35 },
+      ["kite"] = new ItemType { Key = "kite", Name = "Kite Shield", Description = "+8% armor, +30 health", Shop = "smithy", Tier = 2, Slot = "off", Price = 120, ResearchCost = 180, Armor = 0.08f, Hp = 30 },
+      ["runed"] = new ItemType { Key = "runed", Name = "Runed Blade", Description = "+16 damage, +10% critical hits", Shop = "smithy", Tier = 3, Slot = "wpn", Price = 320, ResearchCost = 400, Attack = 16, Crit = 0.1f },
+      ["plate"] = new ItemType { Key = "plate", Name = "Plate Armor", Description = "+20% armor, +70 health", Shop = "smithy", Tier = 3, Slot = "arm", Price = 300, ResearchCost = 400, Armor = 0.2f, Hp = 70 },
+      ["aegis"] = new ItemType { Key = "aegis", Name = "Aegis", Description = "+10% armor, +10% magic resist", Shop = "smithy", Tier = 3, Slot = "off", Price = 260, ResearchCost = 380, Armor = 0.1f, MagicResist = 0.1f },
+      ["tonic"] = new ItemType { Key = "tonic", Name = "Healing Tonic", Description = "Drunk when badly hurt: heals 55%", Shop = "market", Tier = 1, Use = "heal", Price = 25, ResearchCost = 0, Power = 0.55f },
+      ["ration"] = new ItemType { Key = "ration", Name = "Trail Rations", Description = "Eaten between fights: heals 25%", Shop = "market", Tier = 1, Use = "ration", Price = 10, ResearchCost = 60, Power = 0.25f },
+      ["knives"] = new ItemType { Key = "knives", Name = "Throwing Knives", Description = "Thrown in a fight for 300% damage", Shop = "market", Tier = 1, Use = "throw", Price = 30, ResearchCost = 80, Power = 3 },
+      ["gtonic"] = new ItemType { Key = "gtonic", Name = "Greater Tonic", Description = "Drunk when badly hurt: full heal", Shop = "market", Tier = 2, Use = "heal", Price = 60, ResearchCost = 180, Power = 1 },
+      ["draught"] = new ItemType { Key = "draught", Name = "Bravery Draught", Description = "Instead of fleeing, fights on with +20% damage", Shop = "market", Tier = 2, Use = "brave", Price = 40, ResearchCost = 150 },
+      ["flask"] = new ItemType { Key = "flask", Name = "Fire Flask", Description = "Thrown in a fight: 200% damage in an area", Shop = "market", Tier = 2, Use = "fire", Price = 45, ResearchCost = 180, Power = 2 },
+      ["elixir"] = new ItemType { Key = "elixir", Name = "Elixir of Life", Description = "Brings the hero back from death once at half health", Shop = "market", Tier = 3, Use = "revive", Price = 150, ResearchCost = 400 },
+      ["haste"] = new ItemType { Key = "haste", Name = "Haste Potion", Description = "In a hard fight: attacks 35% faster for 15s", Shop = "market", Tier = 3, Use = "haste", Price = 70, ResearchCost = 300 },
+      ["brew"] = new ItemType { Key = "brew", Name = "Giant's Brew", Description = "Against a tough foe: +50% damage for 15s", Shop = "market", Tier = 3, Use = "giant", Price = 90, ResearchCost = 320 },
+      ["rward"] = new ItemType { Key = "rward", Name = "Ring of Warding", Description = "+15% magic resist", Shop = "magic", Tier = 1, Slot = "ring", Price = 80, ResearchCost = 100, MagicResist = 0.15f },
+      ["rmight"] = new ItemType { Key = "rmight", Name = "Ring of Might", Description = "+3 to the class main stat", Shop = "magic", Tier = 1, Slot = "ring", Price = 90, ResearchCost = 100, MainStat = 3 },
+      ["rvigor"] = new ItemType { Key = "rvigor", Name = "Ring of Vigor", Description = "+3 CON", Shop = "magic", Tier = 1, Slot = "ring", Price = 80, ResearchCost = 100, Con = 3 },
+      ["rspell"] = new ItemType { Key = "rspell", Name = "Ring of Spellguard", Description = "+30% magic resist", Shop = "magic", Tier = 2, Slot = "ring", Price = 180, ResearchCost = 220, MagicResist = 0.3f },
+      ["rswift"] = new ItemType { Key = "rswift", Name = "Ring of Swiftness", Description = "+4 DEX, +10% speed", Shop = "magic", Tier = 2, Slot = "ring", Price = 180, ResearchCost = 220, Speed = 1.1f, Dex = 4 },
+      ["rmend"] = new ItemType { Key = "rmend", Name = "Ring of Mending", Description = "Regenerates 1% health a second", Shop = "magic", Tier = 2, Slot = "ring", Price = 200, ResearchCost = 240, Regen = 0.01f },
+      ["rarch"] = new ItemType { Key = "rarch", Name = "Ring of the Archon", Description = "+3 to every stat", Shop = "magic", Tier = 3, Slot = "ring", Price = 380, ResearchCost = 450, AllStats = 3 },
+      ["rfire"] = new ItemType { Key = "rfire", Name = "Ring of Fireblast", Description = "Spell: blasts an area for 200% damage every 12s", Shop = "magic", Tier = 3, Slot = "ring", Price = 400, ResearchCost = 450, BlastEvery = 12, BlastRadius = 70, BlastPower = 2 },
+      ["rlife"] = new ItemType { Key = "rlife", Name = "Ring of Lifebinding", Description = "+15% life steal", Shop = "magic", Tier = 3, Slot = "ring", Price = 350, ResearchCost = 420, LifeSteal = 0.15f },
     };
 
     public static readonly Region[] Regions =

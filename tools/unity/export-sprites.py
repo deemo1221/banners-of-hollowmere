@@ -1,7 +1,7 @@
 """Saves the painted sprites embedded in index.html as PNG files for the Unity version.
 
 Run from anywhere: python3 tools/unity/export-sprites.py   (needs Pillow and numpy)
-Gear (_g) and mutation (_m) looks and summoned pets are left out until the Unity version has those systems.
+Mutation (_m) looks, the unused bare look (_g0) and summoned pets are left out until the Unity version has those systems.
 """
 import base64, io, json, re
 from pathlib import Path
@@ -44,7 +44,7 @@ count = 0
 for table, prefix in (("SPR_SRC", ""), ("MSPR_SRC", "m_"), ("WSPR_SRC", "m_")):
     sprites = json.loads(re.search(r"const " + table + r"=(\{.*?\});?\n", html, re.S).group(1))
     for name, uri in sprites.items():
-        if re.search(r"_[gm]\d$", name) or name.startswith("p_"):
+        if re.search(r"_(g0|m\d)$", name) or name.startswith("p_"):
             continue
         image = Image.open(io.BytesIO(base64.b64decode(uri.split(",", 1)[1]))).convert("RGBA")
         if name.startswith(("b_", "l_")):

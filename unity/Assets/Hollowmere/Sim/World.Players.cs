@@ -12,13 +12,13 @@ namespace Hollowmere.Sim
 
     public static int KeepUpgradeCost(int tier) => tier < KeepCost.Length ? KeepCost[tier] : 0;
 
-    /// <summary>Buildings the Unity version can place so far. Shops, the Guild Hall and the Statue wait for the systems they need.</summary>
-    public static bool Available(BuildingType t) => t.Hero != null || t.Key == "tower" || t.Key == "shrine";
+    /// <summary>Buildings the Unity version can place so far. The Guild Hall and the Statue wait for parties and loyalty.</summary>
+    public static bool Available(BuildingType t) => t.Hero != null || t.Shop || t.Key == "tower" || t.Key == "shrine";
 
     void Apply(Command c)
     {
-      if (c.Player < 0 || c.Player >= players.Count) return;
-      var k = players[c.Player];
+      if (c.Player < 0 || c.Player >= Kingdoms.Count) return;
+      var k = Kingdoms[c.Player];
       if (k.Lost) return;
       switch (c.Kind)
       {
@@ -30,6 +30,8 @@ namespace Hollowmere.Sim
         case CommandKind.PostArchers: PostArchers(k, Own(k, c.Target)); break;
         case CommandKind.ChooseFaith: ChooseFaith(k, c.Key); break;
         case CommandKind.Demolish: Demolish(k, Own(k, c.Target)); break;
+        case CommandKind.Research: StartResearch(k, c.Key); break;
+        case CommandKind.UpgradeShop: UpgradeShop(k, Own(k, c.Target)); break;
         case CommandKind.SetCollectorLimit: k.CollectorLimit = Math.Min(600, Math.Max(50, c.Amount)); break;
       }
     }

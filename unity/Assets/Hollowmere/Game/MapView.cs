@@ -269,7 +269,7 @@ namespace Hollowmere.Game
 
     void DrawBuilding(Building b)
     {
-      var f = FigureFor(b, Art.BuildingName(b.Type.Key, b.Kingdom.KeepTier, b.Kingdom.Faith, b.Armed));
+      var f = FigureFor(b, Art.BuildingName(b.Type.Key, b.Type.Shop ? b.Kingdom.ShopTiers[b.Type.Key] : b.Kingdom.KeepTier, b.Kingdom.Faith, b.Armed));
       float width = b.Type.Radius * b.Type.SpriteWidth * Sim.World.BuildingScale;
       f.Body.localPosition = At(b.X, b.Y);
       Place(f, width, width * .24f, width * .95f);

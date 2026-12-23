@@ -2,6 +2,18 @@
 
 All notable changes to Banners of Hollowmere, newest first. Each entry matches a published build.
 
+## Unity 0.2.0 — Shops and items
+The browser game is unchanged at 0.96.0.
+- **Marketplace, Blacksmith and Magic Store** with three tiers each, and all 27 items: consumables, weapons, armor, shields and rings, with the browser game's prices and effects.
+- **You research, heroes buy.** Click a shop to research its items one at a time and to upgrade its tier. Heroes spend their own gold there, and the town keeps 40%.
+- **Heroes use what they carry.** They drink a potion when they think it turns a losing fight around, eat rations between fights, throw knives and fire flasks, drink a Bravery Draught instead of fleeing, and come back once with an Elixir of Life.
+- **Gear shows.** Heroes look better equipped, their panel lists what they wear and carry, and shops change with their tier.
+- **Temporary balance changes cut back.** The stand-in for skills only adds damage now (15% plus 6% per level) and no longer protects heroes. Gloomweald monsters stay weaker until skills are ported.
+- **The build bar no longer covers the small map** when many buildings are unlocked. Its buttons shrink instead.
+- **Multiplayer design settled, still switched off.** Every player always has their own kingdom. Allied games are won by destroying every lair, rival games by destroying the other players' Keeps. Up to 4 players, with room for 8 later. The shared kingdom mode is gone.
+- **The Guild Hall and Heroes' Statue wait** for parties and loyalty, the only things they do.
+- **Tests:** 22 in all. New ones cover shopping, shop tiers, the Elixir of Life and the multiplayer limits.
+
 ## Unity 0.1.0 — First playable Unity build
 The browser game is unchanged at 0.96.0. This adds a separate Unity 6.3 LTS project in `unity/`, for PC only.
 - **Playable from start to finish on all four maps:** town building, Keep tiers, faiths, all 13 classes, bounties, fog, lairs and their raids, winning and losing. Numbers and pictures come from the browser game through `tools/unity/export-data.mjs` and `tools/unity/export-sprites.py`.

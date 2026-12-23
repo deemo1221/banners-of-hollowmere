@@ -14,6 +14,7 @@ namespace Hollowmere.Sim
     public float Time;
     public bool Over, Won;
 
+    /// <summary>One for each player, in player order.</summary>
     public readonly List<Kingdom> Kingdoms = new List<Kingdom>();
     public readonly List<Building> Buildings = new List<Building>();
     public readonly List<Hero> Heroes = new List<Hero>();
@@ -26,15 +27,12 @@ namespace Hollowmere.Sim
     public readonly List<GameEvent> Events = new List<GameEvent>();
 
     readonly Queue<Command> commands = new Queue<Command>();
-    /// <summary>Which kingdom each player runs, by player number.</summary>
-    readonly List<Kingdom> players = new List<Kingdom>();
     int nextId = 1;
     bool farLairsWoke;
 
     public World(MatchSetup setup)
     {
-      if (setup.Mode == MatchMode.RivalKingdoms) throw new NotSupportedException("Rival kingdoms are planned but not built yet.");
-      if (setup.Mode == MatchMode.Solo && setup.Players != 1) throw new ArgumentException("A solo game has exactly one player.");
+      setup.Check();
       Setup = setup;
       Rng = new Rng(setup.Seed);
       Region = setup.Region == null ? Rng.Pick(GameData.Regions) : Array.Find(GameData.Regions, r => r.Key == setup.Region);
@@ -42,16 +40,16 @@ namespace Hollowmere.Sim
 
       var kingdom = new Kingdom(1);
       Kingdoms.Add(kingdom);
-      for (int i = 0; i < setup.Players; i++) players.Add(kingdom);
       kingdom.Keep = AddBuilding(kingdom, "keep", Map.Width / 2, Map.Height / 2, true);
       PlaceLairs();
       kingdom.Reveal(kingdom.Keep.X, kingdom.Keep.Y, 12, 0);
       for (int i = 0; i < StartHouses; i++) SpawnHouse(kingdom);
       kingdom.HousesAdded = 0;
+      foreach (var item in GameData.Items.Values) if (item.ResearchCost == 0) kingdom.Researched.Add(item.Key);
       Log(kingdom, "The banners rise over Hollowmere, in " + Region.Name + ".");
     }
 
-    public Kingdom KingdomOf(int player) => players[player];
+    public Kingdom KingdomOf(int player) => Kingdoms[player];
     public int Day => (int)(Time / 180) + 1;
     /// <summary>Lairs send monsters faster as the game goes on.</summary>
     float Difficulty => 1 + Time / 420;

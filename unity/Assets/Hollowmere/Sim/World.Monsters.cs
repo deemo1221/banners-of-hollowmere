@@ -6,8 +6,6 @@ namespace Hollowmere.Sim
   public sealed partial class World
   {
     const int MaxMonsterLevel = 8, SpawnLevelMax = 5, LairGuards = 2;
-    /// <summary>Eases Gloomweald for now: without gear and healing potions, heroes there lose to the spiders in most test games. Use Region.Power again once shops are ported.</summary>
-    float RegionPower => Region.Key == "gloom" ? .85f : Region.Power;
     static readonly MonsterType Warchief = GameData.Monsters["chief"];
 
     Lair AddLair(string key, float x, float y)
@@ -289,5 +287,8 @@ namespace Hollowmere.Sim
       if (m.Roams && NearBuilding(x, y, 420)) return; // roamers keep clear of the town
       m.Goal = new Point(x, y);
     }
+
+    /// <summary>Eases Gloomweald for now: without skills, heroes there lose to the spiders in most test games. Use Region.Power again once skills are ported.</summary>
+    float RegionPower => Region.Key == "gloom" ? .85f : Region.Power;
   }
 }

@@ -4,7 +4,7 @@ using System.Collections.Generic;
 namespace Hollowmere.Sim
 {
   /// <summary>One realm: its gold, Keep, faith and what it has explored. A game has one today. Everything a realm owns points back here,
-  /// so several players can share one kingdom, or each get their own, without changing the rules.</summary>
+  /// so more players can each get a kingdom of their own.</summary>
   public sealed class Kingdom
   {
     public int Id;
@@ -13,6 +13,11 @@ namespace Hollowmere.Sim
     public Building Keep;
     public bool Lost;
     public float HouseIn = 6, CollectorCheckIn = 2, RevealIn, MeasureIn;
+    /// <summary>Shop tiers are shared by every shop of a kind.</summary>
+    public readonly Dictionary<string, int> ShopTiers = new Dictionary<string, int> { ["smithy"] = 1, ["market"] = 1, ["magic"] = 1 };
+    /// <summary>Items heroes may buy, by key. The first tonic is free.</summary>
+    public readonly HashSet<string> Researched = new HashSet<string>();
+    public readonly List<Research> Researching = new List<Research>();
     public readonly List<Respawn> Respawns = new List<Respawn>();
     /// <summary>Every hero hired this game, living or fallen, for the end screen.</summary>
     public readonly List<Hero> Roll = new List<Hero>();
@@ -46,6 +51,8 @@ namespace Hollowmere.Sim
         }
     }
   }
+
+  public sealed class Research { public ItemType Item; public float Left; }
 
   public struct Respawn { public TownRole Role; public Building Post; public float In; }
 

@@ -20,7 +20,7 @@ namespace Hollowmere.Game
     bool rosterOpen, fromRoster, sortByClass;
     bool bountyTool, dragging, pressed;
     float toastUntil;
-    Vector2 pressedAt, lastDrag, rosterScroll, pointer;
+    Vector2 pressedAt, lastDrag, rosterScroll, stockScroll, pointer;
 
     public Hud(GameRoot game) { this.game = game; }
 
@@ -298,9 +298,10 @@ namespace Hollowmere.Game
     {
       // temples of other faiths are left out, and all of them until the Keep can take a faith
       var shown = Buildable.FindAll(t => t.Faith == null || t.Faith == Kingdom.Faith);
-      const float cell = 84;
-      float width = shown.Count * cell + 150;
-      var bar = Panel(new Rect((Look.Width - width) / 2, Look.Height - BottomHeight, width, BottomHeight));
+      // buttons shrink when there are many, so the bar never covers the small map
+      const float left = MiniWidth + 24;
+      float cell = Mathf.Min(84, (Look.Width - left - 12 - 150) / shown.Count), width = shown.Count * cell + 150;
+      var bar = Panel(new Rect(Mathf.Max(left, (Look.Width - width) / 2), Look.Height - BottomHeight, width, BottomHeight));
       float x = bar.x + 8;
       foreach (var t in shown)
       {
@@ -431,9 +432,65 @@ namespace Hollowmere.Game
       if (b == Kingdom.Keep) { KeepDetails(b); return; }
       Pair("Waiting for the collector", Mathf.FloorToInt(b.Coffer) + " gold");
       if (b.Type.Hero != null) GuildDetails(b);
+      if (b.Type.Shop) { ShopDetails(b); return; }
       if (b.Type.Key == "tower" && !b.Armed && Action("Post archers (" + Sim.World.ArchersCost + "g)", b.Order == null && Kingdom.Gold >= Sim.World.ArchersCost)) Send(CommandKind.PostArchers, target: b.Id);
       if (b.Armed) Write("Archers are on watch.");
+      DemolishAction(b);
+    }
+
+    void DemolishAction(Building b)
+    {
       if (Action("Demolish (no refund)")) { Send(CommandKind.Demolish, target: b.Id); selected = 0; }
+    }
+
+    void ShopDetails(Building b)
+    {
+      string shop = b.Type.Key;
+      int tier = Kingdom.ShopTiers[shop], next = tier + 1;
+      Pair("Tier", tier + " of 3");
+      if (next <= 3)
+      {
+        bool busy = World.Buildings.Exists(o => o.Kingdom == Kingdom && o.Type == b.Type && o.Order != null);
+        int cost = Sim.World.ShopUpgradeCost(next);
+        if (Action(Kingdom.KeepTier < next ? "Tier " + next + " needs the Keep at tier " + next : "Upgrade to tier " + next + " (" + cost + "g)", !busy && Kingdom.KeepTier >= next && Kingdom.Gold >= cost))
+          Send(CommandKind.UpgradeShop, target: b.Id);
+      }
+      var stock = new List<ItemType>();
+      foreach (var i in GameData.Items.Values) if (i.Shop == shop) stock.Add(i);
+      DrawStock(stock, tier);
+      DemolishAction(b);
+    }
+
+    /// <summary>What the shop can sell. Heroes buy only what has been researched.</summary>
+    void DrawStock(List<ItemType> stock, int tier)
+    {
+      const float demolish = 58, width = SideWidth - 36;
+      float DescriptionHeight(ItemType i) => Look.Style(12).CalcHeight(new GUIContent(i.Description), width);
+      float y = 0, inside = 0;
+      foreach (var i in stock) inside += 28 + DescriptionHeight(i);
+      float room = Look.Height - BottomHeight - 24 - demolish - line, height = Mathf.Min(room, inside);
+      var underway = Kingdom.Researching.Find(r => r.Item.Shop == stock[0].Shop);
+      stockScroll = GUI.BeginScrollView(new Rect(side.x + 10, line, SideWidth - 14, height), stockScroll, new Rect(0, 0, SideWidth - 32, inside));
+      foreach (var i in stock)
+      {
+        bool open = i.Tier <= tier, known = Kingdom.Researched.Contains(i.Key);
+        Look.Text(new Rect(4, y, width - 118, 24), i.Name, 14, open ? Look.Ink : Look.Dim, TextAnchor.MiddleLeft, true);
+        float description = DescriptionHeight(i);
+        Look.Text(new Rect(4, y + 23, width, description), i.Description, 12, Look.Dim);
+        var right = new Rect(width - 114, y + 1, 114, 24);
+        y += 28 + description;
+        if (known) Look.Text(right, "On sale, " + i.Price + "g", 13, Look.Gold, TextAnchor.MiddleRight);
+        else if (underway != null && underway.Item == i)
+        {
+          float share = 1 - underway.Left / Sim.World.ResearchTime(i);
+          Look.Bar(right, share, Look.Gold);
+          Look.Text(right, "Research " + Mathf.FloorToInt(share * 100) + "%", 13, Color.white, TextAnchor.MiddleCenter, true, true);
+        }
+        else if (!open) Look.Text(right, "Tier " + i.Tier, 13, Look.Dim, TextAnchor.MiddleRight);
+        else if (Look.Button(right, "Research " + i.ResearchCost + "g", false, underway == null && Kingdom.Gold >= i.ResearchCost, 13)) Send(CommandKind.Research, i.Key);
+      }
+      GUI.EndScrollView();
+      line += height;
     }
 
     void KeepDetails(Building keep)
@@ -485,11 +542,22 @@ namespace Hollowmere.Game
       Write(Doing(h));
       Pair("Gold", Mathf.FloorToInt(h.Gold).ToString());
       Pair("Kills", h.Kills.ToString());
-      Pair("Strength / Dexterity", h.Stats["str"] + " / " + h.Stats["dex"]);
-      Pair("Constitution / Intelligence", h.Stats["con"] + " / " + h.Stats["int"]);
-      Pair("Wisdom / Charisma", h.Stats["wis"] + " / " + h.Stats["cha"]);
+      Pair("Attack", Mathf.RoundToInt(Sim.World.AttackOf(h)).ToString());
+      Pair("Strength / Dexterity", Stats("str", "dex"));
+      Pair("Constitution / Intelligence", Stats("con", "int"));
+      Pair("Wisdom / Charisma", Stats("wis", "cha"));
+      var gear = new List<string>();
+      foreach (var i in new[] { h.Weapon, h.Armor, h.Shield }) if (i != null) gear.Add(i.Name);
+      foreach (var i in h.Rings) gear.Add(i.Name);
+      Write("Wears: " + (gear.Count == 0 ? "only what they came in" : string.Join(", ", gear)));
+      var pack = new List<string>();
+      foreach (var i in GameData.Items.Values)
+        if (h.Pack.TryGetValue(i.Key, out int n) && n > 0) pack.Add(i.Name + (n > 1 ? " x" + n : ""));
+      if (pack.Count > 0) Write("Carries: " + string.Join(", ", pack));
       if (Action("Show on the map")) Map.LookAt(h.X, h.Y);
       if (fromRoster && Action("Back to all heroes")) { selected = Kingdom.Keep.Id; fromRoster = false; rosterOpen = true; }
+
+      string Stats(string a, string b) => Sim.World.StatOf(h, a) + " / " + Sim.World.StatOf(h, b);
     }
 
     static string Doing(Hero h)
@@ -505,6 +573,7 @@ namespace Hollowmere.Game
         case GoalKind.Explore: return h.Goal.About != null ? "Hunting a " + h.Goal.About.Name + "." : "Exploring the wilds.";
         case GoalKind.Defend: return "Rushing to defend the town.";
         case GoalKind.Lair: return "Heading for a lair.";
+        case GoalKind.Shop: return "Off to buy " + Sim.World.WithArticle(h.Goal.Item) + ".";
         case GoalKind.Watch: return "Keeping watch at the edge of town.";
         default: return "Wandering near town.";
       }
