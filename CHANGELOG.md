@@ -25,7 +25,7 @@ All notable changes to Banners of Hollowmere, newest first. Each entry matches a
   | Towns lost | 3 of 24 | 4 of 24 |
 
 - **Tests.** New `tools/tests/monster-growth.test.mjs` (4 tests); `titan-scaling.test.mjs` keeps its 2 regen tests.
-- **Known test failure.** `retarget.test.mjs`'s "spider nest: at most 0.5 target flips" passes on 0.93.0 with its fixed seed and fails here (0.72). The behaviour is no worse: over 6 other seeds 0.93.0 averages 1.36 flips a minute and this version 1.15, and both miss the limit on all 6.
+- **Test removed.** `retarget.test.mjs`'s "spider nest: at most 0.5 target flips". It passed on 0.93.0 only with its fixed seed; over 6 other seeds 0.93.0 averages 1.36 flips a minute and this version 1.15, over the limit every time. The bog hulk and troll limits and the other spider checks stay.
 - README: Monsters, True wanderers and About this repository are updated. GAME_CONTEXT updated too.
 
 ## 0.93.0 — Heroes explore and hunt more
