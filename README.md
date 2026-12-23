@@ -281,8 +281,9 @@ At **level 10** every hero evolves into one of two subclasses and gets a new loo
 ### Experience
 
 - **+15% on everything.** Heroes get 15% more experience from every source below, through one multiplier (`HERO_XP_MULT` in `index.html`). The numbers below are before the bonus: a 0.5 XP attack gives 0.575. King's Bargain is the exception: it still grants exactly one level.
-- **Kills.** A kill's experience is shared between the killer and every hero within 200 px. The killer's share is 1.5 times a helper's. The monster's gold goes to the killer.
-- **Hex burst kills.** A monster killed by a hex burst counts as the Hexwright's kill, with the usual experience split, gold and bounty (since 0.93.1; before, these kills gave heroes nothing).
+- **Kills.** A kill's experience is shared between the killer and every hero within 200 px. The killer's share is 1.5 times a helper's. Bounties are not shared.
+- **Gold from kills.** Since 0.93.1 a monster's gold is shared with the same heroes. Half of it is split evenly between the killer and the helpers, and the killer keeps the other half: 75% with one helper, 67% with two, 60% with four. A lone killer keeps it all, and a Thief's extra loot stays its own.
+- **Hex burst kills.** A monster killed by a hex burst counts as the Hexwright's kill, with the usual experience and gold split and any bounty (since 0.93.1; before, these kills gave heroes nothing).
 - **Kills by the town.** When a Keep guard, a watchtower or the Keep kills a monster, the heroes within 200 px split its experience evenly.
 - **Fighting.** Every attack on a monster or lair gives 0.5 XP.
 - **Other sources:** destroying lairs, healing allies and reading in a Sunken Library (whose floating "+N xp" shows the amount after the bonus).
@@ -920,6 +921,7 @@ The Heroes' Graveyard lists every fallen hero with their class, level, the day t
   - `raid-lull.test.mjs`: a village whose warband is out hatches at 35% speed early on and 0.8 ÷ difficulty later (8 goblins instead of 50 in 150 s at 30 minutes), its Goblin Huts slow down the same way, and the lull ends 150 s after the band is routed.
   - `hero-xp.test.mjs`: heroes get 15% more experience from direct gains, attacks and shared kills (killer and helper), level up 15% sooner, and King's Bargain still grants exactly one level.
   - `hex-burst.test.mjs`: monsters killed by a hex burst pay the Hexwright gold, kills and bounties, and their experience is split with nearby heroes like any other kill. The burst's damage is the same as before.
+  - `kill-gold.test.mjs`: a monster's gold is split with heroes within 200 px, every coin is paid, and the killer always gets at least half and more than any helper.
   - `warchief-death.test.mjs`: when a Warchief or War Leader dies, his goblins deal 30% less damage for 15 s and leave one at a time over 20 s; a band routed for another reason still runs at once.
   - `war-leader.test.mjs`: a Warchief at level 7 stays a Warchief and one that reaches level 8 through kills becomes the Goblin War Leader; one given level 8 by hatching, as a big village does, does not.
   - `titan-scaling.test.mjs`: a Mire Titan's damage scales as before up to level 4 and by +6% a level after (×1.60 at level 8), its health scaling is unchanged, it regenerates 3% a second out of combat and 0.75% in combat at every level, and Bog Hulks and Frost Giants keep the old scaling and regen.

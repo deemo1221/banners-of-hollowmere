@@ -2,11 +2,12 @@
 
 All notable changes to Banners of Hollowmere, newest first. Each entry matches a published build.
 
-## 0.93.1 — Hex burst kills count
+## 0.93.1 — Shared kill gold, and hex burst kills count
+- **Monster gold is now shared.** Every hero within 200 px of a hero's kill gets a cut (the same heroes who share the experience). Half the gold is split evenly between the killer and the helpers, and the killer keeps the other half: 75% with one helper, 67% with two, 60% with four. Before, the killer took it all. The total paid is the same, and lone heroes, bounties and a Thief's extra loot are unaffected (`shareKillGold`).
 - **Fix: monsters killed by a hex burst gave heroes nothing.** The burst's damage has no source, so nobody got the kill: no experience, no gold, and any bounty went back to the treasury. The Hexwright who set off the burst now gets the kill.
-- **Rewards are the normal ones.** Experience is split with every hero within 200 px (the killer's share is 1.5 times a helper's), and the monster's gold and any bounty go to the Hexwright.
+- **Rewards are the normal ones.** Experience is split with every hero within 200 px (the killer's share is 1.5 times a helper's), the gold is shared as above, and any bounty goes to the Hexwright.
 - Burst damage is unchanged. `hit()` takes a fourth argument, `by`, that only decides who gets the kill, so a burst still doesn't stack hexes or set off another burst.
-- **Tests.** New `hex-burst.test.mjs` (3 tests).
+- **Tests.** New `hex-burst.test.mjs` (3 tests) and `kill-gold.test.mjs` (3 tests).
 - README: Experience, the signature table and About this repository are updated. GAME_CONTEXT updated too.
 
 ## 0.93.0 — Heroes explore and hunt more

@@ -1,4 +1,4 @@
-// Hex bursts (0.93.1). The burst's damage has no source, but the Hexwright who set it off gets the kill: gold, bounty and the usual experience split.
+// Hex bursts (0.93.1). The burst's damage has no source, but the Hexwright who set it off gets the kill: gold, bounty and the usual experience and gold split.
 import { test, after } from 'node:test';
 import assert from 'node:assert/strict';
 import { prep, open, closeAll, ROOT } from './harness.mjs';
@@ -26,7 +26,7 @@ test('burst kills pay the Hexwright, and nearby heroes share the experience', as
    return {dead:[a.dead,b.dead],kills:[h.kills,h2.kills,far.kills],earned:[h.earned,h2.earned,far.earned],xp:[h.xp,h2.xp,far.xp]}`);
   assert.deepEqual(r.dead, [true, true]);
   assert.deepEqual(r.kills, [2, 0, 0]);
-  assert.ok(r.earned[0] > 0); assert.deepEqual(r.earned.slice(1), [0, 0]);
+  assert.ok(r.earned[0] > r.earned[1] && r.earned[1] > 0, `earned ${r.earned}`); assert.equal(r.earned[2], 0);
   // two kills worth 10 XP each, split 1.5 : 1, then ×1.15
   assert.ok(Math.abs(r.xp[0] - 13.8) < 1e-9, `Hexwright got ${r.xp[0]}`);
   assert.ok(Math.abs(r.xp[1] - 9.2) < 1e-9, `helper got ${r.xp[1]}`);
