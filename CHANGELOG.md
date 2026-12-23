@@ -34,8 +34,16 @@ All notable changes to Banners of Hollowmere, newest first. Each entry matches a
 
 - **Tried and dropped:** a bigger misjudgment (`GUT` 0.7 instead of 0.45) cost about 7 more heroes per game than none at all. Letting every class leave raiders to others spread heroes a little more, but cost about 5 more heroes per game.
 - **Tests.** New `tools/tests/class-ai.test.mjs` (14 tests). In `hero-director.test.mjs` two tests now use Hexwrights, since Sellswords stay home, and patrol spots are checked before the town grows around them.
-- **Known:** the spider nest flip-rate check in `retarget.test.mjs` fails at 0.59 against its 0.5 limit. The monsters didn't change: over 8 seeds the rate is 1.2 on 0.93.0 and 1.0 here, and the test's single seed used to be a lucky one.
+- **Known:** the spider nest flip-rate check in `retarget.test.mjs` passes or fails by luck. Over 8 seeds the rate was 1.2 on 0.93.0 and 1.0 on this change, both above its limit of 0.5, but the test only plays one seed.
 - README: How heroes think, Parties, Getting started and About this repository are updated. GAME_CONTEXT updated too.
+
+## 0.93.1 — Shared kill gold, and hex burst kills count
+- **Monster gold is now shared.** Every hero within 200 px of a hero's kill gets a cut (the same heroes who share the experience). Half the gold is split evenly between the killer and the helpers, and the killer keeps the other half: 75% with one helper, 67% with two, 60% with four. Before, the killer took it all. The total paid is the same, and lone heroes, bounties and a Thief's extra loot are unaffected (`shareKillGold`).
+- **Fix: monsters killed by a hex burst gave heroes nothing.** The burst's damage has no source, so nobody got the kill: no experience, no gold, and any bounty went back to the treasury. The Hexwright who set off the burst now gets the kill.
+- **Rewards are the normal ones.** Experience is split with every hero within 200 px (the killer's share is 1.5 times a helper's), the gold is shared as above, and any bounty goes to the Hexwright.
+- Burst damage is unchanged. `hit()` takes a fourth argument, `by`, that only decides who gets the kill, so a burst still doesn't stack hexes or set off another burst.
+- **Tests.** New `hex-burst.test.mjs` (3 tests) and `kill-gold.test.mjs` (3 tests).
+- README: Experience, the signature table and About this repository are updated. GAME_CONTEXT updated too.
 
 ## 0.93.0 — Heroes explore and hunt more
 - **Why they bunched up.** Patrol distances were measured from the Keep, so in a grown town most "patrols" ended among the houses, only Pathfinders and Wanderers scouted, and heroes with nothing to do strolled around town.
