@@ -90,7 +90,7 @@ namespace Hollowmere.Sim
       var heroes = HeroesIn(k, x, y, power.Radius);
       switch (power.Key)
       {
-        case "dawnsmercy": foreach (var h in heroes) Mend(h, h.MaxHp * .3f); break;
+        case "dawnsmercy": foreach (var h in heroes) { Thank(h); Mend(h, h.MaxHp * .3f); } break;
         case "blindingnoon": foreach (var m in monsters) { Stun(m, 3); if (Undead(m)) Smite(m, 120); } break;
         case "solarlance": foreach (var m in monsters) Smite(m, Undead(m) ? 600 : 400); break;
 
@@ -105,7 +105,7 @@ namespace Hollowmere.Sim
         case "constellation": foreach (var h in heroes) Inspire(h, .6f, 20); break;
 
         case "stoneskin":
-          foreach (var h in heroes) { h.ShieldCut = h.ShieldUntil > Time ? Math.Max(h.ShieldCut, .3f) : .3f; h.ShieldUntil = Math.Max(h.ShieldUntil, Time + 10); }
+          foreach (var h in heroes) { Thank(h); h.ShieldCut = h.ShieldUntil > Time ? Math.Max(h.ShieldCut, .3f) : .3f; h.ShieldUntil = Math.Max(h.ShieldUntil, Time + 10); }
           break;
         case "tremor": foreach (var m in monsters) { Stun(m, 2.5f); Smite(m, 60); } break;
         case "mountainsmend":
@@ -118,13 +118,13 @@ namespace Hollowmere.Sim
           }
           break;
 
-        case "bloom": foreach (var h in heroes) { Mend(h, h.MaxHp * .25f); Array.Clear(h.Afflictions, 0, h.Afflictions.Length); } break;
+        case "bloom": foreach (var h in heroes) { Thank(h); Mend(h, h.MaxHp * .25f); Array.Clear(h.Afflictions, 0, h.Afflictions.Length); } break;
         case "graspingroots": foreach (var m in monsters) Stun(m, 4); break;
         case "thornstorm": Linger(12); break;
 
         case "gravewhisper": foreach (var m in monsters) if (!m.Type.Leader || Rng.Chance(.5f)) Scare(m, 6); break;
         case "soulharvest": foreach (var m in monsters) if (m.HpShare < .35f) Hurt(m, m.Hp + 1); else Smite(m, 90); break;
-        case "deathless": foreach (var h in heroes) { h.DeathlessUntil = Time + 12; Float(h.X, h.Y - 30, "Deathless", power.Color); } break;
+        case "deathless": foreach (var h in heroes) { Thank(h); h.DeathlessUntil = Time + 12; Float(h.X, h.Y - 30, "Deathless", power.Color); } break;
 
         case "brinesurge": foreach (var m in monsters) { Push(m, x, y, 70); Smite(m, 30); } break;
         case "deephunger":
@@ -142,8 +142,8 @@ namespace Hollowmere.Sim
         case "stareater": Linger(7); break;
 
         case "royaldecree": foreach (var h in heroes) { h.FearFor = 0; Inspire(h, .2f, 10); } break;
-        case "kingsbargain": var lucky = (Hero)target; GainXp(lucky, XpNeeded(lucky) - lucky.Xp + 1, true); break;
-        case "masqueofblood": foreach (var h in heroes) h.BloodUntil = Time + 20; break;
+        case "kingsbargain": var lucky = (Hero)target; Thank(lucky, 3); GainXp(lucky, XpNeeded(lucky) - lucky.Xp + 1, true); break;
+        case "masqueofblood": foreach (var h in heroes) { Thank(h); h.BloodUntil = Time + 20; } break;
         default: throw new InvalidOperationException("Nobody has written what the power " + power.Key + " does.");
       }
 
@@ -152,6 +152,7 @@ namespace Hollowmere.Sim
 
     void Inspire(Hero h, float attack, float seconds)
     {
+      Thank(h);
       bool on = h.BuffUntil > Time;
       h.BuffAttack = on ? Math.Max(h.BuffAttack, attack) : attack;
       if (!on) h.BuffCut = 0;
@@ -172,7 +173,7 @@ namespace Hollowmere.Sim
             Smite(m, 55);
             break;
         }
-      if (p.Type.Key == "hightide") foreach (var h in HeroesIn(p.Kingdom, p.X, p.Y, p.Type.Radius)) h.Hp = Math.Min(h.MaxHp, h.Hp + h.MaxHp * .05f);
+      if (p.Type.Key == "hightide") foreach (var h in HeroesIn(p.Kingdom, p.X, p.Y, p.Type.Radius)) { Thank(h, 1 / 6f); h.Hp = Math.Min(h.MaxHp, h.Hp + h.MaxHp * .05f); }
     }
 
     void UpdatePowers()

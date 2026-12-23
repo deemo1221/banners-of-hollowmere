@@ -124,6 +124,7 @@ namespace Hollowmere.Sim
       }
       if (target is Hero h)
       {
+        if (h.Brawling != null && attacker != null) EndBrawl(h, h.Brawling, null, true);
         damage *= 1 - (h.Subclass?.DamageCut ?? 0);
         if (h.Form == BeastForm.Bear) damage *= .7f;
         if (h.Retreating && h.Class.Range <= 40 && h.Class.Key != "thief") damage *= .65f; // melee heroes keep their guard up while falling back
@@ -164,12 +165,12 @@ namespace Hollowmere.Sim
       var hero = Credited(source);
       bool killedByMonster = source is Monster || source == null && !(dead is Monster || dead is Lair);
 
-      if (dead is Building b && b.Type.Key == "house")
+      if (dead is Building b && GrowsByItself(b))
       {
         if (MonsterPaidFor(dead, source) is Monster paid) MonsterXp(paid, 20);
         b.Ruin = true; b.Done = false; b.Progress = 0; b.Hp = 1; b.Coffer = 0; b.BurnFor = 0;
         Puff(b.X, b.Y);
-        Log(b.Kingdom, "A house was destroyed. Peasants will need to rebuild it.");
+        Log(b.Kingdom, (b.Type.Key == "house" ? "A house was destroyed" : "The " + b.Name + " was wrecked") + ". Peasants will need to rebuild it.");
         foreach (var m in Monsters) { if (m.Foe == b) m.Foe = null; if (m.Hunting == b) m.Hunting = null; }
         return;
       }
@@ -232,6 +233,7 @@ namespace Hollowmere.Sim
       if (hero != null)
       {
         hero.Kills++;
+        BondsOverKill(hero, m);
         ShareXp(hero, m, xp);
         ShareGold(hero, m, gold);
         Float(m.X, m.Y - m.Radius - 4, "+" + gold + "g", "#ffe28a");
@@ -254,7 +256,7 @@ namespace Hollowmere.Sim
         int share = (int)MathF.Round(spoils * .5f / (crew.Count + 1));
         GainXp(hero, xp);
         Earn(hero, spoils - share * crew.Count);
-        foreach (var h in crew) { Earn(h, share); GainXp(h, xp * .5f); }
+        foreach (var h in crew) { Earn(h, share); GainXp(h, xp * .5f); Warm(h, hero, 4); Warm(hero, h, 4); }
         Float(l.X, l.Y - l.Radius - 10, "+" + spoils + "g spoils", "#ffe28a");
       }
       else if (!(source is Monster))

@@ -182,6 +182,8 @@ namespace Hollowmere.Game
     Vector2 Spot(float x, float y) => Map.ToScreen(x, y) / Look.Scale;
     float Pixel => (Spot(100, 0) - Spot(0, 0)).x / 100;
 
+    static readonly Color PartyBlue = Look.Hex("#4f86b8");
+
     void DrawOverMap()
     {
       foreach (var b in World.Buildings)
@@ -197,6 +199,13 @@ namespace Hollowmere.Game
 
       var chosen = World.Find(selected);
       if (chosen != null) Ring(chosen.X, chosen.Y, chosen.Radius + 8, Look.Gold);
+      if (chosen is Hero one && one.Party != null)
+        foreach (var h in one.Party.Members)
+        {
+          if (h.Inside) continue;
+          if (h != one) Ring(h.X, h.Y, h.Radius + 6, PartyBlue);
+          if (h == one.Party.Leader) Tag(h.X, h.Y + 18, "leader", 12, Color.white, Look.Alpha(PartyBlue, .8f));
+        }
 
       foreach (var h in World.Heroes)
         if (!h.Inside && h.ThoughtFor > 0 && Map.Zoom < 16) Tag(h.X, h.Y - 40, h.Thought, 13, Look.Ink, new Color(.1f, .08f, .06f, .75f * Mathf.Clamp01(h.ThoughtFor)));
@@ -505,6 +514,8 @@ namespace Hollowmere.Game
       if (Sim.World.IsTemple(b)) TempleDetails(b);
       if (b.Type.Hero != null) GuildDetails(b);
       if (b.Type.Shop) { ShopDetails(b); return; }
+      if (b.Type.Key == "guildhall") PartyRows();
+      if (b.Type.Key == "tavern") Pair("Drinking right now", World.Heroes.FindAll(h => h.Tavern == b).Count.ToString());
       if (b.Type.Key == "tower" && !b.Armed && Action("Post archers (" + Sim.World.ArchersCost + "g)", b.Order == null && Kingdom.Gold >= Sim.World.ArchersCost)) Send(CommandKind.PostArchers, target: b.Id);
       if (b.Armed) Write("Archers are on watch.");
       DemolishAction(b);
@@ -641,6 +652,40 @@ namespace Hollowmere.Game
       }
     }
 
+    /// <summary>Every party of the realm, with its members and their health. Click a member to see them.</summary>
+    void PartyRows()
+    {
+      if (Kingdom.Parties.Count == 0) { Write("No parties yet. Heroes who get along band together near town."); return; }
+      foreach (var p in Kingdom.Parties)
+      {
+        line += 6;
+        Look.Text(new Rect(side.x + 14, line, SideWidth - 28, 22), p.Title, 15, Look.Gold, TextAnchor.MiddleLeft, true);
+        Look.Text(new Rect(side.x + 14, line, SideWidth - 28, 22), PartyDoing(p), 13, Look.Dim, TextAnchor.MiddleRight);
+        line += 23;
+        foreach (var h in p.Members)
+        {
+          var r = new Rect(side.x + 14, line, SideWidth - 28, 22);
+          if (Look.Button(r, "")) { selected = h.Id; Map.LookAt(h.X, h.Y); }
+          Look.Bar(r, h.HpShare, HealthGreen);
+          if (r.Contains(pointer)) tip = h.Name + ", level " + h.Level + " " + h.Title + (h == p.Leader ? ". Leads the party." : "") + "\n" + Doing(h);
+          Look.Text(new Rect(r.x + 6, r.y, r.width - 12, r.height), h.Name + (h == p.Leader ? " (leader)" : ""), 13, Color.white, TextAnchor.MiddleLeft, true, true);
+          Look.Text(new Rect(r.x + 6, r.y, r.width - 12, r.height), "Lv " + h.Level, 13, Color.white, TextAnchor.MiddleRight, true, true);
+          line += 25;
+        }
+      }
+    }
+
+    static string PartyDoing(Party p) => p.State == PartyState.Gathering ? "Gathering here" : p.State == PartyState.Out ? "Out in the wilds" : "In town";
+
+    /// <summary>The heroes this one feels strongest about, in words.</summary>
+    void BondRows(Hero h)
+    {
+      var met = World.Heroes.FindAll(o => o != h && !o.Dead && Sim.World.BondOf(h, o) is float v && Mathf.Abs(v) >= 30);
+      met.Sort((a, b) => Sim.World.BondOf(h, b).Value.CompareTo(Sim.World.BondOf(h, a).Value));
+      if (met.Count > 4) met.RemoveRange(2, met.Count - 4); // two best friends, two worst enemies
+      foreach (var o in met) Pair(o.Name, Sim.World.BondWord(Sim.World.BondOf(h, o).Value));
+    }
+
     void HeroDetails(Hero h)
     {
       Write("Level " + h.Level + " " + h.Title); // personalities stay hidden: players work them out
@@ -660,6 +705,8 @@ namespace Hollowmere.Game
       foreach (var i in GameData.Items.Values)
         if (h.Pack.TryGetValue(i.Key, out int n) && n > 0) pack.Add(i.Name + (n > 1 ? " x" + n : ""));
       if (pack.Count > 0) Write("Carries: " + string.Join(", ", pack));
+      if (h.Party != null) Write("Party: " + h.Party.Title + ", " + (h.Party.Leader == h ? "as its leader" : "led by " + h.Party.Leader.Name) + " (" + h.Party.Members.Count + " of " + Sim.World.PartySize + ")");
+      BondRows(h);
       SignatureRow(h);
       SkillRows(h);
       if (Action("Show on the map")) Map.LookAt(h.X, h.Y);
@@ -687,11 +734,16 @@ namespace Hollowmere.Game
 
     static string Doing(Hero h)
     {
+      if (h.Tavern != null) return "Drinking at the Tavern.";
       if (h.Inside) return "Resting at the guild.";
       if (h.FearFor > 0) return "Running for their life.";
+      if (h.Brawling != null) return (h.BrawlToDeath ? "Fighting to the death with " : "Brawling with ") + h.Brawling.Name + ".";
       if (h.Retreating) return "Hurt and heading home.";
       if (h.Foe != null) return "Fighting a " + h.Foe.Name + ".";
       if (h.Bounty != null) return h.Bounty.Target != null ? "After the bounty on a " + h.Bounty.Target.Name + "." : "Scouting for a bounty.";
+      if (h.Following != null) return "Following " + h.Following.Name + ".";
+      if (h.Party != null && h.Party.State == PartyState.Gathering) return "Meeting " + h.Party.Name + " at the Guild Hall.";
+      if (h.Party != null && h.Party.State == PartyState.Out) return (h.Party.Leader == h ? "Leading " : "Out with ") + h.Party.Name + ".";
       if (h.Goal == null) return "Taking a break.";
       switch (h.Goal.Kind)
       {
@@ -699,6 +751,8 @@ namespace Hollowmere.Game
         case GoalKind.Defend: return "Rushing to defend the town.";
         case GoalKind.Lair: return "Heading for a lair.";
         case GoalKind.Shop: return "Off to buy " + Sim.World.WithArticle(h.Goal.Item) + ".";
+        case GoalKind.Tavern: return "Heading to the Tavern.";
+        case GoalKind.Rob: return "Up to no good.";
         case GoalKind.Watch: return "Keeping watch at the edge of town.";
         default: return "Wandering near town.";
       }

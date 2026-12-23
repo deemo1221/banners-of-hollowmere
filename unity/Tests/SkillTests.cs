@@ -127,15 +127,16 @@ public class SkillTests
   public void AGravebinderRaisesSkeletonsFromCorpses()
   {
     var (w, _, h) = Start("ossuary", "earth");
-    var fallen = Foe(w, h).Type;
+    var bones = new Corpse { X = h.X, Y = h.Y, Type = Foe(w, h).Type };
     for (int i = 0; i < 20 && w.Pets.Count == 0; i++)
     {
       w.Monsters.Clear();
-      if (w.Corpses.Count == 0) w.Corpses.Add(new Corpse { X = h.X, Y = h.Y, Until = w.Time + 30, Type = fallen });
+      if (!w.Corpses.Contains(bones)) w.Corpses.Add(bones);
+      bones.X = h.X; bones.Y = h.Y; bones.Until = w.Time + 30;
       Run(w, 1);
     }
     Assert.Same(h, Assert.Single(w.Pets).Owner);
-    Assert.Empty(w.Corpses);
+    Assert.DoesNotContain(bones, w.Corpses);
     h.Dead = true;
     Run(w, 1);
     Assert.Empty(w.Pets);

@@ -56,7 +56,7 @@ namespace Hollowmere.Sim
 
   public sealed class LearnedSkill { public Skill Skill; public float Cooldown; }
 
-  public enum GoalKind { Wander, Explore, Defend, Bounty, Lair, Watch, Shop }
+  public enum GoalKind { Wander, Explore, Defend, Bounty, Lair, Watch, Shop, Follow, Party, Tavern, Rob }
 
   public sealed class Goal
   {
@@ -66,6 +66,8 @@ namespace Hollowmere.Sim
     public Entity About;
     /// <summary>What it means to buy there.</summary>
     public ItemType Item;
+    /// <summary>Thieves only: how often it chased a tax collector who had walked on.</summary>
+    public int Tries;
   }
 
   public sealed class Hero : Unit
@@ -104,8 +106,39 @@ namespace Hollowmere.Sim
     public readonly List<Mutation> Mutations = new List<Mutation>();
     /// <summary>The Deepcallers who changed this hero, one entry for each mutation they gave.</summary>
     public readonly List<Hero> MutatedBy = new List<Hero>();
+    // friends and rivals
+    /// <summary>What it thinks of each hero it has met, by id, from -100 to 100. The other may see it differently.</summary>
+    public readonly Dictionary<int, float> Bonds = new Dictionary<int, float>();
+    /// <summary>A friend it tags along with on a hunt.</summary>
+    public Hero Following;
+    public float FollowUntil;
+    public Party Party;
+    public Hero Brawling;
+    public float BrawlLeft, BrawlAgainAt;
+    public bool BrawlToDeath;
+    // loyalty
+    /// <summary>The loyalty it was hired with, and how it has moved since.</summary>
+    public float LoyaltyBase, LoyaltyDrift;
+    public Building Tavern;
+    public float DrinkLeft, DrinkTime, DrinkAgainAt, RobAgainAt, Drank, Stolen;
     public override string Name => FullName;
     public string Title => Subclass != null ? Subclass.Name : Class.Name;
+  }
+
+  public enum PartyState { InTown, Gathering, Out }
+
+  /// <summary>Up to four heroes who set out from the Guild Hall together and follow their leader.</summary>
+  public sealed class Party
+  {
+    public int Id, Trips;
+    public string Name;
+    public Hero Leader;
+    public readonly List<Hero> Members = new List<Hero>();
+    public PartyState State;
+    /// <summary>Seconds left of the current state.</summary>
+    public float Left;
+    /// <summary>The name at the start of a sentence.</summary>
+    public string Title => char.ToUpperInvariant(Name[0]) + Name.Substring(1);
   }
 
   public enum BeastForm { None, Bear, Panther }

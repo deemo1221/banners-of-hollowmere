@@ -21,6 +21,10 @@ namespace Hollowmere.Sim
     public readonly List<Respawn> Respawns = new List<Respawn>();
     /// <summary>Every hero hired this game, living or fallen, for the end screen.</summary>
     public readonly List<Hero> Roll = new List<Hero>();
+    public readonly List<Party> Parties = new List<Party>();
+    /// <summary>Gold posted in bounties lately. It fades over about 3 minutes and keeps heroes loyal.</summary>
+    public float BountyFlow;
+    public float TalkIn, PartyFormIn, LoyaltyIn = 10;
     public readonly byte[] Explored = new byte[Map.Columns * Map.Rows];
     public readonly float[] LastSeen = new float[Map.Columns * Map.Rows];
     /// <summary>Goes up whenever new land is revealed.</summary>

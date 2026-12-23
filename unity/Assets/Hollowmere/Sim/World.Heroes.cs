@@ -6,7 +6,7 @@ namespace Hollowmere.Sim
   // Heroes: who they are and how they decide what to do. Players never command them.
   public sealed partial class World
   {
-    const float CrossbowRange = 150, RestHeal = .12f / 1.7f, StrangerWorth = .6f;
+    const float CrossbowRange = 150, RestHeal = .12f / 1.7f;
     static readonly string[] AllStats = { "str", "dex", "con", "int", "wis", "cha" };
 
     // ---------- numbers ----------
@@ -54,6 +54,7 @@ namespace Hollowmere.Sim
       if (order[0] != c.StatOrder[0] && Rng.Chance(.7f)) (order[0], order[1]) = (order[1], order[0]);
       for (int i = 0; i < 6; i++) h.Stats[order[i]] = rolls[i];
       h.Personality = RollPersonality(c.Key == "thief");
+      h.LoyaltyBase = Clamp(c.Loyalty + h.Personality.Loyalty + Rng.Range(-.08f, .08f), 0, 1);
       LearnAt(h, 1);
       Refresh(h);
       h.Hp = h.MaxHp;
@@ -155,7 +156,7 @@ namespace Hollowmere.Sim
     float Allies(Hero h, float reach = 160)
     {
       float n = 0;
-      foreach (var o in Heroes) if (o != h && !o.Dead && !o.Inside && o.Kingdom == h.Kingdom && o.Distance(h) < reach) n += StrangerWorth;
+      foreach (var o in Heroes) if (o != h && !o.Dead && !o.Inside && o.Kingdom == h.Kingdom && o.Distance(h) < reach) n += AllyWorth(h, o);
       foreach (var t in Townsfolk) if (!t.Dead && t.Role == TownRole.Guard && t.Kingdom == h.Kingdom && t.Distance(h) < reach) n += .5f;
       float ground = HomeGround(h, h.Kingdom), walls = 0;
       if (ground > 0)
@@ -213,6 +214,8 @@ namespace Hollowmere.Sim
         Float(h.X, h.Y - 30, "Bravery Draught", "#ffe28a");
         return;
       }
+      foreach (var o in Heroes) if (o != h && !o.Dead && o.Foe == foe && o.Distance(h) < 180) Warm(o, h, o.Personality.Pack || o.Personality.Key == "dutiful" ? -7 : -4); // left them to it
+      h.Following = null;
       h.FearX = foe.X; h.FearY = foe.Y; h.FearFor = Rng.Range(4, 7);
       h.Foe = null; h.Goal = null;
       if (h.Bounty != null) { Shun(h, h.Bounty, 30); h.Bounty = null; }
@@ -225,12 +228,8 @@ namespace Hollowmere.Sim
     static void Shun(Hero h, Bounty b, float seconds, float now) => h.ShunnedBounties[b.Id] = new Shunned { Until = now + seconds, Reward = b.Reward };
     void Shun(Hero h, Bounty b, float seconds) => Shun(h, b, seconds, Time);
 
-    int TakersOf(Bounty b, Hero except)
-    {
-      int n = 0;
-      foreach (var o in Heroes) if (o != except && !o.Dead && o.Bounty == b) n++;
-      return n;
-    }
+    /// <summary>How far a hero counts as going after a bounty: whoever took it fully, friends and party members trailing them half.</summary>
+    float GoesFor(Hero o, Bounty b) => o.Bounty == b ? 1 : o.Following?.Bounty == b || Follows(o) && o.Party.Leader.Bounty == b ? .5f : 0;
 
     /// <summary>At most half the heroes, and never fewer than two, are out after bounties beyond the town at once.</summary>
     bool TooManyOut(Bounty b)
@@ -241,7 +240,8 @@ namespace Hollowmere.Sim
       {
         if (o.Dead || o.Kingdom != b.Kingdom) continue;
         all++;
-        if (o.Bounty != null && !NearBuilding(o.Bounty.AtX, o.Bounty.AtY, NearTown)) busy++;
+        var on = o.Bounty ?? o.Following?.Bounty ?? (Follows(o) ? o.Party.Leader.Bounty : null);
+        if (on != null && !NearBuilding(on.AtX, on.AtY, NearTown)) busy++;
       }
       return busy >= Math.Max(2, all / 2);
     }
@@ -254,9 +254,10 @@ namespace Hollowmere.Sim
       foreach (var o in Heroes)
       {
         if (o == h || o.Dead) continue;
-        bool on = o.Bounty == b;
-        if (on) sharing++;
-        if (on || b.Target != null && o.Foe == b.Target) strength += StrengthOf(o);
+        float going = GoesFor(o, b);
+        if (going == 0 && (o.Following == h || Follows(o) && o.Party.Leader == h)) going = .5f;
+        sharing += going;
+        if (going > 0 || b.Target != null && o.Foe == b.Target) strength += StrengthOf(o);
       }
       if (alreadyOnIt) sharing = Math.Min(sharing, h.BountySharedWith);
       if (b.Target != null)
@@ -298,11 +299,13 @@ namespace Hollowmere.Sim
 
     void TakeBounty(Hero h, Bounty b)
     {
-      h.BountySharedWith = TakersOf(b, h);
+      h.BountySharedWith = 0;
+      foreach (var o in Heroes) if (o != h && !o.Dead) h.BountySharedWith += GoesFor(o, b);
       h.Bounty = b;
       h.BountyRecheckAt = Time + 15;
       h.Goal = null;
       h.LoafUntil = 0;
+      if (b.Target != null) Rally(h);
       Say(h, b.Target != null ? b.Reward + " gold for that " + b.Target.Name + "? Done." : b.Reward + " gold to scout? Easy money.");
     }
 
@@ -342,6 +345,9 @@ namespace Hollowmere.Sim
 
     // ---------- where to go ----------
 
+    /// <summary>Others of its class to keep clear of. Party members and friends tagging along mean to stay together.</summary>
+    static bool IsPeer(Hero h, Hero o) => o != h && !o.Dead && !o.Inside && o.Class == h.Class && o.Kingdom == h.Kingdom && (h.Party == null || o.Party != h.Party) && o.Following != h;
+
     /// <summary>Heroes mostly go somewhere close and unexplored and drift apart from others of their class, but any spot can come up.</summary>
     Point? ChooseSpot(Hero h, List<(Point at, float dark)> spots, float near = 450, float room = 1.5f)
     {
@@ -354,7 +360,7 @@ namespace Hollowmere.Sim
         float clear = 700;
         foreach (var o in Heroes)
         {
-          if (o == h || o.Dead || o.Inside || o.Class != h.Class || o.Kingdom != h.Kingdom) continue;
+          if (!IsPeer(h, o)) continue;
           clear = Math.Min(clear, o.Distance(p));
           if (o.Goal != null) clear = Math.Min(clear, p.DistanceTo(o.Goal.X, o.Goal.Y));
         }
@@ -369,11 +375,11 @@ namespace Hollowmere.Sim
 
     bool NearScaryLair(Hero h, float x, float y) => Lairs.Exists(l => !l.Dead && !l.Type.Town && h.Kingdom.Seen(l.X, l.Y) && l.Distance(x, y) < (Power(h) >= l.Type.Threat ? 120 : 260));
 
-    Point? ScoutSpot(Hero h)
+    /// <summary>Stale: also check on land nobody has watched for a while, as Pathfinders do.</summary>
+    Point? ScoutSpot(Hero h, bool stale)
     {
       var k = h.Kingdom;
       var spots = new List<(Point, float)>();
-      bool stale = h.Class.Habits.Loner; // Pathfinders also check on land nobody has watched for a while
       for (int i = 0; i < 60 && spots.Count < 12; i++)
       {
         float a = Rng.Range(0, MathF.PI * 2), d = Rng.Range(150, 2400), x = Map.ClampX(h.X + MathF.Cos(a) * d, 40), y = Map.ClampY(h.Y + MathF.Sin(a) * d, 40), dark = 0;
@@ -448,6 +454,7 @@ namespace Hollowmere.Sim
       var k = h.Kingdom;
       if (h.Bounty != null && (h.Bounty.Done || h.Bounty.Target != null && h.Bounty.Target.Dead)) h.Bounty = null;
       float notice = (90 + 110 * Nerve(h)) * h.Personality.Aggro;
+      if (h.Party != null && ThinkInParty(h, notice)) return;
 
       // fighting, or something close enough to fight
       if (h.Foe is Monster && Rng.Chance(.12f) && WantsToFlee(h, h.Foe)) { RunFrom(h, h.Foe); return; }
@@ -466,8 +473,9 @@ namespace Hollowmere.Sim
       }
 
       // helping someone nearby
-      var friend = Nearest(Heroes, h, h.Personality.Pack ? 280 : 220, o => o.Kingdom == k && !o.Inside && o.Foe is Monster && !o.Foe.Dead);
-      if (friend != null && Rng.Chance(h.Personality.Pack ? 1 : Math.Max(0, .3f + habits.Help / 100)) && !WantsToFlee(h, friend.Foe)) { h.Foe = friend.Foe; return; }
+      if (HelpFriend(h, habits)) return;
+      if (h.Following != null && FollowFriend(h)) return;
+      if (LooksForTrouble(h)) return;
 
       // bounties
       if (h.Bounty != null) RecheckBounty(h);
@@ -481,7 +489,7 @@ namespace Hollowmere.Sim
       var offer = BestBounty(h, .5f);
       if (offer != null) { TakeBounty(h, offer); return; }
       if (h.Goal != null) return;
-      if (h.LoafAgainAt < Time && Rng.Chance(habits.Lazy * (h.Personality.Key == "idler" ? 3 : h.Personality.Key == "dutiful" ? .3f : 1)))
+      if (h.Party == null && h.LoafAgainAt < Time && Rng.Chance(habits.Lazy * (h.Personality.Key == "idler" ? 3 : h.Personality.Key == "dutiful" ? .3f : 1)))
       {
         h.LoafUntil = Time + Rng.Range(8, 18);
         h.LoafAgainAt = h.LoafUntil + Rng.Range(50, 110);
@@ -491,8 +499,14 @@ namespace Hollowmere.Sim
 
       if (GoShopping(h)) return;
 
-      // out of town, if the town can spare them
-      if (MayLeave(h) && LeaveTown(h, habits)) return;
+      if (GoRobbing(h) || GoDrinking(h)) return;
+
+      // out of town, if the town can spare them. A party leader on an outing goes by the common habits, whatever their class
+      bool leads = h.Party != null && h.Party.Leader == h && h.Party.State == PartyState.Out, may = MayLeave(h);
+      if (leads) habits = GameData.CommonHabits;
+      if (may && Adventure(h, habits)) return;
+      if (leads && LeadHome(h)) return;
+      if (may && Patrol(h, habits, leads)) return;
       if (habits.Watch)
       {
         var post = WatchSpot(h);
@@ -507,7 +521,7 @@ namespace Hollowmere.Sim
     static void Go(Hero h, float x, float y, GoalKind kind, Entity about = null) => h.Goal = new Goal { X = Map.ClampX(x, 40), Y = Map.ClampY(y, 40), Kind = kind, About = about };
 
     /// <summary>Tries the things a hero might do outside town, in order. Each has a chance set by its class.</summary>
-    bool LeaveTown(Hero h, Habits habits)
+    bool Adventure(Hero h, Habits habits)
     {
       var k = h.Kingdom;
       if (Rng.Chance(habits.Lair * h.Personality.Hunt))
@@ -520,7 +534,7 @@ namespace Hollowmere.Sim
           float need = LairStrength(l);
           if (pow * (.8f + Nerve(h) * .4f) < need * Dread(h)) continue;
           int peers = 0;
-          foreach (var o in Heroes) if (o != h && !o.Dead && o.Class == h.Class && (o.Foe == l || o.Goal?.About == l)) peers++;
+          foreach (var o in Heroes) if (IsPeer(h, o) && (o.Foe == l || o.Goal?.About == l)) peers++;
           float score = (1 + pow / need) / (1 + h.Distance(l) / 400) * MathF.Pow(.4f, peers);
           if (score > bestScore) { bestScore = score; best = l; }
         }
@@ -528,6 +542,7 @@ namespace Hollowmere.Sim
         {
           if (h.Distance(best) < 380) h.Foe = best;
           else Go(h, best.X, best.Y, GoalKind.Lair, best);
+          Rally(h);
           Say(h, "That " + best.Name + " looks poorly guarded.");
           return true;
         }
@@ -540,21 +555,28 @@ namespace Hollowmere.Sim
         if (prey != null)
         {
           if (h.Distance(prey) > 400) Go(h, prey.X, prey.Y, GoalKind.Explore, prey); else h.Foe = prey;
+          Rally(h);
           Say(h, "Spotted something worth hunting.");
           return true;
         }
       }
       if (Rng.Chance(habits.Scout + h.Personality.Roam * Math.Min(1, habits.Scout / .5f)))
       {
-        var spot = ScoutSpot(h);
+        var spot = ScoutSpot(h, habits.Loner);
         if (spot != null) { Go(h, spot.Value.X, spot.Value.Y, GoalKind.Explore); Say(h, "What lies past those trees?"); return true; }
       }
-      if (Rng.Chance(habits.Patrol * (1 + Nerve(h) * .25f + h.Personality.Roam - (h.Personality.Slow > 1 ? .2f : 0))))
-      {
-        var spot = PatrolSpot(h);
-        if (spot != null) { Go(h, spot.Value.X, spot.Value.Y, GoalKind.Explore); if (Rng.Chance(.2f)) Say(h, "Going on patrol."); return true; }
-      }
       return false;
+    }
+
+    /// <summary>A walk past the edge of town. Someone leading a party always takes it on.</summary>
+    bool Patrol(Hero h, Habits habits, bool leads)
+    {
+      if (!leads && !Rng.Chance(habits.Patrol * (1 + Nerve(h) * .25f + h.Personality.Roam - (h.Personality.Slow > 1 ? .2f : 0)))) return false;
+      var spot = PatrolSpot(h);
+      if (spot == null) return false;
+      Go(h, spot.Value.X, spot.Value.Y, GoalKind.Explore);
+      if (Rng.Chance(.2f)) Say(h, "Going on patrol.");
+      return true;
     }
 
     bool TankFallsBack(Hero h)
@@ -573,6 +595,7 @@ namespace Hollowmere.Sim
       if (h.Inside)
       {
         Array.Clear(h.Afflictions, 0, h.Afflictions.Length);
+        if (h.Tavern != null) { Drink(h, dt); return; }
         h.Hp = Math.Min(h.MaxHp, h.Hp + h.MaxHp * RestHeal * dt);
         if (h.Hp < h.MaxHp) return;
         h.Inside = h.Retreating = h.DecidedToRetreat = false;
@@ -585,6 +608,7 @@ namespace Hollowmere.Sim
       if (h.Perks.Regen > 0) h.Hp = Math.Min(h.MaxHp, h.Hp + h.MaxHp * h.Perks.Regen * dt);
       if (h.StunnedUntil > Time) return;
       UpdateSignature(h, dt);
+      if (h.Brawling != null && Brawl(h, dt)) return;
 
       var keep = h.Kingdom.Keep;
       if (h.FearFor > 0)
@@ -620,9 +644,12 @@ namespace Hollowmere.Sim
       if (h.Goal == null) return;
       if (h.Distance(h.Goal.X, h.Goal.Y) < 10 || h.Goal.Kind == GoalKind.Lair && h.Goal.About != null && h.Distance(h.Goal.About) < 140)
       {
-        if (h.Goal.Kind == GoalKind.Shop) Buy(h, (Building)h.Goal.About, h.Goal.Item);
-        else if (h.Goal.Kind == GoalKind.Lair && h.Goal.About != null && !h.Goal.About.Dead) h.Foe = h.Goal.About;
+        var goal = h.Goal;
         h.Goal = null;
+        if (goal.Kind == GoalKind.Shop) Buy(h, (Building)goal.About, goal.Item);
+        else if (goal.Kind == GoalKind.Lair && goal.About != null && !goal.About.Dead) h.Foe = goal.About;
+        else if (goal.Kind == GoalKind.Tavern) EnterTavern(h, (Building)goal.About);
+        else if (goal.Kind == GoalKind.Rob) Rob(h, goal);
       }
       else Step(h, h.Goal.X, h.Goal.Y, h.Speed * (h.Goal.Kind == GoalKind.Wander || h.Goal.Kind == GoalKind.Watch ? .7f : 1), dt);
     }
@@ -638,11 +665,13 @@ namespace Hollowmere.Sim
       {
         if (o != worst && !(healer.Subclass?.HealsAll == true && Healable(healer, o) && o.Hp < o.MaxHp)) continue;
         o.Hp = Math.Min(o.MaxHp, o.Hp + amount);
+        Warm(o, healer, 1.5f); Warm(healer, o, .3f);
         Float(o.X, o.Y - 22, "+" + amount, "#8fd06a");
       }
       GainXp(healer, 3);
     }
 
-    static bool Healable(Hero healer, Hero o) => !o.Dead && !o.Inside && o.Kingdom == healer.Kingdom && o.Distance(healer) < 140;
+    /// <summary>Nobody heals a bitter enemy.</summary>
+    bool Healable(Hero healer, Hero o) => !o.Dead && !o.Inside && o.Kingdom == healer.Kingdom && o.Distance(healer) < 140 && (o == healer || Feeling(healer, o) > -50);
   }
 }

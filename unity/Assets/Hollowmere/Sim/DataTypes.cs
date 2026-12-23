@@ -1,3 +1,5 @@
+using System.Collections.Generic;
+
 // The shapes of the tables in GameData.g.cs.
 namespace Hollowmere.Sim
 {
@@ -25,6 +27,8 @@ namespace Hollowmere.Sim
     public bool Magic;
     public string[] StatOrder, PrimaryStats;
     public Subclass[] Subclasses;
+    /// <summary>How loyal its heroes start out, 0 to 1.</summary>
+    public float Loyalty = .5f;
     public Habits Habits;
   }
 
@@ -57,6 +61,8 @@ namespace Hollowmere.Sim
     public bool Loner;
     /// <summary>Leaves a raider to others once enough heroes are on it.</summary>
     public bool Cover;
+    /// <summary>How readily it joins parties, tags along with friends, and stops at the Tavern.</summary>
+    public float Party = 1, Follow = 1, Tavern = 1;
   }
 
   public sealed class Personality
@@ -68,6 +74,9 @@ namespace Hollowmere.Sim
     public float Shopping = 1, PotionCare = 1;
     public int PotionsCarried = 2;
     public bool Pack;
+    public float Loyalty, Party = 1;
+    /// <summary>How it warms to (above 0) or sours on other personalities. The empty key is everyone else.</summary>
+    public Dictionary<string, int> GetsOn;
   }
 
   /// <summary>Something a shop sells: gear for a slot ("wpn", "arm", "off" or "ring"), or a consumable with a use.</summary>
