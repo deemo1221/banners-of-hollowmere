@@ -1,6 +1,6 @@
 # Banners of Hollowmere: game context for AI models
 
-This is the reference that AI models read before they propose anything for the game, most often through the AI council dashboard (`dashboard/dashboard.html`). It describes every mechanic and concept that exists in the game as of **0.92.0**, how they fit together, and the design rules behind them.
+This is the reference that AI models read before they propose anything for the game, most often through the AI council dashboard (`dashboard/dashboard.html`). It describes every mechanic and concept that exists in the game as of **0.92.1**, how they fit together, and the design rules behind them.
 
 **What it's for:** proposals have to build on what is really in the game. If an idea needs a mechanic that isn't listed here, it is a **new mechanic**. Say so plainly, and the proposal has to add it. Never write code or design text that assumes it already exists.
 
@@ -143,7 +143,7 @@ These are all of them (the `BUILD` array). The **Crown Keep** (2,400 health, +80
 | 2 | 3 | 3 | Hexwright Spire, Magic Store, Guild Hall, the faith choice and its first two temples, shop tier 2, temple level 2 |
 | 3 | 4 | 4 | Shrine of Renewal, Statue of the Crown, the third temple, shop tier 3, temple level 3 |
 
-- **Peasants:** free, respawn after 40 s, ignore monsters. They take the nearest job with the fewest workers: construction and upgrades first, then repairs, worst damage first. Each repairs 14 + 8 × Keep tier health per second.
+- **Peasants:** free, respawn after 40 s, ignore monsters. They work in this order: (1) upgrades and repairs on standing main buildings (the Keep and everything the player places), (2) main buildings still to be built, (3) houses, Taverns and decorations (building, rebuilding, repairs). Within a step they go for near jobs with few workers and, for repairs, the worst damage. Up to 3 work on one job before the others move on to the next, even if it is less important. A busy peasant leaves its job only for one from an earlier step, and unfinished work keeps its progress. Each repairs 14 + 8 × Keep tier health per second.
 - **Keep guards:** free, respawn after 60 s. 80 + 30 × (tier − 1) health, 20% + 5% per tier armor, 6 × (1 + 0.2 × (tier − 1)) damage. They patrol between houses and fight within 110 px of town. They buy time and aren't meant to win fights.
 
 ## Faiths and god powers
