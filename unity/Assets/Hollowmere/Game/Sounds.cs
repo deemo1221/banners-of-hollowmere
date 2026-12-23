@@ -71,6 +71,8 @@ namespace Hollowmere.Game
         case "die": return Mix(.2f, Tone(260, 80, .2f, .22f), Noise(.1f, .12f));
         case "herodie": return Notes(.2f, .26f, 392, 330, 262);
         case "collapse": return Mix(.7f, Noise(.7f, .4f), Tone(90, 40, .7f, .4f));
+        case "power": return Mix(.6f, Tone(300, 900, .6f, .16f), Tone(450, 1350, .5f, .1f));
+        case "boom": return Mix(.5f, Noise(.4f, .45f), Tone(110, 45, .5f, .4f));
         case "win": return Notes(.18f, .28f, 523, 659, 784, 1047, 784, 1047);
         case "lose": return Notes(.3f, .28f, 330, 294, 262, 196);
         default: return null;

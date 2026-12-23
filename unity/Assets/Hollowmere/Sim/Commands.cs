@@ -2,7 +2,7 @@ using System;
 
 namespace Hollowmere.Sim
 {
-  public enum CommandKind { Build, Recruit, PostBounty, CancelBounty, UpgradeKeep, PostArchers, ChooseFaith, Demolish, SetCollectorLimit, Research, UpgradeShop }
+  public enum CommandKind { Build, Recruit, PostBounty, CancelBounty, UpgradeKeep, PostArchers, ChooseFaith, Demolish, SetCollectorLimit, Research, UpgradeShop, UpgradeTemple, CastPower }
 
   /// <summary>Everything a player can do to the game. It is plain data, so it can be sent to another computer later.</summary>
   [Serializable]
@@ -10,7 +10,7 @@ namespace Hollowmere.Sim
   {
     public CommandKind Kind;
     public int Player;
-    /// <summary>Building, faith or item key.</summary>
+    /// <summary>Building, faith, item or god power key.</summary>
     public string Key;
     /// <summary>The building, monster, lair or bounty it is about.</summary>
     public int Target;

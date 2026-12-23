@@ -29,13 +29,32 @@ namespace Hollowmere.Sim
   /// <summary>Anything that walks.</summary>
   public abstract class Unit : Entity
   {
-    public float Range, AttackEvery = 1.1f, Cooldown, Speed, ThinkIn, Walked, LastAttack = -99, ChilledUntil, ChillBy, StunnedUntil;
+    public float Range, AttackEvery = 1.1f, Cooldown, Speed, ThinkIn, Walked, LastAttack = -99, StunnedUntil;
     public int Facing = 1;
     public Entity Foe;
     public bool Moving;
     /// <summary>Indoors: cannot be seen or hurt.</summary>
     public bool Inside;
+    public readonly List<LearnedSkill> Skills = new List<LearnedSkill>();
+    /// <summary>Everything its skills, mutations and gear add up to.</summary>
+    public Perks Perks = new Perks();
+    /// <summary>One for each AfflictionKind.</summary>
+    public readonly Affliction[] Afflictions = new Affliction[4];
+    public float HasteUntil, ShieldUntil, ShieldCut, BuffUntil, BuffAttack, BuffCut;
+    /// <summary>Heroes deal it this much more damage.</summary>
+    public float MarkedUntil, MarkedBy;
+    public float RotOwed;
+
+    /// <summary>How strongly it suffers from something right now, 0 when it does not.</summary>
+    public float Suffers(AfflictionKind kind, float now) => Afflictions[(int)kind].Until > now ? Afflictions[(int)kind].Value : 0;
   }
+
+  /// <summary>Rot hurts over time, wither weakens attacks, frailty raises damage taken, and chill slows.</summary>
+  public enum AfflictionKind { Rot, Wither, Frailty, Chill }
+
+  public struct Affliction { public float Value, Until; public Entity Source; }
+
+  public sealed class LearnedSkill { public Skill Skill; public float Cooldown; }
 
   public enum GoalKind { Wander, Explore, Defend, Bounty, Lair, Watch, Shop }
 
@@ -72,20 +91,43 @@ namespace Hollowmere.Sim
     public readonly List<ItemType> Rings = new List<ItemType>();
     /// <summary>Consumables carried, by item key.</summary>
     public readonly Dictionary<string, int> Pack = new Dictionary<string, int>();
-    /// <summary>Everything its gear adds up to.</summary>
-    public GearTotal Gear = new GearTotal();
-    public float HasteFor, MightFor, Might, ItemIn, BlastIn = 2, GutError = 1;
+    public float MightFor, Might, ItemIn, BlastIn = 2, GutError = 1;
     public Entity SizedUp;
+    /// <summary>Until then it cannot die, and until then it heals from the damage it deals.</summary>
+    public float DeathlessUntil, BloodUntil;
+    // class signatures
+    public int Momentum, Attacks;
+    public float SignatureIn, CalmFor, SummonIn = 4, MutateIn = -1, FormIn, WeaponSwapIn;
+    /// <summary>Thieves only: the crossbow is out instead of the knife.</summary>
+    public bool Bow;
+    public BeastForm Form;
+    public readonly List<Mutation> Mutations = new List<Mutation>();
+    /// <summary>The Deepcallers who changed this hero, one entry for each mutation they gave.</summary>
+    public readonly List<Hero> MutatedBy = new List<Hero>();
     public override string Name => FullName;
     public string Title => Subclass != null ? Subclass.Name : Class.Name;
   }
 
-  /// <summary>What a hero's weapon, armor, shield and rings add together.</summary>
-  public sealed class GearTotal
+  public enum BeastForm { None, Bear, Panther }
+
+  /// <summary>A beast or skeleton. It fights beside its owner until one of them falls.</summary>
+  public sealed class Pet : Unit
   {
-    public float Attack, Armor, MagicResist, Hp, Dodge, Crit, Regen, LifeSteal, Speed = 1;
-    public int MainStat, Con, Dex, AllStats;
-    public ItemType Blast;
+    public PetType Type;
+    public Hero Owner;
+    public float Attack;
+    public override string Name => Type.Name;
+  }
+
+  /// <summary>Where a monster fell. Gravebinders raise skeletons from these.</summary>
+  public sealed class Corpse { public float X, Y, Until; public MonsterType Type; }
+
+  /// <summary>A god power at work: on its way down, or lasting on the ground.</summary>
+  public sealed class PowerAtWork
+  {
+    public PowerType Type;
+    public Kingdom Kingdom;
+    public float X, Y, StartsAt, EndsAt, NextTick;
   }
 
   public struct Shunned { public float Until; public int Reward; }
@@ -110,7 +152,9 @@ namespace Hollowmere.Sim
     public MonsterType Type;
     public Lair Home;
     public int Level = 1;
-    public float Xp, Strength = 1, Threat, CalmFor, FleeFor, HauntFor, IgnoreUntil, LeashLength, HealIn = 2, HitAt = -99;
+    public float Xp, Strength = 1, Threat, CalmFor, FleeFor, HauntFor, IgnoreUntil, LeashLength, HealIn = 2, HitAt = -99, MadUntil, SteadyUntil;
+    /// <summary>Hexes piled on it. The third one bursts.</summary>
+    public int Hexes;
     public bool Raiding, Risen, Roams, RoleChosen;
     public Building Hunting;
     public Entity Ignoring;
@@ -128,7 +172,7 @@ namespace Hollowmere.Sim
     public override string Name => Type.Name;
   }
 
-  public enum WorkKind { KeepTier, Archers, ShopTier }
+  public enum WorkKind { KeepTier, Archers, ShopTier, Temple }
 
   public sealed class WorkOrder
   {
@@ -145,6 +189,9 @@ namespace Hollowmere.Sim
     public int Training;
     public float TrainingLeft;
     public WorkOrder Order;
+    /// <summary>Temples only: each level opens a god power, and each power has its own time to be ready again.</summary>
+    public int TempleLevel = 1;
+    public readonly float[] PowerReadyAt = new float[4];
     public override string Name => Type.Name;
     public bool Standing => Done && !Ruin && !Dead;
   }
@@ -154,6 +201,8 @@ namespace Hollowmere.Sim
     public float X, Y, Speed, Damage, Splash;
     public Entity Target, Source;
     public bool Magic, Dead;
+    /// <summary>The skill it was fired with, if any: its extra effects land with it.</summary>
+    public Ability Ability;
   }
 
   public sealed class Bounty
@@ -168,13 +217,13 @@ namespace Hollowmere.Sim
     public float AtY => Target != null ? Target.Y : Y;
   }
 
-  public enum EventKind { Text, Log, Toast, Sound, Puff }
+  public enum EventKind { Text, Log, Toast, Sound, Puff, Burst }
 
   /// <summary>Something the screen or speakers should show once. The rules never read these back.</summary>
   public struct GameEvent
   {
     public EventKind Kind;
-    public float X, Y;
+    public float X, Y, Radius;
     public string Text, Color;
     /// <summary>Who should see it. Null means everybody.</summary>
     public Kingdom For;

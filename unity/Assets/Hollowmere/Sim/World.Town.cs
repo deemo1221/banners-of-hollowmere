@@ -115,6 +115,14 @@ namespace Hollowmere.Sim
         Toast(k, b.Name + " upgraded to tier " + tier);
         return;
       }
+      if (done.Kind == WorkKind.Temple)
+      {
+        b.TempleLevel++;
+        foreach (var p in GameData.Powers.Values)
+          if (p.Temple == b.Type.Key && p.Level == b.TempleLevel) Log(k, "The " + b.Name + " reaches level " + b.TempleLevel + ". It can now cast " + p.Name + ".");
+        Toast(k, b.Name + " raised to level " + b.TempleLevel);
+        return;
+      }
       k.KeepTier++;
       b.MaxHp += 800; b.Hp += 800;
       foreach (var t in Townsfolk) if (t.Kingdom == k && t.Role == TownRole.Guard) t.Hp = t.MaxHp = GuardHp(k);
@@ -127,7 +135,7 @@ namespace Hollowmere.Sim
       if ((k.RevealIn -= dt) <= 0)
       {
         k.RevealIn = .3f;
-        foreach (var h in Heroes) if (h.Kingdom == k && !h.Dead && !h.Inside) k.Reveal(h.X, h.Y, Math.Max(3, (int)MathF.Round(h.Class.Vision)), Time);
+        foreach (var h in Heroes) if (h.Kingdom == k && !h.Dead && !h.Inside) k.Reveal(h.X, h.Y, Math.Max(3, (int)MathF.Round(h.Class.Vision + h.Perks.Vision)), Time);
         foreach (var b in Buildings) if (b.Kingdom == k && !b.Dead) k.Reveal(b.X, b.Y, b == k.Keep ? 12 : b.Type.Key == "tower" ? 8 : 4, Time);
       }
       if ((k.MeasureIn -= dt) <= 0) { k.MeasureIn = .5f; MeasureDefence(k); }

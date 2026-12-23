@@ -10,20 +10,26 @@ namespace Hollowmere.Sim
 
     static float GuardAttack(Kingdom k) => 6 * (1 + .2f * (k.KeepTier - 1));
 
-    /// <summary>Stands in for the skills heroes learn in the browser game: how much harder they hit at level 1, and for each level after.
-    /// Remove it when skills are ported.</summary>
-    const float SkillBase = .15f, SkillPerLevel = .06f;
-    static float Skill(Hero h) => 1 + SkillBase + SkillPerLevel * (h.Level - 1);
-
+    /// <summary>What a hit from this unit does right now, before armor.</summary>
     float DamageOf(Unit u)
     {
-      if (u is Hero h) return AttackOf(h) * Skill(h) * (h.MightFor > 0 ? 1 + h.Might : 1);
-      if (u is Monster m)
+      float damage;
+      if (u is Hero h) damage = AttackOf(h) * (1 + .06f * h.Momentum) * (h.MightFor > 0 ? 1 + h.Might : 1);
+      else if (u is Monster m)
       {
         bool led = Monsters.Exists(o => o != m && !o.Dead && o.Type.Leader && o.Type.Family == m.Type.Family && o.Distance(m) < 160);
-        return m.Type.Attack * m.Strength * (1 + .04f * (m.Level - 1)) * (led ? 1.25f : 1);
+        damage = m.Type.Attack * m.Strength * (1 + .04f * (m.Level - 1)) * (led ? 1.25f : 1) * m.Perks.Attack;
       }
-      return GuardAttack(u.Kingdom);
+      else if (u is Pet p) damage = p.Attack;
+      else damage = GuardAttack(u.Kingdom);
+      return damage * (1 - u.Suffers(AfflictionKind.Wither, Time)) * (u.BuffUntil > Time ? 1 + u.BuffAttack : 1);
+    }
+
+    /// <summary>The hero a kill belongs to: whoever made it, or the owner of the summon that did. Null if that hero has fallen.</summary>
+    static Hero Credited(Entity source)
+    {
+      var hero = source as Hero ?? (source as Pet)?.Owner;
+      return hero != null && hero.Dead ? null : hero;
     }
 
     static bool DealsMagic(Entity e) => e is Hero h && h.Class.Magic || e is Monster m && m.Type.Magic;
@@ -32,8 +38,9 @@ namespace Hollowmere.Sim
     {
       switch (e)
       {
-        case Hero h: armor = Math.Min(.85f, h.Class.Armor + h.Gear.Armor); magic = Math.Min(.85f, h.Class.MagicResist + h.Gear.MagicResist); break;
-        case Monster m: armor = m.Type.Armor; magic = m.Type.MagicResist; break;
+        case Hero h: armor = Math.Min(.85f, h.Class.Armor + h.Perks.Armor); magic = Math.Min(.85f, h.Class.MagicResist + h.Perks.MagicResist); break;
+        case Monster m: armor = Math.Min(.85f, m.Type.Armor + m.Perks.Armor); magic = Math.Min(.85f, m.Type.MagicResist + m.Perks.MagicResist); break;
+        case Pet p: armor = p.Type.Armor; magic = p.Type.MagicResist; break;
         case Lair l: armor = l.Type.Armor; magic = l.Type.MagicResist; break;
         case Building b: armor = b.Type.Key == "keep" ? .5f : .3f; magic = b.Type.Key == "keep" ? .35f : .2f; break;
         case Townsman t when t.Role == TownRole.Guard: armor = .2f + .05f * t.Kingdom.KeepTier; magic = .05f; break;
@@ -47,7 +54,7 @@ namespace Hollowmere.Sim
       if (u.Distance(foe) - foe.Radius - u.Radius > u.Range) { Step(u, foe.X, foe.Y, speed, dt); return; }
       u.Facing = foe.X < u.X ? -1 : 1;
       if (u.Cooldown > 0) return;
-      u.Cooldown = u.AttackEvery * (u is Hero h && h.HasteFor > 0 ? HasteSpeed : 1);
+      u.Cooldown = u.AttackEvery * (u.HasteUntil > Time ? HasteSpeed : 1) * (u is Hero h ? 1 - .04f * h.Momentum : 1);
       Attack(u, foe);
     }
 
@@ -55,15 +62,17 @@ namespace Hollowmere.Sim
     {
       u.LastAttack = Time;
       float damage = DamageOf(u) * Rng.Range(.85f, 1.15f);
-      if (u is Hero h && (foe is Monster || foe is Lair))
+      if (u.Perks.Crit > 0 && Rng.Chance(u.Perks.Crit)) { damage *= 2; Float(u.X, u.Y - 30, "Critical!", "#ffe28a"); }
+      if (u is Hero h)
       {
-        GainXp(h, .5f);
-        if (h.Gear.Crit > 0 && Rng.Chance(h.Gear.Crit)) { damage *= 2; Float(h.X, h.Y - 30, "Critical!", "#ffe28a"); }
+        if (foe is Monster || foe is Lair) GainXp(h, .5f);
+        if (h.Class.Key == "thief") damage *= ThiefDamage(h, foe);
+        else if (h.Class.Key == "star" && foe is Monster && ++h.Attacks % 5 == 0) Starfall(h, foe);
       }
       if (u is Monster m)
       {
-        if (m.Type.Behaviour == "wisp") Chill(foe, .25f, 2.5f);
-        else if (m.Type.Behaviour == "web") Chill(foe, .45f, 3);
+        if (m.Type.Behaviour == "wisp") Afflict(foe, AfflictionKind.Chill, .25f, 2.5f, m);
+        else if (m.Type.Behaviour == "web") Afflict(foe, AfflictionKind.Chill, .45f, 3, m);
         else if (m.Type.Behaviour == "arson" && foe is Building b && !b.Ruin) { b.BurnFor = Math.Max(b.BurnFor, 6); b.BurnedBy = m; }
       }
       if (u.Range <= 40) { Hit(foe, damage, u); return; }
@@ -81,8 +90,6 @@ namespace Hollowmere.Sim
     void Shoot(Unit u, Entity foe, float damage, bool magic, float splash) =>
       Projectiles.Add(new Projectile { X = u.X, Y = u.Y - 8, Target = foe, Source = u, Damage = damage, Magic = magic, Splash = splash, Speed = magic ? 280 : 360 });
 
-    void Chill(Entity e, float by, float seconds) { if (e is Unit u) { u.ChillBy = by; u.ChilledUntil = Time + seconds; } }
-
     void UpdateProjectile(Projectile p, float dt)
     {
       if (p.Target.Dead) { p.Dead = true; return; }
@@ -90,41 +97,58 @@ namespace Hollowmere.Sim
       if (d > move + 3) { p.X += dx / d * move; p.Y += dy / d * move; return; }
       p.Dead = true;
       Hit(p.Target, p.Damage, p.Source);
+      if (p.Ability != null) Extras((Unit)p.Source, p.Target, p.Ability);
       if (p.Splash <= 0) return;
       Puff(p.Target.X, p.Target.Y);
       foreach (var m in Monsters) if (m != p.Target && !m.Dead && m.Distance(p.Target) < p.Splash) Hit(m, p.Damage * .5f, p.Source);
     }
 
-    void Hit(Entity target, float damage, Entity source)
+    /// <summary>Credit names the hero who gets the kill when the damage itself has no attacker.</summary>
+    void Hit(Entity target, float damage, Entity source, Hero credit = null)
     {
       if (target.Dead || target is Building ruin && ruin.Ruin || target is Lair inv && inv.Type.Invulnerable || target is Unit hidden && hidden.Inside) return;
-      float dodge = target is Monster dodger ? dodger.Type.Dodge : target is Hero nimble ? nimble.Gear.Dodge : 0;
+      var unit = target as Unit;
+      float dodge = (target is Monster dodger ? dodger.Type.Dodge : 0) + (unit?.Perks.Dodge ?? 0);
       if (dodge > 0 && Rng.Chance(dodge)) { Float(target.X, target.Y - target.Radius - 8, "miss", "#cbbbe8"); return; }
       var attacker = source as Monster;
       if (attacker != null && !attacker.Dead) MonsterXp(attacker, damage * (target is Building ? .06f : .35f));
       bool magic = DealsMagic(source);
       Resist(target, out float armor, out float resist);
       damage *= 1 - (magic ? resist : armor);
+      if (unit != null)
+      {
+        if (unit.BuffUntil > Time) damage *= 1 - unit.BuffCut;
+        if (unit.ShieldUntil > Time) damage *= 1 - unit.ShieldCut;
+        damage *= 1 + unit.Suffers(AfflictionKind.Frailty, Time);
+        if (unit.MarkedUntil > Time && (source is Hero || source is Pet)) damage *= 1 + unit.MarkedBy;
+      }
       if (target is Hero h)
       {
         damage *= 1 - (h.Subclass?.DamageCut ?? 0);
+        if (h.Form == BeastForm.Bear) damage *= .7f;
         if (h.Retreating && h.Class.Range <= 40 && h.Class.Key != "thief") damage *= .65f; // melee heroes keep their guard up while falling back
         if (h.Foe == null && h.FearFor <= 0 && !h.Retreating && attacker != null && !attacker.Dead) { if (WantsToFlee(h, attacker)) RunFrom(h, attacker); else h.Foe = attacker; }
+        damage = Guarded(h, damage, source);
       }
       target.Hp -= damage;
-      if (source is Hero thirsty && !thirsty.Dead && thirsty.Gear.LifeSteal > 0) thirsty.Hp = Math.Min(thirsty.MaxHp, thirsty.Hp + damage * thirsty.Gear.LifeSteal);
+      if (source is Hero striker && !striker.Dead && target is Monster struck) SignatureHit(striker, struck, damage);
+      if (source is Unit thirsty && !thirsty.Dead)
+      {
+        float steal = thirsty.Perks.LifeSteal + (thirsty is Hero reveller && reveller.BloodUntil > Time ? .5f : 0);
+        if (steal > 0) thirsty.Hp = Math.Min(thirsty.MaxHp, thirsty.Hp + damage * steal);
+      }
       target.Flash = .12f;
       if (target is Building b) { b.HurtAt = Time; if (attacker != null) Sound("alarm", b.X, b.Y); }
       else Sound(magic ? "zap" : "hit", target.X, target.Y);
-      Float(target.X, target.Y - target.Radius - 8, MathF.Round(damage).ToString(), target is Hero || target is Building ? "#ff8f7a" : magic ? "#d7b8ff" : "#ffffff");
+      Float(target.X, target.Y - target.Radius - 8, MathF.Round(damage).ToString(), target is Hero || target is Pet || target is Building ? "#ff8f7a" : magic ? "#d7b8ff" : "#ffffff");
       if (target is Monster m)
       {
         m.CalmFor = 0;
-        if (source is Unit u && !u.Dead) { m.HitBy = u; m.HitAt = Time; if (m.Foe == null && m.FleeFor <= 0) m.Foe = u; CallHelp(m, u); }
+        if (source is Unit u && !u.Dead) { m.HitBy = u; m.HitAt = Time; if (m.Foe == null && m.FleeFor <= 0) m.Foe = u; if (!(u is Monster)) CallHelp(m, u); }
       }
       if (target is Lair l && source is Unit raider && !raider.Dead)
         foreach (var guard in Monsters) if (guard.Home == l && !guard.Dead && !guard.Raiding && guard.Foe == null && guard.Distance(l) < 300) guard.Foe = raider;
-      if (target.Hp <= 0) Die(target, source);
+      if (target.Hp <= 0) Die(target, source ?? credit);
     }
 
     void CallHelp(Monster m, Unit attacker)
@@ -136,8 +160,8 @@ namespace Hollowmere.Sim
     void Die(Entity dead, Entity source)
     {
       if (dead.Dead) return;
-      var hero = source as Hero;
-      if (hero != null && hero.Dead) hero = null;
+      if (dead is Hero deathless && deathless.DeathlessUntil > Time) { deathless.Hp = 1; return; }
+      var hero = Credited(source);
       bool killedByMonster = source is Monster || source == null && !(dead is Monster || dead is Lair);
 
       if (dead is Building b && b.Type.Key == "house")
@@ -167,12 +191,13 @@ namespace Hollowmere.Sim
       dead.Dead = true;
       Puff(dead.X, dead.Y);
       Sound(dead is Building || dead is Lair ? "collapse" : dead is Hero ? "herodie" : "die", dead.X, dead.Y);
-      if (killedByMonster && MonsterPaidFor(dead, source) is Monster killer) MonsterXp(killer, dead is Hero victim ? 40 + victim.Level * 10 : 20);
+      if (killedByMonster && MonsterPaidFor(dead, source) is Monster killer) MonsterXp(killer, KillXp(dead));
 
       switch (dead)
       {
         case Monster m: MonsterDied(m, hero, source); break;
         case Lair l: LairDied(l, hero, source); break;
+        case Pet _: break;
         case Hero h:
           h.Kingdom.HeroesFallen++;
           Log(h.Kingdom, h.Name + " the " + h.Class.Name + " has fallen.");
@@ -192,8 +217,16 @@ namespace Hollowmere.Sim
       }
     }
 
+    /// <summary>What a monster learns from a kill. Mad monsters can kill their own.</summary>
+    static float KillXp(Entity dead) => dead is Hero h ? 40 + h.Level * 10 : dead is Monster m ? 25 * (1 + .5f * (m.Level - 1)) * Math.Max(.5f, m.Threat) : dead is Pet ? 10 : 20;
+
     void MonsterDied(Monster m, Hero hero, Entity source)
     {
+      Corpses.Add(new Corpse { X = m.X, Y = m.Y, Type = m.Type, Until = Time + CorpseLasts });
+      var rot = m.Afflictions[(int)AfflictionKind.Rot];
+      if (rot.Until > Time && Is(rot.Source as Hero, "Plaguebringer")) // the plague jumps to whoever stands near
+        foreach (var o in Monsters) if (o != m && !o.Dead && o.Distance(m) < 90) Afflict(o, AfflictionKind.Rot, rot.Value, 5, rot.Source);
+      if (hero != null) SignatureKill(hero, m);
       float scale = 1 + .25f * (m.Level - 1), xp = m.Type.Xp * scale;
       int gold = Math.Max(1, (int)MathF.Round(m.Type.Loot * scale * m.Strength * Rng.Range(.6f, 1.4f)));
       if (hero != null)
@@ -206,7 +239,7 @@ namespace Hollowmere.Sim
       else if (!(source is Monster))
       {
         ShareXp(null, m, xp);
-        if (source is Hero) ShareEvenly(m, gold); // the killer fell first, so its gold goes to whoever is left
+        if (source is Hero || source is Pet) ShareEvenly(m, gold); // the killer fell first, so its gold goes to whoever is left
       }
       PayBounties(m, hero);
     }
@@ -227,7 +260,7 @@ namespace Hollowmere.Sim
       else if (!(source is Monster))
       {
         ShareXp(null, l, xp);
-        if (source is Hero) ShareEvenly(l, spoils);
+        if (source is Hero || source is Pet) ShareEvenly(l, spoils);
       }
       PayBounties(l, hero);
       foreach (var m in Monsters) if (m.Home == l) m.Home = null;

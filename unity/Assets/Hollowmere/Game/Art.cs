@@ -33,13 +33,31 @@ namespace Hollowmere.Game
 
     public static string HeroName(Hero h, bool swinging)
     {
+      if (h.Form != BeastForm.None) return h.Form == BeastForm.Panther ? "p_panther" : IsWildshaper(h) ? "p_direbear" : "p_bear";
       string prefix = "h_" + h.Class.Key;
       if (h.Subclass != null) return prefix + (h.Subclass == h.Class.Subclasses[0] ? "_s1" : "_s2");
+      if (h.Mutations.Count > 0 && Has(prefix + "_m" + MutationLook(h))) return prefix + "_m" + MutationLook(h);
       // gear shows from tier 2: the starting look is already better than the tier 1 pictures. Gear pictures have no swing of their own
       int tier = Mathf.Max(h.Weapon?.Tier ?? 0, h.Armor?.Tier ?? 0);
       if (tier > 1 && Has(prefix + "_g" + tier)) return prefix + "_g" + tier;
       return prefix + (swinging ? "_atk" : "_base");
     }
+
+    static bool IsWildshaper(Hero h) => h.Subclass != null && h.Subclass.Name == "Wildshaper";
+
+    /// <summary>How wide a hero is drawn. The beasts a Grovekeeper turns into are bigger pictures.</summary>
+    public static float HeroSize(Hero h) => h.Form == BeastForm.None ? .33f : h.Form == BeastForm.Panther ? .36f : IsWildshaper(h) ? .46f : .4f;
+
+    /// <summary>Which of the three mutated looks fits a hero: tentacles, shell or scales, whichever it has most of.</summary>
+    static int MutationLook(Hero h)
+    {
+      var count = new int[4];
+      foreach (var m in h.Mutations) count[System.Array.IndexOf(Shells, m.Key) >= 0 ? 2 : System.Array.IndexOf(Scales, m.Key) >= 0 ? 3 : 1]++;
+      return count[3] > count[1] && count[3] > count[2] ? 3 : count[2] > count[1] ? 2 : 1;
+    }
+    static readonly string[] Shells = { "shell", "spines", "plates", "maw" }, Scales = { "scales", "ink", "eyes" };
+
+    public static string PetName(Pet p) => "p_" + p.Type.Key;
 
     public static string MonsterName(MonsterType t, bool swinging) => swinging && Has("m_" + t.Sprite + "_atk") ? "m_" + t.Sprite + "_atk" : "m_" + t.Sprite;
 

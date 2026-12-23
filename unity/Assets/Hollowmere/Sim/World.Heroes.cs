@@ -6,7 +6,7 @@ namespace Hollowmere.Sim
   // Heroes: who they are and how they decide what to do. Players never command them.
   public sealed partial class World
   {
-    const float RestHeal = .12f / 1.7f, StrangerWorth = .6f;
+    const float CrossbowRange = 150, RestHeal = .12f / 1.7f, StrangerWorth = .6f;
     static readonly string[] AllStats = { "str", "dex", "con", "int", "wis", "cha" };
 
     // ---------- numbers ----------
@@ -15,15 +15,23 @@ namespace Hollowmere.Sim
 
     /// <summary>A stat with what the hero's gear adds to it.</summary>
     public static int StatOf(Hero h, string stat) =>
-      h.Stats[stat] + h.Gear.AllStats + (stat == h.Class.MainStat ? h.Gear.MainStat : 0) + (stat == "con" ? h.Gear.Con : stat == "dex" ? h.Gear.Dex : 0);
+      h.Stats[stat] + h.Perks.AllStats + (stat == h.Class.MainStat ? h.Perks.MainStat : 0) + (stat == "con" ? h.Perks.Con : stat == "dex" ? h.Perks.Dex : 0);
     static float Smart(Hero h) => Math.Max(.3f, .75f + Bonus(h, "int") * .05f);
-    static float Nerve(Hero h) => Clamp(h.Class.Nerve + (h.Subclass?.Nerve ?? 0) + Bonus(h, "con") * .012f + Bonus(h, "wis") * .008f + Bonus(h, "cha") * .008f, 0, 1.3f);
+    static float Nerve(Hero h) => Clamp(h.Class.Nerve + (h.Subclass?.Nerve ?? 0) + Bonus(h, "con") * .012f + Bonus(h, "wis") * .008f + Bonus(h, "cha") * .008f + h.Perks.Nerve, 0, 1.3f);
     /// <summary>A hero's strength on the same scale as a monster's threat.</summary>
-    public static float Power(Hero h) => h.Level * Math.Max(.5f, 1 + (Bonus(h, h.Class.MainStat) + Bonus(h, "con")) * .025f) * (h.Subclass != null ? 1.3f : 1);
+    public static float Power(Hero h) => h.Level * Math.Max(.5f, 1 + (Bonus(h, h.Class.MainStat) + Bonus(h, "con")) * .025f) * (1 + GearTiers(h) * .05f) * (h.Subclass != null ? 1.3f : 1);
+    static int GearTiers(Hero h)
+    {
+      int n = (h.Weapon?.Tier ?? 0) + (h.Armor?.Tier ?? 0) + (h.Shield?.Tier ?? 0);
+      foreach (var r in h.Rings) n += r.Tier;
+      return n;
+    }
     static float StrengthOf(Hero h) => Power(h) * h.HpShare;
     public static float XpNeeded(Hero h) => 20 + h.Level * 20 + h.Level * h.Level * 4;
-    public static float AttackOf(Hero h) => h.Class.Attack * Math.Max(.5f, 1 + Bonus(h, h.Class.MainStat) * .05f) * (1 + .04f * (h.Level - 1)) * (h.Subclass?.Attack ?? 1) + h.Gear.Attack;
-    static float HealOf(Hero h) => MathF.Round(h.Class.Heal * Math.Max(.5f, 1 + Bonus(h, "wis") * .04f) * (1 + .06f * (h.Level - 1)) * (h.Subclass?.Heal ?? 1));
+    /// <summary>Damage with everything that lasts: stats, level, subclass, gear, skills and beast form.</summary>
+    public static float AttackOf(Hero h) => (h.Class.Attack * Math.Max(.5f, 1 + Bonus(h, h.Class.MainStat) * .05f) * (1 + .04f * (h.Level - 1)) * (h.Subclass?.Attack ?? 1) + h.Perks.FlatAttack) * h.Perks.Attack
+      * (h.Form == BeastForm.None ? 1 : (h.Form == BeastForm.Panther ? 1.5f : 1.3f) + h.Perks.BeastForm);
+    static float HealOf(Hero h) => MathF.Round(h.Class.Heal * Math.Max(.5f, 1 + Bonus(h, "wis") * .04f) * (1 + .06f * (h.Level - 1)) * (h.Subclass?.Heal ?? 1) * h.Perks.Heal);
     bool AtHome(Hero h) => h.Inside || NearBuilding(h.X, h.Y, NearTown);
     static bool Fit(Hero h) => !h.Inside && h.FearFor <= 0 && !h.Retreating;
 
@@ -46,6 +54,7 @@ namespace Hollowmere.Sim
       if (order[0] != c.StatOrder[0] && Rng.Chance(.7f)) (order[0], order[1]) = (order[1], order[0]);
       for (int i = 0; i < 6; i++) h.Stats[order[i]] = rolls[i];
       h.Personality = RollPersonality(c.Key == "thief");
+      LearnAt(h, 1);
       Refresh(h);
       h.Hp = h.MaxHp;
       Say(h, "Reporting for work.");
@@ -67,19 +76,22 @@ namespace Hollowmere.Sim
 
     static void Refresh(Hero h)
     {
-      h.Gear = TotalGear(h);
+      h.Perks = TotalPerks(h);
       var c = h.Class;
       var s = h.Subclass;
-      h.MaxHp = MathF.Round(c.Hp * Math.Max(.5f, 1 + Bonus(h, "con") * .04f) * (1 + .08f * (h.Level - 1)) * (s?.Hp ?? 1) + h.Gear.Hp);
-      h.Range = c.Range + (s?.Range ?? 0);
-      h.AttackEvery = c.Cooldown * Clamp(1 - Bonus(h, "dex") * .015f, .5f, 1.2f) * (s?.Cooldown ?? 1);
-      h.Speed = c.Speed * Clamp(1 + Bonus(h, "dex") * .01f, .85f, 1.35f) * h.Gear.Speed;
+      h.MaxHp = MathF.Round(c.Hp * Math.Max(.5f, 1 + Bonus(h, "con") * .04f) * (1 + .08f * (h.Level - 1)) * (s?.Hp ?? 1) * h.Perks.Hp + h.Perks.FlatHp);
+      h.Range = c.Range + (s?.Range ?? 0) + h.Perks.Range;
+      h.AttackEvery = c.Cooldown * Clamp(1 - Bonus(h, "dex") * .015f, .5f, 1.2f) * (s?.Cooldown ?? 1) * h.Perks.Interval;
+      h.Speed = c.Speed * Clamp(1 + Bonus(h, "dex") * .01f, .85f, 1.35f) * h.Perks.Speed;
+      if (h.Form != BeastForm.None) h.Range = 8;
+      if (h.Form == BeastForm.Panther) { h.AttackEvery *= .75f; h.Speed *= 1.25f; }
+      if (h.Bow) { h.Range = CrossbowRange + (s?.BowRange ?? 0) + h.Perks.Range; h.AttackEvery *= s?.BowCooldown ?? 1.15f; }
     }
 
-    void GainXp(Hero h, float amount)
+    void GainXp(Hero h, float amount, bool exactly = false)
     {
       if (h.Dead) return;
-      h.Xp += amount * 1.15f;
+      h.Xp += exactly ? amount : amount * 1.15f;
       while (h.Xp >= XpNeeded(h))
       {
         h.Xp -= XpNeeded(h);
@@ -95,6 +107,7 @@ namespace Hollowmere.Sim
           Toast(h.Kingdom, h.Name + " evolved into a " + h.Subclass.Name + "!");
         }
         else if (h.Level % 3 == 0) Log(h.Kingdom, h.Name + " reached level " + h.Level + ".");
+        LearnAt(h, h.Level);
         Refresh(h);
         h.Hp = h.MaxHp;
         Float(h.X, h.Y - 30, "Level " + h.Level + "!", "#e8b94a");
@@ -559,15 +572,19 @@ namespace Hollowmere.Sim
       h.Cooldown -= dt; h.ThinkIn -= dt; h.ThoughtFor -= dt; h.Flash -= dt;
       if (h.Inside)
       {
+        Array.Clear(h.Afflictions, 0, h.Afflictions.Length);
         h.Hp = Math.Min(h.MaxHp, h.Hp + h.MaxHp * RestHeal * dt);
         if (h.Hp < h.MaxHp) return;
         h.Inside = h.Retreating = h.DecidedToRetreat = false;
         Say(h, "Patched up. Back out there.");
         return;
       }
-      h.HasteFor -= dt; h.MightFor -= dt;
-      if (h.Gear.Regen > 0) h.Hp = Math.Min(h.MaxHp, h.Hp + h.MaxHp * h.Gear.Regen * dt);
+      Rot(h, dt);
+      if (h.Dead) return;
+      h.MightFor -= dt;
+      if (h.Perks.Regen > 0) h.Hp = Math.Min(h.MaxHp, h.Hp + h.MaxHp * h.Perks.Regen * dt);
       if (h.StunnedUntil > Time) return;
+      UpdateSignature(h, dt);
 
       var keep = h.Kingdom.Keep;
       if (h.FearFor > 0)
@@ -592,10 +609,12 @@ namespace Hollowmere.Sim
       }
       h.Retreating = false;
 
-      if (h.Class.Heal > 0 && (h.HealIn -= dt) <= 0) { h.HealIn = 2.2f; HealAround(h); }
+      if (h.Class.Heal > 0 && h.Form == BeastForm.None && (h.HealIn -= dt) <= 0) { h.HealIn = 2.2f; HealAround(h); }
       if (h.Foe != null && (h.Foe.Dead || h.Distance(h.Foe) > 420)) h.Foe = null;
       if (h.ThinkIn <= 0) { h.ThinkIn = Rng.Range(1.2f, 2) * h.Personality.Slow; Think(h); if (h.FearFor > 0) return; }
       UseItems(h, dt);
+      UseSkills(h, dt);
+      if (h.Dead) return;
       if (h.Foe != null && h.Foe.Dead) h.Foe = null;
       if (h.Foe != null) { Fight(h, h.Foe, h.Speed, dt); return; }
       if (h.Goal == null) return;

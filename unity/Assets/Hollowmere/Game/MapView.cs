@@ -12,8 +12,8 @@ namespace Hollowmere.Game
   {
     /// <summary>Land nobody has watched for this long goes dim, and monsters there are hidden.</summary>
     const float ForgetAfter = 180;
-    const float SwingTime = .28f, HeroSize = .33f, GuardSize = .29f, WorkerSize = .27f;
-    const int GroundOrder = -32000, FogOrder = 32000, ShadowOrder = -20000, AirOrder = 30000;
+    const float SwingTime = .28f, BurstTime = .5f, FallHeight = 420, GuardSize = .29f, WorkerSize = .27f;
+    const int GroundOrder = -32000, FogOrder = 32000, MarkOrder = -20001, ShadowOrder = -20000, AirOrder = 30000;
     public const float MinZoom = 5, MaxZoom = 34;
 
     public World World { get; private set; }
@@ -23,10 +23,13 @@ namespace Hollowmere.Game
     public Texture2D FogTexture { get; private set; }
 
     readonly Camera camera;
-    readonly Sprite dot, softDot;
+    readonly Sprite dot, softDot, circle, bones;
     readonly Dictionary<int, Figure> figures = new Dictionary<int, Figure>();
     readonly List<int> gone = new List<int>();
-    readonly List<SpriteRenderer> bolts = new List<SpriteRenderer>();
+    /// <summary>Pictures of bolts, bones and circles. They are used again every frame instead of being made anew.</summary>
+    readonly List<SpriteRenderer> spares = new List<SpriteRenderer>();
+    int sparesUsed;
+    readonly List<Blast> blasts = new List<Blast>();
     readonly List<Puff> puffs = new List<Puff>();
     readonly List<SpriteRenderer> trees = new List<SpriteRenderer>();
     readonly List<Object> made = new List<Object>();
@@ -36,6 +39,7 @@ namespace Hollowmere.Game
     int frame, treesCheckedFor;
 
     sealed class Figure { public Transform Body; public SpriteRenderer Picture, Shadow; public float X, Y; public int Seen; public string Name; }
+    sealed class Blast { public float X, Y, Radius, Age; public Color Color; }
     sealed class Puff { public SpriteRenderer Picture; public float Age; }
 
     public MapView(Camera camera)
@@ -43,6 +47,8 @@ namespace Hollowmere.Game
       this.camera = camera;
       dot = Middle(Scenery.Dot(16, .35f));
       softDot = Middle(Scenery.Dot(32, 1));
+      circle = Middle(Scenery.Circle(256, .03f));
+      bones = Middle(Scenery.Bones());
     }
 
     static Sprite Middle(Texture2D t) => Sprite.Create(t, new Rect(0, 0, t.width, t.height), new Vector2(.5f, .5f), t.width, 0, SpriteMeshType.FullRect);
@@ -133,7 +139,7 @@ namespace Hollowmere.Game
     {
       if (root != null) Object.Destroy(root);
       foreach (var o in made) Object.Destroy(o);
-      made.Clear(); figures.Clear(); bolts.Clear(); puffs.Clear(); trees.Clear(); Floaters.Clear();
+      made.Clear(); figures.Clear(); spares.Clear(); blasts.Clear(); puffs.Clear(); trees.Clear(); Floaters.Clear();
       root = null; World = null; Kingdom = null; GroundTexture = FogTexture = null;
       camera.backgroundColor = Look.Background;
     }
@@ -176,11 +182,12 @@ namespace Hollowmere.Game
     public bool Visible(float x, float y) => Kingdom.Seen(x, y) && World.Time - Kingdom.LastSeen[Sim.Map.Tile(x, y)] < ForgetAfter;
     public bool Visible(Entity e) => e.Kingdom == Kingdom || (e is Lair ? Kingdom.Seen(e.X, e.Y) : Visible(e.X, e.Y));
 
-    public Entity Find(Vector2 at)
+    /// <summary>The thing at a spot on the map, or null. A filter narrows it to what is wanted.</summary>
+    public Entity Find(Vector2 at, System.Predicate<Entity> wanted = null)
     {
       Entity best = null;
       float bestScore = 1;
-      Consider(World.Heroes, 14); Consider(World.Monsters, 12); Consider(World.Townsfolk, 10); Consider(World.Lairs, 8); Consider(World.Buildings, 4);
+      Consider(World.Heroes, 14); Consider(World.Monsters, 12); Consider(World.Pets, 8); Consider(World.Townsfolk, 10); Consider(World.Lairs, 8); Consider(World.Buildings, 4);
       return best;
 
       void Consider<T>(List<T> list, float grace) where T : Entity
@@ -188,7 +195,7 @@ namespace Hollowmere.Game
         if (best != null) return;
         foreach (var e in list)
         {
-          if (e.Dead || e is Unit u && u.Inside || !Visible(e)) continue;
+          if (e.Dead || e is Unit u && u.Inside || !Visible(e) || wanted != null && !wanted(e)) continue;
           float height = e is Building || e is Lair ? e.Radius * .5f : 8;
           float score = e.Distance(at.x, at.y + height) / (e.Radius + grace);
           if (score < bestScore) { bestScore = score; best = e; }
@@ -202,6 +209,7 @@ namespace Hollowmere.Game
     {
       if (!Visible(e.X, e.Y)) return;
       if (e.Kind == EventKind.Text) { if (Floaters.Count < 80) Floaters.Add(new Floater { X = e.X, Y = e.Y, Text = e.Text, Color = Look.Hex(e.Color) }); }
+      else if (e.Kind == EventKind.Burst) { if (blasts.Count < 60) blasts.Add(new Blast { X = e.X, Y = e.Y, Radius = e.Radius, Color = Look.Hex(e.Color) }); }
       else if (e.Kind == EventKind.Puff && puffs.Count < 60)
       {
         var r = NewPicture("Puff", softDot, AirOrder);
@@ -216,15 +224,21 @@ namespace Hollowmere.Game
       frame++;
       PaintFog(dt);
       FellTrees();
+      sparesUsed = 0;
+      foreach (var c in World.Corpses) if (Visible(c.X, c.Y)) Stamp(bones, c.X, c.Y, 15, OrderOf(c.Y) - 20, new Color(1, 1, 1, Mathf.Clamp01((c.Until - World.Time) / 5)));
       foreach (var b in World.Buildings) DrawBuilding(b);
       foreach (var l in World.Lairs) if (Visible(l)) DrawLair(l);
-      foreach (var h in World.Heroes) if (!h.Inside) DrawUnit(h, Art.HeroName(h, Swinging(h)), HeroSize, 8);
+      foreach (var h in World.Heroes) if (!h.Inside) DrawHero(h);
+      foreach (var p in World.Pets) if (Visible(p)) DrawUnit(p, Art.PetName(p), p.Type.SpriteSize, 7);
       foreach (var t in World.Townsfolk) if (!t.Inside) DrawUnit(t, Art.TownsmanName(t, Swinging(t)), t.Role == TownRole.Guard ? GuardSize : WorkerSize, 6);
       foreach (var m in World.Monsters) if (Visible(m)) DrawMonster(m);
       foreach (var pair in figures) if (pair.Value.Seen != frame) gone.Add(pair.Key);
       foreach (int id in gone) { Object.Destroy(figures[id].Body.gameObject); figures.Remove(id); }
       gone.Clear();
       DrawBolts();
+      DrawPowers();
+      DrawBlasts(dt);
+      for (int i = sparesUsed; i < spares.Count; i++) spares[i].enabled = false;
       for (int i = puffs.Count - 1; i >= 0; i--)
       {
         var p = puffs[i];
@@ -292,8 +306,21 @@ namespace Hollowmere.Game
       f.Picture.color = Tint(l, Color.white);
     }
 
+    void DrawHero(Hero h)
+    {
+      if (h.DeathlessUntil > World.Time) Mark(h, new Color(.78f, 1, .82f, .9f));
+      else if (h.BloodUntil > World.Time) Mark(h, new Color(.85f, .25f, .3f, .9f));
+      else if (h.ShieldUntil > World.Time) Mark(h, new Color(.85f, .76f, .58f, .9f));
+      else if (h.BuffUntil > World.Time) Mark(h, new Color(.7f, .75f, 1, .8f));
+      DrawUnit(h, Art.HeroName(h, Swinging(h)), Art.HeroSize(h), 8);
+    }
+
+    /// <summary>A circle at the feet of someone under a spell.</summary>
+    void Mark(Unit u, Color c) => Stamp(circle, u.X, u.Y + 6, u.Radius * 2 + 14, MarkOrder, c, .5f);
+
     void DrawMonster(Monster m)
     {
+      if (m.MarkedUntil > World.Time) Mark(m, new Color(1, .85f, .35f, .9f));
       string name = Art.MonsterName(m.Type, Swinging(m));
       var sprite = Art.Sprite(name);
       float w = sprite == null ? 1 : sprite.rect.width, h = sprite == null ? 1 : sprite.rect.height;
@@ -315,25 +342,68 @@ namespace Hollowmere.Game
       f.Picture.transform.localRotation = Quaternion.Euler(0, 0, step * 3 - swing * 9 * u.Facing);
       f.Picture.flipX = u.Facing < 0;
       f.Picture.sortingOrder = OrderOf(f.Y + foot);
-      Color c = u.StunnedUntil > World.Time ? new Color(.7f, .7f, .6f) : u.ChilledUntil > World.Time ? new Color(.65f, .85f, 1) : Color.white;
-      f.Picture.color = Tint(u, c);
+      f.Picture.color = Tint(u, Under(u));
+    }
+
+    /// <summary>The colour of what ails someone, or white.</summary>
+    Color Under(Unit u)
+    {
+      if (u is Monster m && m.MadUntil > World.Time) return new Color(1, .5f, 1);
+      if (u.StunnedUntil > World.Time) return new Color(.7f, .7f, .6f);
+      if (u.Suffers(AfflictionKind.Chill, World.Time) > 0) return new Color(.65f, .85f, 1);
+      return u.Suffers(AfflictionKind.Rot, World.Time) > 0 ? new Color(.7f, 1, .6f) : Color.white;
+    }
+
+    /// <summary>Shows a picture for this frame only, at a width in map pixels.</summary>
+    void Stamp(Sprite picture, float x, float y, float width, int order, Color c, float flat = 1)
+    {
+      if (sparesUsed == spares.Count) spares.Add(NewPicture("Spare", picture, order));
+      var r = spares[sparesUsed++];
+      r.enabled = true;
+      r.sprite = picture;
+      r.sortingOrder = order;
+      r.transform.localPosition = At(x, y);
+      width /= Art.PixelsPerUnit; // these pictures are one unit wide
+      r.transform.localScale = new Vector3(width, width * flat, 1);
+      r.color = c;
+    }
+
+    /// <summary>God powers on their way down, and the ones that last.</summary>
+    void DrawPowers()
+    {
+      foreach (var p in World.PowersAtWork)
+      {
+        if (!Visible(p.X, p.Y)) continue;
+        Color c = Look.Hex(p.Type.Color);
+        float beat = .5f + .5f * Mathf.Sin(World.Time * 5), left = p.StartsAt - World.Time;
+        Stamp(softDot, p.X, p.Y, p.Type.Radius * 2.2f, MarkOrder - 1, Look.Alpha(c, .3f + .12f * beat));
+        Stamp(circle, p.X, p.Y, p.Type.Radius * 2, MarkOrder, Look.Alpha(c, .6f + .4f * beat));
+        if (left > 0) Stamp(softDot, p.X + left * 120, p.Y - left / p.Type.Delay * FallHeight, 46, AirOrder, c);
+        else Stamp(circle, p.X, p.Y, p.Type.Radius * 2 * (1 - World.Time % 1), MarkOrder, Look.Alpha(c, .5f));
+      }
+    }
+
+    void DrawBlasts(float dt)
+    {
+      for (int i = blasts.Count - 1; i >= 0; i--)
+      {
+        var b = blasts[i];
+        float t = (b.Age += dt) / BurstTime;
+        if (t >= 1) { blasts.RemoveAt(i); continue; }
+        float width = b.Radius * 2 * (.3f + .7f * Mathf.Sqrt(t));
+        Stamp(softDot, b.X, b.Y, width, AirOrder - 1, Look.Alpha(b.Color, .4f * (1 - t)));
+        Stamp(circle, b.X, b.Y, width, AirOrder - 1, Look.Alpha(b.Color, 1 - t));
+      }
     }
 
     void DrawBolts()
     {
-      int used = 0;
       foreach (var p in World.Projectiles)
       {
         if (!Visible(p.X, p.Y)) continue;
-        if (used == bolts.Count) bolts.Add(NewPicture("Bolt", dot, AirOrder));
-        var r = bolts[used++];
-        r.enabled = true;
-        r.transform.localPosition = At(p.X, p.Y);
-        float size = p.Magic ? .3f : .15f;
-        r.transform.localScale = new Vector3(size, size, 1);
-        r.color = p.Source is Monster ? new Color(1, .5f, .3f) : p.Magic ? new Color(.78f, .62f, 1) : new Color(.95f, .9f, .75f);
+        Color c = p.Source is Monster ? new Color(1, .5f, .3f) : p.Magic ? new Color(.78f, .62f, 1) : new Color(.95f, .9f, .75f);
+        Stamp(dot, p.X, p.Y, p.Magic ? 9.6f : 4.8f, AirOrder, c);
       }
-      for (int i = used; i < bolts.Count; i++) bolts[i].enabled = false;
     }
 
     /// <summary>Unexplored land is hidden, land nobody has watched for a while is dim, and both change gradually.</summary>

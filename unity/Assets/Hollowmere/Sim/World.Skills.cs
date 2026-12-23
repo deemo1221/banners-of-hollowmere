@@ -1,0 +1,277 @@
+using System;
+using System.Collections.Generic;
+
+namespace Hollowmere.Sim
+{
+  // Skills: how heroes and monsters learn them, and what each kind does. Units use them by themselves.
+  public sealed partial class World
+  {
+    /// <summary>The levels at which a skill is learned. Heroes learn the first two from their class and the rest from their subclass.</summary>
+    static readonly int[] HeroSkillLevels = { 1, 5, 10, 15, 20 }, MonsterSkillLevels = { 1, 3, 5, 7 };
+    const string HeroSkillColor = "#9fd4ff", MonsterSkillColor = "#ffb27a", HealColor = "#8fd06a";
+
+    // ---------- learning ----------
+
+    /// <summary>Learns one of the skills on offer at this level, if there are any. The caller refreshes the unit's numbers.</summary>
+    void LearnAt(Unit u, int level)
+    {
+      var hero = u as Hero;
+      int tier = Array.IndexOf(hero != null ? HeroSkillLevels : MonsterSkillLevels, level);
+      if (tier < 0) return;
+      Skill[][] pools;
+      if (hero?.Subclass != null && tier >= 2) { pools = GameData.SubclassSkills[hero.Subclass.Name]; tier -= 2; }
+      else if (!GameData.Skills.TryGetValue(hero != null ? hero.Class.Key : ((Monster)u).Type.Family, out pools)) return;
+      if (tier >= pools.Length) return;
+      var skill = Rng.Pick(pools[tier]);
+      AddSkill(u, skill);
+      if (hero == null || level == 1) return;
+      Say(hero, "I have learned " + skill.Name + "!");
+      Log(hero.Kingdom, hero.Name + " learned " + skill.Name + ".");
+    }
+
+    void AddSkill(Unit u, Skill skill) => u.Skills.Add(new LearnedSkill { Skill = skill, Cooldown = Rng.Range(1, 4) });
+
+    static Perks TotalPerks(Unit u)
+    {
+      var total = new Perks();
+      foreach (var s in u.Skills) if (s.Skill.Passive != null) total.Add(s.Skill.Passive);
+      if (u is Hero h)
+      {
+        total.Add(h.Weapon); total.Add(h.Armor); total.Add(h.Shield);
+        foreach (var r in h.Rings) total.Add(r);
+      }
+      return total;
+    }
+
+    // ---------- afflictions, stuns and marks ----------
+
+    /// <summary>Only heroes, monsters and summons can be afflicted. The stronger and longer of old and new counts.</summary>
+    void Afflict(Entity e, AfflictionKind kind, float value, float seconds, Entity source)
+    {
+      if (e.Dead || !(e is Hero || e is Monster || e is Pet)) return;
+      ref var a = ref ((Unit)e).Afflictions[(int)kind];
+      bool on = a.Until > Time;
+      a = new Affliction { Value = on ? Math.Max(a.Value, value) : value, Until = Math.Max(a.Until, Time + seconds), Source = source };
+    }
+
+    void Rot(Unit u, float dt)
+    {
+      float rot = u.Suffers(AfflictionKind.Rot, Time);
+      if (rot <= 0) return;
+      u.RotOwed += rot * dt;
+      if (u.RotOwed < 1) return;
+      float damage = MathF.Floor(u.RotOwed);
+      u.RotOwed -= damage;
+      u.Hp -= damage;
+      if (Rng.Chance(.25f)) Float(u.X + Rng.Range(-4, 4), u.Y - u.Radius - 6, damage.ToString(), "#7aff5a");
+      if (u.Hp <= 0) Die(u, u.Afflictions[(int)AfflictionKind.Rot].Source);
+    }
+
+    void Stun(Entity e, float seconds) { if (e is Unit u && !(e is Pet)) u.StunnedUntil = Math.Max(u.StunnedUntil, Time + seconds); }
+
+    static float AfflictionPower(Unit u) => 1 + u.Perks.Affliction + (Is(u as Hero, "Plaguebringer") ? .3f : 0);
+
+    // ---------- who counts as what ----------
+
+    List<Entity> FoesOf(Unit u)
+    {
+      var list = new List<Entity>();
+      if (u is Monster)
+      {
+        foreach (var h in Heroes) if (!h.Dead && !h.Inside) list.Add(h);
+        foreach (var t in Townsfolk) if (!t.Dead) list.Add(t);
+        foreach (var p in Pets) if (!p.Dead) list.Add(p);
+        foreach (var b in Buildings) if (!b.Dead && !b.Ruin) list.Add(b);
+        return list;
+      }
+      foreach (var m in Monsters) if (!m.Dead) list.Add(m);
+      foreach (var l in Lairs) if (!l.Dead && !l.Type.Invulnerable) list.Add(l);
+      return list;
+    }
+
+    /// <summary>The unit itself and everyone on its side.</summary>
+    List<Unit> FriendsOf(Unit u)
+    {
+      var list = new List<Unit>();
+      if (u is Monster) { foreach (var m in Monsters) if (!m.Dead) list.Add(m); return list; }
+      foreach (var h in Heroes) if (!h.Dead && !h.Inside && h.Kingdom == u.Kingdom) list.Add(h);
+      foreach (var p in Pets) if (!p.Dead && p.Kingdom == u.Kingdom) list.Add(p);
+      return list;
+    }
+
+    static bool InReach(Unit u, Entity foe, float extra) => foe != null && !foe.Dead && u.Distance(foe) - foe.Radius - u.Radius <= u.Range + extra;
+
+    // ---------- using skills ----------
+
+    void UseSkills(Unit u, float dt)
+    {
+      // by index, because a kill can level the unit up and teach it another
+      for (int i = 0; i < u.Skills.Count && !u.Dead; i++)
+      {
+        var s = u.Skills[i];
+        if (s.Skill.Ability == null || (s.Cooldown -= dt) > 0) continue;
+        if (!Try(u, s.Skill)) { s.Cooldown = .5f; continue; }
+        s.Cooldown = s.Skill.Ability.Every;
+        Float(u.X, u.Y - u.Radius - 26, s.Skill.Name, u is Hero ? HeroSkillColor : MonsterSkillColor);
+      }
+    }
+
+    /// <summary>Uses the skill if this is the moment for it. False if it is not.</summary>
+    bool Try(Unit u, Skill skill)
+    {
+      var a = skill.Ability;
+      var foe = u.Foe;
+      string color = skill.Color ?? (u is Hero ? HeroSkillColor : MonsterSkillColor);
+      switch (a.Kind)
+      {
+        case AbilityKind.Strike:
+          if (!InReach(u, foe, 10)) return false;
+          u.LastAttack = Time;
+          Burst(foe.X, foe.Y, 18, color);
+          Hit(foe, DamageOf(u) * a.Power * Finishing(a, foe), u);
+          Extras(u, foe, a);
+          return true;
+
+        case AbilityKind.Area:
+          if (!InReach(u, foe, a.AtFoe ? 40 : a.Radius)) return false;
+          UseArea(u, a.AtFoe ? foe : u, a);
+          return true;
+
+        case AbilityKind.Curse:
+        {
+          if (!InReach(u, foe, 40)) return false;
+          Burst(foe.X, foe.Y, a.Radius, color);
+          float power = AfflictionPower(u), damage = DamageOf(u);
+          foreach (var m in Monsters)
+          {
+            if (m.Dead || m.Distance(foe) > a.Radius + m.Radius) continue;
+            if (a.Rot > 0) Afflict(m, AfflictionKind.Rot, damage * a.Rot * power, a.Lasts, u);
+            if (a.Wither > 0) Afflict(m, AfflictionKind.Wither, Math.Min(.6f, a.Wither * power), a.Lasts, u);
+            if (a.Frailty > 0) Afflict(m, AfflictionKind.Frailty, Math.Min(.6f, a.Frailty * power), a.Lasts, u);
+            if (a.Chill > 0) Afflict(m, AfflictionKind.Chill, Math.Min(.6f, a.Chill * power), a.Lasts, u);
+          }
+          return true;
+        }
+
+        case AbilityKind.Volley:
+        {
+          if (!InReach(u, foe, 60)) return false;
+          var targets = FoesOf(u).FindAll(o => !(o is Building) && o.Distance(u) < u.Range + 90);
+          if (targets.Count == 0) return false;
+          targets.Sort((p, q) => { int near = p.Distance(u).CompareTo(q.Distance(u)); return near != 0 ? near : p.Id.CompareTo(q.Id); });
+          float damage = DamageOf(u) * a.Power;
+          for (int i = 0; i < targets.Count && i < a.Shots; i++)
+            Projectiles.Add(new Projectile { X = u.X, Y = u.Y - 8, Target = targets[i], Source = u, Damage = damage, Magic = DealsMagic(u), Speed = 380, Ability = a });
+          Sound("bow", u.X, u.Y);
+          return true;
+        }
+
+        case AbilityKind.HealSelf:
+          if (u.HpShare > a.Below) return false;
+          Mend(u, u.MaxHp * a.Heals);
+          return true;
+
+        case AbilityKind.Shield:
+          if (u.HpShare > a.Below) return false;
+          u.ShieldUntil = Time + a.Lasts; u.ShieldCut = a.DamageCut;
+          Burst(u.X, u.Y, 22, color);
+          return true;
+
+        case AbilityKind.Buff:
+          if (foe == null) return false;
+          Burst(u.X, u.Y, a.Radius, color);
+          foreach (var o in FriendsOf(u)) if (o.Distance(u) < a.Radius) { o.BuffUntil = Time + a.Lasts; o.BuffAttack = a.AttackUp; o.BuffCut = a.DamageCut; }
+          return true;
+
+        case AbilityKind.HealGroup:
+        {
+          var hurt = FriendsOf(u).FindAll(o => o.Distance(u) < a.Radius && o.HpShare < .75f);
+          if (hurt.Count == 0) return false;
+          Burst(u.X, u.Y, a.Radius, color);
+          float amount = MathF.Round(a.HealAmount * u.Perks.Heal * (1 + .06f * (LevelOf(u) - 1)));
+          foreach (var o in hurt) Mend(o, amount);
+          return true;
+        }
+
+        case AbilityKind.Save:
+        {
+          var falling = FriendsOf(u).Find(o => o.Distance(u) < 220 && o.HpShare < .25f);
+          if (falling == null) return false;
+          falling.Hp = falling.MaxHp;
+          Burst(falling.X, falling.Y, 30, color);
+          Float(falling.X, falling.Y - 26, "Saved!", "#ffe28a");
+          return true;
+        }
+
+        case AbilityKind.Taunt:
+          if (foe == null) return false;
+          Burst(u.X, u.Y, a.Radius, color);
+          foreach (var m in Monsters) if (!m.Dead && m.FleeFor <= 0 && m.Distance(u) < a.Radius) m.Foe = u;
+          return true;
+
+        case AbilityKind.Leap:
+        {
+          var close = FoesOf(u).Find(o => o is Unit && o.Distance(u) < 45);
+          if (close == null) return false;
+          Puff(u.X, u.Y);
+          Push(u, close.X, close.Y, 110);
+          Burst(u.X, u.Y, 18, color);
+          return true;
+        }
+      }
+      return false;
+
+      void UseArea(Unit user, Entity middle, Ability area)
+      {
+        float x = middle.X, y = middle.Y, damage = DamageOf(user) * area.Power;
+        user.LastAttack = Time;
+        Burst(x, y, area.Radius, color);
+        foreach (var o in FoesOf(user))
+        {
+          if (o.Distance(x, y) > area.Radius + o.Radius) continue;
+          if (damage > 0) Hit(o, damage * Finishing(area, o), user);
+          Extras(user, o, area);
+        }
+      }
+    }
+
+    static float Finishing(Ability a, Entity foe) => a.Finisher > 0 && foe.HpShare < .3f ? 1 + a.Finisher : 1;
+
+    static int LevelOf(Unit u) => u is Hero h ? h.Level : u is Monster m ? m.Level : 1;
+
+    /// <summary>What a skill does to a foe besides its damage.</summary>
+    void Extras(Unit u, Entity foe, Ability a)
+    {
+      if (foe.Dead || !(foe is Unit target)) return;
+      if (a.Stun > 0) Stun(target, a.Stun);
+      if (a.KnockBack > 0) Push(target, u.X, u.Y, a.KnockBack);
+      if (a.Slow > 0) Afflict(target, AfflictionKind.Chill, a.Slow, Lasts(4), u);
+      if (a.Bleed > 0) Afflict(target, AfflictionKind.Rot, DamageOf(u) * a.Bleed * (1 + u.Perks.Affliction), Lasts(5), u);
+      if (a.Expose > 0) Afflict(target, AfflictionKind.Frailty, a.Expose, Lasts(5), u);
+      if (a.Daze > 0) target.Cooldown = Math.Max(target.Cooldown, 0) + a.Daze;
+      if (a.Fear <= 0) return;
+      if (target is Monster m && !m.Type.Leader) Scare(m, a.Fear);
+      else if (target is Hero h && h.FearFor <= 0 && Nerve(h) < 1) { h.FearX = u.X; h.FearY = u.Y; h.FearFor = a.Fear; h.Foe = null; }
+
+      float Lasts(float usual) => a.EffectLasts > 0 ? a.EffectLasts : usual;
+    }
+
+    /// <summary>A scared monster runs for its lair. One without a lair only loses its foe.</summary>
+    static void Scare(Monster m, float seconds) { m.Foe = null; m.Goal = null; if (m.Home != null) m.FleeFor = seconds; }
+
+    /// <summary>Moves a unit straight away from a spot.</summary>
+    static void Push(Unit u, float fromX, float fromY, float distance)
+    {
+      float dx = u.X - fromX, dy = u.Y - fromY, d = MathF.Sqrt(dx * dx + dy * dy);
+      if (d < 1) { dx = 1; dy = 0; d = 1; }
+      u.X = Map.ClampX(u.X + dx / d * distance, 20);
+      u.Y = Map.ClampY(u.Y + dy / d * distance, 20);
+    }
+
+    void Mend(Unit u, float amount)
+    {
+      u.Hp = Math.Min(u.MaxHp, u.Hp + amount);
+      Float(u.X, u.Y - 22, "+" + MathF.Round(amount), HealColor);
+    }
+  }
+}

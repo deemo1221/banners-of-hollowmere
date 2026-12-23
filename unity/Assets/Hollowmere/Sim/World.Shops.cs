@@ -152,23 +152,6 @@ namespace Hollowmere.Sim
       h.Hp = Math.Min(h.Hp, h.MaxHp);
     }
 
-    static GearTotal TotalGear(Hero h)
-    {
-      var g = new GearTotal();
-      Add(h.Weapon); Add(h.Armor); Add(h.Shield);
-      foreach (var r in h.Rings) Add(r);
-      return g;
-
-      void Add(ItemType i)
-      {
-        if (i == null) return;
-        g.Attack += i.Attack; g.Armor += i.Armor; g.MagicResist += i.MagicResist; g.Hp += i.Hp; g.Dodge += i.Dodge; g.Crit += i.Crit;
-        g.Regen += i.Regen; g.LifeSteal += i.LifeSteal; g.Speed *= i.Speed;
-        g.MainStat += i.MainStat; g.Con += i.Con; g.Dex += i.Dex; g.AllStats += i.AllStats;
-        if (i.BlastEvery > 0) g.Blast = i;
-      }
-    }
-
     // ---------- using what they carry ----------
 
     /// <summary>Takes one from the pack. False if there is none.</summary>
@@ -229,7 +212,7 @@ namespace Hollowmere.Sim
       h.BlastIn -= dt;
       if (h.ItemIn <= 0) { h.ItemIn = .5f; DrinkSomething(h); }
       float gap = h.Distance(foe) - foe.Radius - h.Radius - h.Range;
-      var blast = h.Gear.Blast;
+      var blast = h.Perks.Blast;
       if (blast != null && h.BlastIn <= 0 && gap <= 40)
       {
         h.BlastIn = blast.BlastEvery;
@@ -256,10 +239,10 @@ namespace Hollowmere.Sim
           return;
         }
       }
-      else if (o.Incoming > 0 && h.HasteFor <= 0 && Carried(h, "haste") > 0 && WorthDrinking(h, o, 0, 1 / HasteSpeed))
+      else if (o.Incoming > 0 && h.HasteUntil <= Time && Carried(h, "haste") > 0 && WorthDrinking(h, o, 0, 1 / HasteSpeed))
       {
         Use(h, "haste");
-        h.HasteFor = 15; h.ItemIn = 2;
+        h.HasteUntil = Time + 15; h.ItemIn = 2;
         Float(h.X, h.Y - 36, "Haste!", "#9fd4ff");
       }
       else if (h.MightFor <= 0 && Carried(h, "brew") > 0 && (h.Foe is Lair ? o.FoeHp / o.Outgoing > 8 : o.Incoming > 0 && WorthDrinking(h, o, 0, 1.5f)))
