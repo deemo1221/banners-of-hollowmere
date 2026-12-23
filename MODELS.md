@@ -5,6 +5,7 @@ Every hero, monster, building, lair and place in the wilds in Banners of Hollowm
 - [In game](#in-game)
 - [Regions](#regions)
 - [Heroes](#heroes)
+- [Every form of each class](#every-form-of-each-class)
 - [Gear upgrades](#gear-upgrades)
 - [Deepcaller mutations](#deepcaller-mutations)
 - [Minions](#minions)
@@ -37,6 +38,36 @@ Each game picks one of these at random, shown around each region's own lair (top
 Each row is one class. From left to right: the base hero, the base hero mid-attack, then its two subclasses (heroes evolve into one of them at level 10). The Sun Friar, Tidecaller and Starseer follow the Star Gods. The Stonewarden, Grovekeeper and Gravebinder follow the Earth Gods. The Deepcaller, Voidseer and Pallid Mask follow the Forgotten Ones.
 
 ![Heroes](models/heroes.png)
+
+## Every form of each class
+
+The base class and its two subclasses, then the base class in tier 1 to 3 gear (the Thief has no separate gear looks), then beast forms, minions and mutated looks where a class has them. As of 0.93.2.
+
+![Sellsword: every form](models/heroes/hero-sword.png)
+
+![Hexwright: every form](models/heroes/hero-hex.png)
+
+![Pathfinder: every form](models/heroes/hero-path.png)
+
+![Tidecaller: every form](models/heroes/hero-tide.png)
+
+![Starseer: every form](models/heroes/hero-star.png)
+
+![Stonewarden: every form](models/heroes/hero-stone.png)
+
+![Grovekeeper: every form](models/heroes/hero-grove.png)
+
+![Gravebinder: every form](models/heroes/hero-grave.png)
+
+![Deepcaller: every form](models/heroes/hero-deep.png)
+
+![Voidseer: every form](models/heroes/hero-void.png)
+
+![Thief: every form](models/heroes/hero-thief.png)
+
+![Pallid Mask: every form](models/heroes/hero-pallid.png)
+
+![Sun Friar: every form](models/heroes/hero-friar.png)
 
 ## Gear upgrades
 
