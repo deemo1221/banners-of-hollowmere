@@ -1,4 +1,4 @@
-// Every kill pays someone (0.93.3): a hero gets experience or gold, or a monster gets experience, whoever or whatever made the kill.
+// Every kill pays someone (0.95.1): a hero gets experience or gold, or a monster gets experience, whoever or whatever made the kill.
 import { test, after } from 'node:test';
 import assert from 'node:assert/strict';
 import { prep, open, closeAll, ROOT } from './harness.mjs';

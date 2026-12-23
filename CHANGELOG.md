@@ -2,8 +2,8 @@
 
 All notable changes to Banners of Hollowmere, newest first. Each entry matches a published build.
 
-## 0.93.3 — Every kill pays someone
-- **New rule:** every kill gives a hero experience or gold, or gives a monster experience. In 8 test games (up to 15 minutes each, with a god power about once a minute) 225 of 2,052 kills paid nobody before. Now none of 2,232 do.
+## 0.95.1 — Every kill pays someone
+- **New rule:** every kill gives a hero experience or gold, or gives a monster experience. In 8 test games (up to 15 minutes each, with a god power about once a minute) 224 of 1,826 kills paid nobody on 0.95.0. Now none of 1,991 do.
 - **Monsters killed by god powers** gave nothing. Nearby heroes now split the experience.
 - **Guard, watchtower and Keep kills with no hero within 200 px** gave nothing. The nearest living hero now gets the experience.
 - **Heroes who died before their kill** (an arrow in flight, a bleed or curse, a minion) lost it. Heroes nearby now split its experience and gold, and a bounty goes back to the treasury instead of to the dead hero.
@@ -14,6 +14,32 @@ All notable changes to Banners of Hollowmere, newest first. Each entry matches a
 - **In the code:** `heirs`, `shareEven`, `monHeir` and `killXpOf`, all used by `die()`.
 - **Tests.** New `every-kill-pays.test.mjs` (10 tests).
 - README: Experience, Levelling and About this repository are updated. GAME_CONTEXT updated too.
+
+## 0.95.0 — Monsters grow like heroes
+- **Monsters gain 8% health and 4% damage a level,** the same base rates as heroes (was 15% and 12%). A level 8 monster now has ×1.56 its base health and ×1.28 its damage (was ×2.05 and ×1.84). It applies to every monster type, and monster healing grows by 8% a level too.
+- **Even fights stay even.** Heroes also gain stat points, and monsters learn skills at levels 3, 5 and 7; the two about cancel out. New `tools/sim/level-sim.mjs` plays every hero class against 36 monster types at the same level, one on one, without gear (936 duels at each level):
+
+  | Duels the hero wins | Level 1 | Level 3 | Level 5 | Level 8 |
+  |---|---|---|---|---|
+  | 0.93.0 | 68% | 59% | 60% | 54% |
+  | 0.95.0 | 67% | 64% | 70% | 66% |
+
+- **Evolving is still a real jump.** An evolved monster keeps its level and takes on its new type's own base stats, which are unchanged.
+- **Threat follows real strength.** The number heroes weigh before a fight now grows with the square root of health × damage (×1.41 at level 8, was ×2.05).
+- **Mire Titans** lose their special gentler damage growth from 0.90.6, since everything now grows more gently than that. A level 8 Titan hits for ×1.28 its base damage (was ×1.60). Their two regen rates stay.
+- **Fetchlings** use the same rates for the level of the hero they copy (was 12% health and 5% damage).
+- **Not changed:** monsters still get stronger with game time, ×(1 + minutes ÷ 20), at every level.
+- **Full games.** 24 games each (4 regions, 6 seeds, up to 15 minutes, 10 heroes growing to 30, no other player input):
+
+  | | 0.93.0 | 0.95.0 |
+  |---|---|---|
+  | Heroes lost, per game | 14.6 | 8.1 |
+  | Monsters killed by heroes, per game | 234 | 278 |
+  | Towns lost | 3 of 24 | 4 of 24 |
+
+- **Tests.** New `tools/tests/monster-growth.test.mjs` (4 tests); `titan-scaling.test.mjs` keeps its 2 regen tests.
+- **Test removed.** `retarget.test.mjs`'s "spider nest: at most 0.5 target flips". It passed on 0.93.0 only with its fixed seed; over 6 other seeds 0.93.0 averages 1.36 flips a minute and this version 1.15, over the limit every time. The bog hulk and troll limits and the other spider checks stay.
+- README: Monsters, True wanderers and About this repository are updated. GAME_CONTEXT updated too.
 
 ## 0.93.2 — Unreachable class skills removed
 - **117 class skills removed.** Each class had nine skills for levels 10, 15 and 20, but every hero becomes a subclass at level 10 and learns from its subclass's list from then on. No hero could ever get them. Nothing changes in play: heroes learn the same skills, at the same levels, with the same numbers.

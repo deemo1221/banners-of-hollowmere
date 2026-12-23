@@ -1,6 +1,6 @@
 # Banners of Hollowmere: game context for AI models
 
-This is the reference that AI models read before they propose anything for the game, most often through the AI council dashboard (`dashboard/dashboard.html`). It describes every mechanic and concept that exists in the game as of **0.93.3**, how they fit together, and the design rules behind them.
+This is the reference that AI models read before they propose anything for the game, most often through the AI council dashboard (`dashboard/dashboard.html`). It describes every mechanic and concept that exists in the game as of **0.95.1**, how they fit together, and the design rules behind them.
 
 **What it's for:** proposals have to build on what is really in the game. If an idea needs a mechanic that isn't listed here, it is a **new mechanic**. Say so plainly, and the proposal has to add it. Never write code or design text that assumes it already exists.
 
@@ -355,7 +355,8 @@ These 27 items are the whole list (`IT`). The README lists their prices and effe
 
 ## Monsters
 
-- **Levelling:** monsters level up by fighting, up to level 8. Each level gives +15% health and +12% damage, and they learn skills at levels 3, 5 and 7. Exception (0.90.6): past level 4 a Mire Titan gains only +6% damage a level, and it has two regen rates that don't change with level: full out of combat (3%/s plus skill regen), a quarter of that in combat (has a foe, falling back, or hit in the last 5 s), with no ×3 while falling back. Code: `soft:{lv,atk,inC}` on the monster type, read by `monAtkK`, `monRegK` and `monInC`.
+- **Levelling:** monsters level up by fighting, up to level 8. Each level gives +8% health and +4% damage, the hero rate, for every type (0.95.0; was +15% and +12%), and they learn skills at levels 3, 5 and 7. **Design rule:** a level 1 monster against a level 1 hero should go about like a level 5 one against a level 5 hero; only evolving into another type is a real jump. Threat grows with √(health × damage), and monster healing by 8% a level. A Fetchling uses the same rates for the level of the hero it copies. Code: `MON_HP_LVL`, `MON_ATK_LVL`, read by `monHpK`, `monAtkK` and `monThrK`. Check changes with `tools/sim/level-sim.mjs`.
+- **Mire Titan regen (0.90.6):** two rates that don't change with level: full out of combat (3%/s plus skill regen), a quarter of that in combat (has a foe, falling back, or hit in the last 5 s), with no ×3 while falling back. Code: `soft:{inC}` on the monster type, read by `monRegK` and `monInC`.
 - **Evolution:** some evolve at a set level, but only after 20 s out of combat.
 - **Game-time scaling:** ×(1 + minutes ÷ 20) on all monsters.
 - **Veteran spawns:** lairs and town spawners hatch +1 level every 8 minutes (rounded at random), up to level 5. Wandering bands aren't affected.
