@@ -97,16 +97,23 @@ test('heroes loaf now and then, but a monster wakes them', async () => {
   assert.deepEqual(r, [true, 'Taking it easy', true]);
 });
 
-test('heroes of one class pick places away from each other', async () => {
-  const r = await play(`const a=H('path',0),b=H('path',20),far=x=>Math.min(dist(b,x),dist(b.goal,x));b.goal={x:k.x+700,y:k.y,k:'explore'};
-   const spot=()=>({x:k.x+R(-900,900),y:k.y+R(-900,900)});let s=0,p=0;for(let i=0;i<200;i++){s+=far(apart(a,spot));p+=far(spot())}
-   b.party=a.party={mem:[a,b],lead:a,state:'out'};const crew=peers(a).length;b.party=a.party=null;b.cls='hex';return [s/200,p/200,crew,peers(a).length]`);
-  assert.ok(r[0] > r[1] * 1.25, r.join()); assert.equal(r[2], 0, 'party members stay together'); assert.equal(r[3], 0, 'other classes do not count');
+test('where to go: closer, unexplored and roomier spots come up more often, but not always', async () => {
+  const r = await play(`const a=H('path',0),b=H('path',0);b.x=k.x-2500;const at=(x,o={})=>({x:a.x+x,y:a.y,...o});
+   const share=(p,q)=>{let n=0;for(let i=0;i<2000;i++)if(goPick(a,[p,q])===p)n++;return n/2000},o={};
+   o.near=share(at(300),at(900));o.dark=share(at(600,{dark:1}),at(600,{dark:0}));b.goal={x:a.x+600,y:a.y,k:'explore'};o.room=share({x:a.x,y:a.y+600},at(600));
+   b.party=a.party={mem:[a,b],lead:a,state:'out'};o.party=peers(a).length;b.party=a.party=null;b.cls='hex';o.other=peers(a).length;return o`);
+  for (const k of ['near', 'dark', 'room']) assert.ok(r[k] > .6 && r[k] < .98, k + ' ' + JSON.stringify(r));
+  assert.ok(r.dark > r.room, 'unexplored land matters more than room'); assert.equal(r.party, 0, 'party members stay together'); assert.equal(r.other, 0, 'other classes do not count');
 });
 
-test('a Pathfinder leaves a covered raider to the others, a Sellsword still comes', async () => {
+test('scouts pick mostly unexplored land, usually nearby', async () => {
+  const r = await play(`S.ex.fill(1);S.lairs.length=0;for(let y=0;y<MH;y++)for(let x=0;x<MW;x++)if(x*T>k.x+300)S.ex[y*MW+x]=0;const h=H('path',0),d=[];let dark=0;for(let i=0;i<400;i++){const p=scoutSpot(h,true);if(p){d.push(dist(h,p));if(!seen(p.x,p.y))dark++}}d.sort((a,b)=>a-b);return [dark/d.length,d[d.length>>1],d.length]`);
+  assert.ok(r[0] > .9, r.join()); assert.ok(r[1] < 1100, r.join()); assert.ok(r[2] > 390, r.join());
+});
+
+test('a Pathfinder leaves a covered raider to others of any class, a Sellsword still comes', async () => {
   const r = await play(`const m=M(400,.5);m.raid=true;mkBld('house',m.x,m.y+40,true);const o={};
-   for(const c of ['path','sword']){const w=[H(c,390),H(c,390),H(c,390)];for(const q of w)q.foe=m;const h=H(c,60);h.C=Object.assign({},h.C,{brave:.1});const go=()=>{h.foe=null;h.goal=null;h.fear=null;think(h);return h.foe===m||!!(h.goal&&h.goal.m===m)};
+   for(const c of ['path','sword']){const w=[H('stone',390),H('hex',390),H('stone',390)];for(const q of w)q.foe=m;const h=H(c,60);h.C=Object.assign({},h.C,{brave:.1});const go=()=>{h.foe=null;h.goal=null;h.fear=null;think(h);return h.foe===m||!!(h.goal&&h.goal.m===m)};
     let n=0;for(let i=0;i<40;i++)n+=go();for(const q of w){q.dead=true}h.fear=null;let z=0;for(let i=0;i<40;i++)z+=go();o[c]=[n,z];S.her.length=0}return o`);
   assert.equal(r.path[0], 0, 'covered ' + JSON.stringify(r)); assert.ok(r.path[1] > 0, 'uncovered ' + JSON.stringify(r)); assert.ok(r.sword[0] > 0, JSON.stringify(r));
 });
