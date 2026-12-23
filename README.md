@@ -26,13 +26,14 @@ The whole game is a single HTML file. Heroes, monsters and buildings are hand-pa
 14. [Combat](#combat)
 15. [Monsters](#monsters)
 16. [Lairs](#lairs)
-17. [Goblin villages and the War Leader](#goblin-villages-and-the-war-leader)
-18. [Wandering monsters](#wandering-monsters)
-19. [Places in the wilds](#places-in-the-wilds)
-20. [Day and night](#day-and-night)
-21. [Town spawners and the Heroes' Graveyard](#town-spawners-and-the-heroes-graveyard)
-22. [Interface](#interface)
-23. [About this repository](#about-this-repository)
+17. [The monster director](#the-monster-director)
+18. [Goblin villages and the War Leader](#goblin-villages-and-the-war-leader)
+19. [Wandering monsters](#wandering-monsters)
+20. [Places in the wilds](#places-in-the-wilds)
+21. [Day and night](#day-and-night)
+22. [Town spawners and the Heroes' Graveyard](#town-spawners-and-the-heroes-graveyard)
+23. [Interface](#interface)
+24. [About this repository](#about-this-repository)
 
 ## Getting started
 
@@ -51,6 +52,7 @@ The whole game is a single HTML file. Heroes, monsters and buildings are hand-pa
 | Mouse wheel or the +/− buttons | Zoom |
 | Click | Select a hero, building, monster, lair or bounty |
 | B | Bounty tool |
+| M | Show or hide the [monster director](#the-monster-director)'s read-out |
 | Space | Pause or resume |
 | Esc | Cancel the current tool and selection |
 | Speed buttons | Pause, 1x, 2x, 3x |
@@ -620,6 +622,52 @@ Lairs release monsters on a semi-random timer that speeds up as the game goes on
 | Ember Rift | 520 | 30% / 10% | Cinder and Flamecaller Imps | 8 | 15 s | Erupts in one wave at your town |
 | Spider Nest | 560 | 20% / 10% | Broodlings, Web Spinners | 9 | 14 s | Ambushes nearby heroes and sends hunting parties |
 
+## The monster director
+
+One system, the **monster director**, runs the monsters' side of the game (since 0.91.0). Before, every lair kept its own attack timer and nothing knew how strong the monsters were as a whole.
+
+**It measures strength.** A monster's strength is its **threat number** (which grows with its level and with game time) times the share of its health it has left. Twice a second the director adds up:
+
+| Figure | What it counts |
+|---|---|
+| Total strength | Every living monster on the map, also split by family |
+| Attacking the town | The next two together |
+| &nbsp;&nbsp;At the buildings | Monsters attacking within 240 px of one of your buildings: raiders, town vermin and any monster fighting there. Monsters that are only standing near a building or fighting each other don't count |
+| &nbsp;&nbsp;On the way | Raiders, and hungry hulks and trolls, still marching toward the town |
+| Hunting heroes | Monsters sent after your heroes away from town by a blizzard, an ash storm or a spider nest |
+
+**It decides when attacks start.** Every attack and lair event goes through it:
+
+| Attack | Sent by | First one | After that (÷ difficulty) |
+|---|---|---|---|
+| Goblin warband | Gnarling village | A Warchief may rise after 200 to 260 s; no march before 5 minutes | When the village is full and strong enough |
+| War Leader army | Goblin War Leader | After his first tour | After each tour, if strong enough |
+| Bog hulk raid | Bog Hulk Mire | 240 to 300 s | 130 to 170 s |
+| Troll raid | Troll Den | 240 to 300 s | 130 to 170 s |
+| Blizzard | Rime Spire | 260 to 320 s | 120 to 160 s |
+| Ash storm | Ash Cairn | 260 to 320 s | 120 to 160 s |
+| Imp eruption | Ember Rift | 220 to 280 s | 150 to 190 s, with at least 3 imps at home |
+| Spider hunting party | Spider Nest | 200 to 260 s | 150 to 190 s |
+| Rat swarm | Sewer Grate | 40 to 60 s | 40 to 60 s (not sped up by difficulty), when the grate is full |
+| Undead rising | Heroes' Graveyard | 40 to 60 s | 220 to 280 s |
+
+Difficulty is 1 + minutes ÷ 7. Far lairs still stay quiet for the first 10 minutes.
+
+**It sets how fast monsters spawn**: lairs, town spawners, Goblin Huts, goblin scout bands, a nest's broodlings, wandering bands and true wanderers. The monsters already on the map at the start, the two goblins a growing village gains and the undead that a rising brings are not affected. Caps on how many monsters a lair keeps at home are unchanged, so a full lair doesn't grow past its cap however fast it spawns.
+
+**For now it plays exactly like before.** The director has controls to press the player more or less, but they all start at neutral and nothing in the game moves them yet. They are there for a later pacing system:
+
+- **Attack speed** and **spawn speed**, for everything or for one kind of attack or one monster family (×1 is normal, ×2 twice as fast, ×0 none).
+- A **limit on attacking strength**: no new attack starts while that much is already attacking the town.
+- A **minimum gap** between attacks, and a **truce** until a set time. An attack that is due waits and starts once it is allowed.
+- **Send an attack now**, whatever the timers say.
+
+In 9-minute headless test games on three regions with no player, ×0.5 pressure gave 0 to 2 attacks and events, ×1 gave 9 to 16 and ×2 gave 31 to 52.
+
+**See it at work.** Press **M** to show or hide the director's read-out in the top left corner: the strength figures, the current speeds, and for each kind of attack how many have been sent and how long until the next one can go. It counts monsters you can't see, so it is meant for testing and tuning.
+
+![The monster director's read-out during a game](models/screenshot-director.png)
+
 ## Goblin villages and the War Leader
 
 ![A goblin warband on the march: scouts already in town, the Warchief in the middle and the rest straggling behind](models/screenshot-warband.png)
@@ -765,6 +813,7 @@ The Heroes' Graveyard lists every fallen hero with their class, level, the day t
 - **Minimap.** Shows the whole map. Click it to jump. Monsters only show where a hero or building can see them now.
 - **Bottom bar.** Two rows. The top row shows one page of buildings at a time, grouped by the Keep tier they need: tier 1 (Sellsword Hall, Pathfinder Lodge, Thieves' Guild, Blacksmith, Marketplace, Watchtower), tier 2 (Hexwright Spire, your faith's first two temples, Magic Store, Guild Hall) and tier 3 (your faith's third temple, the Shrine of Renewal and the Statue of the Crown). Use the arrows to page through them. The bottom row has the bounty tool and the **Powers** row with every god power your temples have unlocked.
 - **Top bar.** Shows your treasury, hero count, lairs left, the day (one per 3-minute day and night cycle) with a sun or moon for the time of day, and a **Time** clock with how long the game has run (minutes and seconds, then hours). The clock stops while the game is paused and speeds up at 2x and 3x.
+- **Monster director read-out.** Press **M** to see how strong the monsters are and when attacks are due (see [The monster director](#the-monster-director)). It needs a keyboard, so it isn't available on phones.
 - **Log and toasts.** Report raids, evolutions, lair events and deaths.
 - **Phones and small screens.** On screens narrower than 861 px, and on touch screens shorter than 561 px (a phone held sideways), the game switches to a full-screen layout. The page doesn't scroll; the map fills the screen between a compact top bar and the bottom bar.
   - The title is hidden and the counters sit on one line (on upright phones, above the speed and sound buttons). The volume slider is hidden; the Sound button still mutes.
@@ -810,6 +859,7 @@ The Heroes' Graveyard lists every fallen hero with their class, level, the day t
   - `retarget.test.mjs`: monsters commit to a target. Four heroes fight a spider nest, a bog hulk mire and a troll den for 2 minutes each, and whole 10-minute games are played in the Gloomweald, Frostfang Reach and Hollowmere Vale. No monster may take a target while falling back, re-take an enemy it is ignoring, or switch heroes within 2 s, and target **flips** (a living hero dropped within 1.5 s of being taken, or a hero taken within 1.5 s of dropping one) stay rare.
   - `fights-back.test.mjs`: monsters fight back. A Broodling, Frost Troll and Gnarling Cutter walking back after a chase, and a hurt, shaken Broodling, Gnarling Cutter and Bog Hulk, each strike a hero who hits them (the shaken ones without breaking again within 1.5 s), and a Broodmother with brood nearby strikes a hero already in her reach. A monster that gave up a chase less than 1.5 s ago, or is hit by the hero it is ignoring, doesn't turn on them, and a shaken monster nobody hits stays out of the fight.
   - `self-repair.test.mjs`: a damaged Sellsword Hall with no peasants about doesn't mend for 20 s, then regains 0.4% of its health a second up to full. A hit starts the wait over, a burning building keeps losing health, ruins and unfinished buildings don't mend, and mending is at least 5 times slower than one peasant.
+  - `director.test.mjs`: the monster director adds up total and attacking strength correctly, every kind of attack starts through it, its limits hold a due attack back and release it, attack and spawn speeds change the timers, a new game resets it, and M shows its read-out.
   - `raid-lull.test.mjs`: a village whose warband is out hatches at 35% speed early on and 0.8 ÷ difficulty later (8 goblins instead of 50 in 150 s at 30 minutes), its Goblin Huts slow down the same way, and the lull ends 150 s after the band is routed.
   - `hero-xp.test.mjs`: heroes get 15% more experience from direct gains, attacks and shared kills (killer and helper), level up 15% sooner, and King's Bargain still grants exactly one level.
   - `war-leader.test.mjs`: a Warchief at level 7 stays a Warchief and one that reaches level 8 through kills becomes the Goblin War Leader; one given level 8 by hatching, as a big village does, does not.
