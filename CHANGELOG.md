@@ -2,6 +2,19 @@
 
 All notable changes to Banners of Hollowmere, newest first. Each entry matches a published build.
 
+## 0.93.3 — Every kill pays someone
+- **New rule:** every kill gives a hero experience or gold, or gives a monster experience. In 8 test games (up to 15 minutes each, with a god power about once a minute) 225 of 2,052 kills paid nobody before. Now none of 2,232 do.
+- **Monsters killed by god powers** gave nothing. Nearby heroes now split the experience.
+- **Guard, watchtower and Keep kills with no hero within 200 px** gave nothing. The nearest living hero now gets the experience.
+- **Heroes who died before their kill** (an arrow in flight, a bleed or curse, a minion) lost it. Heroes nearby now split its experience and gold, and a bounty goes back to the treasury instead of to the dead hero.
+- **Minions' bounties.** A minion's kill now claims the bounty for its summoner. It used to go back to the treasury.
+- **Feuds.** A hero who kills another in a feud gets 40 + 10 × the loser's level experience.
+- **Lairs** destroyed by the town or by a fallen hero now pay heroes.
+- **Monsters** now get experience for killing guards, peasants and villagers (20) and minions (10). Buildings that burn down pay the monster that lit them. A kill by a dead monster or a Goblin Watchtower goes to the nearest living monster, its own family first.
+- **In the code:** `heirs`, `shareEven`, `monHeir` and `killXpOf`, all used by `die()`.
+- **Tests.** New `every-kill-pays.test.mjs` (10 tests).
+- README: Experience, Levelling and About this repository are updated. GAME_CONTEXT updated too.
+
 ## 0.93.2 — Unreachable class skills removed
 - **117 class skills removed.** Each class had nine skills for levels 10, 15 and 20, but every hero becomes a subclass at level 10 and learns from its subclass's list from then on. No hero could ever get them. Nothing changes in play: heroes learn the same skills, at the same levels, with the same numbers.
 

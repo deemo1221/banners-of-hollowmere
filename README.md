@@ -284,7 +284,10 @@ At **level 10** every hero evolves into one of two subclasses and gets a new loo
 - **Kills.** A kill's experience is shared between the killer and every hero within 200 px. The killer's share is 1.5 times a helper's. Bounties are not shared.
 - **Gold from kills.** Since 0.93.1 a monster's gold is shared with the same heroes. Half of it is split evenly between the killer and the helpers, and the killer keeps the other half: 75% with one helper, 67% with two, 60% with four. A lone killer keeps it all, and a Thief's extra loot stays its own.
 - **Hex burst kills.** A monster killed by a hex burst counts as the Hexwright's kill, with the usual experience and gold split and any bounty (since 0.93.1; before, these kills gave heroes nothing).
-- **Kills by the town.** When a Keep guard, a watchtower or the Keep kills a monster, the heroes within 200 px split its experience evenly.
+- **Every kill pays someone** (since 0.93.3). Either a hero gets experience or gold, or a monster gets experience. The rules below cover kills no living hero made.
+- **Kills by the town and god powers.** When a Keep guard, a watchtower, the Keep or a god power kills a monster, the heroes within 200 px split its experience evenly. If none is that close, the nearest living hero gets all of it.
+- **Kills by a fallen hero.** If a hero dies before its arrow, curse or minion makes the kill, the same heroes split both the experience and the gold evenly. A bounty goes back to the treasury.
+- **Feuds.** A hero who kills another hero in a feud gets 40 + 10 × the loser's level experience.
 - **Fighting.** Every attack on a monster or lair gives 0.5 XP.
 - **Other sources:** destroying lairs, healing allies and reading in a Sunken Library (whose floating "+N xp" shows the amount after the bonus).
 
@@ -644,7 +647,7 @@ There are three shops, each with 3 tiers. To put an item on sale, the shop must 
 
 Each monster family has its own behaviour, skills and look.
 
-- **Levelling.** Monsters level up by fighting, up to level 8. Each level adds 15% health and 12% damage, and they learn skills at levels 3, 5 and 7.
+- **Levelling.** Monsters level up by fighting, up to level 8. Killing heroes, guards, peasants, tax collectors, buildings, minions or other monsters all gives experience. If the killer is already dead, a building burns down or a Goblin Watchtower makes the kill, it goes to the monster that lit the fire or to the nearest living monster, its own family first. Each level adds 15% health and 12% damage, and they learn skills at levels 3, 5 and 7.
 - **Mire Titans level more gently past level 4 and regenerate less in combat** (since 0.90.6). Above level 4 a Mire Titan gains +6% damage a level instead of +12%, so a level 8 Titan hits for ×1.60 its base damage (was ×1.84). Its health still grows 15% a level. It regenerates 3% of its health a second plus any skill regen (Bog Regrowth, Primordial) out of combat, and a quarter of that in combat: while it has a foe, is falling back, or was hit in the last 5 s. It no longer regenerates triple while falling back. These rates are the same at every level. No other monster is affected.
 - **Evolution.** Some monsters evolve into a stronger form at a set level, but only after 20 seconds out of combat, so keep pressure on veterans.
 - **Game time.** All monsters get stronger over time: ×(1 + minutes ÷ 20).
@@ -976,6 +979,7 @@ The Heroes' Graveyard lists every fallen hero with their class, level, the day t
   - `raid-lull.test.mjs`: a village whose warband is out hatches at 35% speed early on and 0.8 ÷ difficulty later (8 goblins instead of 50 in 150 s at 30 minutes), its Goblin Huts slow down the same way, and the lull ends 150 s after the band is routed.
   - `hero-xp.test.mjs`: heroes get 15% more experience from direct gains, attacks and shared kills (killer and helper), level up 15% sooner, and King's Bargain still grants exactly one level.
   - `hero-skills.test.mjs`: heroes can learn every skill in the class and subclass pools, and a level 20 hero has five skills.
+  - `every-kill-pays.test.mjs`: every kill pays someone: god powers, guards and towers with no hero near, heroes who fell before their kill, minions (their bounties too), feuds, lairs, and every kind of kill on the monster side.
   - `hex-burst.test.mjs`: monsters killed by a hex burst pay the Hexwright gold, kills and bounties, and their experience is split with nearby heroes like any other kill. The burst's damage is the same as before.
   - `kill-gold.test.mjs`: a monster's gold is split with heroes within 200 px, every coin is paid, and the killer always gets at least half and more than any helper.
   - `warchief-death.test.mjs`: when a Warchief or War Leader dies, his goblins deal 30% less damage for 15 s and leave one at a time over 20 s; a band routed for another reason still runs at once.
