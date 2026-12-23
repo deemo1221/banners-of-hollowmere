@@ -4,7 +4,7 @@ A fantasy kingdom sim with **indirect control**, played in the browser. You buil
 
 The whole game is a single HTML file. Heroes, monsters and buildings are hand-painted models embedded in the page. The ground, trees and effects are drawn in code, and every sound is synthesized live.
 
-**Play:** open `index.html` in any modern browser, on a computer or a phone, or visit this repository's GitHub Pages site.
+**Play:** open `index.html` in any modern browser, on a computer or a phone, or visit this repository's GitHub Pages site. A first playable [Unity version for PC](#unity-version-pc) is in `unity/`.
 
 ![Hollowmere mid-game: the Crown Keep, guild halls, shops, a watchtower and the houses sprawling around them](models/screenshot-town.png)
 
@@ -34,7 +34,8 @@ The whole game is a single HTML file. Heroes, monsters and buildings are hand-pa
 22. [Day and night](#day-and-night)
 23. [Town spawners and the Heroes' Graveyard](#town-spawners-and-the-heroes-graveyard)
 24. [Interface](#interface)
-25. [About this repository](#about-this-repository)
+25. [Unity version (PC)](#unity-version-pc)
+26. [About this repository](#about-this-repository)
 
 ## Getting started
 
@@ -1035,6 +1036,67 @@ The Heroes' Graveyard lists every fallen hero with their class, level, the day t
 ![Hollowmere on an upright phone: placing a Sellsword Hall with its outline, and the Crown Keep's info sheet](models/screenshot-phone.png)
 
 ![Hollowmere on a phone held sideways, with the info sheet on the right](models/screenshot-phone-landscape.png)
+
+## Unity version (PC)
+
+`unity/` holds the start of a Unity version of the game, for PC only. The browser game stays the complete one. It is a first playable build: you build a town, hire heroes, post bounties and destroy every lair on any of the four maps, but many systems are still missing (see below).
+
+### Opening it
+
+1. Install **Unity 6.3 LTS** from Unity Hub, with **Windows Build Support**. Any 6.3 version works. If Hub says the exact one is missing, pick the one you have.
+2. In Unity Hub choose **Add > Add project from disk** and pick the `unity` folder of this repository. The first opening takes a few minutes, creates the scene `Assets/Hollowmere/Main.unity` and adds it to the build.
+3. Open that scene and press Play. To make an `.exe`, choose **Hollowmere > Build for Windows** in the menu bar. It lands in `unity/Builds/Windows`.
+4. Unity writes a `.meta` file beside every file and more files in `ProjectSettings`. Commit those the first time, so everyone's project uses the same ids.
+
+### Menus
+
+- **Main menu:** Play (opens the map selection screen), Settings and Quit.
+- **Pause menu (Esc):** Resume, Settings, Restart and Quit. The game stands still while it is open. Restart goes back to the map selection screen, and Quit closes the game.
+- **Settings:** sound only for now, with a volume slider and an on/off switch. Both are remembered.
+- **Map selection:** the four regions, or a random one.
+
+### Controls
+
+| Input | What it does |
+|---|---|
+| Left click | Select a building, hero, monster or lair, or use the chosen tool |
+| Left drag, WASD or arrow keys | Move the view |
+| Mouse wheel | Zoom towards the pointer |
+| Building bar at the bottom | Pick a building, then click the map. Hold Shift to place several |
+| B | Bounty tool: pick 50, 100, 200 or 400 gold, then click a monster, a lair or any land to scout |
+| Right click | Cancel the chosen tool |
+| Esc | Cancel the chosen tool, or open the pause menu |
+| Space, 1, 2, 3 | Pause, and game speed |
+| H | List of heroes |
+| Home | Back to the Keep |
+| Click on the small map | Jump there |
+
+There are no touch controls and no phone layout.
+
+### What is in it
+
+The numbers for buildings, classes, monsters, lairs and regions are the browser game's, copied from 0.96.0. In the game so far: the four regions with their eight lairs, fog, Keep tiers 1 to 3, faiths, all 13 classes with their guilds and temples, subclasses, ability scores, personalities, Watchtowers with archers, the Shrine of Renewal, houses that grow and get rebuilt, sewer grates, peasants, guards and tax collectors, bounties, the 0.96.0 class habits and bounty decisions, monster behaviours, levels and evolving, lair raids, the shared kill rewards, sound, and the win and lose screens.
+
+**Not in it yet:** shops and items, the Marketplace, Blacksmith, Magic Store, Guild Hall, Heroes' Statue, tavern visits, loyalty, relationships, parties, skills and class signatures, god powers, goblin village growth and the War Leader, wandering bands, places in the wilds, day and night, the Heroes' Graveyard, decorations, thieves robbing the town, saved games, and online play.
+
+**Two temporary balance changes** make up for the missing gear, potions and skills. Heroes deal 15% more damage plus 6% per level after the first, and damage to them is divided by the same number (`Gear` in `World.Combat.cs`). Monsters in the Gloomweald have 0.85 power instead of 1.25 (`RegionPower` in `World.Monsters.cs`). Both should go when shops are ported.
+
+### Multiplayer
+
+There is no online play yet, and nothing in the menus offers it. The rules are built so it can be added:
+
+- Every player action is a small `Command` that the rules check before they carry it out, so it can be sent to another computer.
+- The rules run in fixed steps of 1/30 s with their own seeded dice. The same seed and commands play out the same game on the same machine.
+- Everything a realm owns belongs to a `Kingdom`. **Shared kingdom** (several players run one town) already works in the rules but has no connection or menu. **Rival kingdoms** is a named mode that is refused until it is built.
+- The screen only talks to an `IGameSession`. Today that is `LocalSession`, the game on your own PC. An online session would take its place.
+
+### How the project is laid out
+
+- `Assets/Hollowmere/Sim`: the rules, in plain C# that does not use Unity. `World` is split by subject (`World.Heroes.cs`, `World.Monsters.cs` and so on), and each class's behaviour is a row of numbers in `Habits`.
+- `Assets/Hollowmere/Game`: the map, interface, menus and sound. The ground, trees and sounds are made in code.
+- `Assets/Hollowmere/Editor`: sets up the project and makes the Windows build.
+- `Tests`: tests for the rules, run without Unity with `dotnet test unity/Tests` (needs the .NET 8 SDK). They cover building, hiring, prices, tax, bounties, refused commands, winning, losing and repeatable games, and play three 30-minute games on each map.
+- `tools/unity/export-data.mjs` copies the browser game's tables into `GameData.g.cs`, and `tools/unity/export-sprites.py` (needs Pillow) copies its pictures. Run both again after changing them in `index.html`: `node tools/unity/export-data.mjs && python3 tools/unity/export-sprites.py`.
 
 ## About this repository
 

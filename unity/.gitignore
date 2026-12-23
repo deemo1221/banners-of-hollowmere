@@ -1,0 +1,14 @@
+# Unity makes these again on its own
+/Library/
+/Temp/
+/Obj/
+/Logs/
+/UserSettings/
+/Build/
+/Builds/
+*.csproj
+*.sln
+*.slnx
+!/Tests/*.csproj
+/Tests/bin/
+/Tests/obj/

@@ -1,0 +1,287 @@
+using System;
+using System.Collections.Generic;
+
+namespace Hollowmere.Sim
+{
+  // Hits, damage, deaths and who gets paid for them.
+  public sealed partial class World
+  {
+    const float SharedKillReach = 200;
+
+    /// <summary>Stands in for the gear, potions and skills heroes buy in the browser game: how much harder they hit, and how much less they are hurt,
+    /// at level 1 and for each level after. Set both to 0 when shops and skills are ported.</summary>
+    const float GearBase = .15f, GearPerLevel = .06f;
+    static float Gear(Hero h) => 1 + GearBase + GearPerLevel * (h.Level - 1);
+
+    static float GuardAttack(Kingdom k) => 6 * (1 + .2f * (k.KeepTier - 1));
+
+    float DamageOf(Unit u)
+    {
+      if (u is Hero h) return AttackOf(h) * Gear(h);
+      if (u is Monster m)
+      {
+        bool led = Monsters.Exists(o => o != m && !o.Dead && o.Type.Leader && o.Type.Family == m.Type.Family && o.Distance(m) < 160);
+        return m.Type.Attack * m.Strength * (1 + .04f * (m.Level - 1)) * (led ? 1.25f : 1);
+      }
+      return GuardAttack(u.Kingdom);
+    }
+
+    static bool DealsMagic(Entity e) => e is Hero h && h.Class.Magic || e is Monster m && m.Type.Magic;
+
+    static void Resist(Entity e, out float armor, out float magic)
+    {
+      switch (e)
+      {
+        case Hero h: armor = h.Class.Armor; magic = h.Class.MagicResist; break;
+        case Monster m: armor = m.Type.Armor; magic = m.Type.MagicResist; break;
+        case Lair l: armor = l.Type.Armor; magic = l.Type.MagicResist; break;
+        case Building b: armor = b.Type.Key == "keep" ? .5f : .3f; magic = b.Type.Key == "keep" ? .35f : .2f; break;
+        case Townsman t when t.Role == TownRole.Guard: armor = .2f + .05f * t.Kingdom.KeepTier; magic = .05f; break;
+        default: armor = magic = 0; break;
+      }
+    }
+
+    /// <summary>Walks into range, then strikes whenever ready.</summary>
+    void Fight(Unit u, Entity foe, float speed, float dt)
+    {
+      if (u.Distance(foe) - foe.Radius - u.Radius > u.Range) { Step(u, foe.X, foe.Y, speed, dt); return; }
+      u.Facing = foe.X < u.X ? -1 : 1;
+      if (u.Cooldown > 0) return;
+      u.Cooldown = u.AttackEvery;
+      Attack(u, foe);
+    }
+
+    void Attack(Unit u, Entity foe)
+    {
+      u.LastAttack = Time;
+      float damage = DamageOf(u) * Rng.Range(.85f, 1.15f);
+      if (u is Hero h && (foe is Monster || foe is Lair)) GainXp(h, .5f);
+      if (u is Monster m)
+      {
+        if (m.Type.Behaviour == "wisp") Chill(foe, .25f, 2.5f);
+        else if (m.Type.Behaviour == "web") Chill(foe, .45f, 3);
+        else if (m.Type.Behaviour == "arson" && foe is Building b && !b.Ruin) { b.BurnFor = Math.Max(b.BurnFor, 6); b.BurnedBy = m; }
+      }
+      if (u.Range <= 40) { Hit(foe, damage, u); return; }
+      bool magic = DealsMagic(u);
+      Sound(magic ? "cast" : "bow", u.X, u.Y);
+      var hero = u as Hero;
+      Shoot(u, foe, damage, magic, hero == null ? 0 : hero.Class.Splash * (hero.Subclass?.Splash ?? 1));
+      if (hero?.Subclass?.TwoTargets == true)
+      {
+        var second = Nearest(Monsters, foe, 120);
+        if (second != null) Shoot(u, second, damage, magic, 0);
+      }
+    }
+
+    void Shoot(Unit u, Entity foe, float damage, bool magic, float splash) =>
+      Projectiles.Add(new Projectile { X = u.X, Y = u.Y - 8, Target = foe, Source = u, Damage = damage, Magic = magic, Splash = splash, Speed = magic ? 280 : 360 });
+
+    void Chill(Entity e, float by, float seconds) { if (e is Unit u) { u.ChillBy = by; u.ChilledUntil = Time + seconds; } }
+
+    void UpdateProjectile(Projectile p, float dt)
+    {
+      if (p.Target.Dead) { p.Dead = true; return; }
+      float dx = p.Target.X - p.X, dy = p.Target.Y - 6 - p.Y, d = MathF.Sqrt(dx * dx + dy * dy), move = p.Speed * dt;
+      if (d > move + 3) { p.X += dx / d * move; p.Y += dy / d * move; return; }
+      p.Dead = true;
+      Hit(p.Target, p.Damage, p.Source);
+      if (p.Splash <= 0) return;
+      Puff(p.Target.X, p.Target.Y);
+      foreach (var m in Monsters) if (m != p.Target && !m.Dead && m.Distance(p.Target) < p.Splash) Hit(m, p.Damage * .5f, p.Source);
+    }
+
+    void Hit(Entity target, float damage, Entity source)
+    {
+      if (target.Dead || target is Building ruin && ruin.Ruin || target is Lair inv && inv.Type.Invulnerable || target is Unit hidden && hidden.Inside) return;
+      if (target is Monster dodger && dodger.Type.Dodge > 0 && Rng.Chance(dodger.Type.Dodge)) { Float(target.X, target.Y - target.Radius - 8, "miss", "#cbbbe8"); return; }
+      var attacker = source as Monster;
+      if (attacker != null && !attacker.Dead) MonsterXp(attacker, damage * (target is Building ? .06f : .35f));
+      bool magic = DealsMagic(source);
+      Resist(target, out float armor, out float resist);
+      damage *= 1 - (magic ? resist : armor);
+      if (target is Hero h)
+      {
+        damage *= (1 - (h.Subclass?.DamageCut ?? 0)) / Gear(h);
+        if (h.Retreating && h.Class.Range <= 40 && h.Class.Key != "thief") damage *= .65f; // melee heroes keep their guard up while falling back
+        if (h.Foe == null && h.FearFor <= 0 && !h.Retreating && attacker != null && !attacker.Dead) { if (WantsToFlee(h, attacker)) RunFrom(h, attacker); else h.Foe = attacker; }
+      }
+      target.Hp -= damage;
+      target.Flash = .12f;
+      if (target is Building b) { b.HurtAt = Time; if (attacker != null) Sound("alarm", b.X, b.Y); }
+      else Sound(magic ? "zap" : "hit", target.X, target.Y);
+      Float(target.X, target.Y - target.Radius - 8, MathF.Round(damage).ToString(), target is Hero || target is Building ? "#ff8f7a" : magic ? "#d7b8ff" : "#ffffff");
+      if (target is Monster m)
+      {
+        m.CalmFor = 0;
+        if (source is Unit u && !u.Dead) { m.HitBy = u; m.HitAt = Time; if (m.Foe == null && m.FleeFor <= 0) m.Foe = u; CallHelp(m, u); }
+      }
+      if (target is Lair l && source is Unit raider && !raider.Dead)
+        foreach (var guard in Monsters) if (guard.Home == l && !guard.Dead && !guard.Raiding && guard.Foe == null && guard.Distance(l) < 300) guard.Foe = raider;
+      if (target.Hp <= 0) Die(target, source);
+    }
+
+    void CallHelp(Monster m, Unit attacker)
+    {
+      foreach (var o in Monsters)
+        if (o != m && !o.Dead && o.Foe == null && o.FleeFor <= 0 && o.Type.Family == m.Type.Family && o.Distance(m) < 120) o.Foe = attacker;
+    }
+
+    void Die(Entity dead, Entity source)
+    {
+      if (dead.Dead) return;
+      var hero = source as Hero;
+      if (hero != null && hero.Dead) hero = null;
+      bool killedByMonster = source is Monster || source == null && !(dead is Monster || dead is Lair);
+
+      if (dead is Building b && b.Type.Key == "house")
+      {
+        if (MonsterPaidFor(dead, source) is Monster paid) MonsterXp(paid, 20);
+        b.Ruin = true; b.Done = false; b.Progress = 0; b.Hp = 1; b.Coffer = 0; b.BurnFor = 0;
+        Puff(b.X, b.Y);
+        Log(b.Kingdom, "A house was destroyed. Peasants will need to rebuild it.");
+        foreach (var m in Monsters) { if (m.Foe == b) m.Foe = null; if (m.Hunting == b) m.Hunting = null; }
+        return;
+      }
+      if (dead is Monster riser && riser.Type.RiseChance > 0 && !riser.Risen && Rng.Chance(riser.Type.RiseChance))
+      {
+        riser.Risen = true; riser.Hp = riser.MaxHp * .5f; riser.Foe = null; riser.FleeFor = 1.5f;
+        Float(riser.X, riser.Y - riser.Radius - 10, "Reassembles!", "#e6e0cf");
+        return;
+      }
+
+      dead.Dead = true;
+      Puff(dead.X, dead.Y);
+      Sound(dead is Building || dead is Lair ? "collapse" : dead is Hero ? "herodie" : "die", dead.X, dead.Y);
+      if (killedByMonster && MonsterPaidFor(dead, source) is Monster killer) MonsterXp(killer, dead is Hero victim ? 40 + victim.Level * 10 : 20);
+
+      switch (dead)
+      {
+        case Monster m: MonsterDied(m, hero, source); break;
+        case Lair l: LairDied(l, hero, source); break;
+        case Hero h:
+          h.Kingdom.HeroesFallen++;
+          Log(h.Kingdom, h.Name + " the " + h.Class.Name + " has fallen.");
+          Toast(h.Kingdom, h.Name + " has fallen");
+          break;
+        case Townsman t:
+          float wait = t.Role == TownRole.Peasant ? 40 : t.Role == TownRole.Guard ? 60 : 75;
+          t.Kingdom.Respawns.Add(new Respawn { Role = t.Role, Post = t.Post, In = wait });
+          Log(t.Kingdom, (t.Role == TownRole.Peasant ? "Peasant " : t.Role == TownRole.Guard ? "Town guard " : "Tax collector ") + t.Name + " was killed" + (t.Carrying > 0 ? ", and " + t.Carrying + " gold was lost" : "") + ". A replacement comes in " + wait + "s.");
+          break;
+        case Building fallen:
+          Log(fallen.Kingdom, "The " + fallen.Name + " was destroyed.");
+          Toast(fallen.Kingdom, "The " + fallen.Name + " was destroyed!");
+          foreach (var h in Heroes) if (h.Home == fallen) h.Home = fallen.Kingdom.Keep;
+          if (fallen == fallen.Kingdom.Keep) { fallen.Kingdom.Lost = true; if (Kingdoms.TrueForAll(k => k.Lost)) EndGame(false); }
+          break;
+      }
+    }
+
+    void MonsterDied(Monster m, Hero hero, Entity source)
+    {
+      float scale = 1 + .25f * (m.Level - 1), xp = m.Type.Xp * scale;
+      int gold = Math.Max(1, (int)MathF.Round(m.Type.Loot * scale * m.Strength * Rng.Range(.6f, 1.4f)));
+      if (hero != null)
+      {
+        hero.Kills++;
+        ShareXp(hero, m, xp);
+        ShareGold(hero, m, gold);
+        Float(m.X, m.Y - m.Radius - 4, "+" + gold + "g", "#ffe28a");
+      }
+      else if (!(source is Monster))
+      {
+        ShareXp(null, m, xp);
+        if (source is Hero) ShareEvenly(m, gold); // the killer fell first, so its gold goes to whoever is left
+      }
+      PayBounties(m, hero);
+    }
+
+    void LairDied(Lair l, Hero hero, Entity source)
+    {
+      float xp = l.Type.Town ? 60 : 220;
+      int spoils = (int)MathF.Round((l.MaxHp * .12f + l.Type.Threat * 40) * (1 + Time / 1800) * Rng.Range(.85f, 1.15f));
+      if (hero != null)
+      {
+        var crew = Heroes.FindAll(h => h != hero && !h.Dead && !h.Inside && h.Distance(l) < 220);
+        int share = (int)MathF.Round(spoils * .5f / (crew.Count + 1));
+        GainXp(hero, xp);
+        Earn(hero, spoils - share * crew.Count);
+        foreach (var h in crew) { Earn(h, share); GainXp(h, xp * .5f); }
+        Float(l.X, l.Y - l.Radius - 10, "+" + spoils + "g spoils", "#ffe28a");
+      }
+      else if (!(source is Monster))
+      {
+        ShareXp(null, l, xp);
+        if (source is Hero) ShareEvenly(l, spoils);
+      }
+      PayBounties(l, hero);
+      foreach (var m in Monsters) if (m.Home == l) m.Home = null;
+      Log(null, "The " + l.Name + " has been destroyed" + (hero != null ? " by " + hero.Name : "") + "!");
+      Toast(null, l.Name + " destroyed!");
+      if (!l.Type.Town && !Lairs.Exists(o => !o.Dead && !o.Type.Town)) EndGame(true);
+    }
+
+    /// <summary>Heroes close enough to share a kill no living hero made, or else the nearest hero anywhere.</summary>
+    List<Hero> Heirs(Entity dead)
+    {
+      var near = Heroes.FindAll(h => !h.Dead && !h.Inside && h.Distance(dead) < SharedKillReach);
+      if (near.Count == 0 && Nearest(Heroes, dead, 1e9f) is Hero one) near.Add(one);
+      return near;
+    }
+
+    /// <summary>The killer's share is 1.5 times a helper's.</summary>
+    void ShareXp(Hero hero, Entity dead, float xp)
+    {
+      var crew = hero == null ? Heirs(dead) : Heroes.FindAll(h => h != hero && !h.Dead && !h.Inside && h.Distance(dead) < SharedKillReach);
+      if (hero == null && crew.Count == 0) return;
+      float share = xp / ((hero != null ? 1.5f : 0) + crew.Count);
+      if (hero != null) GainXp(hero, share * 1.5f);
+      foreach (var h in crew) GainXp(h, share);
+    }
+
+    /// <summary>Half the gold is split evenly between everyone there. The killer keeps the other half.</summary>
+    void ShareGold(Hero hero, Entity dead, int gold)
+    {
+      var crew = Heroes.FindAll(h => h != hero && !h.Dead && !h.Inside && h.Distance(dead) < SharedKillReach);
+      int n = crew.Count, pool = gold * n / (2 * (n + 1));
+      Earn(hero, gold - pool);
+      for (int i = 0; i < n; i++) Earn(crew[(i + dead.Id) % n], pool / n + (i < pool % n ? 1 : 0));
+    }
+
+    void ShareEvenly(Entity dead, int gold)
+    {
+      var heirs = Heirs(dead);
+      for (int i = 0; i < heirs.Count; i++) Earn(heirs[i], gold / heirs.Count + (i < gold % heirs.Count ? 1 : 0));
+    }
+
+    /// <summary>A bounty goes to the hero who made the kill. Otherwise the gold goes back to the treasury.</summary>
+    void PayBounties(Entity target, Hero hero)
+    {
+      foreach (var b in Bounties)
+      {
+        if (b.Done || b.Target != target) continue;
+        b.Done = true;
+        if (hero != null && hero.Kingdom == b.Kingdom)
+        {
+          Earn(hero, b.Reward);
+          Float(hero.X, hero.Y - 28, "+" + b.Reward + " bounty", "#e8b94a");
+          Log(b.Kingdom, hero.Name + " claimed a " + b.Reward + " gold bounty.");
+        }
+        else
+        {
+          b.Kingdom.Gold += b.Reward;
+          Log(b.Kingdom, "Bounty of " + b.Reward + " returned to the treasury.");
+        }
+      }
+    }
+
+    /// <summary>The monster paid for a kill: the killer if it still lives, else the nearest of its family, else the nearest monster.</summary>
+    Monster MonsterPaidFor(Entity dead, Entity source)
+    {
+      var m = source as Monster;
+      if (m != null && !m.Dead) return m;
+      return (m != null ? Nearest(Monsters, dead, 1e9f, o => o.Type.Family == m.Type.Family) : null) ?? Nearest(Monsters, dead, 1e9f);
+    }
+  }
+}

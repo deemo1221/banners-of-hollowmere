@@ -6,6 +6,8 @@ This is the reference that AI models read before they propose anything for the g
 
 The player-facing [README.md](README.md) is the full source of truth, with every number. This file summarizes it for models and adds what the README doesn't cover: canonical names, internal ids, code layout, and a list of things that do **not** exist. When the two disagree, the README and `index.html` win, and this file should be fixed.
 
+**Unity version:** `unity/` holds a separate, partial PC version (see "Unity version (PC)" in the README). This file describes the browser game only. Don't assume a mechanic listed here exists in the Unity version.
+
 ## Rules for models using this document
 
 1. **Only use mechanics, names and numbers from this document, the README or the code excerpts you were given.** Don't invent resources, buildings, units, items, spells, skills, controls or UI. If you aren't sure something exists, say so and ask, or label it NEW.
