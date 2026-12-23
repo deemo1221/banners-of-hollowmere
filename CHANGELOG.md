@@ -2,6 +2,32 @@
 
 All notable changes to Banners of Hollowmere, newest first. Each entry matches a published build.
 
+## 0.95.0 — Monsters grow like heroes
+- **Monsters gain 8% health and 4% damage a level,** the same base rates as heroes (was 15% and 12%). A level 8 monster now has ×1.56 its base health and ×1.28 its damage (was ×2.05 and ×1.84). It applies to every monster type, and monster healing grows by 8% a level too.
+- **Even fights stay even.** Heroes also gain stat points, and monsters learn skills at levels 3, 5 and 7; the two about cancel out. New `tools/sim/level-sim.mjs` plays every hero class against 36 monster types at the same level, one on one, without gear (936 duels at each level):
+
+  | Duels the hero wins | Level 1 | Level 3 | Level 5 | Level 8 |
+  |---|---|---|---|---|
+  | 0.93.0 | 68% | 59% | 60% | 54% |
+  | 0.95.0 | 67% | 64% | 70% | 66% |
+
+- **Evolving is still a real jump.** An evolved monster keeps its level and takes on its new type's own base stats, which are unchanged.
+- **Threat follows real strength.** The number heroes weigh before a fight now grows with the square root of health × damage (×1.41 at level 8, was ×2.05).
+- **Mire Titans** lose their special gentler damage growth from 0.90.6, since everything now grows more gently than that. A level 8 Titan hits for ×1.28 its base damage (was ×1.60). Their two regen rates stay.
+- **Fetchlings** use the same rates for the level of the hero they copy (was 12% health and 5% damage).
+- **Not changed:** monsters still get stronger with game time, ×(1 + minutes ÷ 20), at every level.
+- **Full games.** 24 games each (4 regions, 6 seeds, up to 15 minutes, 10 heroes growing to 30, no other player input):
+
+  | | 0.93.0 | 0.95.0 |
+  |---|---|---|
+  | Heroes lost, per game | 14.6 | 8.1 |
+  | Monsters killed by heroes, per game | 234 | 278 |
+  | Towns lost | 3 of 24 | 4 of 24 |
+
+- **Tests.** New `tools/tests/monster-growth.test.mjs` (4 tests); `titan-scaling.test.mjs` keeps its 2 regen tests.
+- **Known test failure.** `retarget.test.mjs`'s "spider nest: at most 0.5 target flips" passes on 0.93.0 with its fixed seed and fails here (0.72). The behaviour is no worse: over 6 other seeds 0.93.0 averages 1.36 flips a minute and this version 1.15, and both miss the limit on all 6.
+- README: Monsters, True wanderers and About this repository are updated. GAME_CONTEXT updated too.
+
 ## 0.93.0 — Heroes explore and hunt more
 - **Why they bunched up.** Patrol distances were measured from the Keep, so in a grown town most "patrols" ended among the houses, only Pathfinders and Wanderers scouted, and heroes with nothing to do strolled around town.
 - **Patrols end outside town.** `wildsSpot()` picks a spot more than 240 px from every building and clear of known lairs. Base chance 100% (was 40%), adjusted by nerve and personality as before.

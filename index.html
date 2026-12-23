@@ -281,7 +281,7 @@ const MT={
  chief:{ar:0.3,mr:0.1,n:'Gnarling Warchief',fam:'gnar',ai:'pack',hp:260,atk:15,rng:8,cd:1.1,spd:56,r:12,xp:120,loot:60,thr:2.8,col:'#6a5a2a',aura:1,evo:'warlord',elv:8},
  warlord:{ar:0.4,mr:0.15,n:'Goblin War Leader',fam:'gnar',ai:'pack',hp:560,atk:24,rng:9,cd:1.1,spd:58,r:15,xp:320,loot:160,thr:5,col:'#8a6a1a',aura:1,spr:'chief',glow:'#ffcc44'},
  hulk:{ar:0.45,mr:0,n:'Bog Hulk',fam:'hulk',ai:'ambush',hp:190,atk:17,rng:8,cd:1.4,spd:34,r:14,xp:70,loot:30,thr:2.2,col:'#55603a',regen:.03,evo:'titan',elv:4},
- titan:{ar:0.55,mr:0.05,n:'Mire Titan',fam:'hulk',ai:'ambush',hp:480,atk:32,rng:10,cd:1.6,spd:30,r:19,xp:200,loot:90,thr:4.2,col:'#3f4a2a',regen:.03,soft:{lv:4,atk:.06,inC:.25}},
+ titan:{ar:0.55,mr:0.05,n:'Mire Titan',fam:'hulk',ai:'ambush',hp:480,atk:32,rng:10,cd:1.6,spd:30,r:19,xp:200,loot:90,thr:4.2,col:'#3f4a2a',regen:.03,soft:{inC:.25}},
  wraith:{ar:0.3,mr:0,magic:1,n:'Ash Wraith',fam:'wraith',ai:'kite',hp:85,atk:8,rng:90,cd:1.3,spd:66,r:10,xp:50,loot:22,thr:1.8,col:'#cbbbe8',dodge:.12,evo:'revenant',elv:4},
  revenant:{ar:0.5,mr:0.15,magic:1,n:'Ash Revenant',fam:'wraith',ai:'kite',hp:190,atk:15,rng:120,cd:1.1,spd:72,r:12,xp:130,loot:50,thr:3.2,col:'#e8a7a0',dodge:.2},
  rat:{ar:0,mr:0,n:'Sewer Rat',fam:'rat',ai:'swarm',hp:20,atk:4,rng:4,cd:.7,spd:74,r:5,xp:4,loot:3,thr:.3,col:'#6e625a',evo:'plague',elv:3},
@@ -557,7 +557,7 @@ function gobSpawnLvl(l){const ob=(l.out||[]).filter(o=>!o.dead),nb=ob.length-Mat
 function setMonLvl(m,L){while(m.lvl<L){m.lvl++;const ti=MTIER.indexOf(m.lvl);if(ti>0)learn(m,ti)}monStats(m);m.hp=m.maxhp}
 function spawnMon(l){const t=MT[wpick(l.m||l.T.m)],mult=(1+S.t/1200)*(l.type==='grave'||l.type==='hgrave'?GRAVE_MULT:1)*(l.T.town?1:LV.pow||1);const a=R(0,6.283);
  const m={id:S.id++,kind:'mon',born:S.t,T:t,x:l.x+Math.cos(a)*(l.r+8),y:l.y+Math.sin(a)*(l.r+8),r:t.r,lvl:1,xp:0,maxhp:1,hp:1,mult,thr:t.thr,rng:t.rng,cdMax:t.cd,cd:0,home:l,raid:false,foe:null,goal:null,think:0,walk:0,face:1,flash:0,calm:0,flee:0,healT:2,town:!!l.T.town,sk:[]};learn(m,0);monStats(m);m.hp=m.maxhp;if(l.type!=='wild'){const L=Math.max(lairSpawnLvl(),l.type==='warren'?gobSpawnLvl(l):1);if(L>1)setMonLvl(m,L)}S.mon.push(m);return m}
-function monStats(m){if(!m.P)aggr(m);const t=m.T,k=1+.15*(m.lvl-1),P=m.P;m.maxhp=t.hp*m.mult*k*P.hp;m.r=t.r;m.rng=t.rng+P.rng;m.cdMax=t.cd*P.cd;m.spd=t.spd*P.spd;m.thr=t.thr*k*(1+(m.mult-1)*.5)}
+function monStats(m){if(!m.P)aggr(m);const t=m.T,k=monThrK(m),P=m.P;m.maxhp=t.hp*m.mult*monHpK(m)*P.hp;m.r=t.r;m.rng=t.rng+P.rng;m.cdMax=t.cd*P.cd;m.spd=t.spd*P.spd;m.thr=t.thr*k*(1+(m.mult-1)*.5)}
 /* wandering monsters: small bands that belong to no lair. They appear out in the wilds away from the town and lairs,
    drift slowly across the map in loose groups, and give exploring heroes something to find. Up to WILD_MAX alive at once. */
 const WILD_MAX=14,WILD_EVERY=[22,38],WILD_START=12,OWN_START=12; /* 0.88.19: 12 + 12 bands at the start (was 4 + 4); the caps only limit later spawns */
@@ -862,12 +862,14 @@ function reveal(x,y,rt){const tx=Math.floor(x/T),ty=Math.floor(y/T);for(let j=-r
 function nearest(list,e,maxd,pred){let best=null,bd=maxd;for(const o of list){if(o.dead||o===e)continue;const d=Math.hypot(o.x-e.x,o.y-e.y)-(o.r||0);if(d<bd&&(!pred||pred(o))){bd=d;best=o}}return best}
 const power=h=>h.lvl*Math.max(.5,1+(bon(h,h.C.prim)+bon(h,'con'))*.025)*(1+(h.eq?eqScore(h):0)*.05)*(h.sub?1.3:1);
 const atkOf=e=>baseAtk(e)*(e.mom?1+.06*e.mom:1)*(e.aff&&e.aff.wither?1-e.aff.wither.v:1)*(e.form?(e.form==='cat'?1.5:1.3)+(e.P?e.P.formp:0):1)*(e.P?e.P.atk:1)*(e.buffT>0?1+(e.buffAtk||0):1)*(e.shockT>S.t?1-GN_SHOCK:1);
-/* 0.90.6: softer scaling. A monster type with soft:{lv,atk,inC} (the Mire Titan) gains the usual +12% damage a level only up to
-   level lv, then atk a level. Its regen has two rates. In combat (it has a foe, is falling back, or was hit in the last 5 s) all its
+/* 0.95.0: monsters gain health and damage at the hero rate (8% and 4% a level), so a fight between equals is about as hard at any
+   level. Threat grows with the square root of health x damage, its real strength. Evolving still brings the new type's own base stats.
+   soft:{inC} (the Mire Titan) sets two regen rates. In combat (it has a foe, is falling back, or was hit in the last 5 s) all its
    regen, its T.regen and regen from skills, is multiplied by inC, with no x3 while falling back. Out of combat it regenerates in
    full. Regen doesn't change with level. */
 const monInC=m=>!!(m.foe||m.flee>0||S.t-(m.hitAt??-99)<5);
-const monAtkK=m=>{const L=(m.lvl||1)-1,s=m.T&&m.T.soft;return s&&L>s.lv-1?1+.12*(s.lv-1)+s.atk*(L-s.lv+1):1+.12*L};
+const MON_HP_LVL=.08,MON_ATK_LVL=.04;
+const monHpK=m=>1+MON_HP_LVL*((m.lvl||1)-1),monAtkK=m=>1+MON_ATK_LVL*((m.lvl||1)-1),monThrK=m=>Math.sqrt(monHpK(m)*monAtkK(m));
 const monRegK=m=>{const s=m.T&&m.T.soft;return s&&s.inC!=null&&monInC(m)?s.inC:1};
 const baseAtk=e=>e.kind==='guard'?6*(1+.2*(S.keepTier-1)):e.kind==='hero'?e.C.atk*Math.max(.5,1+bon(e,e.C.prim)*.05)*(1+.04*(e.lvl-1))*(e.sub&&e.sub.atk||1)+(e.P&&e.P.atkF||0):e.kind==='bld'?8:e.T.atk*e.mult*(S.nightK?nf(e,'atk'):1)*monAtkK(e)*(S.mon.some(o=>o!==e&&!o.dead&&o.T.aura&&o.T.fam===e.T.fam&&dist(o,e)<160)?1.25:1);
 function step(e,tx,ty,spd,dt){if(e.kind!=='mon'&&e.aff&&e.aff.chill)spd*=1-e.aff.chill.v;if(e.kind==='mon'&&S.nightK)spd*=nf(e,'spd');const dx=tx-e.x,dy=ty-e.y,d=Math.hypot(dx,dy);if(d<1)return;const m=Math.min(d,spd*dt);e.x=clamp(e.x+dx/d*m,10,WW-10);e.y=clamp(e.y+dy/d*m,10,WH-10);e.face=dx<0?-1:1;e.walk+=dt}
@@ -1849,7 +1851,7 @@ function upMon(m,dt){const T=m.T;affTick(m,dt);if(m.dead)return;if(m.markT>0)m.m
  else if(T.regen&&!m.foe)m.hp=Math.min(m.maxhp,m.hp+m.maxhp*T.regen*dt*(m.flee>0?3:1));
  if(T.evo&&m.lvl>=T.elv&&!m.foe&&m.calm>EVO_CALM&&(T.evo!=='warlord'||(klvOf(m)>=T.elv&&wlCan(m))))monEvolve(m);
  if(T.heal){m.healT-=dt;if(m.healT<=0){m.healT=2.5;let tg=null,lo=.85;for(const o of S.mon){if(o.dead||o.T.fam!==T.fam||dist(o,m)>130)continue;const f=o.hp/o.maxhp-(T.fam==='gnar'&&o.T.aura&&o.hp<o.maxhp*.85?.5:0);if(f<lo){lo=f;tg=o}}
-  if(tg){const amt=Math.round(T.heal*m.mult*(1+.15*(m.lvl-1)));tg.hp=Math.min(tg.maxhp,tg.hp+amt);S.fx.push({k:'heal',x:m.x,y:m.y-10,x2:tg.x,y2:tg.y-6,t:.5,c:'#9fe07a'});monXp(m,2)}}}
+  if(tg){const amt=Math.round(T.heal*m.mult*monHpK(m));tg.hp=Math.min(tg.maxhp,tg.hp+amt);S.fx.push({k:'heal',x:m.x,y:m.y-10,x2:tg.x,y2:tg.y-6,t:.5,c:'#9fe07a'});monXp(m,2)}}}
  if(m.recov)m.hp=Math.min(m.maxhp,m.hp+m.maxhp*.04*dt);
  if(m.routT&&S.t>=m.routT){m.routT=0;m.raid=false;m.goal=null;m.foe=null;m.flee=14;if(seen(m.x,m.y)&&Math.random()<.5)floatT(m.x,m.y-m.r-12,'Falls back!','#d8d2c4')}
  if(hulkLurk(m))return;
@@ -1998,7 +2000,7 @@ function spawnWanderer(force){const opts=WILDK.filter(o=>(force?o.k===force:o.w>
 /* Fetchling: copies the class of the first hero it meets (reach, damage type, armor, speed, one active skill at 60%) and scales with that hero's level */
 const MIMIC_OK=['strike','cleave','volley','selfheal','shield','buff','blink'];
 function fetchCopy(m,h){const C=h.C,L=h.lvl,f=m.hp/m.maxhp;
- m.T=Object.assign({},MT.fetch,{base:'fetch',n:'Fetchling ('+C.n+')',ar:C.ar,mr:C.mr,magic:C.magic,rng:C.rng,cd:C.cd,spd:Math.max(55,C.spd*.95),hp:Math.round(90*(1+.12*(L-1))),atk:+(C.atk*.8*(1+.05*(L-1))).toFixed(1),thr:1.6*(1+.1*(L-1)),xp:60+L*6,loot:26+L*2});
+ m.T=Object.assign({},MT.fetch,{base:'fetch',n:'Fetchling ('+C.n+')',ar:C.ar,mr:C.mr,magic:C.magic,rng:C.rng,cd:C.cd,spd:Math.max(55,C.spd*.95),hp:Math.round(90*monHpK({lvl:L})),atk:+(C.atk*.8*monAtkK({lvl:L})).toFixed(1),thr:1.6*monThrK({lvl:L}),xp:60+L*6,loot:26+L*2});
  m.mimic={cls:h.cls,col:C.col,ranged:C.rng>40,magic:!!C.magic,of:h.name,h};
  const acts=(h.sk||[]).filter(s=>s.d.a&&MIMIC_OK.includes(s.d.a.t));
  if(acts.length){const s=pick(acts),a=Object.assign({},s.d.a);if(a.m)a.m*=.6;m.sk.push({n:s.n,d:{a},tier:0,cd:R(1,3)});aggr(m)}
