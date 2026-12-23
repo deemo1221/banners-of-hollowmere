@@ -1067,9 +1067,10 @@ The Heroes' Graveyard lists every fallen hero with their class, level, the day t
 | Right click | Cancel the chosen tool |
 | Esc | Cancel the chosen tool, or open the pause menu |
 | Space, 1, 2, 3 | Pause, and game speed |
-| H | List of heroes |
 | Home | Back to the Keep |
 | Click on the small map | Jump there |
+
+Click the Crown Keep and press **Heroes** to see all your heroes. The list sorts by level (strongest first) or by class. Clicking a hero opens their details and moves the view to them.
 
 There are no touch controls and no phone layout.
 

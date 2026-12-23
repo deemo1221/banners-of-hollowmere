@@ -6,6 +6,7 @@ All notable changes to Banners of Hollowmere, newest first. Each entry matches a
 The browser game is unchanged at 0.96.0. This adds a separate Unity 6.3 LTS project in `unity/`, for PC only.
 - **Playable from start to finish on all four maps:** town building, Keep tiers, faiths, all 13 classes, bounties, fog, lairs and their raids, winning and losing. Numbers and pictures come from the browser game through `tools/unity/export-data.mjs` and `tools/unity/export-sprites.py`.
 - **Main menu** with Play, Settings and Quit. **Pause menu** on Esc with Resume, Settings, Restart (back to map selection) and Quit. Settings holds sound volume and an on/off switch.
+- **Hero list in the Keep.** The Crown Keep's panel has a Heroes button that lists every hero, sorted by level or by class.
 - **Mouse and keyboard only.** No touch controls.
 - **Multiplayer is prepared but not usable.** Actions are plain commands, the rules are repeatable from a seed, and everything belongs to a kingdom. Shared kingdom works in the rules only. Rival kingdoms is refused for now.
 - **Stand-ins for missing shops and skills:** heroes deal more and take less damage as they level, and Gloomweald monsters are weaker.

@@ -16,7 +16,9 @@ namespace Hollowmere.Game
     readonly List<string> log = new List<string>();
     int selected, reward = 100;
     string placing, toast = "", tip;
-    bool bountyTool, rosterOpen, dragging, pressed;
+    /// <summary>The hero list opens from the Keep. A hero picked from it offers the way back.</summary>
+    bool rosterOpen, fromRoster, sortByClass;
+    bool bountyTool, dragging, pressed;
     float toastUntil;
     Vector2 pressedAt, lastDrag, rosterScroll, pointer;
 
@@ -28,7 +30,7 @@ namespace Hollowmere.Game
 
     public void Reset()
     {
-      selected = 0; placing = null; bountyTool = rosterOpen = dragging = pressed = false; toast = "";
+      selected = 0; placing = null; bountyTool = rosterOpen = fromRoster = dragging = pressed = false; toast = "";
       log.Clear(); held.Clear(); panels.Clear();
     }
 
@@ -78,7 +80,6 @@ namespace Hollowmere.Game
       DrawBuildBar();
       DrawMiniMap();
       DrawSelection();
-      if (rosterOpen) DrawRoster();
       DrawTips();
       GUI.enabled = true;
       if (live) Mouse(e);
@@ -108,7 +109,6 @@ namespace Hollowmere.Game
         case KeyCode.Alpha2: SetSpeed(2); break;
         case KeyCode.Alpha3: SetSpeed(3); break;
         case KeyCode.B: ToggleBounty(); break;
-        case KeyCode.H: rosterOpen = !rosterOpen; break;
         case KeyCode.Home: Map.LookAt(Kingdom.Keep.X, Kingdom.Keep.Y); break;
       }
       return false;
@@ -150,7 +150,7 @@ namespace Hollowmere.Game
         return;
       }
       var found = Map.Find(at);
-      if (!bountyTool) { selected = found?.Id ?? 0; return; }
+      if (!bountyTool) { selected = found?.Id ?? 0; rosterOpen = fromRoster = false; return; }
       bool target = found is Monster || found is Lair;
       Send(CommandKind.PostBounty, target: target ? found.Id : 0, x: at.x, y: at.y, amount: reward);
       if (!keepTool) bountyTool = false;
@@ -246,7 +246,6 @@ namespace Hollowmere.Game
       if (Look.Button(new Rect(right, 7, 84, 32), "Menu")) game.OpenMenu();
       for (int s = 3; s >= 1; s--) if (Look.Button(new Rect(right -= 48, 7, 42, 32), s + "x", !game.Paused && game.Speed == s)) SetSpeed(s);
       if (Look.Button(new Rect(right -= 78, 7, 72, 32), game.Paused ? "Paused" : "Pause", game.Paused)) game.Paused = !game.Paused;
-      if (Look.Button(new Rect(right -= 98, 7, 84, 32), "Heroes", rosterOpen)) rosterOpen = !rosterOpen;
 
       void Figure(string name, string value, Color c, float width)
       {
@@ -262,8 +261,7 @@ namespace Hollowmere.Game
     {
       if (Event.current.type != EventType.Repaint) return;
       float y = TopHeight + 12;
-      if (!rosterOpen)
-        for (int i = 0; i < log.Count; i++) y = ShadowLine(y, log[i], Look.Alpha(Look.Ink, .5f + .5f * (i + 1) / log.Count));
+      for (int i = 0; i < log.Count; i++) y = ShadowLine(y, log[i], Look.Alpha(Look.Ink, .5f + .5f * (i + 1) / log.Count));
       if (Time.unscaledTime < toastUntil && toast != "")
       {
         float width = Look.Style(20, TextAnchor.MiddleCenter, true).CalcSize(new GUIContent(toast)).x + 40;
@@ -371,6 +369,7 @@ namespace Hollowmere.Game
     {
       var e = World.Find(selected);
       if (e == null || !Map.Visible(e)) return;
+      if (rosterOpen) { DrawRoster(); return; }
       // as tall as what was written in it last time
       side = Panel(new Rect(Look.Width - SideWidth - 12, TopHeight + 12, SideWidth, Mathf.Max(80, line - side.y + 10)));
       line = side.y + 12;
@@ -434,6 +433,7 @@ namespace Hollowmere.Game
 
     void KeepDetails(Building keep)
     {
+      if (Action("Heroes (" + World.Heroes.FindAll(h => h.Kingdom == Kingdom).Count + ")")) rosterOpen = true;
       Pair("Tier", Kingdom.KeepTier + " of 3");
       Pair("Tax gathered so far", Kingdom.Banked + " gold");
       if (Kingdom.KeepTier < 3)
@@ -483,6 +483,7 @@ namespace Hollowmere.Game
       Pair("Constitution / Intelligence", h.Stats["con"] + " / " + h.Stats["int"]);
       Pair("Wisdom / Charisma", h.Stats["wis"] + " / " + h.Stats["cha"]);
       if (Action("Show on the map")) Map.LookAt(h.X, h.Y);
+      if (fromRoster && Action("Back to all heroes")) { selected = Kingdom.Keep.Id; fromRoster = false; rosterOpen = true; }
     }
 
     static string Doing(Hero h)
@@ -537,23 +538,39 @@ namespace Hollowmere.Game
 
     void DrawRoster()
     {
-      const float width = 340, row = 44;
-      var r = Panel(new Rect(12, TopHeight + 12, width, Look.Height - TopHeight - MiniHeight - 48));
-      Look.Text(new Rect(r.x + 12, r.y + 8, width - 24, 28), "Heroes (H)", 19, Look.Gold, TextAnchor.MiddleLeft, true);
+      const float row = 44, top = 122;
       var heroes = World.Heroes.FindAll(h => h.Kingdom == Kingdom);
-      if (heroes.Count == 0) { Look.Text(new Rect(r.x + 12, r.y + 44, width - 24, 60), "No heroes yet. Build a guild and hire some.", 15, Look.Dim); return; }
-      var view = new Rect(r.x + 8, r.y + 42, width - 16, r.height - 50);
-      rosterScroll = GUI.BeginScrollView(view, rosterScroll, new Rect(0, 0, width - 36, heroes.Count * row));
+      heroes.Sort(CompareHeroes);
+      float room = Look.Height - TopHeight - BottomHeight - 36, height = Mathf.Min(room, top + Mathf.Max(1, heroes.Count) * row + 10);
+      side = Panel(new Rect(Look.Width - SideWidth - 12, TopHeight + 12, SideWidth, height));
+      Look.Text(new Rect(side.x + 14, side.y + 10, 180, 30), "Heroes (" + heroes.Count + ")", 21, Look.Gold, TextAnchor.MiddleLeft, true);
+      if (Look.Button(new Rect(side.x + SideWidth - 84, side.y + 10, 70, 30), "Back", false, true, 15)) { rosterOpen = false; return; }
+      Look.Text(new Rect(side.x + 14, side.y + 52, 60, 30), "Sort by", 15, Look.Dim, TextAnchor.MiddleLeft);
+      if (Look.Button(new Rect(side.x + 76, side.y + 52, 100, 30), "Level", !sortByClass, true, 15)) sortByClass = false;
+      if (Look.Button(new Rect(side.x + 186, side.y + 52, 100, 30), "Class", sortByClass, true, 15)) sortByClass = true;
+      if (heroes.Count == 0) { Look.Text(new Rect(side.x + 14, side.y + 96, SideWidth - 28, 50), "No heroes yet. Build a guild and hire some.", 15, Look.Dim); return; }
+      var view = new Rect(side.x + 10, side.y + 94, SideWidth - 16, height - 102);
+      rosterScroll = GUI.BeginScrollView(view, rosterScroll, new Rect(0, 0, SideWidth - 36, heroes.Count * row));
       for (int i = 0; i < heroes.Count; i++)
       {
         var h = heroes[i];
-        var at = new Rect(2, i * row + 2, width - 40, row - 6);
-        if (Look.Button(at, "", selected == h.Id)) { selected = h.Id; Map.LookAt(h.X, h.Y); }
+        var at = new Rect(2, i * row + 2, SideWidth - 38, row - 6);
+        if (Look.Button(at, "")) { selected = h.Id; rosterOpen = false; fromRoster = true; Map.LookAt(h.X, h.Y); }
         Look.Picture(new Rect(at.x + 2, at.y + 2, 34, at.height - 4), Art.Texture(Art.HeroName(h, false)));
-        Look.Text(new Rect(at.x + 42, at.y + 1, at.width - 46, 20), h.Name + ", " + h.Level + " " + h.Title, 14, Look.Ink, TextAnchor.MiddleLeft, true);
-        Look.Text(new Rect(at.x + 42, at.y + 18, at.width - 46, 18), Doing(h), 12, Look.Dim, TextAnchor.MiddleLeft);
+        Look.Text(new Rect(at.x + 42, at.y + 1, at.width - 90, 20), h.Name, 14, Look.Ink, TextAnchor.MiddleLeft, true);
+        Look.Text(new Rect(at.x + 42, at.y + 18, at.width - 46, 18), h.Title, 13, Look.Dim, TextAnchor.MiddleLeft);
+        Look.Text(new Rect(at.x + at.width - 70, at.y, 62, at.height), "Level " + h.Level, 14, Look.Gold, TextAnchor.MiddleRight, true);
       }
       GUI.EndScrollView();
+    }
+
+    /// <summary>By level: strongest first. By class: classes in A to Z order, strongest first within each.</summary>
+    int CompareHeroes(Hero a, Hero b)
+    {
+      int order = sortByClass ? string.CompareOrdinal(a.Class.Name, b.Class.Name) : 0;
+      if (order == 0) order = b.Level.CompareTo(a.Level);
+      if (order == 0) order = string.CompareOrdinal(a.Class.Name, b.Class.Name);
+      return order != 0 ? order : a.Id.CompareTo(b.Id);
     }
   }
 }
