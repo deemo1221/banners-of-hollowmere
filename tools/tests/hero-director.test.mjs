@@ -9,7 +9,7 @@ after(closeAll);
 /* a fresh game with explored land, no monsters and no guards. put() places a level 5 hero at a distance from the Keep */
 const SETUP = `window.FORCE_LV='vale';newGame();S.paused=true;S.mon.length=0;S.town.length=0;S.ex.fill(1);const k=keep(),D=S.hdir;
  const hall=mkBld('hall',k.x+170,k.y,true);
- const put=(dx,o={})=>{const h=mkHero('sword',hall);h.lvl=5;h.x=k.x+dx;h.y=k.y;h.think=1e9;Object.assign(h,o);return h};
+ const put=(dx,o={})=>{const h=mkHero(o.cls||'sword',hall);h.lvl=5;h.x=k.x+dx;h.y=k.y;h.think=1e9;Object.assign(h,o);return h};
  const sum=a=>a.reduce((s,h)=>s+heroStr(h),0);`;
 async function play(code) {
   const page = await open(FILE);
@@ -93,15 +93,15 @@ test('the M graph keeps the whole game\'s defence and attack, and hovering reads
 });
 
 test('idle heroes head out to explore, and patrols end outside town (0.93.0)', async () => {
-  const r = await play(`for(let i=0;i<9;i++)mkBld('house',k.x+(i%3-1)*420,k.y+(Math.floor(i/3)-1)*420,true);const hs=[];for(let i=0;i<8;i++)hs.push(put(0,{think:i*.2}));
-   const spots=[];for(let i=0;i<40;i++)spots.push(wildsSpot(hs[0],320));let a=0,n=0,ex=0;
+  const r = await play(`for(let i=0;i<9;i++)mkBld('house',k.x+(i%3-1)*420,k.y+(Math.floor(i/3)-1)*420,true);const hs=[];for(let i=0;i<8;i++)hs.push(put(0,{cls:'hex',think:i*.2}));
+   const spots=[];for(let i=0;i<40;i++)spots.push(wildsSpot(hs[0],320));const inside=spots.filter(p=>!p||nearBld(p,DIR_NEAR)).length;/* before the town grows */let a=0,n=0,ex=0;
    for(let i=0;i<240*20;i++){update(.05);S.mon.length=0;if(i%20===0){hdirMeasure();a+=D.str.away/D.str.total;n++;ex+=hs.filter(h=>h.goal&&h.goal.k==='explore').length}}
-   return {away:a/n,ex,inside:spots.filter(p=>!p||nearBld(p,DIR_NEAR)).length}`);
+   return {away:a/n,ex,inside}`);
   assert.equal(r.inside, 0); assert.ok(r.ex > 0); assert.ok(r.away > .4, String(r.away));
 });
 
 test('heroes stay about town while it cannot spare them (0.93.0)', async () => {
-  const r = await play(`const a=put(0),b=put(0);const o={};hdirMeasure();o.two=mayLeave(a);b.x=k.x+1500;hdirMeasure();o.last=mayLeave(a);o.out=mayLeave(b);
+  const r = await play(`const a=put(0,{cls:'hex'}),b=put(0,{cls:'hex'});const o={};hdirMeasure();o.two=mayLeave(a);b.x=k.x+1500;hdirMeasure();o.last=mayLeave(a);o.out=mayLeave(b);
    b.x=k.x;S.dir.str.attack=100;hdirMeasure();o.raid=mayLeave(a);
    S.dir.at=1e9;const seenGoals=new Set();for(let i=0;i<60;i++){a.goal=null;a.foe=null;think(a);seenGoals.add(a.goal&&a.goal.k)}o.goals=[...seenGoals];return o`);
   assert.equal(r.two, true); assert.equal(r.last, false, 'the last defender stays'); assert.equal(r.out, true); assert.equal(r.raid, false);

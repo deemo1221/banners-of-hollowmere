@@ -1,6 +1,6 @@
 # Banners of Hollowmere: game context for AI models
 
-This is the reference that AI models read before they propose anything for the game, most often through the AI council dashboard (`dashboard/dashboard.html`). It describes every mechanic and concept that exists in the game as of **0.95.1**, how they fit together, and the design rules behind them.
+This is the reference that AI models read before they propose anything for the game, most often through the AI council dashboard (`dashboard/dashboard.html`). It describes every mechanic and concept that exists in the game as of **0.96.0**, how they fit together, and the design rules behind them.
 
 **What it's for:** proposals have to build on what is really in the game. If an idea needs a mechanic that isn't listed here, it is a **new mechanic**. Say so plainly, and the proposal has to add it. Never write code or design text that assumes it already exists.
 
@@ -55,7 +55,7 @@ The player-facing [README.md](README.md) is the full source of truth, with every
 | signature | ultimate | Each class's unique mechanic |
 | Power (region) | difficulty | Multiplier on monster health and damage |
 | nerve | courage stat | Class value that fights fear; not an ability score |
-| greed | | Class value that scales bounty appeal |
+| greed | | Class value: how strongly a big reward keeps a hero from fleeing its bounty target. Bounty appeal is the class's `bm` and `bs` leaning in `CAI` |
 | loyalty | morale | Hidden 0 to 1 value per hero |
 
 ## Core loop, winning and losing
@@ -277,6 +277,17 @@ A class pool has only two tiers, for levels 1 and 5. Every hero has a subclass f
 
 ## How heroes think (hero AI)
 
+**Each class has a job** (0.96.0), set by its profile in `CAI` and kept by its subclasses. New hero ideas should respect it:
+
+- **Sellsword: town defender.** Walks a watch around the outer buildings, notices raids from further away, takes on bigger foes and draws nearby heroes into those fights. Rarely explores, hunts or scouts.
+- **Pathfinder: explorer.** Scouts, re-visits faded land and picks off strays weaker than itself. Wary of lairs and big threats, rarely in town, seldom joins parties. Likes scouting bounties only.
+- **Thief: bounty hunter.** Likes every bounty and is bolder against its target. Robs the town, drinks, loafs, has mostly bad personalities, and other heroes are never neutral about it.
+- The other ten classes use the general profile `CAI_DEF` and differ in nerve, greed, loyalty and bounty leaning.
+
+**Where to go** is a weighted roll (`goScore`, `goPick`): 2.5 × unexplored − distance ÷ 450 + 1.5 × room from others of its class, drawn at random with better spots likelier. Heroes leave well-covered distant monsters to others of any class (`covered`), avoid lairs others of their class are on and rarely tag along behind their own class.
+
+**Heroes are meant to be imperfect.** Each hero misjudges danger for 40 to 80 s at a time (`gut(h)`), and sometimes loafs for 8 to 18 s.
+
 Each hero re-thinks every 1.2 to 2 s and takes the **first** of these that applies:
 
 1. **Rest** in its guild until full (about 7% per second).
@@ -284,14 +295,14 @@ Each hero re-thinks every 1.2 to 2 s and takes the **first** of these that appli
 3. **Retreat to heal** below 45% − 25% × nerve health. Sellswords and Stonewardens also have a 40% chance per second to fall back below 30%. Pure melee heroes take 35% less damage while falling back.
 4. **Heal** a hurt ally (healers). Healers won't heal heroes they hate.
 5. **Fight** the nearest visible monster within its alert radius (90 + 110 × nerve px), or monsters raiding town. A hero gives up a chase past 420 px. Next it targets Goblin Watchtowers in range. It runs the flee test before taking a new foe.
-6. **Follow its bounty**, or pick the best one on offer.
+6. **Follow its bounty**, or pick the best one on offer. With nothing on, it may loaf.
 7. **Shop** for an affordable upgrade.
 8. **Visit the Tavern** if it has spare gold.
 9. **Attack a lair or hunt a monster** it thinks it can beat. Goblin Watchtowers look 1.8× as appealing.
-10. **Visit places in the wilds**, **scout** unexplored land (any hero 50%, Pathfinders 80%) or **patrol** to a spot outside town.
-11. **Stay about town** if nothing else came up.
+10. **Visit places in the wilds**, **scout** unexplored land (chances per class in `CAI`) or **patrol** to a spot outside town.
+11. **Stay about town** if nothing else came up. Sellswords walk the watch.
 
-Steps 9 and 10 need `mayLeave(h)`: the defenders left behind must still meet the hero director's wanted defence. Otherwise the hero stays about town or drifts back.
+Steps 9 and 10 need `mayLeave(h)`: the defenders left behind must still meet the hero director's wanted defence. Otherwise the hero stays about town or drifts back. Pathfinders are exempt unless the town is under attack.
 
 Then the rules that feed those decisions:
 
@@ -301,10 +312,10 @@ Then the rules that feed those decisions:
   - On home ground the town counts as extra allies, monsters inside town look up to 40% less dangerous, and a hero that decides to stand holds for 20 s.
 - **The flee test:** danger = (foe threat × foe's health %) ÷ hero power. The flee score is danger × judgment × 0.9 + (share of health missing) × 0.7 − nerve. Above 0.15, the hero flees with that probability (up to 90%). High INT runs sooner. A **Bravery Draught** is drunk instead of fleeing.
 - **Bounties:**
-  - A bounty's score is reward × greed ÷ (1 + distance ÷ 500).
-  - Each hero already chasing it multiplies its appeal by 0.75.
-  - It must score at least 40, and that bar rises 5% per hero level.
-  - From 75 to 400 gold, the reward lowers how strong a hero must feel to take it (by up to about 22%) and makes it less likely to flee.
+  - Worth = share of the gold (reward ÷ 80 ÷ takers) − danger (target's strength ÷ strength of everyone going) + class (±0.68) + personality (±0.4) − wealth and level − distance (1 per 1,000 px) + waiting − thin town. A hero goes at 0.5 or more. Code: `btyScore`, `btyPick`, `btyRecheck`.
+  - A taker holds for 15 s, gives up below 0, and then ignores that bounty for 60 s unless it is raised.
+  - At most half the heroes chase bounties outside town at once.
+  - From 75 to 400 gold, the reward also makes a hero less likely to flee from its target.
   - Bounties can be posted on monsters, lairs (and goblin outbuildings) and unexplored land (scouting). Pathfinders like scouting bounties best.
 - **Hidden personalities (10):** Reckless, Craven, Greedy, Dutiful, Glory-seeker, Wanderer, Spendthrift (carries 3 of each potion instead of 2), Prudent, Companion, Idler. Each only nudges a few decisions.
 - **Loyalty (hidden, 0 to 1):**
@@ -528,7 +539,7 @@ These are often assumed for the genre, but **none of them are in the game**. A p
   - Graveyard: `S.tombs`, `S.fallen`.
 - **Data tables** (uppercase constants near the top of the file):
   - Town and faith: `BUILD` (placeable buildings) and the building definitions, `FAITH` (faiths and temples), `SPELLS` (god powers).
-  - Heroes: `HC` (hero classes, their stats and `sub` subclasses), `SK` (skill pools), `SUBSK` (subclass skill pools), `SIG` (signatures), `MUTS` (Deepcaller mutations), `PERS` (personalities), `PERS_LOYAL` and `CLS_LOYAL` (loyalty).
+  - Heroes: `HC` (hero classes, their stats and `sub` subclasses), `SK` (skill pools), `SUBSK` (subclass skill pools), `SIG` (signatures), `MUTS` (Deepcaller mutations), `CAI` (class habits), `PERS` (personalities), `PERS_LOYAL` and `CLS_LOYAL` (loyalty).
   - Items: `IT`.
   - Monsters and the wilds: `MT` (monster types), `LT` (lair types), `POI` (places in the wilds), `NIGHT_FAM` (night creatures), `DIR_EV` (attacks and lair events), `WILD_KINDS` (wanderers).
   - Tuning constants such as `GUILD_TAX`, `SHOP_CUT`, `LEASH`, `MORALE`, `DAY_LEN` and `REST_HEAL`.

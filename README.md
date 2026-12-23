@@ -41,7 +41,7 @@ The whole game is a single HTML file. Heroes, monsters and buildings are hand-pa
 1. **Pick a region** on the start screen, or leave it on Random, and press **Raise the banners**.
 2. **Build a guild hall** from the build bar at the bottom. A Sellsword Hall or Pathfinder Lodge is a good first choice. Peasants walk over and build it.
 3. **Recruit heroes** by selecting the finished hall. Each recruit trains for 20 seconds, then walks out and starts looking for trouble on its own.
-4. **Post bounties** with the bounty tool (**B**): click a monster or lair to offer gold for killing it, or click dark, unexplored land to pay for scouting. Bigger rewards attract braver and greedier heroes.
+4. **Post bounties** with the bounty tool (**B**): click a monster or lair to offer gold for killing it, or click dark, unexplored land to pay for scouting. Bigger rewards attract more heroes. Thieves are the quickest to answer, and Pathfinders like to scout.
 5. **Keep the gold flowing.** Houses pay tax, and tax collectors carry it to the Keep. Shops let heroes spend their own gold on gear, and they also pay tax.
 6. **Upgrade the Keep** to unlock stronger buildings. At Keep tier 2 you choose a faith, which opens three temples with their own heroes.
 
@@ -397,25 +397,78 @@ Grovekeepers and Gravebinders keep minions that last until their summoner dies. 
 
 ## How heroes think
 
+### What each class is for
+
+Since 0.96.0 each class has its own habits, so which guild you build decides what your town is good at. A subclass keeps its class's habits.
+
+| Class | Build it to | Good habits | Bad habits |
+|---|---|---|---|
+| **Sellsword** | Defend the town | Walks a watch around the outer buildings, notices raids from 60% further away and takes on bigger foes than others would. When it fights something stronger than itself, heroes up to 320 px away are more likely to join in | Rarely explores or hunts, dislikes scouting bounties, and picks fights it can lose |
+| **Pathfinder** | Explore | Scouts first, returns to land nobody has watched for 3 minutes, picks off stray monsters weaker than itself, and may leave town whenever no attack is on | Wary of big threats and lairs, notices raids from only half as far, falls back early, and seldom joins parties or friends' fights |
+| **Thief** | Get bounties done | Likes every bounty, is put off less by its own wealth, and treats the target of its bounty as 35% less dangerous | Robs you, drinks more, loafs more, and has mostly bad personalities. Other heroes like or dislike it, but are never neutral |
+
+The other ten classes keep the general habits described below and differ in nerve, greed, loyalty and how much they like bounties.
+
+**Heroes are not clever.** On purpose, they don't always do the best thing:
+
+- **They misjudge.** For 40 to 80 seconds at a time a hero sees every danger as bigger or smaller than it is, usually by up to a quarter. So it sometimes takes a bad fight or runs from one it would have won. High INT makes the error smaller.
+- **They loaf.** A hero with nothing on sometimes stands about for 8 to 18 seconds ("Taking it easy"). Idlers do it three times as often and Dutiful heroes hardly ever. A monster or a raid wakes them.
+
+**Where a hero goes is a weighted roll.** When it scouts, patrols or keeps watch, a hero thinks of up to 12 spots, scores each one and then draws one at random, with better spots more likely:
+
+**Score** = 2.5 × unexplored − distance ÷ 450 + 1.5 × room
+
+| Part | What it means |
+|---|---|
+| Unexplored | How much of the land around the spot is unexplored, from 0 to 1. Only scouting looks at this. For Pathfinders, land nobody has watched for 3 minutes counts as a quarter |
+| Distance | How far the spot is from the hero, in px, so heroes mostly explore near where they already are |
+| Room | How far the spot is from where others of its class are or are heading, from 0 (right there) to 1 (700 px or more). Party members don't count |
+
+A spot that scores 1 higher is about 2.7 times as likely. Any spot can still come up, so heroes sometimes travel far or head the same way as a friend. On the watch the town is small, so distance is divided by 1,500 and room counts 5 times instead of 1.5.
+
+**They share out the monsters.** A hero hunting in the wilds leaves a distant monster to the heroes already on it, whatever their class, once they are twice as strong as it is. Pathfinders and Thieves do the same with monsters raiding the town; everyone else always comes. A lair another of its class is attacking looks 60% less appealing, and heroes tag along behind their own class about a third as often.
+
+In 8-minute test games with only four Pathfinders, they spent 5% of their time in the wilds within 150 px of each other (40% before 0.96.0). In games with three each of Sellswords, Pathfinders and Thieves it was 23%, 1% and 14% (29%, 23% and 13% before).
+
+### The order of decisions
+
 Each hero re-thinks every 1.2 to 2 seconds and takes the first thing on this list that applies:
 
 1. **Rest** inside its guild (healing about 7% per second, so a full rest from near death takes about 14 seconds) until it is at full health.
 2. **Flee** from something that scared it, drifting toward the Keep.
-3. **Retreat to heal** when its health drops below 45% − 25% × nerve. Sellswords and Stonewardens also have a 40% chance each second to fall back below 30% health. Every pure melee hero (Sellsword, Stonewarden, Deepcaller, Pallid Mask and Sun Friar) takes 35% less damage while falling back. Thieves, who switch to a crossbow, do not.
+3. **Retreat to heal** when its health drops below 45% − 25% × nerve (Pathfinders 13 points sooner, Thieves 3 points later). Sellswords and Stonewardens also have a 40% chance each second to fall back below 30% health. Every pure melee hero (Sellsword, Stonewarden, Deepcaller, Pallid Mask and Sun Friar) takes 35% less damage while falling back. Thieves, who switch to a crossbow, do not.
 4. **Heal** a hurt ally (healer classes).
 5. **Fight** the nearest visible monster within its alert radius (90 + 110 × nerve px), or monsters raiding the town from further away. A hero gives up chasing a monster more than 420 px away, so a raider spotted further out than 400 px is walked toward first and fought once it is close. With no monster to fight, it goes for a **Goblin Watchtower** within its alert radius or within 195 px (just past the tower's range), and a hero shot by a tower fights back. It runs the flee test before taking on a new foe.
-6. **Follow its bounty**, or pick the best bounty on offer.
+6. **Follow its bounty**, or pick the best [bounty](#bounties) on offer. After this a hero may loaf for a while.
 7. **Shop** if it can afford an upgrade it wants.
 8. **Visit the Tavern** now and then if it has spare gold (see below).
-9. **Attack a lair or hunt a monster** it thinks it can beat. It looks for a lair within 800 + 150 × level px in 90% of its decisions, and for prey within 500 + 90 × level px in 85% (prey further than 400 px away is walked toward first). Goblin Watchtowers look 1.8 times as appealing as other lairs, so heroes tend to bring a village's towers down first.
-10. **Scout** unexplored land (a 50% chance for any hero, 80% for Pathfinders), or **patrol** past the edge of town. Patrols always end more than 240 px from your buildings and clear of known lairs.
-11. **Stay about town** if nothing above came up.
+9. **Attack a lair or hunt a monster** it thinks it can beat. It looks for lairs within 800 + 150 × level px and for prey within 500 + 90 × level px (prey further than 400 px away is walked toward first). Goblin Watchtowers look 1.8 times as appealing as other lairs, so heroes tend to bring a village's towers down first.
+10. **Visit a place in the wilds**, **scout** unexplored land, or **patrol** past the edge of town. Patrols always end more than 240 px from your buildings and clear of known lairs.
+11. **Stay about town** if nothing above came up. Sellswords walk the watch.
 
-**The town keeps a guard.** Steps 9 and 10 only apply while the town can spare the hero: the defenders left behind must still meet the defence the [hero director](#the-hero-director) wants. Otherwise the hero stays about town, or drifts back if it is already out. Bounties, parties following their leader and fights are not held back.
+How likely a hero is to do steps 9 and 10, each time it decides:
+
+| | Lair | Hunt | Place in the wilds | Scout | Patrol |
+|---|---|---|---|---|---|
+| Sellsword | 8% | 12% | 4% | 2% | 4% |
+| Pathfinder | 12% | 50% | 40% | 95% | 100% |
+| Thief | 70% | 85% | 30% | 30% | 100% |
+| Everyone else | 90% | 85% | 30% | 50% | 100% |
+
+Personality and nerve shift these a little. A party's leader uses the "everyone else" row while the party is out, whatever its class.
+
+**The town keeps a guard.** Steps 9 and 10 only apply while the town can spare the hero: the defenders left behind must still meet the defence the [hero director](#the-hero-director) wants. Otherwise the hero stays about town, or drifts back if it is already out. Pathfinders may leave whenever no attack is on. Bounties, parties following their leader and fights are not held back.
 
 Heroes travel at full speed when they explore, hunt or run to a raid in town, and stroll at 70% speed when they wander about town.
 
-In 20-minute headless test games (10 heroes growing to 30, no other player input), heroes spent 34% of their strength away from town and explored 71% of the map, up from 18% and 38% before 0.93.0, and the town fell no more often (5 of 20 games both times).
+In 24 headless 15-minute test games (12 heroes growing to 30, a bounty posted every minute), the classes spent their time like this:
+
+| | Away from town | Far out (over 1,000 px) | Walking the watch | Lair and monster bounties taken per game | Scouting bounties taken per game |
+|---|---|---|---|---|---|
+| Sellsword | 9% | 2% | 31% | 3.2 | 0 |
+| Pathfinder | 71% | 52% | 0% | 0.5 | 2.1 |
+| Thief | 48% | 21% | 0% | 21.1 | 2.2 |
+| Hexwright | 37% | 17% | 0% | 4.0 | 0.5 |
 
 ### The Tavern
 
@@ -468,7 +521,7 @@ A hero counts the allies around it. Each nearby hero counts by how much it likes
 
 ### The flee test
 
-**Danger** = (foe threat × foe's health %) ÷ hero power. Against a monster or a Goblin Watchtower, the foe threat is the whole group's, nearby towers included (see above).
+**Danger** = (foe threat × foe's health %) ÷ hero power, times the hero's misjudgment at that moment. Danger looks 30% smaller to Sellswords, 15% smaller to Thieves (45% smaller for the target of their own bounty) and 25% bigger to Pathfinders. Against a monster or a Goblin Watchtower, the foe threat is the whole group's, nearby towers included (see above).
 
 **Flee score** = danger × judgment × 0.9 + (share of health missing) × 0.7 − nerve.
 
@@ -492,11 +545,39 @@ If the score is above 0.15, the hero flees with that probability, up to 90%. Cle
 
 ### Bounties
 
-A bounty's score is **reward × greed ÷ (1 + distance ÷ 500)**. Heroes refuse targets that are too strong for them, and prefer targets their damage type is good against. Pathfinders like scouting bounties best. Higher rewards and closer targets attract more takers.
+A bounty is a direction, not a command. Each hero adds up what it is worth to it and goes if the total reaches **0.5**:
 
-- **Crowding.** Every other hero already chasing a bounty makes it 25% less appealing to the next one (×0.75 per hero), so takers spread across your bounties instead of piling onto one. Raising the reward is how you draw a crowd.
-- **Small bounties.** A bounty has to score at least 40 before a hero bothers with it, and that bar rises by 5% per hero level, so a level 10 hero wants about 45% more. A 50 gold bounty only tempts heroes who are close by, and veterans mostly ignore it.
-- **Big bounties.** A large reward on a monster talks heroes into fights they would normally refuse. From 75 gold up to 400 gold, the reward gradually lowers how strong a hero must feel to take the bounty (by up to about 22%) and makes it a little less likely to flee from that monster once the fight starts. Greedy heroes feel this more. A badly hurt hero still runs.
+**Worth** = its share of the gold − danger + class + personality − wealth − distance + waiting − thin town
+
+| Part | How it is worked out |
+|---|---|
+| Share of the gold | Reward ÷ 80 ÷ (heroes already going + 1). Friends and party members tagging along count half |
+| Danger | The target's strength, with everything around it, ÷ the strength of this hero and everyone already going or attacking it. Brave heroes see less danger, and damage the target resists makes it look harder. Scouting is nearly free of danger unless monsters or a lair are known to be there |
+| Class | Up to ±0.68 (table below) |
+| Personality | Up to ±0.4, so class always weighs 1.7 times as much |
+| Wealth | Gold in its purse ÷ 500 (at most 1.5), plus 0.05 per level above 1. Rich and high-level heroes need bigger bounties. It counts 40% less for Thieves |
+| Distance | 1 per 1,000 px, so monsters attacking the town need a smaller bounty |
+| Waiting | A bounty nobody has taken slowly gains up to 0.5 over 4 minutes |
+| Thin town | Up to −0.8 if going would leave the town short of defenders |
+
+| Class | Monster and lair bounties | Scouting bounties |
+|---|---|---|
+| Thief | +0.68 | +0.68 |
+| Pallid Mask | +0.44 | +0.44 |
+| Voidseer | +0.34 | +0.34 |
+| Hexwright | +0.27 | +0.27 |
+| Gravebinder | +0.24 | +0.24 |
+| Starseer | +0.10 | +0.10 |
+| Sellsword | 0 | −0.68 |
+| Deepcaller | 0 | 0 |
+| Tidecaller | −0.10 | −0.10 |
+| Stonewarden, Grovekeeper | −0.24 | −0.24 |
+| Sun Friar | −0.27 | −0.27 |
+| Pathfinder | −0.34 | +0.68 |
+
+- **No flip-flopping.** A hero keeps a bounty for at least 15 seconds, then checks again every 6 to 10. It keeps counting the share it signed up for even if others join later, gives up only when the worth drops below 0, and switches only to a bounty worth 0.6 more. One it gave up on is ignored for 60 seconds (30 if it was scared off), unless you raise the reward.
+- **No stampedes.** At most half your heroes (and always at least 2) chase bounties outside town at once. Bounties on monsters near your buildings have no limit.
+- **Big bounties.** From 75 gold up to 400 gold, the reward also makes a hero less likely to flee from its target once the fight starts. Greedy heroes and classes with high greed feel this more. A badly hurt hero still runs.
 
 | Class | Greed |
 |---|---|
@@ -516,26 +597,26 @@ A bounty's score is **reward × greed ÷ (1 + distance ÷ 500)**. Heroes refuse 
 
 ### Hidden personalities
 
-Every hero has one of ten hidden personalities, which you have to work out from how it behaves. A personality only nudges a few decisions.
+Every hero has one of ten hidden personalities, which you have to work out from how it behaves. A personality only nudges a few decisions. Thieves are two to three times as likely to be Greedy, Reckless, Craven, Idlers or Spendthrifts, and seldom Dutiful or Companions.
 
 | Personality | Tendencies |
 |---|---|
-| Reckless | Flees less, retreats later, hunts 40% more, drinks potions late |
-| Craven | Flees more, retreats earlier, hunts 40% less, is less brave defending town |
-| Greedy | Values bounties 30% more and keeps a cash reserve |
-| Dutiful | Rushes to defend the town from 50% further away and is braver there |
+| Reckless | Likes monster bounties, flees less, retreats later, hunts 40% more, drinks potions late |
+| Craven | Dislikes monster bounties, flees more, retreats earlier, hunts 40% less, is less brave defending town |
+| Greedy | Loves every bounty and keeps a cash reserve |
+| Dutiful | Cares less for bounties, hardly ever loafs, rushes to defend the town from 50% further away and is braver there |
 | Glory-seeker | Loves monster bounties and hunting; dislikes scouting |
 | Wanderer | Explores and patrols more and likes scouting bounties |
-| Spendthrift | Carries 3 of each potion instead of 2 |
-| Prudent | Drinks potions early and retreats a little sooner |
+| Spendthrift | Likes bounties and carries 3 of each potion instead of 2 |
+| Prudent | Cares less for monster bounties, drinks potions early and retreats a little sooner |
 | Companion | Joins any nearby hero's fight and gets on with everyone |
-| Idler | Thinks more slowly, wants bigger bounties and stays close to town |
+| Idler | Thinks more slowly, wants bigger bounties, loafs three times as often and stays close to town |
 
 ### Relationships
 
 Every hero keeps a hidden opinion of each other hero, from −100 to 100. The hero's Overview tab lists its closest friends and worst rivals.
 
-- **What shapes opinions:** first impressions (guild, class, CHA and personality), chatting, shared kills, rescues, heals, shared lair spoils, stolen bounties and deserting a fight.
+- **What shapes opinions:** first impressions (guild, class, CHA and personality), chatting, shared kills, rescues, heals, shared lair spoils, stolen bounties and deserting a fight. A first impression of a Thief always lands at least 25 points from neutral, and opinions of Thieves change 1.5 times as fast.
 - **What opinions do:**
   - Friends count for more in the strength-in-numbers check, and rivals for nothing.
   - Heroes help friends in fights and tag along on their hunts.
@@ -548,7 +629,7 @@ The **Guild Hall** lets heroes form parties of up to **4**. Each Guild Hall hold
 
 ![A party's tab in the Guild Hall](models/screenshot-party-tab.png)
 
-- **Joining.** Heroes near the Keep look for a party now and then. Companions, Dutiful heroes, Friars and Stonewardens are keen; Thieves, Greedy heroes and Idlers aren't. A hero joins the party it likes best, or starts one with a friend if the hall has room.
+- **Joining.** Heroes near the Keep look for a party now and then. Companions, Dutiful heroes, Friars and Stonewardens are keen; Pathfinders, Thieves, Greedy heroes and Idlers aren't. A hero joins the party it likes best, or starts one with a friend if the hall has room.
 - **The leader** is picked at random, weighted toward high CHA and members' approval. Leaders rarely change unless disliked.
 - **A party's day:**
   1. It splits up in town to shop and rest.
@@ -969,7 +1050,7 @@ The Heroes' Graveyard lists every fallen hero with their class, level, the day t
 - [MODELS.md](MODELS.md) has pictures of every hero, monster, building, lair and place in the wilds.
 - `models/` holds the screenshots and model sheets used in these docs. The MODELS.md pictures were all redrawn from 0.89.4, and the old art-style test images (isometric, timber, farmland, flat and semi-3D units, early painted sprites) were removed.
 - `tools/models/` redraws every MODELS.md picture from the current `index.html`: run `bash tools/models/render.sh` (needs Node with Playwright and Python with Pillow).
-- `tools/sim/` has the headless game and raid sims used to test balance changes. `roam-sim.mjs` plays full games and reports how much time heroes spend away from town, idle and exploring. `level-sim.mjs` pits every hero class against every monster type at the same level, one on one, and reports how often the hero wins at each level (add `old` to run `main`). `titan-sim.mjs` pits a party against one Mire Titan at each titan level (`node tools/sim/titan-sim.mjs old` runs `main` for comparison). `warchief-sim.mjs` kills the Warchief in the middle of a raid and counts how many of his goblins the town cuts down (add `old` to run `main`). `lull-sim.mjs` plays full games on the goblin maps and reports, for every warband, how many goblins its village has at home after the march and the rout, and how fast it hatches new ones.
+- `tools/sim/` has the headless game and raid sims used to test balance changes. `class-sim.mjs` plays full games with regular bounties and reports what each class does with its time and which bounties it takes. `spread-sim.mjs` measures how much heroes of one class stick together. `roam-sim.mjs` plays full games and reports how much time heroes spend away from town, idle and exploring. `level-sim.mjs` pits every hero class against every monster type at the same level, one on one, and reports how often the hero wins at each level (add `old` to run `main`). `titan-sim.mjs` pits a party against one Mire Titan at each titan level (`node tools/sim/titan-sim.mjs old` runs `main` for comparison). `warchief-sim.mjs` kills the Warchief in the middle of a raid and counts how many of his goblins the town cuts down (add `old` to run `main`). `lull-sim.mjs` plays full games on the goblin maps and reports, for every warband, how many goblins its village has at home after the march and the rout, and how fast it hatches new ones.
 - `tools/tests/` has automated tests, run with `node --test --test-concurrency=1 tools/tests/*.test.mjs` (needs Node 22 and Playwright with Chromium; with a global Playwright install, set `NODE_PATH` to the global `node_modules`). Each test plays the real `index.html` headless with a seeded random generator.
   - `retarget.test.mjs`: monsters commit to a target. Four heroes fight a spider nest, a bog hulk mire and a troll den for 2 minutes each, and whole 10-minute games are played in the Gloomweald, Frostfang Reach and Hollowmere Vale. No monster may take a target while falling back, re-take an enemy it is ignoring, or switch heroes within 2 s, and target **flips** (a living hero dropped within 1.5 s of being taken, or a hero taken within 1.5 s of dropping one) stay rare, except at the spider nest, which has no flip limit since 0.95.0.
   - `fights-back.test.mjs`: monsters fight back. A Broodling, Frost Troll and Gnarling Cutter walking back after a chase, and a hurt, shaken Broodling, Gnarling Cutter and Bog Hulk, each strike a hero who hits them (the shaken ones without breaking again within 1.5 s), and a Broodmother with brood nearby strikes a hero already in her reach. A monster that gave up a chase less than 1.5 s ago, or is hit by the hero it is ignoring, doesn't turn on them, and a shaken monster nobody hits stays out of the fight.
@@ -977,6 +1058,7 @@ The Heroes' Graveyard lists every fallen hero with their class, level, the day t
   - `self-repair.test.mjs`: a damaged Sellsword Hall with no peasants about doesn't mend for 20 s, then regains 0.4% of its health a second up to full. A hit starts the wait over, a burning building keeps losing health, ruins and unfinished buildings don't mend, and mending is at least 5 times slower than one peasant.
   - `director.test.mjs`: the monster director adds up total and attacking strength correctly, every kind of attack starts through it, its limits hold a due attack back and release it, attack and spawn speeds change the timers, a new game resets it, and M shows its read-out.
   - `hero-director.test.mjs`: the M graph covers the whole game, keeps short raids and reads out on hover, and the hero director adds up total, away, idle and resting strength correctly, guards and armed towers count toward the defence, it tells too few at home from too many idle, calling heroes home and sending them out move the right ones, idle heroes go exploring, patrols end outside town, heroes stay when the town can't spare them and run to raids at full speed, roaming changes how long heroes stay away, a new game resets it, and M shows its read-out.
+  - `class-ai.test.mjs`: a bounty's worth moves the right way with gold, danger, distance, takers, wealth and level; Thieves like bounties most and Pathfinders scouting; every class goes for enough gold; takers don't flip-flop; at most half the heroes chase bounties outside town; Sellswords keep watch, take on more and draw help, while Pathfinders head out; subclasses keep their class's habits; nobody is neutral about a Thief; places to go are drawn by unexplored land, distance and room, without one always winning; scouts mostly pick nearby unexplored land; Pathfinders leave a well-covered raider to others of any class while Sellswords still come; and loafing heroes wake for a monster.
   - `raid-lull.test.mjs`: a village whose warband is out hatches at 35% speed early on and 0.8 ÷ difficulty later (8 goblins instead of 50 in 150 s at 30 minutes), its Goblin Huts slow down the same way, and the lull ends 150 s after the band is routed.
   - `hero-xp.test.mjs`: heroes get 15% more experience from direct gains, attacks and shared kills (killer and helper), level up 15% sooner, and King's Bargain still grants exactly one level.
   - `hero-skills.test.mjs`: heroes can learn every skill in the class and subclass pools, and a level 20 hero has five skills.

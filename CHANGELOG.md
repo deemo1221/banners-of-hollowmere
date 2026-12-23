@@ -2,6 +2,44 @@
 
 All notable changes to Banners of Hollowmere, newest first. Each entry matches a published build.
 
+## 0.96.0 — Every class has a job
+- **Class habits.** New `CAI` table: one profile per class for how it sees danger, how far away it notices raids, what it does with free time, how sociable it is and how it leans on bounties. Subclasses keep their class's profile.
+  - **Sellswords defend.** They walk a watch around the outer buildings (`watchSpot()`), notice raids from 60% further, see foes as 30% less dangerous and rarely leave. A Sellsword fighting something stronger than itself draws in heroes from 320 px (`helpCall()`).
+  - **Pathfinders explore.** Scouting 95% of the time, including land unwatched for 3 minutes (`scoutSpot()`). They hunt only strays under 70% of their own strength, see danger as 25% bigger, fall back earlier, and join parties and friends' fights far less. They may leave town whenever no attack is on.
+  - **Thieves take bounties.** The highest leaning on every bounty, and they see their target as 35% less dangerous again. In return they loaf and drink more, roll bad personalities 2 to 3 times as often, and nobody is neutral about them.
+- **New bounty decision** (`btyScore()`), replacing reward × greed ÷ distance: share of the gold − danger + class + personality − wealth and level − distance + waiting − thin town. Class weighs 1.7 times as much as personality. Heroes already attacking the target count toward its danger. Nothing is refused outright any more: enough gold tempts anyone.
+- **No flip-flopping:** takers hold for 15 s, keep the share they signed up for, need a clear drop to give up and then ignore that bounty for 60 s unless it is raised.
+- **No stampedes:** at most half your heroes chase bounties outside town at once.
+- **Where to go is a weighted roll.** Scouting, patrolling and keeping watch score up to 12 spots with `goScore()`: 2.5 × unexplored − distance ÷ 450 + 1.5 × room from others of the class. `goPick()` then draws one with chances proportional to e^score, so heroes mostly explore unexplored land close by and tend to drift apart, but any spot can come up. The watch weighs distance less and room more (`GO_WATCH`).
+- **Heroes share out the monsters.** They leave a distant monster to those already on it, whatever their class, once those are twice its strength (`covered()`; for raids only Pathfinders and Thieves do this). A lair another of their class is attacking is 60% less appealing, and they tag along behind their own class about a third as often.
+- **Fix: monsters commit for 2 s here too.** A monster still walking up to its target could switch to a closer enemy right after picking it. It now waits 2 s (`FOE_STICK`).
+- New `tools/sim/spread-sim.mjs`, 8 games of 8 minutes each; share of time in the wilds within 150 px of another hero of the class:
+
+  | | 0.95.0 | 0.96.0 |
+  |---|---|---|
+  | Pathfinders, only four Pathfinders in the game | 40% | 5% |
+  | Pathfinders, mixed town | 23% | 1% |
+  | Thieves, mixed town | 13% | 14% |
+  | Sellswords, mixed town | 29% | 23% |
+- **Heroes are dumber on purpose.** Each misjudges danger for 40 to 80 s at a time (`gut()`), and idle ones sometimes loaf.
+- **Sim.** New `tools/sim/class-sim.mjs`. 24 games each on 0.95.0 and 0.96.0 (4 regions, 6 seeds, up to 15 minutes, 12 heroes growing to 30, a bounty every minute):
+
+  | | 0.95.0 | 0.96.0 |
+  |---|---|---|
+  | Sellswords away from town | 38% | 9% |
+  | Pathfinders away from town | 52% | 71% |
+  | Map explored | 76% | 98% |
+  | Share of lair and monster bounties taken by Thieves | 42% | 73% |
+  | Bounties cleared | 201 of 215 | 231 of 263 |
+  | Re-taking a bounty within 10 s of dropping it, per game | 5.3 | 0 |
+  | Heroes lost, per game | 5.7 | 11.1 |
+  | Towns lost | 12 of 24 | 1 of 24 |
+
+- **Tried and dropped:** a bigger misjudgment (`GUT` 0.7 instead of 0.45) cost about 7 more heroes per game than none at all. Letting every class leave raiders to others spread heroes a little more, but cost about 5 more heroes per game.
+- **Tests.** New `tools/tests/class-ai.test.mjs` (15 tests). In `hero-director.test.mjs` two tests now use Hexwrights, since Sellswords stay home, and patrol spots are checked before the town grows around them.
+- **Known:** the Vale target flip check in `retarget.test.mjs` still fails. Wandering Bog Hulks and goblins near a village keep starting and dropping fights with each other, with no heroes involved. 0.95.0 goes over the same limit on 1 of 5 seeds, and this version on 2 of 5.
+- README: How heroes think, Parties, Getting started and About this repository are updated. GAME_CONTEXT updated too.
+
 ## 0.95.1 — Every kill pays someone
 - **New rule:** every kill gives a hero experience or gold, or gives a monster experience. In 8 test games (up to 15 minutes each, with a god power about once a minute) 224 of 1,826 kills paid nobody on 0.95.0. Now none of 1,991 do.
 - **Monsters killed by god powers** gave nothing. Nearby heroes now split the experience.
