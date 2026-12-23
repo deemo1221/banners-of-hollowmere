@@ -2,6 +2,33 @@
 
 All notable changes to Banners of Hollowmere, newest first. Each entry matches a published build.
 
+## 0.94.0 — Every class has a job
+- **Class habits.** New `CAI` table: one profile per class for how it sees danger, how far away it notices raids, what it does with free time, how sociable it is and how it leans on bounties. Subclasses keep their class's profile.
+  - **Sellswords defend.** They walk a watch around the outer buildings (`watchSpot()`), notice raids from 60% further, see foes as 30% less dangerous and rarely leave. A Sellsword fighting something stronger than itself draws in heroes from 320 px (`helpCall()`).
+  - **Pathfinders explore.** Scouting 95% of the time, then back to land unwatched for 3 minutes (`staleLand()`). They hunt only strays under 70% of their own strength, see danger as 25% bigger, fall back earlier, and join parties and friends' fights far less. They may leave town whenever no attack is on.
+  - **Thieves take bounties.** The highest leaning on every bounty, and they see their target as 35% less dangerous again. In return they loaf and drink more, roll bad personalities 2 to 3 times as often, and nobody is neutral about them.
+- **New bounty decision** (`btyScore()`), replacing reward × greed ÷ distance: share of the gold − danger + class + personality − wealth and level − distance + waiting − thin town. Class weighs 1.7 times as much as personality. Heroes already attacking the target count toward its danger. Nothing is refused outright any more: enough gold tempts anyone.
+- **No flip-flopping:** takers hold for 15 s, keep the share they signed up for, need a clear drop to give up and then ignore that bounty for 60 s unless it is raised.
+- **No stampedes:** at most half your heroes chase bounties outside town at once.
+- **Heroes are dumber on purpose.** Each misjudges danger for 40 to 80 s at a time (`gut()`), and idle ones sometimes loaf.
+- **Sim.** New `tools/sim/class-sim.mjs`. 12 games each on 0.93.0 and 0.94.0 (4 regions, 3 seeds not used for tuning, 15 minutes, 12 heroes growing to 30, a bounty every minute):
+
+  | | 0.93.0 | 0.94.0 |
+  |---|---|---|
+  | Sellswords away from town | 36% | 9% |
+  | Pathfinders away from town | 51% | 64% |
+  | Map explored | 76% | 92% |
+  | Share of lair and monster bounties taken by Thieves | 48% | 70% |
+  | Bounties cleared | 105 of 120 | 117 of 135 |
+  | Re-taking a bounty within 10 s of dropping it, per game | 13.8 | 0 |
+  | Most heroes on bounties at once | 53% | 33% |
+  | Heroes lost, per game | 12.8 | 16.4 |
+  | Towns lost | 5 of 12 | 0 of 12 |
+
+- **Tried and dropped:** a bigger misjudgment (`GUT` 0.7 instead of 0.45) cost about 7 more heroes per game than none at all.
+- **Tests.** New `tools/tests/class-ai.test.mjs` (12 tests). In `hero-director.test.mjs` two tests now use Hexwrights, since Sellswords stay home, and patrol spots are checked before the town grows around them.
+- README: How heroes think, Parties, Getting started and About this repository are updated. GAME_CONTEXT updated too.
+
 ## 0.93.0 — Heroes explore and hunt more
 - **Why they bunched up.** Patrol distances were measured from the Keep, so in a grown town most "patrols" ended among the houses, only Pathfinders and Wanderers scouted, and heroes with nothing to do strolled around town.
 - **Patrols end outside town.** `wildsSpot()` picks a spot more than 240 px from every building and clear of known lairs. Base chance 100% (was 40%), adjusted by nerve and personality as before.
