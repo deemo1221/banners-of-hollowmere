@@ -7,6 +7,7 @@ OUT="$(realpath "${1:-models}")"; TMP=$(mktemp -d); G=$TMP/models.html; D=tools/
 python3 tools/sim/prep.py index.html $G
 node $D/sheet.mjs $G $OUT/buildings.png $D/bld.js
 node $D/sheet.mjs $G "$OUT/NAME.png" $D/units.js     # heroes, monsters, minions, mutations, gear, townsfolk
+mkdir -p $OUT/heroes; node $D/sheet.mjs $G "$OUT/heroes/NAME.png" $D/heroguide.js     # every form of each class
 node $D/sheet.mjs $G "$OUT/NAME.png" $D/world.js     # lairs, wilds, faith-buildings
 T="$(cat $D/town.js)"
 node $D/shot.mjs $G 1400 900 $OUT/town.png "$T" stage

@@ -1,6 +1,6 @@
 # Banners of Hollowmere: game context for AI models
 
-This is the reference that AI models read before they propose anything for the game, most often through the AI council dashboard (`dashboard/dashboard.html`). It describes every mechanic and concept that exists in the game as of **0.93.1**, how they fit together, and the design rules behind them.
+This is the reference that AI models read before they propose anything for the game, most often through the AI council dashboard (`dashboard/dashboard.html`). It describes every mechanic and concept that exists in the game as of **0.93.2**, how they fit together, and the design rules behind them.
 
 **What it's for:** proposals have to build on what is really in the game. If an idea needs a mechanic that isn't listed here, it is a **new mechanic**. Say so plainly, and the proposal has to add it. Never write code or design text that assumes it already exists.
 
@@ -188,7 +188,7 @@ These 27 spells are the whole list (`SPELLS`).
   - **Kill gold** is shared with the same heroes: half is split evenly between killer and helpers, and the killer keeps the other half (`shareKillGold`). Bounties and a Thief's extra loot are not shared. Town kills pay heroes no gold.
   - **Attacks.** 0.5 XP per attack on a monster or lair.
   - **Other.** Destroying lairs, healing allies, Sunken Library lessons and King's Bargain.
-- **Skills:** a new skill every few levels, from the class pool, or the subclass pool after level 10.
+- **Skills:** five in all, each picked at random from three. Levels 1 and 5 come from the class pool, and levels 10, 15 and 20 from the subclass pool.
 - **Subclass at level 10:** each class has exactly two subclasses. The pick is random, weighted by the square of each subclass's key stat. The hero gets a new look, new stats and a new skill pool.
 - **Death is permanent.** A dead hero goes to the Heroes' Graveyard. The only way back from death is the **Elixir of Life** consumable (one revive at half health). The Deathless god power prevents death for 12 s.
 
@@ -236,19 +236,19 @@ A new signature has to stay unique to its class.
 
 The classes learn skills from these pools (`SK` for classes, `SUBSK` for subclasses). A proposal that mentions a hero skill must use one of these names or label it NEW. Monster pools are listed under [Monsters](#monsters).
 
-- **Sellsword:** Heavy Arm, Shield Training, Battle Hardened, Cleave, Second Wind, Taunting Roar, Whirlwind, Iron Skin, Bloodthirst, Executioner, Rallying Banner, Unbreakable, Titan's Grip, Earthshaker, Last Stand.
-- **Hexwright:** Searing Mind, Frost Skin, Arcane Focus, Fireburst, Blink, Mana Ward, Chain Lightning, Hexed Ground, Glass Cannon, Meteor, Mirror Image, Soul Siphon, Arcane Storm, Time Stop, Archmage.
-- **Pathfinder:** Steady Aim, Quick Feet, Hunter's Mark, Multishot, Pinning Arrow, Eagle Eye, Rain of Arrows, Evasive Roll, Barbed Tips, Piercing Shot, Camouflage, Hawk Strike, Arrowstorm, Deadly Precision, Windrunner.
-- **Thief:** Nimble, Quick Reload, Dirty Fighting, Poisoned Dagger, Caltrops, Smoke Bomb, Pinning Bolt, Cutpurse, Knife in the Dark, Bolt Volley, Shadowstep, Vanish, Heartseeker, Rain of Bolts, Master Thief.
-- **Sun Friar:** Gentle Light, Righteous Arm, Blessed Robes, Sanctuary, Lantern Flash, Prayer of Vigor, Holy Nova, Renewal, Consecrate, Divine Intervention, Radiant Shield, Beacon of Hope, Miracle, Avatar of Dawn, Judgment.
-- **Tidecaller:** Tidal Grace, Ebb and Flow, Moonlit Skin, Riptide, Healing Rain, Undertow, Tidal Wave, Moonwell Spring, Whirlpool, Crashing Surf, Lunar Ward, Deep Current, Moonfall, High Tide, Ocean's Heart.
-- **Starseer:** Starlit Eye, Far Sight, Astral Focus, Falling Star, Star Lance, Twinkle, Constellation, Nova Burst, Celestial Guidance, Comet, Starshield, Zodiac, Supernova, Galaxy, Heaven's Reach.
-- **Stonewarden:** Granite Skin, Rooted, Heavy Hands, Boulder Toss, Stone Wall, Tremor, Avalanche, Mountain's Roar, Bedrock, Earthsplitter, Living Stone, Pillar Guard, Titan's Fist, Mountain Heart, Worldquake.
-- **Grovekeeper:** Barkskin, Nature's Bounty, Feral Instinct, Entangle, Rejuvenate, Call of the Wild, Thornburst, Wild Growth, Maul, Briar Wall, Tranquility, Heart of the Oak, Wrath of the Wild, World Tree, Primal Avatar.
-- **Gravebinder:** Grave Pact, Lingering Rot, Bone Collector, Soul Bolt, Curse of Rot, Bone Shield, Corpse Explosion, Withering Curse, Drain Life, Plague Cloud, Unholy Pact, Dark Legion, Reaper's Harvest, Lich Form, Doom.
-- **Deepcaller:** Brine Hide, Pressure of the Deep, Sleepless, Tentacle Lash, Grasp of the Deep, Ink Cloud, Crushing Depths, Regrowth, Chant of the Drowned, Maelstrom, Scaled Flesh, Hunger Below, Call of the Sleeper, Abyssal Form, Endless Tide.
-- **Voidseer:** Whispers, Unseen Ward, Mad Insight, Void Bolt, Madness, Fold Space, Eldritch Blast, Gaze of the Outer Dark, Unravel, Rift, Shroud of Night, Forbidden Lore, Open the Gate, Thousand Eyes, Ascended Madness.
-- **Pallid Mask:** Pale Mask, Tattered Silk, Cruel Grace, Yellow Sign, Flurry, Fade Away, Masque of Blades, Dreaming City, Blood Price, Final Act, Pallid Veil, Royal Decree, The King Arrives, Unmasking, Endless Revel.
+- **Sellsword:** level 1: Heavy Arm, Shield Training, Battle Rhythm. Level 5: Cleave, Second Wind, Taunting Roar.
+- **Hexwright:** level 1: Searing Mind, Frost Skin, Volatile Hexes. Level 5: Fireburst, Blink, Mana Ward.
+- **Pathfinder:** level 1: Steady Aim, Quick Feet, Hunter's Eye. Level 5: Multishot, Pinning Arrow, Eagle Eye.
+- **Thief:** level 1: Nimble, Quick Reload, Dirty Fighting. Level 5: Poisoned Dagger, Caltrops, Smoke Bomb.
+- **Sun Friar:** level 1: Gentle Light, Righteous Arm, Searing Light. Level 5: Sanctuary, Lantern Flash, Prayer of Vigor.
+- **Tidecaller:** level 1: Tidal Grace, Ebb and Flow, Moon Phases. Level 5: Riptide, Healing Rain, Undertow.
+- **Starseer:** level 1: Starlit Eye, Far Sight, Shooting Stars. Level 5: Falling Star, Star Lance, Twinkle.
+- **Stonewarden:** level 1: Granite Skin, Rooted, Shieldbearer. Level 5: Boulder Toss, Stone Wall, Tremor.
+- **Grovekeeper:** level 1: Barkskin, Nature's Bounty, Feral Instinct. Level 5: Entangle, Rejuvenate, Call of the Wild.
+- **Gravebinder:** level 1: Grave Pact, Lingering Rot, Bone Collector. Level 5: Soul Bolt, Curse of Rot, Bone Shield.
+- **Deepcaller:** level 1: Brine Hide, Pressure of the Deep, Unstable Flesh. Level 5: Tentacle Lash, Grasp of the Deep, Ink Cloud.
+- **Voidseer:** level 1: Whispers, Unseen Ward, Whispering Madness. Level 5: Void Bolt, Madness, Fold Space.
+- **Pallid Mask:** level 1: Pale Mask, Tattered Silk, Cruel Mercy. Level 5: Yellow Sign, Flurry, Fade Away.
 - **Blademaster:** Riposte, Blade Dance, Keen Edge, Bladestorm, Duelist, Sunder, Thousand Cuts, Sword Saint, Deathblow. **Bulwark:** Shield Wall, Challenge, Thick Plate, Bulwark Slam, Iron Will, Brace, Fortress, Rally the Line, Unyielding.
 - **Stormcaller:** Thunderclap, Static Charge, Ball Lightning, Lightning Storm, Storm Speed, Sky Bolt, Tempest, Eye of the Storm, Chain Storm. **Runeward:** Rune of Warding, Runed Skin, Glyph Bolt, Rune Prison, Sigil Shield, Inscribed, Grand Ward, Runic Mastery, Rune Burst.
 - **Deadeye:** Headshot, Steady Breath, Crippling Shot, Sniper, Ricochet, Explosive Arrow, Killshot, Eagle Spirit, Barrage. **Thornwarden:** Thorn Volley, Bramble Hide, Snare Trap, Wild Spirit, Thicket, Splinter Shot, Forest Wrath, Warden of the Wood, Strangleroot.
@@ -263,7 +263,7 @@ The classes learn skills from these pools (`SK` for classes, `SUBSK` for subclas
 - **Outer Herald:** Star Rift, Herald Voice, Shriek, Unmaking, Void Tendrils, Cosmic Dread, The Stars Are Right, Herald Ascendant, Gate of a Thousand Eyes. **Mindwarden:** Mind Shield, Iron Sanity, Psychic Lance, Mass Calm, Thoughtwall, Lucid, Mind Fortress, Unbroken Mind, Psychic Storm.
 - **Masked Duelist:** Lunge, Feint, Disarm, Whirling Silk, Perfect Form, Riposte of Masks, Death of a Thousand Masks, Grand Duelist, Coup de Grace. **Tattered Saint:** Rag Blessing, Holy Tatters, Martyr, Pallid Sanctuary, Faded Grace, Veil of Rags, Saintly Revel, Pallid Sainthood, Last Rites.
 
-`SUBSK` also has four unused pools from an older design: "Wildheart", "Elder Bloom", "Lichborn" and "Soulreaver". No hero can become these subclasses, so don't use them.
+A class pool has only two tiers, for levels 1 and 5. Every hero has a subclass from level 10, so class skills for levels 10, 15 and 20 could never be learned and were removed in 0.93.2. Do not propose class skills above level 5: put them in a subclass pool.
 
 **Skill building blocks** (in code: `Ac(type, cooldown, params)` for actives, `Pa(params)` for passives). The active types include `strike`, `cleave`, `volley`, `buff`, `taunt`, `shield`, `selfheal` and `blink`. Passive keys include `atk`, `hp`, `ar` (armor), `mr` (magic resist), `dodge`, `crit`, `ls` (life steal), `cd` (cooldown or attack time multiplier), `spd`, `rng`, `vis`, `regen`, `brave`, `heal` and `cap` (minion cap). A new skill should be built from these where it can. Read the code excerpt to see exactly which types and keys exist before you use one.
 
