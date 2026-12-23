@@ -1,6 +1,6 @@
 # Banners of Hollowmere: game context for AI models
 
-This is the reference that AI models read before they propose anything for the game, most often through the AI council dashboard (`dashboard/dashboard.html`). It describes every mechanic and concept that exists in the game as of **0.91.0**, how they fit together, and the design rules behind them.
+This is the reference that AI models read before they propose anything for the game, most often through the AI council dashboard (`dashboard/dashboard.html`). It describes every mechanic and concept that exists in the game as of **0.92.0**, how they fit together, and the design rules behind them.
 
 **What it's for:** proposals have to build on what is really in the game. If an idea needs a mechanic that isn't listed here, it is a **new mechanic**. Say so plainly, and the proposal has to add it. Never write code or design text that assumes it already exists.
 
@@ -407,6 +407,16 @@ One system (`S.dir`) measures monster strength, starts every attack and sets spa
 - **History:** `S.dir.n` (sent per event), `S.dir.log` (the last 40, with time, size and strength), `S.dir.last` (time of the last one, rat swarms excluded).
 - **M** toggles a read-out for testing.
 
+### The hero director
+
+One system (`S.hdir`) measures hero strength and the town's defence. It only watches today: **nothing in the game moves its controls**, so heroes are not balanced between town and wilds yet. A system that does would be NEW, and should steer these controls.
+
+- **Strength** = `power(h)` × remaining health share, on the same scale as monster threat, summed twice a second into `S.hdir.str`: `total` = `away` + `town` (within 240 px of a building); `town` = `ready` + `rest` (indoors, fleeing, falling back); `idle` (part of ready, nothing to do); `coming` (called home, not there yet).
+- **Defence:** `def` = `ready` + `guards` + `towers`. `want` = max(`min` × total, `margin` × `S.dir.str.attack`), with `min` 0.25 and `margin` 1.25. `lack` = strength missing, `spare` = idle strength that could leave.
+- **State:** `thin` (def below want), `idle` (spare above `idleMax` = 30% of total) or `even`. `S.hdir.time` holds the seconds spent in each.
+- **History:** `S.hdir.hist` holds `{t, def, atk}` points for the whole game, drawn as the graph at the top of the **M** read-out.
+- **Controls:** `roam` (urge to leave town), `duty` (range at which heroes notice raiders), `hdirCall(str, secs)` (bring heroes home and keep them there; never those on a bounty or in a fight with a monster), `hdirPush(str)` (send idle heroes out).
+
 ### Goblin villages, warbands and the War Leader
 
 - **Growth:** a village grows through 5 sizes on its own, at about 4½, 10, 14 and 18 minutes. The sizes are Gnarling Camp, Village, Town, Stronghold and Warcity. Each size adds seat health, home cap, spawn speed, new goblin types and outbuildings.
@@ -467,7 +477,7 @@ These are indestructible: the only answer is to kill what comes out.
 
 - **Controls:**
   - Drag, WASD or the arrow keys pan the map. The wheel or the +/− buttons zoom.
-  - Click selects. B opens the bounty tool. M shows the monster director's read-out. Space pauses. Esc cancels.
+  - Click selects. B opens the bounty tool. M shows the hero and monster directors' read-out. Space pauses. Esc cancels.
   - Speed buttons: pause, 1x, 2x, 3x. There's a sound button and a volume slider.
   - Touch: one-finger pan, pinch zoom, tap to select, tap-to-place outlines for buildings and area powers.
 - **Panels:**

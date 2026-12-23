@@ -38,7 +38,7 @@ button.on{background:#6b4b22;border-color:var(--gold);color:#fff}button:disabled
 #toast.show{opacity:1}
 .side{display:flex;flex-direction:column;gap:8px;background:var(--wood);border:1px solid var(--line);border-radius:10px;padding:10px}
 #mini{width:100%;aspect-ratio:4/3;border-radius:6px;border:1px solid var(--line);cursor:pointer;background:#0e1412}
-#dirP{position:absolute;left:10px;top:10px;z-index:3;width:250px;padding:8px 12px;background:#14100ce6;border:1px solid #c8a04088;border-radius:6px;color:#e8dcc0;font-size:13px;line-height:1.5;pointer-events:none}#dirP[hidden]{display:none}#dirP h4{margin:4px 0 2px;color:var(--gold)}#dirP div{display:flex;justify-content:space-between;gap:10px}#dirP b{font-variant-numeric:tabular-nums}
+#dirP{position:absolute;left:10px;top:10px;z-index:3;width:500px;max-width:calc(100% - 20px);max-height:calc(100% - 20px);overflow:hidden;box-sizing:border-box;padding:8px 12px;background:#14100ce6;border:1px solid #c8a04088;border-radius:6px;color:#e8dcc0;font-size:13px;line-height:1.5;pointer-events:none}#dirP[hidden]{display:none}#dirP h4{margin:4px 0 2px;color:var(--gold)}#dirP .cols{display:grid;grid-template-columns:1fr 1fr;gap:0 24px}#dirP .rw{display:flex;justify-content:space-between;gap:10px}#dirG{display:block;width:100%;height:auto;pointer-events:auto}#dirG text{font-size:12px;fill:#b8a988}#dirP .lg{display:flex;gap:16px}#dirP .lg i{display:inline-block;width:14px;height:3px;border-radius:2px;margin-right:6px;vertical-align:middle}#dirP .lg span:last-child{margin-left:auto;color:#b8a988}#dirP b{font-variant-numeric:tabular-nums}
 #info{min-height:200px;max-height:min(46vh,480px);overflow:auto;padding-right:4px}#info h2{font:600 19px/1.15 Cinzel,serif;margin:0 0 2px;color:var(--gold)}
 #info .sub{color:var(--dim);font-size:14px;margin-bottom:6px}#info p{margin:6px 0;font-size:15px}
 .kv{display:grid;grid-template-columns:auto 1fr;gap:1px 10px;font-size:15px}.kv span:nth-child(odd){color:var(--dim)}
@@ -140,7 +140,7 @@ button.on{background:#6b4b22;border-color:var(--gold);color:#fff}button:disabled
       <canvas id="cv"></canvas>
       <div id="pips"></div>
       <div id="toast"></div>
-      <div id="dirP" hidden></div>
+      <div id="dirP" hidden><div id="dirC"></div><div class="cols" id="dirN"></div></div>
       <div class="zoom"><button id="zin" aria-label="Zoom in">+</button><button id="zout" aria-label="Zoom out">&minus;</button></div>
       <div class="ov" id="intro">
         <div class="card">
@@ -503,7 +503,7 @@ function drawPoi(p){const {x,y}=p,st=poiState(p),dim=st==='used';if(dim)g.global
   else{line('#5a4028',1.4,x+4,y-6,x+4,y-30);poly('#4f7fd0',x+4,y-30,x+16,y-26,x+4,y-22);g.globalAlpha=.3;circ(x-14,y-28-((S.t*6)%10),3,'#d8d2c4');g.globalAlpha=1}}
  g.globalAlpha=1}
 function newGame(){
- S={gold:1000,t:0,speed:1,paused:true,over:false,bld:[],her:[],mon:[],lairs:[],proj:[],fl:[],fx:[],bty:[],sel:null,tool:null,reward:100,log:[],ex:new Uint8Array(MW*MH),lit:new Float32Array(MW*MH).fill(-1e9),id:1,cam:{x:0,y:0,z:1},follow:false,houseT:6,revT:0,inc:0,tombs:[],fallen:[],res:new Set(['tonic']),rsch:{},tier:{smithy:1,market:1,magic:1},cols:[],colWait:[],town:[],townWait:[],keepTier:1,colT:2,banked:0,dir:newDir()};
+ S={gold:1000,t:0,speed:1,paused:true,over:false,bld:[],her:[],mon:[],lairs:[],proj:[],fl:[],fx:[],bty:[],sel:null,tool:null,reward:100,log:[],ex:new Uint8Array(MW*MH),lit:new Float32Array(MW*MH).fill(-1e9),id:1,cam:{x:0,y:0,z:1},follow:false,houseT:6,revT:0,inc:0,tombs:[],fallen:[],res:new Set(['tonic']),rsch:{},tier:{smithy:1,market:1,magic:1},cols:[],colWait:[],town:[],townWait:[],keepTier:1,colT:2,banked:0,dir:newDir(),hdir:newHdir()};
  const k=mkBld('keep',WW/2,WH/2,true);
  LV=window.FORCE_LV?LEVELS.find(v=>v.k===window.FORCE_LV):pick(LEVELS);S.lv=LV.k;
  placeLairs();placeWilds();
@@ -703,7 +703,7 @@ function relTick(dt){S.relT=(S.relT||0)-dt;if(S.relT>0)return;S.relT=1;const hs=
   relAdd(a,b,prel(a,b)*2+R(-2.5,2.5));relAdd(b,a,prel(b,a)*2+R(-2.5,2.5));const sp=Math.random()<.5?a:b,ot=sp===a?b:a,v=rel(sp,ot);
   if(Math.random()<.35)say(sp,v>=40?pick([`Good to see you, ${first(ot)}.`,`Drinks later, ${first(ot)}?`,`${first(ot)}! Still in one piece?`]):v<=-40?pick([`Keep walking, ${first(ot)}.`,`What are you looking at, ${first(ot)}?`,`I don't trust ${first(ot)}.`]):v<=-15?pick([`Hmph. ${first(ot)}.`,`${first(ot)} again.`]):pick(IDLE))}}
 /* a hero who likes someone heading off to hunt may tag along */
-function rally(h){for(const o of S.her){if(o===h||o.dead||o.inside||o.fear||o.brawl||o.follow||o.party||o.foe||o.bounty||o.st==='flee'||dist(o,h)>240||o.hp<o.maxhp*.6)continue;
+function rally(h){for(const o of S.her){if(o===h||o.dead||o.inside||o.fear||o.brawl||o.follow||o.party||o.foe||o.bounty||o.post>S.t||o.st==='flee'||dist(o,h)>240||o.hp<o.maxhp*.6)continue;
  const v=rel(o,h),need=pz(o,'pack',0)?15:40;if(v<need||Math.random()>.35+(v-need)/120)continue;o.follow={o:h,t:R(25,45)};o.goal=null;say(o,pick([`Right behind you, ${first(h)}.`,`Wait for me, ${first(h)}!`,`I've got your back, ${first(h)}.`]))}}
 /* who a monster kill or a fallen lair endears to whom */
 function relOnKill(hero,f){for(const o of S.her){if(o===hero||o.dead)continue;
@@ -1045,7 +1045,7 @@ function think(h){const C=h.C,pow=power(h)*allyX(h);
  if(h.party&&h.party.lead===h&&h.party.state==='gather'&&!h.foe){const hall=ghall();if(hall){if(dist(h,hall)>hall.r+50)h.goal={x:hall.x,y:hall.y+hall.r+20,k:'party'};else h.goal=null;const th0=nearest(S.mon,h,(90+110*brave(h))*pz(h,'aggro',1),m=>seen(m.x,m.y)&&!m.sub);if(th0&&!wantsFlee(h,th0))h.foe=th0;return}}
  if(h.foe&&h.foe.kind==='mon'&&Math.random()<.12&&wantsFlee(h,h.foe)){startFear(h,h.foe);return}
  let th=nearest(S.mon,h,aggro,m=>seen(m.x,m.y)&&!m.sub);
- if(!th)th=nearest(S.mon,h,(420+300*brave(h))*pz(h,'duty',1),m=>(m.raid||m.town)&&nearBld(m,220)&&seen(m.x,m.y)&&!m.sub);
+ if(!th)th=nearest(S.mon,h,(420+300*brave(h))*pz(h,'duty',1)*S.hdir.duty,m=>(m.raid||m.town)&&nearBld(m,220)&&seen(m.x,m.y)&&!m.sub);
  /* 0.89.8: a raider spotted further than 400 px is walked toward first. It used to be set as the target, then dropped on the next frame for being past the
     420 px chase limit, over and over, so the hero stood still until a monster came close */
  if(th&&dist(h,th)>400){h.foe=null;h.goal={x:th.x,y:th.y,k:'wander'};return}
@@ -1060,6 +1060,7 @@ function think(h){const C=h.C,pow=power(h)*allyX(h);
  if(h.follow){const F=h.follow,L=F.o;if(L.dead||L.inside||L.fear||L.st==='flee'||L.brawl||F.t<=0||rel(h,L)<0){h.follow=null}else{const lf=L.foe;if(lf&&!lf.dead&&lf.kind!=='hero'&&(lf.kind!=='mon'||!wantsFlee(h,lf))){h.foe=lf;return}h.goal={x:L.x+R(-35,35),y:L.y+R(-35,35),k:'follow'};return}}
  if(brawlCheck(h))return;
  if(h.bounty){const b=h.bounty;if(b.target){if(dist(h,b.target)<aggro+60)h.foe=b.target;else h.goal={x:b.target.x,y:b.target.y,k:'bounty'}}else h.goal={x:b.x,y:b.y,k:'bounty'};return}
+ if(h.post>S.t){postGoal(h);return} /* 0.92.0: called home by the hero director: stay in town, no new bounties or hunts */
  let best=null,bs=BTY_BAR*(1+BTY_BAR_LVL*(h.lvl-1))*pz(h,'bar',1);for(const b of S.bty){const s=scoreB(h,b);if(s>bs){bs=s;best=b}}
  if(best){h.bounty=best;h.goal=null;if(best.target)rally(h);say(h,best.target?`${best.reward} gold for that ${best.target.T.n}? Done.`:`${best.reward} gold to scout? Easy money.`);return}
  if(h.goal)return;
@@ -1067,20 +1068,21 @@ function think(h){const C=h.C,pow=power(h)*allyX(h);
  {const rt=robWant(h);if(rt){robGo(h,rt);return}}
  if(tavWant(h)){const tv=nearest(S.bld,h,TAV_REACH,o=>o.type==='tavern'&&o.done&&!o.ruin&&!o.dead);if(tv){h.tavCd=S.t+R(TAV_CD[0],TAV_CD[1]);h.goal={x:tv.x,y:tv.y+tv.r,k:'tavern',b:tv};say(h,pick(TAV_SAY));return}}
  /* lairs: heroes size up a known lair by its own strength plus the monsters guarding it, and go for the weakly guarded ones */
- if(Math.random()<.5*pz(h,'hunt',1)){let lb=null,ls=0;const reach=450+h.lvl*120,nerve=.8+brave(h)*.4;
+ const roam=S.hdir.roam; /* 0.92.0: how keen the hero director wants heroes to be on leaving town (1 = as always) */
+ if(Math.random()<.5*pz(h,'hunt',1)*roam){let lb=null,ls=0;const reach=450+h.lvl*120,nerve=.8+brave(h)*.4;
   for(const l of S.lairs){if(l.dead||l.T.inv||!seen(l.x,l.y))continue;const d=dist(h,l);if(d>reach)continue;let def=0;for(const m of S.mon)if(!m.dead&&dist(m,l)<l.r+200)def+=m.thr*(m.home===l?1:.85); /* its own guards plus any other monsters loitering near it */
    def+=towThr(l,l); /* 0.88.43: and the goblin watchtowers that cover it */
    const need=l.thr*.5*(l.hp/l.maxhp+.3)+def;if(pow*nerve<need)continue;const sc=(1+pow/need)/(1+d/400)*(l.type==='gtower'?GTOW_PICK:1);if(sc>ls){ls=sc;lb=l}}
   if(lb){if(dist(h,lb)<380){h.foe=lb;h.goal=null}else{const a=Math.atan2(h.y-lb.y,h.x-lb.x);h.goal={x:lb.x+Math.cos(a)*(lb.r+20),y:lb.y+Math.sin(a)*(lb.r+20),k:'lair'}}rally(h);say(h,pick([lb.type==='gtower'?'That watchtower has to come down first.':`That ${lb.T.n} looks poorly guarded. Let's tear it down.`,`Time to burn out that ${lb.T.n}.`,'A lair, barely guarded. Now is the time.']));return}}
- if(Math.random()<.35*pz(h,'hunt',1)){const prey=nearest(S.mon,h,260+h.lvl*90,m=>seen(m.x,m.y)&&!m.sub&&grpThr(m)<=pow*1.1);if(prey){if(dist(h,prey)>400)h.goal={x:prey.x,y:prey.y,k:'wander'};else h.foe=prey;rally(h);say(h,'Spotted something worth hunting.');return}}
- if(S.pois&&Math.random()<POI_CHANCE+pz(h,'roam',0)){const p=poiPick(h,pow);if(p){h.goal={x:p.x+R(-10,10),y:p.y+p.r*.7,k:'poi',p};say(h,p.T.say);return}}
- if(Math.random()<(h.cls==='path'?.7:0)+pz(h,'roam',0)){const p=frontier(h);if(p){h.goal={x:p.x,y:p.y,k:'wander'};say(h,'What lies past those trees?');return}}
+ if(Math.random()<.35*pz(h,'hunt',1)*roam){const prey=nearest(S.mon,h,260+h.lvl*90,m=>seen(m.x,m.y)&&!m.sub&&grpThr(m)<=pow*1.1);if(prey){if(dist(h,prey)>400)h.goal={x:prey.x,y:prey.y,k:'wander'};else h.foe=prey;rally(h);say(h,'Spotted something worth hunting.');return}}
+ if(S.pois&&Math.random()<(POI_CHANCE+pz(h,'roam',0))*roam){const p=poiPick(h,pow);if(p){h.goal={x:p.x+R(-10,10),y:p.y+p.r*.7,k:'poi',p};say(h,p.T.say);return}}
+ if(Math.random()<((h.cls==='path'?.7:0)+pz(h,'roam',0))*roam){const p=frontier(h);if(p){h.goal={x:p.x,y:p.y,k:'wander'};say(h,'What lies past those trees?');return}}
  /* party leaders: once the outing has run its course, lead everyone home */
  {const P=h.party,kp=keep();if(P&&P.lead===h&&P.state==='out'&&P.t<=0&&kp){h.goal={x:kp.x+R(-60,60),y:kp.y+kp.r+R(30,80),k:'party'};if(Math.random()<.3)say(h,'Back to town, everyone.');return}}
  /* patrols: heroes often head out past the town edge instead of idling among the houses (braver and higher level ones go further) */
- {const kp=keep();if(kp&&Math.random()<(h.party&&h.party.lead===h&&h.party.state==='out'?1:0)+.4+brave(h)*.25+pz(h,'roam',0)-(pz(h,'slow',1)>1?.2:0)){for(let i=0;i<8;i++){const a=R(0,6.283),r=R(320,520+h.lvl*90+brave(h)*200),x=clamp(kp.x+Math.cos(a)*r,40,WW-40),y=clamp(kp.y+Math.sin(a)*r,40,WH-40);
+ {const kp=keep();if(kp&&Math.random()<((h.party&&h.party.lead===h&&h.party.state==='out'?1:0)+.4+brave(h)*.25+pz(h,'roam',0)-(pz(h,'slow',1)>1?.2:0))*roam){for(let i=0;i<8;i++){const a=R(0,6.283),r=R(320,520+h.lvl*90+brave(h)*200),x=clamp(kp.x+Math.cos(a)*r,40,WW-40),y=clamp(kp.y+Math.sin(a)*r,40,WH-40);
   if(S.lairs.some(l=>!l.dead&&!l.T.town&&Math.hypot(l.x-x,l.y-y)<(power(h)>=l.thr?120:260)))continue;h.goal={x,y,k:'wander'};if(Math.random()<.2)say(h,pick(['Going on patrol.','Let us see what lurks out there.','A walk past the walls.']));return}}}
- const pal=pz(h,'pack',0)?S.her.filter(o=>o!==h&&!o.dead&&!o.inside):[];const base=pal.length&&Math.random()<.6?pick(pal):S.bld.length?pick(S.bld):h,a=R(0,6.283),rad=(170+h.lvl*60)*(pz(h,'slow',1)>1?.6:1);
+ const pal=pz(h,'pack',0)?S.her.filter(o=>o!==h&&!o.dead&&!o.inside):[];const base=pal.length&&Math.random()<.6?pick(pal):S.bld.length?pick(S.bld):h,a=R(0,6.283),rad=(170+h.lvl*60)*(pz(h,'slow',1)>1?.6:1)*clamp(roam,.3,1);
  h.goal={x:clamp(base.x+Math.cos(a)*R(50,rad),40,WW-40),y:clamp(base.y+Math.sin(a)*R(50,rad),40,WH-40),k:'wander'};if(Math.random()<.25)say(h,pick(IDLE))}
 function arrive(h){const gl=h.goal;h.goal=null;if(!gl)return;
  if(gl.k==='buy')buy(h,gl.b,gl.id);else if(gl.k==='tavern')tavEnter(h,gl.b);else if(gl.k==='rob')robArrive(h,gl);else if(gl.k==='poi')poiUse(h,gl.p);else if(gl.k==='lair'){const l=nearest(S.lairs,h,140,l=>!l.dead&&!l.T.inv);if(l)h.foe=l}}
@@ -2197,11 +2199,85 @@ function dirFire(k,l,mine,home){const E=DIR_EV[k];if(E.every)l.macroT=R(...E.eve
 function dirSend(k){const c=S.lairs.filter(l=>!l.dead&&DIR_OF[l.type]===k&&!(l.calmTill>S.t)&&!l.band).map(l=>{const mine=S.mon.filter(m=>m.home===l&&!m.dead);return{l,mine,home:lairHome(mine)}}).sort((a,b)=>b.home.length-a.home.length);
  for(const o of c)if((!DIR_EV[k].can||DIR_EV[k].can(o.l,o.home))&&dirFire(k,o.l,o.mine,o.home))return true;return false}
 /* the read-out opened with M: strength now, settings, and what each event is up to */
-function dirPanel(){const el=$('dirP');if(el.hidden)return;const D=S.dir,s=D.str,f=v=>v.toFixed(1),x=v=>'×'+(+v.toFixed(2)),row=(a,b)=>`<div><span>${a}</span><b>${b}</b></div>`;
+function dirPanel(){const el=$('dirP');if(el.hidden)return;const D=S.dir,s=D.str,f=v=>v.toFixed(1),x=v=>'×'+(+v.toFixed(2)),row=(a,b)=>`<div class="rw"><span>${a}</span><b>${b}</b></div>`;
  const evs=Object.keys(DIR_EV).map(k=>{const ls=S.lairs.filter(l=>!l.dead&&DIR_OF[l.type]===k),E=DIR_EV[k];if(!ls.length&&!D.n[k])return'';
   const r=dirRate(k),t=E.every&&r>0&&ls.length?Math.min(...ls.map(l=>(l.macroT??1e9)/r)):null;return row(E.n,`${D.n[k]||0} sent${t==null?'':t<=0?', due':t<1e6?`, next ${Math.ceil(t)} s`:''}`)}).join('');
- el.innerHTML='<h4>Monster director</h4>'+row('Total strength',f(s.total))+row('Attacking the town',f(s.attack))+row('&nbsp; at the buildings',f(s.base))+row('&nbsp; on the way',f(s.coming))+row('Hunting heroes',f(s.hunt))
-  +row('Attack speed',x(D.attack))+row('Spawn speed',x(D.spawn))+'<h4>Attacks</h4>'+evs}
+ $('dirC').innerHTML=dirGraph();$('dirN').innerHTML='<section>'+hdirRows(row,f,x)+'</section><section><h4>Monster director</h4>'+row('Total strength',f(s.total))+row('Attacking the town',f(s.attack))+row('&nbsp; at the buildings',f(s.base))+row('&nbsp; on the way',f(s.coming))+row('Hunting heroes',f(s.hunt))
+  +row('Attack speed',x(D.attack))+row('Spawn speed',x(D.spawn))+'<h4>Attacks</h4>'+evs+'</section>'}
+/* ---------- 0.92.0: the hero director ----------
+   The heroes' counterpart to the monster director. It measures how strong all your heroes are together and how much strength is
+   defending the town, and works out whether too few are home (the town may fall before the others get back) or too many are idling there
+   (the lairs never fall). With the default settings it only watches: heroes behave exactly as before. A later balancing system
+   steers it through S.hdir:
+     roam        how keen heroes are on leaving town: lairs, hunts, places, scouting and patrols (1 normal, 0 stay about town, 2 twice as keen)
+     duty        how far away heroes notice monsters raiding the town (1 normal)
+     min         share of the total hero strength that should always be defending the town
+     margin      how much stronger than the attack the defence should be
+     idleMax     more than this share of the total hero strength idling in town is too many
+   hdirCall(str) calls that much strength home, hdirPush(str) sends that much idle strength out. str.lack and str.spare say how much. */
+const HDIR_CALL=60,HDIR_FIT=.7,HIST_STEP=2,HIST_MAX=600;
+const newHstr=()=>({total:0,town:0,away:0,rest:0,ready:0,idle:0,coming:0,guards:0,towers:0,def:0,want:0,lack:0,spare:0,state:'even'});
+function newHdir(){return{roam:1,duty:1,min:.25,margin:1.25,idleMax:.3,str:newHstr(),at:-1,time:{thin:0,even:0,idle:0},hist:[],step:HIST_STEP,acc:null}}
+/* a hero's strength is its power, the number it compares with monsters' threat, times the health it has left. Guards and towers have no
+   power number, so theirs comes from health x damage per second. DEF_K puts that on the threat scale: it is the middle value of
+   threat / sqrt(health x damage per second) over all monster types */
+const DEF_K=.045,TOWER_DPS={tower:9/1.1,bastion:22/1.6};
+const heroStr=h=>power(h)*Math.max(0,h.hp/h.maxhp);
+const guardStr=u=>DEF_K*Math.sqrt(pw(u))*Math.max(0,u.hp/u.maxhp);
+const towerStr=b=>b.done&&!b.ruin&&!b.dead&&(b.type==='bastion'||b.type==='tower'&&b.armed)?DEF_K*Math.sqrt(b.maxhp*TOWER_DPS[b.type])*Math.max(0,b.hp/b.maxhp):0;
+const heroHome=h=>h.inside||nearBld(h,DIR_NEAR);
+const heroFit=h=>!h.inside&&!h.fear&&h.st!=='flee';
+/* nothing to do: no fight, bounty, friend or party to follow, and no errand or walk that leads out of town */
+function heroIdle(h){if(h.foe&&!h.foe.dead||h.bounty||h.follow||pFollows(h)||h.post>S.t)return false;const q=h.goal;return!q||q.k==='wander'&&nearBld(q,DIR_NEAR)}
+/* total = every living hero = town + away. town splits into rest (indoors, running or falling back: no help right now) and ready;
+   idle is the part of ready with nothing to do, coming the part of away that was called home. def = ready + guards + towers.
+   want = what def should be, lack = how far it falls short, spare = idle strength that could leave without def dropping below want */
+function hdirMeasure(){const D=S.hdir,s=newHstr();
+ for(const h of S.her){if(h.dead)continue;const v=heroStr(h);s.total+=v;if(!heroHome(h)){s.away+=v;if(h.post>S.t&&heroFit(h))s.coming+=v;continue}
+  s.town+=v;if(!heroFit(h)){s.rest+=v;continue}s.ready+=v;if(heroIdle(h))s.idle+=v}
+ for(const u of S.town)if(u.kind==='guard'&&!u.dead)s.guards+=guardStr(u);for(const b of S.bld)s.towers+=towerStr(b);
+ s.def=s.ready+s.guards+s.towers;s.want=Math.max(D.min*s.total,D.margin*S.dir.str.attack);
+ s.lack=Math.max(0,s.want-s.def-s.coming);s.spare=clamp(s.def-s.want,0,s.idle);
+ s.state=s.def<s.want?'thin':s.spare>D.idleMax*s.total?'idle':'even';D.str=s;D.at=S.t;return s}
+function hdirTick(){const D=S.hdir;if(D.at>=0&&S.t-D.at<DIR_EVERY)return;const gone=D.at<0?0:S.t-D.at;hdirMeasure();if(S.her.some(h=>!h.dead))D.time[D.str.state]+=gone;histAdd()}
+/* the graph's history: one point per step seconds with the average defence and the highest attack in that time, so short raids stay visible.
+   When it is full, neighbours are merged and the step doubles, so it always covers the whole game */
+function histAdd(){const D=S.hdir,a=D.acc||(D.acc={t0:D.hist.length?D.hist[D.hist.length-1].t:S.t,n:0,def:0,atk:0});a.n++;a.def+=D.str.def;a.atk=Math.max(a.atk,S.dir.str.attack);if(S.t-a.t0<D.step-1e-6)return;
+ D.hist.push({t:S.t,def:a.def/a.n,atk:a.atk});D.acc=null;
+ if(D.hist.length>=HIST_MAX){const h=D.hist,o=[];for(let i=0;i+1<h.length;i+=2)o.push({t:h[i+1].t,def:(h[i].def+h[i+1].def)/2,atk:Math.max(h[i].atk,h[i+1].atk)});D.hist=o;D.step*=2}}
+/* the graph in the M read-out: strength defending the town against monster strength attacking it, on one scale, over the whole game */
+const GR={w:476,h:170,l:34,r:8,t:8,b:20,def:'#3987e5',atk:'#e66767'};let dirHov=null;
+const niceStep=(v,n)=>{const q=v/n,p=10**Math.floor(Math.log10(q));return[1,2,5,10].find(k=>k*p>=q)*p};
+const mmss=t=>`${Math.floor(t/60)}:${String(Math.floor(t%60)).padStart(2,'0')}`;
+function dirGraph(){const H=S.hdir.hist,{w,h,l,r,t,b}=GR;if(H.length<2)return'<h4>Defence and attack</h4><div>The graph starts once the game is running.</div>';
+ const now=H[H.length-1],T1=now.t,top=Math.max(4,...H.map(p=>Math.max(p.def,p.atk))),ys=niceStep(top,4),Y=Math.ceil(top/ys)*ys,X=v=>l+(w-l-r)*v/T1,Yy=v=>h-b-(h-t-b)*v/Y;
+ const path=k=>'M'+H.map(p=>X(p.t).toFixed(1)+' '+Yy(p[k]).toFixed(1)).join('L');let o='';
+ for(let v=0;v<=Y+1e-9;v+=ys)o+=`<line x1="${l}" x2="${w-r}" y1="${Yy(v)}" y2="${Yy(v)}" stroke="#e8dcc0" stroke-opacity="${v?.12:.35}"/><text x="${l-6}" y="${Yy(v)+4}" text-anchor="end">${+v.toFixed(1)}</text>`;
+ const ts=[15,30,60,120,300,600,1200,1800,3600].find(q=>T1/q<=6)||7200;for(let v=ts;v<=T1;v+=ts)o+=`<text x="${Math.min(X(v),w-r-12)}" y="${h-4}" text-anchor="middle">${mmss(v)}</text>`;
+ let p=now;if(dirHov!=null){const q=(dirHov*w-l)/(w-l-r)*T1;p=H.reduce((a,c)=>Math.abs(c.t-q)<Math.abs(a.t-q)?c:a)}
+ o+=['def','atk'].map(k=>`<path d="${path(k)}" fill="none" stroke="${GR[k]}" stroke-width="2" stroke-linejoin="round"/>`).join('');
+ if(dirHov!=null)o+=`<line x1="${X(p.t)}" x2="${X(p.t)}" y1="${t}" y2="${h-b}" stroke="#e8dcc0" stroke-opacity=".5"/>`+['def','atk'].map(k=>`<circle cx="${X(p.t)}" cy="${Yy(p[k])}" r="4" fill="${GR[k]}" stroke="#14100c" stroke-width="2"/>`).join('');
+ return`<h4>Defence and attack</h4><div class="lg"><span><i style="background:${GR.def}"></i>Defending the town <b>${p.def.toFixed(1)}</b></span><span><i style="background:${GR.atk}"></i>Attacking monsters <b>${p.atk.toFixed(1)}</b></span><span>${dirHov!=null?'at '+mmss(p.t):'now'}</span></div><svg id="dirG" viewBox="0 0 ${w} ${h}" role="img" aria-label="Strength defending the town and monster strength attacking it, over the game">${o}</svg>`}
+$('dirP').addEventListener('pointermove',e=>{const v=$('dirG');if(!v)return;const q=v.getBoundingClientRect();dirHov=clamp((e.clientX-q.left)/q.width,0,1);dirPanel()});
+$('dirP').addEventListener('pointerleave',()=>{dirHov=null;dirPanel()});
+/* where called heroes gather: the building nearest to the strongest monster attacking the town, or the Keep */
+function hdirSpot(){let m=null;for(const o of S.mon)if(!o.dead&&(o.raid||o.hunt||o.town)&&nearBld(o,DIR_NEAR)&&(!m||monStr(o)>monStr(m)))m=o;return m&&nearest(S.bld,m,1e9,b=>!b.dead)||keep()}
+function postGoal(h){if(h.goal&&h.goal.k==='guard')return;const b=hdirSpot();if(!b)return;const a=R(0,6.283),d=b.r+R(20,90);h.goal={x:clamp(b.x+Math.cos(a)*d,40,WW-40),y:clamp(b.y+Math.sin(a)*d,40,WH-40),k:'guard'}}
+/* calls about str strength home, quickest to arrive first, to stay for secs seconds. Heroes on a bounty, fighting a monster, hurt or running
+   are left alone. A called party leader brings the party. Returns the strength called */
+function hdirCall(str,secs=HDIR_CALL){let got=0;const c=S.her.filter(h=>!h.dead&&heroFit(h)&&!heroHome(h)&&!h.brawl&&!h.bounty&&!(h.post>S.t)&&!pFollows(h)&&!(h.foe&&!h.foe.dead&&h.foe.kind==='mon'));
+ const k=keep();if(!k)return 0;c.sort((a,b)=>dist(a,k)/a.spd-dist(b,k)/b.spd);
+ for(const h of c){if(got>=str)break;const crew=[h,...S.her.filter(o=>!o.dead&&pFollows(o)&&o.party===h.party&&h.party.lead===h)];
+  for(const o of crew){o.post=S.t+secs;if(!heroHome(o)&&heroFit(o))got+=heroStr(o)}h.foe=null;h.goal=null;h.follow=null;postGoal(h);say(h,pick(['The town needs me!','Back to the walls!']))}return got}
+/* sends about str strength of idle, healthy heroes past the town's edge, strongest first. Returns the strength sent */
+function hdirPush(str){let got=0;const k=keep();if(!k)return 0;const c=S.her.filter(h=>!h.dead&&heroHome(h)&&heroFit(h)&&!h.brawl&&heroIdle(h)&&h.hp>=h.maxhp*HDIR_FIT).sort((a,b)=>heroStr(b)-heroStr(a));
+ for(const h of c){if(got>=str)break;for(let i=0;i<24;i++){const a=R(0,6.283),r=R(500,1000)+i*30,p={x:clamp(k.x+Math.cos(a)*r,40,WW-40),y:clamp(k.y+Math.sin(a)*r,40,WH-40)};
+  if(nearBld(p,DIR_NEAR)||S.lairs.some(l=>!l.dead&&!l.T.town&&dist(l,p)<(power(h)>=l.thr?120:260)))continue;h.goal={...p,k:'wander'};got+=heroStr(h);say(h,pick(['Enough lazing about.','Let us see what lurks out there.']));break}}return got}
+const HDIR_SAY={thin:'Too few at home',even:'Even',idle:'Too many idle'};
+function hdirRows(row,f,x){const D=S.hdir,s=D.str,pc=v=>s.total?` (${Math.round(v/s.total*100)}%)`:'';
+ return'<h4>Hero director</h4>'+row('Total strength',f(s.total))+row('Away from town',f(s.away)+pc(s.away))+row('In town',f(s.town)+pc(s.town))+row('&nbsp; idle',f(s.idle)+pc(s.idle))+row('&nbsp; resting or running',f(s.rest)+pc(s.rest))
+  +row('Defending the town',f(s.def))+row('&nbsp; heroes',f(s.ready))+row('&nbsp; guards and towers',f(s.guards+s.towers))+row('Defence wanted',f(s.want))+row('Balance',HDIR_SAY[s.state])
+  +(D.roam===1&&D.duty===1?'':row('Roaming, duty',x(D.roam)+', '+x(D.duty)))}
 /* each lair looks after itself here (spawning, village growth, warband morale); the director winds its attack timer and starts its attacks */
 function upLair(l,dt){l.flash-=dt;if(l.T.sat){satTick(l,dt);return}const T=l.T,mine=S.mon.filter(m=>m.home===l&&!m.dead),home=lairHome(mine);
  l.spawnT-=dt*dirSpawn(l)*gnLull(l)*(S.nightK?(()=>{const F=NIGHT_FAM[lairFam(l)];return F&&F.sp?1+(F.sp-1)*S.nightK:1})():1);if(l.spawnT<=0){l.spawnT=spawnGap(T)/diff()/(l.spMul||1);const cap=l.buried?2+Math.floor(l.buried.length/5):l.cap||T.cap;if(home.length<cap){spawnMon(l);if(Math.random()<.15&&home.length+1<cap)spawnMon(l)}}
@@ -2249,7 +2325,7 @@ function oops(err,e){try{const k=(err&&err.message)||String(err);if(!ERRSEEN.has
  if(e&&typeof e==='object'){e.errN=(e.errN||0)+1;if(e.kind==='hero'||e.kind==='peas'||e.kind==='walk'||e.kind==='guard'||e.kind==='pet'){e.foe=null;e.goal=null;e.fear=null;if(e.kind==='hero')e.bounty=null}if(e.errN>40&&e.type!=='keep'&&e.kind!=='hero')e.dead=true}}catch(_){}}
 const SAFE=(f,e,dt)=>{try{f(e,dt)}catch(x){oops(x,e)}};
 function update(dt){S.t+=dt;S.inc=0;
- for(const b of S.bld)SAFE(upBld,b,dt);if((S.roadT=(S.roadT||0)-dt)<=0){S.roadT=1;SAFE(townRoads)}SAFE(colGrowth,dt);SAFE(dirTick,dt);SAFE(wildTick,dt);SAFE(wlTick,dt);SAFE(spellTick,dt);SAFE(loyTick,dt);for(const c of S.cols)if(!c.dead)SAFE(upCol,c,dt);SAFE(townCrew,dt);SAFE(researchTick,dt);for(const u of S.town)if(!u.dead)SAFE(u.kind==='pet'?upPet:u.kind==='guard'?upGuard:u.kind==='walk'?upWalk:upPeas,u,dt);
+ for(const b of S.bld)SAFE(upBld,b,dt);if((S.roadT=(S.roadT||0)-dt)<=0){S.roadT=1;SAFE(townRoads)}SAFE(colGrowth,dt);SAFE(dirTick,dt);SAFE(hdirTick,dt);SAFE(wildTick,dt);SAFE(wlTick,dt);SAFE(spellTick,dt);SAFE(loyTick,dt);for(const c of S.cols)if(!c.dead)SAFE(upCol,c,dt);SAFE(townCrew,dt);SAFE(researchTick,dt);for(const u of S.town)if(!u.dead)SAFE(u.kind==='pet'?upPet:u.kind==='guard'?upGuard:u.kind==='walk'?upWalk:upPeas,u,dt);
  SAFE(townGrowth,dt);
  if(S.corpses){for(const c of S.corpses)c.t-=dt;S.corpses=S.corpses.filter(c=>c.t>0)}for(const l of S.lairs)SAFE(upLair,l,dt);
  for(const h of S.her)if(!h.dead)SAFE(upHero,h,dt);
@@ -3690,7 +3766,7 @@ $('bar').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)r
 $('spd').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;setSpeed(+b.dataset.s)});
 function setSpeed(s){S.speed=s;document.querySelectorAll('#spd button').forEach(e=>e.classList.toggle('on',+e.dataset.s===s))}
 function status(h){if(h.inside)return h.drink?'Drinking at the Tavern':'Resting and healing at home';if(h.fear)return'Running away';if(h.brawl)return(h.brawl.death?'Fighting to the death with ':'Brawling with ')+h.brawl.o.name;if(h.st==='flee')return'Retreating to heal';if(h.foe)return'Fighting the '+(h.foe.T?h.foe.T.n:'foe');if(h.bounty)return`Chasing a ${h.bounty.reward} gold bounty`;if(h.follow&&!h.follow.o.dead)return'Following '+h.follow.o.name;if(h.party&&h.party.state==='gather')return'Meeting '+h.party.name+' at the Guild Hall';if(pFollows(h))return'Adventuring with '+h.party.name;if(h.party&&h.party.lead===h&&h.party.state==='out')return'Leading '+h.party.name;
- if(h.goal&&h.goal.k==='buy')return`Shopping for a ${IT[h.goal.id].n}`;if(h.goal&&h.goal.k==='tavern')return'Heading to the Tavern';if(h.goal&&h.goal.k==='rob')return'Up to no good';return h.cls==='path'?'Scouting':'Patrolling'}
+ if(h.goal&&h.goal.k==='buy')return`Shopping for a ${IT[h.goal.id].n}`;if(h.goal&&h.goal.k==='tavern')return'Heading to the Tavern';if(h.goal&&h.goal.k==='rob')return'Up to no good';if(h.post>S.t)return'Called home to guard the town';return h.cls==='path'?'Scouting':'Patrolling'}
 function shopPanel(t){const tr=S.tier[t],busy=S.bld.some(o=>o.type===t&&o.upg),rb=S.rsch[t];return`<p class="th" data-k="rsp" hidden></p><p><b>Tier ${tr} of 3</b>${tr<3?busy?' <span class="sub">(peasants are upgrading it)</span>':(S.keepTier>tr?` <button data-a="upg" data-t="${t}">Upgrade to tier ${tr+1} (${TIERCOST[tr+1]})</button>`:` <span class="sub">(tier ${tr+1} needs Keep tier ${tr+1})</span>`):''}</p><div class="shop">${Object.entries(IT).filter(([,it])=>it.sh===t).map(([id,it])=>`<div class="it${it.tier>tr?' lock':''}"><b>${it.n}</b> <span class="sub">tier ${it.tier}, sells for ${it.cost}</span><br>${it.d}<br>${S.res.has(id)?'<span class="ok">On sale</span>':it.tier>tr?`<span class="sub">Needs tier ${it.tier}</span>`:rb&&rb.id===id?'<span class="ok">Researching...</span>':`<button data-a="res" data-i="${id}"${rb?' disabled':''}>Research (${it.res}, ${RES_TIME(it)}s)</button>`}</div>`).join('')}</div>`}
 
 /* 0.88.13: guild halls get two tabs: Recruit & upgrade (the usual panel) and Heroes (each hero's health and task; click a name to fly to them) */
