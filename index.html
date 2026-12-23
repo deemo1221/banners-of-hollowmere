@@ -1036,7 +1036,15 @@ function scoreB(h,b){const tx=b.target?b.target.x:b.x,ty=b.target?b.target.y:b.y
  if(b.target){const need=b.target.kind==='mon'?grpThr(b.target):b.target.thr,pow=power(h)*allyX(h);if(pow<need*(1.25-brave(h)*.7)*(.6+smart(h)*.4)*(1-BTY_LURE_GATE*Math.min(1,bLure(h,b))))return 0;const rs=resist(b.target);s*=Math.min(1,pow/need)*(.7+brave(h)*.4)*(.5+(1-(h.C.magic?rs.mr:rs.ar)))}else if(h.cls==='path')s*=1.6;
  /* 0.88.29: crowding. Every other hero already chasing this bounty makes it 25% less appealing (x0.75 each) */
  let n=0;for(const o of S.her)if(o!==h&&!o.dead&&o.bounty===b)n++;if(n)s*=Math.pow(BTY_CROWD,n);return s}
-function frontier(h){for(let i=0;i<40;i++){const x=clamp(h.x+R(-700,700),40,WW-40),y=clamp(h.y+R(-700,700),40,WH-40);if(!seen(x,y))return{x,y}}return null}
+/* 0.93.0: heroes explore and hunt more. These are chances per decision and distances in px (they were .5, 450, .35, 260, 0 for all but Pathfinders, and .4) */
+const LAIR_KEEN=.9,LAIR_REACH=800,PREY_KEEN=.85,PREY_REACH=500,SCOUT_KEEN=.5,PATROL_KEEN=1;
+const lairShy=(h,p)=>S.lairs.some(l=>!l.dead&&!l.T.town&&seen(l.x,l.y)&&dist(l,p)<(power(h)>=l.thr?120:260));
+/* unexplored land near the hero, looking further out when everything close by is known */
+function frontier(h){for(let i=0;i<60;i++){const q=500+i*20,x=clamp(h.x+R(-q,q),40,WW-40),y=clamp(h.y+R(-q,q),40,WH-40);if(!seen(x,y)&&!lairShy(h,{x,y}))return{x,y}}return null}
+/* a spot about d px from the Keep, pushed out until it lies past the town's edge and clear of lairs */
+function wildsSpot(h,d){const k=keep();if(!k)return null;for(let i=0;i<24;i++){const a=R(0,6.283),r=d+i*30,p={x:clamp(k.x+Math.cos(a)*r,40,WW-40),y:clamp(k.y+Math.sin(a)*r,40,WH-40)};if(!nearBld(p,DIR_NEAR)&&!lairShy(h,p))return p}return null}
+/* may this hero head out? Only while the ones left behind still make up the defence the hero director wants. Heroes already out may stay out on the same terms */
+function mayLeave(h){const s=S.hdir.str;return s.def-(heroHome(h)&&heroFit(h)?heroStr(h):0)>=s.want}
 const nearBld=(m,r)=>S.bld.some(b=>!b.dead&&dist(b,m)<b.r+r);
 function think(h){const C=h.C,pow=power(h)*allyX(h);
  if(h.bounty&&!S.bty.includes(h.bounty))h.bounty=null;
@@ -1047,8 +1055,9 @@ function think(h){const C=h.C,pow=power(h)*allyX(h);
  let th=nearest(S.mon,h,aggro,m=>seen(m.x,m.y)&&!m.sub);
  if(!th)th=nearest(S.mon,h,(420+300*brave(h))*pz(h,'duty',1)*S.hdir.duty,m=>(m.raid||m.town)&&nearBld(m,220)&&seen(m.x,m.y)&&!m.sub);
  /* 0.89.8: a raider spotted further than 400 px is walked toward first. It used to be set as the target, then dropped on the next frame for being past the
-    420 px chase limit, over and over, so the hero stood still until a monster came close */
- if(th&&dist(h,th)>400){h.foe=null;h.goal={x:th.x,y:th.y,k:'wander'};return}
+    420 px chase limit, over and over, so the hero stood still until a monster came close.
+    0.93.0: heroes run to a raid at full speed (they strolled over at 70%) */
+ if(th&&dist(h,th)>400){h.foe=null;h.goal={x:th.x,y:th.y,k:nearBld(th,DIR_NEAR)?'defend':'explore'};return}
  if(th){if(h.foe!==th){if(wantsFlee(h,th)){startFear(h,th);return}h.foe=th;if(Math.random()<.5)say(h,pick(FIGHT))}return}
  /* 0.88.43: a goblin watchtower within reach (or one that can shoot the hero) is a threat like any monster: fight it or run from it */
  {const tw=nearest(S.lairs,h,Math.max(aggro,GTOW_RNG+20),l=>isGTow(l)&&seen(l.x,l.y));if(tw){if(h.foe!==tw){if(wantsFlee(h,tw)){startFear(h,tw);return}h.foe=tw;h.goal=null;if(Math.random()<.5)say(h,pick(['Bring down that tower!','Those archers are first.','Burn the watchtower!']))}return}}
@@ -1068,20 +1077,20 @@ function think(h){const C=h.C,pow=power(h)*allyX(h);
  {const rt=robWant(h);if(rt){robGo(h,rt);return}}
  if(tavWant(h)){const tv=nearest(S.bld,h,TAV_REACH,o=>o.type==='tavern'&&o.done&&!o.ruin&&!o.dead);if(tv){h.tavCd=S.t+R(TAV_CD[0],TAV_CD[1]);h.goal={x:tv.x,y:tv.y+tv.r,k:'tavern',b:tv};say(h,pick(TAV_SAY));return}}
  /* lairs: heroes size up a known lair by its own strength plus the monsters guarding it, and go for the weakly guarded ones */
- const roam=S.hdir.roam; /* 0.92.0: how keen the hero director wants heroes to be on leaving town (1 = as always) */
- if(Math.random()<.5*pz(h,'hunt',1)*roam){let lb=null,ls=0;const reach=450+h.lvl*120,nerve=.8+brave(h)*.4;
+ const roam=S.hdir.roam*(mayLeave(h)?1:0); /* 0.93.0: how keen heroes are on leaving town. They stay about town, or drift back to it, while it can't spare them */
+ if(Math.random()<LAIR_KEEN*pz(h,'hunt',1)*roam){let lb=null,ls=0;const reach=LAIR_REACH+h.lvl*150,nerve=.8+brave(h)*.4;
   for(const l of S.lairs){if(l.dead||l.T.inv||!seen(l.x,l.y))continue;const d=dist(h,l);if(d>reach)continue;let def=0;for(const m of S.mon)if(!m.dead&&dist(m,l)<l.r+200)def+=m.thr*(m.home===l?1:.85); /* its own guards plus any other monsters loitering near it */
    def+=towThr(l,l); /* 0.88.43: and the goblin watchtowers that cover it */
    const need=l.thr*.5*(l.hp/l.maxhp+.3)+def;if(pow*nerve<need)continue;const sc=(1+pow/need)/(1+d/400)*(l.type==='gtower'?GTOW_PICK:1);if(sc>ls){ls=sc;lb=l}}
   if(lb){if(dist(h,lb)<380){h.foe=lb;h.goal=null}else{const a=Math.atan2(h.y-lb.y,h.x-lb.x);h.goal={x:lb.x+Math.cos(a)*(lb.r+20),y:lb.y+Math.sin(a)*(lb.r+20),k:'lair'}}rally(h);say(h,pick([lb.type==='gtower'?'That watchtower has to come down first.':`That ${lb.T.n} looks poorly guarded. Let's tear it down.`,`Time to burn out that ${lb.T.n}.`,'A lair, barely guarded. Now is the time.']));return}}
- if(Math.random()<.35*pz(h,'hunt',1)*roam){const prey=nearest(S.mon,h,260+h.lvl*90,m=>seen(m.x,m.y)&&!m.sub&&grpThr(m)<=pow*1.1);if(prey){if(dist(h,prey)>400)h.goal={x:prey.x,y:prey.y,k:'wander'};else h.foe=prey;rally(h);say(h,'Spotted something worth hunting.');return}}
+ if(Math.random()<PREY_KEEN*pz(h,'hunt',1)*roam){const prey=nearest(S.mon,h,PREY_REACH+h.lvl*90,m=>seen(m.x,m.y)&&!m.sub&&grpThr(m)<=pow*1.1);if(prey){if(dist(h,prey)>400)h.goal={x:prey.x,y:prey.y,k:'explore'};else h.foe=prey;rally(h);say(h,'Spotted something worth hunting.');return}}
  if(S.pois&&Math.random()<(POI_CHANCE+pz(h,'roam',0))*roam){const p=poiPick(h,pow);if(p){h.goal={x:p.x+R(-10,10),y:p.y+p.r*.7,k:'poi',p};say(h,p.T.say);return}}
- if(Math.random()<((h.cls==='path'?.7:0)+pz(h,'roam',0))*roam){const p=frontier(h);if(p){h.goal={x:p.x,y:p.y,k:'wander'};say(h,'What lies past those trees?');return}}
+ if(Math.random()<((h.cls==='path'?.8:SCOUT_KEEN)+pz(h,'roam',0))*roam){const p=frontier(h);if(p){h.goal={x:p.x,y:p.y,k:'explore'};say(h,'What lies past those trees?');return}}
  /* party leaders: once the outing has run its course, lead everyone home */
  {const P=h.party,kp=keep();if(P&&P.lead===h&&P.state==='out'&&P.t<=0&&kp){h.goal={x:kp.x+R(-60,60),y:kp.y+kp.r+R(30,80),k:'party'};if(Math.random()<.3)say(h,'Back to town, everyone.');return}}
- /* patrols: heroes often head out past the town edge instead of idling among the houses (braver and higher level ones go further) */
- {const kp=keep();if(kp&&Math.random()<((h.party&&h.party.lead===h&&h.party.state==='out'?1:0)+.4+brave(h)*.25+pz(h,'roam',0)-(pz(h,'slow',1)>1?.2:0))*roam){for(let i=0;i<8;i++){const a=R(0,6.283),r=R(320,520+h.lvl*90+brave(h)*200),x=clamp(kp.x+Math.cos(a)*r,40,WW-40),y=clamp(kp.y+Math.sin(a)*r,40,WH-40);
-  if(S.lairs.some(l=>!l.dead&&!l.T.town&&Math.hypot(l.x-x,l.y-y)<(power(h)>=l.thr?120:260)))continue;h.goal={x,y,k:'wander'};if(Math.random()<.2)say(h,pick(['Going on patrol.','Let us see what lurks out there.','A walk past the walls.']));return}}}
+ /* patrols: heroes head out past the edge of town instead of idling among the houses (braver and higher level ones go further). 0.93.0: the walk always
+    ends outside town. It used to be measured from the Keep, so once the town had grown most patrols ended among the houses */
+ if(Math.random()<((h.party&&h.party.lead===h&&h.party.state==='out'?1:0)+PATROL_KEEN+brave(h)*.25+pz(h,'roam',0)-(pz(h,'slow',1)>1?.2:0))*roam){const p=wildsSpot(h,R(320,520+h.lvl*90+brave(h)*200));if(p){h.goal={...p,k:'explore'};if(Math.random()<.2)say(h,pick(['Going on patrol.','Let us see what lurks out there.','A walk past the walls.']));return}}
  const pal=pz(h,'pack',0)?S.her.filter(o=>o!==h&&!o.dead&&!o.inside):[];const base=pal.length&&Math.random()<.6?pick(pal):S.bld.length?pick(S.bld):h,a=R(0,6.283),rad=(170+h.lvl*60)*(pz(h,'slow',1)>1?.6:1)*clamp(roam,.3,1);
  h.goal={x:clamp(base.x+Math.cos(a)*R(50,rad),40,WW-40),y:clamp(base.y+Math.sin(a)*R(50,rad),40,WH-40),k:'wander'};if(Math.random()<.25)say(h,pick(IDLE))}
 function arrive(h){const gl=h.goal;h.goal=null;if(!gl)return;
@@ -2290,8 +2299,7 @@ function hdirCall(str,secs=HDIR_CALL){let got=0;const c=S.her.filter(h=>!h.dead&
   for(const o of crew){o.post=S.t+secs;if(!heroHome(o)&&heroFit(o))got+=heroStr(o)}h.foe=null;h.goal=null;h.follow=null;postGoal(h);say(h,pick(['The town needs me!','Back to the walls!']))}return got}
 /* sends about str strength of idle, healthy heroes past the town's edge, strongest first. Returns the strength sent */
 function hdirPush(str){let got=0;const k=keep();if(!k)return 0;const c=S.her.filter(h=>!h.dead&&heroHome(h)&&heroFit(h)&&!h.brawl&&heroIdle(h)&&h.hp>=h.maxhp*HDIR_FIT).sort((a,b)=>heroStr(b)-heroStr(a));
- for(const h of c){if(got>=str)break;for(let i=0;i<24;i++){const a=R(0,6.283),r=R(500,1000)+i*30,p={x:clamp(k.x+Math.cos(a)*r,40,WW-40),y:clamp(k.y+Math.sin(a)*r,40,WH-40)};
-  if(nearBld(p,DIR_NEAR)||S.lairs.some(l=>!l.dead&&!l.T.town&&dist(l,p)<(power(h)>=l.thr?120:260)))continue;h.goal={...p,k:'wander'};got+=heroStr(h);say(h,pick(['Enough lazing about.','Let us see what lurks out there.']));break}}return got}
+ for(const h of c){if(got>=str)break;const p=wildsSpot(h,R(500,1000));if(!p)continue;h.goal={...p,k:'explore'};got+=heroStr(h);say(h,pick(['Enough lazing about.','Let us see what lurks out there.']))}return got}
 const HDIR_SAY={thin:'Too few at home',even:'Even',idle:'Too many idle'};
 function hdirRows(row,f,x){const D=S.hdir,s=D.str,pc=v=>s.total?` (${Math.round(v/s.total*100)}%)`:'';
  return'<h4>Hero director</h4>'+row('Total strength',f(s.total))+row('Away from town',f(s.away)+pc(s.away))+row('In town',f(s.town)+pc(s.town))+row('&nbsp; idle',f(s.idle)+pc(s.idle))+row('&nbsp; resting or running',f(s.rest)+pc(s.rest))
@@ -3785,7 +3793,7 @@ $('bar').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)r
 $('spd').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;setSpeed(+b.dataset.s)});
 function setSpeed(s){S.speed=s;document.querySelectorAll('#spd button').forEach(e=>e.classList.toggle('on',+e.dataset.s===s))}
 function status(h){if(h.inside)return h.drink?'Drinking at the Tavern':'Resting and healing at home';if(h.fear)return'Running away';if(h.brawl)return(h.brawl.death?'Fighting to the death with ':'Brawling with ')+h.brawl.o.name;if(h.st==='flee')return'Retreating to heal';if(h.foe)return'Fighting the '+(h.foe.T?h.foe.T.n:'foe');if(h.bounty)return`Chasing a ${h.bounty.reward} gold bounty`;if(h.follow&&!h.follow.o.dead)return'Following '+h.follow.o.name;if(h.party&&h.party.state==='gather')return'Meeting '+h.party.name+' at the Guild Hall';if(pFollows(h))return'Adventuring with '+h.party.name;if(h.party&&h.party.lead===h&&h.party.state==='out')return'Leading '+h.party.name;
- if(h.goal&&h.goal.k==='buy')return`Shopping for a ${IT[h.goal.id].n}`;if(h.goal&&h.goal.k==='tavern')return'Heading to the Tavern';if(h.goal&&h.goal.k==='rob')return'Up to no good';if(h.post>S.t)return'Called home to guard the town';return h.cls==='path'?'Scouting':'Patrolling'}
+ if(h.goal&&h.goal.k==='buy')return`Shopping for a ${IT[h.goal.id].n}`;if(h.goal&&h.goal.k==='tavern')return'Heading to the Tavern';if(h.goal&&h.goal.k==='rob')return'Up to no good';if(h.post>S.t)return'Called home to guard the town';if(h.goal&&h.goal.k==='defend')return'Rushing to defend the town';if(h.goal&&h.goal.k==='explore')return'Exploring the wilds';return h.cls==='path'?'Scouting':'Patrolling'}
 function shopPanel(t){const tr=S.tier[t],busy=S.bld.some(o=>o.type===t&&o.upg),rb=S.rsch[t];return`<p class="th" data-k="rsp" hidden></p><p><b>Tier ${tr} of 3</b>${tr<3?busy?' <span class="sub">(peasants are upgrading it)</span>':(S.keepTier>tr?` <button data-a="upg" data-t="${t}">Upgrade to tier ${tr+1} (${TIERCOST[tr+1]})</button>`:` <span class="sub">(tier ${tr+1} needs Keep tier ${tr+1})</span>`):''}</p><div class="shop">${Object.entries(IT).filter(([,it])=>it.sh===t).map(([id,it])=>`<div class="it${it.tier>tr?' lock':''}"><b>${it.n}</b> <span class="sub">tier ${it.tier}, sells for ${it.cost}</span><br>${it.d}<br>${S.res.has(id)?'<span class="ok">On sale</span>':it.tier>tr?`<span class="sub">Needs tier ${it.tier}</span>`:rb&&rb.id===id?'<span class="ok">Researching...</span>':`<button data-a="res" data-i="${id}"${rb?' disabled':''}>Research (${it.res}, ${RES_TIME(it)}s)</button>`}</div>`).join('')}</div>`}
 
 /* 0.88.13: guild halls get two tabs: Recruit & upgrade (the usual panel) and Heroes (each hero's health and task; click a name to fly to them) */

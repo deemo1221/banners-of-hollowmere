@@ -348,8 +348,15 @@ Each hero re-thinks every 1.2 to 2 seconds and takes the first thing on this lis
 6. **Follow its bounty**, or pick the best bounty on offer.
 7. **Shop** if it can afford an upgrade it wants.
 8. **Visit the Tavern** now and then if it has spare gold (see below).
-9. **Attack a lair or hunt a monster** it thinks it can beat (prey further than 400 px away is walked toward first). Goblin Watchtowers look 1.8 times as appealing as other lairs, so heroes tend to bring a village's towers down first.
-10. **Scout** unexplored land (mostly Pathfinders), **patrol** past the town edge, or wander around town.
+9. **Attack a lair or hunt a monster** it thinks it can beat. It looks for a lair within 800 + 150 × level px in 90% of its decisions, and for prey within 500 + 90 × level px in 85% (prey further than 400 px away is walked toward first). Goblin Watchtowers look 1.8 times as appealing as other lairs, so heroes tend to bring a village's towers down first.
+10. **Scout** unexplored land (a 50% chance for any hero, 80% for Pathfinders), or **patrol** past the edge of town. Patrols always end more than 240 px from your buildings and clear of known lairs.
+11. **Stay about town** if nothing above came up.
+
+**The town keeps a guard.** Steps 9 and 10 only apply while the town can spare the hero: the defenders left behind must still meet the defence the [hero director](#the-hero-director) wants. Otherwise the hero stays about town, or drifts back if it is already out. Bounties, parties following their leader and fights are not held back.
+
+Heroes travel at full speed when they explore, hunt or run to a raid in town, and stroll at 70% speed when they wander about town.
+
+In 20-minute headless test games (10 heroes growing to 30, no other player input), heroes spent 34% of their strength away from town and explored 71% of the map, up from 18% and 38% before 0.93.0, and the town fell no more often (5 of 20 games both times).
 
 ### The Tavern
 
@@ -512,9 +519,9 @@ One system, the **hero director** (since 0.92.0), watches where your heroes' str
 - **Too many idle**: more than 30% of your hero strength is idling in town and could leave without the defence dropping too low. It also knows how much could go.
 - **Even**: neither.
 
-In 8 full headless games (4 regions, 10 heroes, no player, up to 15 minutes) the town had too few defenders 16% of the time, too many idle heroes 32% of the time and an even balance 52% of the time.
+**It decides who may leave.** Since 0.93.0 a hero only heads out to explore or hunt if the defenders left behind still meet the defence it wants (see [How heroes think](#how-heroes-think)). In 20 headless test games the town had too few defenders about 5% of the time and too many idle heroes about 2% of the time (3% and 67% before 0.93.0).
 
-**For now it only watches.** Heroes behave exactly as before. The controls a later balancing system needs are built and tested, but start at neutral and nothing in the game uses them yet:
+**Its other controls are neutral.** They are built and tested for a later balancing system, but nothing in the game moves them yet:
 
 - **Roaming**: how keen heroes are to leave town for lairs, hunts, places in the wilds, scouting and patrols (×1 is normal, ×0 keeps them about town, ×2 is twice as keen).
 - **Duty**: how far away heroes notice monsters raiding the town.
@@ -901,14 +908,14 @@ The Heroes' Graveyard lists every fallen hero with their class, level, the day t
 - [MODELS.md](MODELS.md) has pictures of every hero, monster, building, lair and place in the wilds.
 - `models/` holds the screenshots and model sheets used in these docs. The MODELS.md pictures were all redrawn from 0.89.4, and the old art-style test images (isometric, timber, farmland, flat and semi-3D units, early painted sprites) were removed.
 - `tools/models/` redraws every MODELS.md picture from the current `index.html`: run `bash tools/models/render.sh` (needs Node with Playwright and Python with Pillow).
-- `tools/sim/` has the headless game and raid sims used to test balance changes. `titan-sim.mjs` pits a party against one Mire Titan at each titan level (`node tools/sim/titan-sim.mjs old` runs `main` for comparison). `warchief-sim.mjs` kills the Warchief in the middle of a raid and counts how many of his goblins the town cuts down (add `old` to run `main`). `lull-sim.mjs` plays full games on the goblin maps and reports, for every warband, how many goblins its village has at home after the march and the rout, and how fast it hatches new ones.
+- `tools/sim/` has the headless game and raid sims used to test balance changes. `roam-sim.mjs` plays full games and reports how much time heroes spend away from town, idle and exploring. `titan-sim.mjs` pits a party against one Mire Titan at each titan level (`node tools/sim/titan-sim.mjs old` runs `main` for comparison). `warchief-sim.mjs` kills the Warchief in the middle of a raid and counts how many of his goblins the town cuts down (add `old` to run `main`). `lull-sim.mjs` plays full games on the goblin maps and reports, for every warband, how many goblins its village has at home after the march and the rout, and how fast it hatches new ones.
 - `tools/tests/` has automated tests, run with `node --test --test-concurrency=1 tools/tests/*.test.mjs` (needs Node 22 and Playwright with Chromium; with a global Playwright install, set `NODE_PATH` to the global `node_modules`). Each test plays the real `index.html` headless with a seeded random generator.
   - `retarget.test.mjs`: monsters commit to a target. Four heroes fight a spider nest, a bog hulk mire and a troll den for 2 minutes each, and whole 10-minute games are played in the Gloomweald, Frostfang Reach and Hollowmere Vale. No monster may take a target while falling back, re-take an enemy it is ignoring, or switch heroes within 2 s, and target **flips** (a living hero dropped within 1.5 s of being taken, or a hero taken within 1.5 s of dropping one) stay rare.
   - `fights-back.test.mjs`: monsters fight back. A Broodling, Frost Troll and Gnarling Cutter walking back after a chase, and a hurt, shaken Broodling, Gnarling Cutter and Bog Hulk, each strike a hero who hits them (the shaken ones without breaking again within 1.5 s), and a Broodmother with brood nearby strikes a hero already in her reach. A monster that gave up a chase less than 1.5 s ago, or is hit by the hero it is ignoring, doesn't turn on them, and a shaken monster nobody hits stays out of the fight.
   - `builder-priority.test.mjs`: peasants repair and upgrade standing main buildings first, then build unbuilt ones, then see to houses, Taverns and decorations. They leave a house for more important work and come back to it, don't swap between equally important jobs, and at most 3 crowd one job while other work waits.
   - `self-repair.test.mjs`: a damaged Sellsword Hall with no peasants about doesn't mend for 20 s, then regains 0.4% of its health a second up to full. A hit starts the wait over, a burning building keeps losing health, ruins and unfinished buildings don't mend, and mending is at least 5 times slower than one peasant.
   - `director.test.mjs`: the monster director adds up total and attacking strength correctly, every kind of attack starts through it, its limits hold a due attack back and release it, attack and spawn speeds change the timers, a new game resets it, and M shows its read-out.
-  - `hero-director.test.mjs`: the M graph covers the whole game, keeps short raids and reads out on hover, and the hero director adds up total, away, idle and resting strength correctly, guards and armed towers count toward the defence, it tells too few at home from too many idle, calling heroes home and sending them out move the right ones, roaming changes how long heroes stay away, a new game resets it, and M shows its read-out.
+  - `hero-director.test.mjs`: the M graph covers the whole game, keeps short raids and reads out on hover, and the hero director adds up total, away, idle and resting strength correctly, guards and armed towers count toward the defence, it tells too few at home from too many idle, calling heroes home and sending them out move the right ones, idle heroes go exploring, patrols end outside town, heroes stay when the town can't spare them and run to raids at full speed, roaming changes how long heroes stay away, a new game resets it, and M shows its read-out.
   - `raid-lull.test.mjs`: a village whose warband is out hatches at 35% speed early on and 0.8 ÷ difficulty later (8 goblins instead of 50 in 150 s at 30 minutes), its Goblin Huts slow down the same way, and the lull ends 150 s after the band is routed.
   - `hero-xp.test.mjs`: heroes get 15% more experience from direct gains, attacks and shared kills (killer and helper), level up 15% sooner, and King's Bargain still grants exactly one level.
   - `warchief-death.test.mjs`: when a Warchief or War Leader dies, his goblins deal 30% less damage for 15 s and leave one at a time over 20 s; a band routed for another reason still runs at once.

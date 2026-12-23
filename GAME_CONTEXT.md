@@ -1,6 +1,6 @@
 # Banners of Hollowmere: game context for AI models
 
-This is the reference that AI models read before they propose anything for the game, most often through the AI council dashboard (`dashboard/dashboard.html`). It describes every mechanic and concept that exists in the game as of **0.92.2**, how they fit together, and the design rules behind them.
+This is the reference that AI models read before they propose anything for the game, most often through the AI council dashboard (`dashboard/dashboard.html`). It describes every mechanic and concept that exists in the game as of **0.93.0**, how they fit together, and the design rules behind them.
 
 **What it's for:** proposals have to build on what is really in the game. If an idea needs a mechanic that isn't listed here, it is a **new mechanic**. Say so plainly, and the proposal has to add it. Never write code or design text that assumes it already exists.
 
@@ -286,7 +286,10 @@ Each hero re-thinks every 1.2 to 2 s and takes the **first** of these that appli
 7. **Shop** for an affordable upgrade.
 8. **Visit the Tavern** if it has spare gold.
 9. **Attack a lair or hunt a monster** it thinks it can beat. Goblin Watchtowers look 1.8× as appealing.
-10. **Scout** (mostly Pathfinders), **patrol** past the town edge, **visit places in the wilds**, or wander.
+10. **Visit places in the wilds**, **scout** unexplored land (any hero 50%, Pathfinders 80%) or **patrol** to a spot outside town.
+11. **Stay about town** if nothing else came up.
+
+Steps 9 and 10 need `mayLeave(h)`: the defenders left behind must still meet the hero director's wanted defence. Otherwise the hero stays about town or drifts back.
 
 Then the rules that feed those decisions:
 
@@ -409,7 +412,7 @@ One system (`S.dir`) measures monster strength, starts every attack and sets spa
 
 ### The hero director
 
-One system (`S.hdir`) measures hero strength and the town's defence. It only watches today: **nothing in the game moves its controls**, so heroes are not balanced between town and wilds yet. A system that does would be NEW, and should steer these controls.
+One system (`S.hdir`) measures hero strength and the town's defence. Its figures decide whether a hero may leave town to explore or hunt (`mayLeave`). **Nothing in the game moves its other controls yet**; a system that does would be NEW, and should steer them.
 
 - **Strength** = `power(h)` × remaining health share, on the same scale as monster threat, summed twice a second into `S.hdir.str`: `total` = `away` + `town` (within 240 px of a building); `town` = `ready` + `rest` (indoors, fleeing, falling back); `idle` (part of ready, nothing to do); `coming` (called home, not there yet).
 - **Defence:** `def` = `ready` + `guards` + `towers`. `want` = max(`min` × total, `margin` × `S.dir.str.attack`), with `min` 0.25 and `margin` 1.25. `lack` = strength missing, `spare` = idle strength that could leave.

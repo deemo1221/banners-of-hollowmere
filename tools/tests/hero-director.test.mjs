@@ -91,3 +91,25 @@ test('the M graph keeps the whole game\'s defence and attack, and hovering reads
   assert.match(await page.locator('#dirC').innerText(), /at \d+:\d\d/); assert.equal(await page.locator('#dirG circle').count(), 2);
   assert.deepEqual(page.errors, []); await page.close();
 });
+
+test('idle heroes head out to explore, and patrols end outside town (0.93.0)', async () => {
+  const r = await play(`for(let i=0;i<9;i++)mkBld('house',k.x+(i%3-1)*420,k.y+(Math.floor(i/3)-1)*420,true);const hs=[];for(let i=0;i<8;i++)hs.push(put(0,{think:i*.2}));
+   const spots=[];for(let i=0;i<40;i++)spots.push(wildsSpot(hs[0],320));let a=0,n=0,ex=0;
+   for(let i=0;i<240*20;i++){update(.05);S.mon.length=0;if(i%20===0){hdirMeasure();a+=D.str.away/D.str.total;n++;ex+=hs.filter(h=>h.goal&&h.goal.k==='explore').length}}
+   return {away:a/n,ex,inside:spots.filter(p=>!p||nearBld(p,DIR_NEAR)).length}`);
+  assert.equal(r.inside, 0); assert.ok(r.ex > 0); assert.ok(r.away > .4, String(r.away));
+});
+
+test('heroes stay about town while it cannot spare them (0.93.0)', async () => {
+  const r = await play(`const a=put(0),b=put(0);const o={};hdirMeasure();o.two=mayLeave(a);b.x=k.x+1500;hdirMeasure();o.last=mayLeave(a);o.out=mayLeave(b);
+   b.x=k.x;S.dir.str.attack=100;hdirMeasure();o.raid=mayLeave(a);
+   S.dir.at=1e9;const seenGoals=new Set();for(let i=0;i<60;i++){a.goal=null;a.foe=null;think(a);seenGoals.add(a.goal&&a.goal.k)}o.goals=[...seenGoals];return o`);
+  assert.equal(r.two, true); assert.equal(r.last, false, 'the last defender stays'); assert.equal(r.out, true); assert.equal(r.raid, false);
+  assert.ok(!r.goals.includes('explore') && !r.goals.includes('lair'), r.goals.join());
+});
+
+test('heroes run to a raid in town at full speed (0.93.0)', async () => {
+  const r = await play(`const h=put(0),m=spawnMon(S.lairs.find(l=>!l.T.town));m.x=k.x+430;m.y=k.y;m.raid=true;mkBld('house',m.x,m.y+40,true);think(h);
+   const goal=h.goal&&h.goal.k,x=h.x;h.think=1e9;S.mon.length=0;for(let i=0;i<20;i++)upHero(h,.05);return {goal,moved:h.x-x,spd:h.spd,status:status(h)}`);
+  assert.equal(r.goal, 'defend'); assert.ok(r.moved > r.spd * .95, `${r.moved} of ${r.spd}`); assert.match(r.status, /defend/);
+});

@@ -2,6 +2,30 @@
 
 All notable changes to Banners of Hollowmere, newest first. Each entry matches a published build.
 
+## 0.93.0 — Heroes explore and hunt more
+- **Why they bunched up.** Patrol distances were measured from the Keep, so in a grown town most "patrols" ended among the houses, only Pathfinders and Wanderers scouted, and heroes with nothing to do strolled around town.
+- **Patrols end outside town.** `wildsSpot()` picks a spot more than 240 px from every building and clear of known lairs. Base chance 100% (was 40%), adjusted by nerve and personality as before.
+- **Everyone scouts.** Any hero now has a 50% chance per decision to head for unexplored land (`SCOUT_KEEN`); Pathfinders 80% (was 70%). The search reaches 500 to 1,680 px (was 700).
+- **More hunting.** Looking for a lair to attack: 90% of decisions (was 50%), within 800 + 150 × level px (was 450 + 120 × level). Looking for prey: 85% (was 35%), within 500 + 90 × level px (was 260 + 90 × level). Heroes still only pick fights they think they can win.
+- **Faster on the way.** Heroes now travel at full speed when exploring, hunting or running to a raid in town (was 70%).
+- **The town keeps a guard.** `mayLeave()`: a hero only heads out if the defenders left behind still meet the defence the hero director wants (25% of all hero strength, or 1.25 × the attack). Otherwise it stays about town, or drifts back if it is already out. This is the first thing in the game that acts on the hero director's figures.
+- **Sim.** New `tools/sim/roam-sim.mjs`. 20 games each on 0.92.2 and 0.93.0 (4 regions, 5 seeds, up to 20 minutes, 10 heroes growing to 30, no other player input):
+
+  | | 0.92.2 | 0.93.0 |
+  |---|---|---|
+  | Hero strength away from town | 18% | 34% |
+  | Hero strength idle in town | 41% | 8% |
+  | Map explored | 38% | 71% |
+  | Monsters killed by heroes, per game | 266 | 306 |
+  | Heroes lost, per game | 24.5 | 22.9 |
+  | Towns lost | 5 of 20 | 5 of 20 |
+  | Average game length | 19:43 | 18:47 |
+
+  No lair fell in either version: without bounties, heroes alone don't finish one in 20 minutes.
+- **Tried and dropped:** letting heroes ignore a raider that enough others were already fighting got more of them out (46 to 50%), but towns fell about twice as often.
+- **Tests.** 3 new tests in `hero-director.test.mjs` (12 in all).
+- README: How heroes think, The hero director and About this repository are updated. GAME_CONTEXT updated too.
+
 ## 0.92.2 — Leaderless goblins fight on
 - **A warband no longer turns and runs when its Warchief dies.** Each goblin in the band, and any other goblin within 300 px, deals 30% less damage for 15 s (`GN_SHOCK`, `GN_SHOCK_T`, `GN_SHOCK_R`). The band keeps fighting, and its goblins leave one by one in random order, spread evenly over 20 s (`GN_LEAVE_T`). Before, they all fled within 3 s. An army whose War Leader dies does the same.
 - **No morale penalty for goblins.** The 30% weaker hits replace the −0.15 morale goblins near a dying Warchief used to take, so village goblins don't break and run either. Other families keep the penalty when their leader dies.
