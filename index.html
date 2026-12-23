@@ -612,6 +612,7 @@ function monEvolve(m){const nt=MT[m.T.evo],old=m.T.n,f=m.hp/m.maxhp;m.T=nt;monSt
      duty    how far away it notices a raid on the town, x1 normal
      lair, prey, poi, scout, patrol   chance per decision to go and do that; what is left over is spent about town
      preyMax biggest prey it hunts, as a share of its own strength; loner: leaves monsters near a lair alone
+     cover   leaves a raider to others of its class once enough are on it
      watch   walks a round of the town's edge when it stays home; free: may leave even while the town is short of defenders
      party, follow, help   how readily it joins parties, tags along with friends and joins their fights (help is added to its opinion of them)
      lazy, tav, ret        chance per decision to loaf, pull of the Tavern, and shift of the health at which it falls back
@@ -619,8 +620,8 @@ function monEvolve(m){const nt=MT[m.T.evo],old=m.T.n,f=m.hp/m.maxhp;m.T=nt;monSt
 const CAI_DEF={fear:1,btyFear:1,duty:1,lair:.9,prey:.85,poi:.3,scout:.5,patrol:1,preyMax:1.1,party:1,follow:1,help:0,lazy:.03,tav:1,ret:0,wealth:1,bm:0,bs:0};
 const CAI={
  sword:{fear:.7,duty:1.6,lair:.08,prey:.12,poi:.04,scout:.02,patrol:.04,watch:1,follow:.4,lazy:.04,bs:-1},
- path:{fear:1.25,duty:.5,lair:.12,prey:.5,poi:.4,scout:.95,patrol:1,preyMax:.7,loner:1,free:1,party:.35,follow:.35,help:-20,lazy:.015,tav:.4,ret:.13,bm:-.5,bs:1},
- thief:{fear:.85,btyFear:.65,lair:.7,scout:.3,lazy:.06,tav:1.5,ret:-.03,wealth:.6,bm:1,bs:1},
+ path:{fear:1.25,duty:.5,lair:.12,prey:.5,poi:.4,scout:.95,patrol:1,preyMax:.7,loner:1,free:1,cover:1,party:.35,follow:.35,help:-20,lazy:.015,tav:.4,ret:.13,bm:-.5,bs:1},
+ thief:{fear:.85,cover:1,btyFear:.65,lair:.7,scout:.3,lazy:.06,tav:1.5,ret:-.03,wealth:.6,bm:1,bs:1},
  hex:{bm:.4,bs:.4},grave:{bm:.35,bs:.35},star:{bm:.15,bs:.15},void:{bm:.5,bs:.5},pallid:{bm:.65,bs:.65},
  tide:{bm:-.15,bs:-.15},stone:{bm:-.35,bs:-.35},grove:{bm:-.35,bs:-.35},friar:{bm:-.4,bs:-.4}};
 for(const k in HC)CAI[k]={...CAI_DEF,...CAI[k]};
@@ -732,9 +733,10 @@ function relTick(dt){S.relT=(S.relT||0)-dt;if(S.relT>0)return;S.relT=1;const hs=
  for(let i=0;i<hs.length;i++)for(let j=i+1;j<hs.length;j++){const a=hs[i],b=hs[j];if(dist(a,b)>160||Math.random()>.12)continue;
   relAdd(a,b,prel(a,b)*2+R(-2.5,2.5));relAdd(b,a,prel(b,a)*2+R(-2.5,2.5));const sp=Math.random()<.5?a:b,ot=sp===a?b:a,v=rel(sp,ot);
   if(Math.random()<.35)say(sp,v>=40?pick([`Good to see you, ${first(ot)}.`,`Drinks later, ${first(ot)}?`,`${first(ot)}! Still in one piece?`]):v<=-40?pick([`Keep walking, ${first(ot)}.`,`What are you looking at, ${first(ot)}?`,`I don't trust ${first(ot)}.`]):v<=-15?pick([`Hmph. ${first(ot)}.`,`${first(ot)} again.`]):pick(IDLE))}}
-/* a hero who likes someone heading off to hunt may tag along */
+/* a hero who likes someone heading off to hunt may tag along (0.94.0: less often behind its own class) */
+const FOLLOW_SAME=.35;
 function rally(h){for(const o of S.her){if(o===h||o.dead||o.inside||o.fear||o.brawl||o.follow||o.party||o.foe||o.bounty||o.post>S.t||o.st==='flee'||dist(o,h)>240||o.hp<o.maxhp*.6)continue;
- const v=rel(o,h),need=pz(o,'pack',0)?15:40;if(v<need||Math.random()>(.35+(v-need)/120)*cai(o).follow||h.bounty&&btyFull(h.bounty))continue;o.follow={o:h,t:R(25,45)};o.goal=null;say(o,pick([`Right behind you, ${first(h)}.`,`Wait for me, ${first(h)}!`,`I've got your back, ${first(h)}.`]))}}
+ const v=rel(o,h),need=pz(o,'pack',0)?15:40;if(v<need||Math.random()>(.35+(v-need)/120)*cai(o).follow*(o.cls===h.cls?FOLLOW_SAME:1)||h.bounty&&btyFull(h.bounty))continue;o.follow={o:h,t:R(25,45)};o.goal=null;say(o,pick([`Right behind you, ${first(h)}.`,`Wait for me, ${first(h)}!`,`I've got your back, ${first(h)}.`]))}}
 /* who a monster kill or a fallen lair endears to whom */
 function relOnKill(hero,f){for(const o of S.her){if(o===hero||o.dead)continue;
   if(o.foe===f&&dist(o,f)<220){relAdd(o,hero,(o.pers==='greedy'||o.pers==='glory')?-3:2);relAdd(hero,o,2)}
@@ -1094,8 +1096,19 @@ function btyRecheck(h){if(S.t<(h.btyT||0)||h.foe&&h.foe===h.bounty.target)return
  if(s<BTY_GO-BTY_SLACK){btyShun(h,b,BTY_DROPPED);h.bounty=null;h.goal=null;say(h,pick(['Not worth it after all.','They can keep their gold.','I have changed my mind.']));return}
  const q=btyPick(h,Math.max(BTY_GO,s+BTY_SWITCH),b);if(q)btyTake(h,q)}
 /* 0.93.0: heroes explore and hunt more. These are chances per decision and distances in px (they were .5, 450, .35, 260, 0 for all but Pathfinders, and .4) */
-const LAIR_REACH=800,PREY_REACH=500; /* 0.94.0: the chances are now set per class in CAI */
+const LAIR_PEER=.4,LAIR_REACH=800,PREY_REACH=500; /* 0.94.0: the chances are now set per class in CAI */
 const lairShy=(h,p)=>S.lairs.some(l=>!l.dead&&!l.T.town&&seen(l.x,l.y)&&dist(l,p)<(power(h)>=l.thr?120:260));
+/* 0.94.0: heroes of one class go their own ways. When a hero picks somewhere to go it draws a few spots and takes the one furthest from where the others of
+   its class are or are heading (SPREAD px apart is plenty). Party members and friends tagging along are left out: they mean to stay together */
+const SPREAD=700,SPREAD_TRY=6;
+const peers=h=>S.her.filter(o=>o!==h&&o.cls===h.cls&&!o.dead&&!o.inside&&!(h.party&&o.party===h.party)&&!(o.follow&&o.follow.o===h));
+function apart(h,find){const ps=peers(h);if(!ps.length)return find();let best=null,bs=-1;
+ for(let i=0;i<SPREAD_TRY;i++){const p=find();if(!p)continue;let d=SPREAD;for(const o of ps){d=Math.min(d,dist(o,p));if(o.goal)d=Math.min(d,dist(o.goal,p))}if(d>bs){bs=d;best=p}if(d>=SPREAD)break}return best}
+/* and they don't all run at the same monster: one further off is left to the heroes already on it once those are COVER times as strong as it is
+   and one of them is of this hero's class. For raids on the town only Pathfinders and Thieves reason like that (cover in CAI): when everyone did, heroes died half as often again */
+const COVER=2;
+const onIt=(o,m)=>o.foe===m||o.goal&&o.goal.m===m;
+function covered(h,m){let s=0,same=false;for(const o of S.her)if(o!==h&&!o.dead&&!o.inside&&onIt(o,m)){s+=heroStr(o);if(o.cls===h.cls)same=true}return same&&s>=COVER*grpThr(m)}
 /* unexplored land near the hero, looking further out when everything close by is known */
 function frontier(h){for(let i=0;i<60;i++){const q=500+i*20,x=clamp(h.x+R(-q,q),40,WW-40),y=clamp(h.y+R(-q,q),40,WH-40);if(!seen(x,y)&&!lairShy(h,{x,y}))return{x,y}}return null}
 /* 0.94.0: once nothing dark is left nearby, Pathfinders go back to land nobody has watched for 3 minutes (it lies under the fading fog, which hides monsters) */
@@ -1117,11 +1130,11 @@ function think(h){const C=h.C,pow=power(h)*allyX(h),leads=h.party&&h.party.lead=
  if(h.party&&h.party.lead===h&&h.party.state==='gather'&&!h.foe){const hall=ghall();if(hall){if(dist(h,hall)>hall.r+50)h.goal={x:hall.x,y:hall.y+hall.r+20,k:'party'};else h.goal=null;const th0=nearest(S.mon,h,(90+110*brave(h))*pz(h,'aggro',1),m=>seen(m.x,m.y)&&!m.sub);if(th0&&!wantsFlee(h,th0))h.foe=th0;return}}
  if(h.foe&&h.foe.kind==='mon'&&Math.random()<.12&&wantsFlee(h,h.foe)){startFear(h,h.foe);return}
  let th=nearest(S.mon,h,aggro,m=>seen(m.x,m.y)&&!m.sub);
- if(!th)th=nearest(S.mon,h,(420+300*brave(h))*pz(h,'duty',1)*A.duty*S.hdir.duty,m=>(m.raid||m.town)&&nearBld(m,220)&&seen(m.x,m.y)&&!m.sub);
+ if(!th)th=nearest(S.mon,h,(420+300*brave(h))*pz(h,'duty',1)*A.duty*S.hdir.duty,m=>(m.raid||m.town)&&nearBld(m,220)&&seen(m.x,m.y)&&!m.sub&&!(A.cover&&covered(h,m)));
  /* 0.89.8: a raider spotted further than 400 px is walked toward first. It used to be set as the target, then dropped on the next frame for being past the
     420 px chase limit, over and over, so the hero stood still until a monster came close.
     0.93.0: heroes run to a raid at full speed (they strolled over at 70%) */
- if(th&&dist(h,th)>400){h.foe=null;h.goal={x:th.x,y:th.y,k:nearBld(th,DIR_NEAR)?'defend':'explore'};return}
+ if(th&&dist(h,th)>400){h.foe=null;h.goal={x:th.x,y:th.y,k:nearBld(th,DIR_NEAR)?'defend':'explore',m:th};return}
  if(th){if(h.foe!==th){if(wantsFlee(h,th)){startFear(h,th);return}h.foe=th;if(Math.random()<.5)say(h,pick(FIGHT))}return}
  /* 0.88.43: a goblin watchtower within reach (or one that can shoot the hero) is a threat like any monster: fight it or run from it */
  {const tw=nearest(S.lairs,h,Math.max(aggro,GTOW_RNG+20),l=>isGTow(l)&&seen(l.x,l.y));if(tw){if(h.foe!==tw){if(wantsFlee(h,tw)){startFear(h,tw);return}h.foe=tw;h.goal=null;if(Math.random()<.5)say(h,pick(['Bring down that tower!','Those archers are first.','Burn the watchtower!']))}return}}
@@ -1144,18 +1157,18 @@ function think(h){const C=h.C,pow=power(h)*allyX(h),leads=h.party&&h.party.lead=
  if(tavWant(h)){const tv=nearest(S.bld,h,TAV_REACH,o=>o.type==='tavern'&&o.done&&!o.ruin&&!o.dead);if(tv){h.tavCd=S.t+R(TAV_CD[0],TAV_CD[1]);h.goal={x:tv.x,y:tv.y+tv.r,k:'tavern',b:tv};say(h,pick(TAV_SAY));return}}
  /* lairs: heroes size up a known lair by its own strength plus the monsters guarding it, and go for the weakly guarded ones */
  const roam=S.hdir.roam*(mayLeave(h)?1:0); /* 0.93.0: how keen heroes are on leaving town. They stay about town, or drift back to it, while it can't spare them */
- if(Math.random()<G.lair*pz(h,'hunt',1)*roam){let lb=null,ls=0;const reach=LAIR_REACH+h.lvl*150,nerve=.8+brave(h)*.4;
-  for(const l of S.lairs){if(l.dead||l.T.inv||!seen(l.x,l.y))continue;const d=dist(h,l);if(d>reach)continue;const need=lairNeed(l);if(pow*nerve<need*dread(h))continue;const sc=(1+pow/need)/(1+d/400)*(l.type==='gtower'?GTOW_PICK:1);if(sc>ls){ls=sc;lb=l}}
-  if(lb){if(dist(h,lb)<380){h.foe=lb;h.goal=null}else{const a=Math.atan2(h.y-lb.y,h.x-lb.x);h.goal={x:lb.x+Math.cos(a)*(lb.r+20),y:lb.y+Math.sin(a)*(lb.r+20),k:'lair'}}rally(h);say(h,pick([lb.type==='gtower'?'That watchtower has to come down first.':`That ${lb.T.n} looks poorly guarded. Let's tear it down.`,`Time to burn out that ${lb.T.n}.`,'A lair, barely guarded. Now is the time.']));return}}
- if(Math.random()<G.prey*pz(h,'hunt',1)*roam){const prey=nearest(S.mon,h,PREY_REACH+h.lvl*90,m=>seen(m.x,m.y)&&!m.sub&&grpThr(m)*dread(h)<=pow*G.preyMax&&!(G.loner&&S.lairs.some(l=>!l.dead&&dist(l,m)<l.r+200)));if(prey){if(dist(h,prey)>400)h.goal={x:prey.x,y:prey.y,k:'explore'};else h.foe=prey;rally(h);say(h,'Spotted something worth hunting.');return}}
+ if(Math.random()<G.lair*pz(h,'hunt',1)*roam){let lb=null,ls=0;const reach=LAIR_REACH+h.lvl*150,nerve=.8+brave(h)*.4,ps=peers(h);
+  for(const l of S.lairs){if(l.dead||l.T.inv||!seen(l.x,l.y))continue;const d=dist(h,l);if(d>reach)continue;const need=lairNeed(l);if(pow*nerve<need*dread(h))continue;const sc=(1+pow/need)/(1+d/400)*(l.type==='gtower'?GTOW_PICK:1)*Math.pow(LAIR_PEER,ps.filter(o=>o.foe===l||o.goal&&o.goal.l===l).length);if(sc>ls){ls=sc;lb=l}}
+  if(lb){if(dist(h,lb)<380){h.foe=lb;h.goal=null}else{const a=Math.atan2(h.y-lb.y,h.x-lb.x);h.goal={x:lb.x+Math.cos(a)*(lb.r+20),y:lb.y+Math.sin(a)*(lb.r+20),k:'lair',l:lb}}rally(h);say(h,pick([lb.type==='gtower'?'That watchtower has to come down first.':`That ${lb.T.n} looks poorly guarded. Let's tear it down.`,`Time to burn out that ${lb.T.n}.`,'A lair, barely guarded. Now is the time.']));return}}
+ if(Math.random()<G.prey*pz(h,'hunt',1)*roam){const prey=nearest(S.mon,h,PREY_REACH+h.lvl*90,m=>seen(m.x,m.y)&&!m.sub&&grpThr(m)*dread(h)<=pow*G.preyMax&&!covered(h,m)&&!(G.loner&&S.lairs.some(l=>!l.dead&&dist(l,m)<l.r+200)));if(prey){if(dist(h,prey)>400)h.goal={x:prey.x,y:prey.y,k:'explore',m:prey};else h.foe=prey;rally(h);say(h,'Spotted something worth hunting.');return}}
  if(S.pois&&Math.random()<(G.poi+pz(h,'roam',0)*G.poi/CAI_DEF.poi)*roam){const p=poiPick(h,pow);if(p){h.goal={x:p.x+R(-10,10),y:p.y+p.r*.7,k:'poi',p};say(h,p.T.say);return}}
- if(Math.random()<(G.scout+pz(h,'roam',0)*Math.min(1,G.scout/CAI_DEF.scout))*roam){const p=frontier(h)||(G.loner?staleLand(h):null);if(p){h.goal={x:p.x,y:p.y,k:'explore'};say(h,'What lies past those trees?');return}}
+ if(Math.random()<(G.scout+pz(h,'roam',0)*Math.min(1,G.scout/CAI_DEF.scout))*roam){const p=apart(h,()=>frontier(h))||(G.loner?apart(h,()=>staleLand(h)):null);if(p){h.goal={x:p.x,y:p.y,k:'explore'};say(h,'What lies past those trees?');return}}
  /* party leaders: once the outing has run its course, lead everyone home */
  {const P=h.party,kp=keep();if(P&&P.lead===h&&P.state==='out'&&P.t<=0&&kp){h.goal={x:kp.x+R(-60,60),y:kp.y+kp.r+R(30,80),k:'party'};if(Math.random()<.3)say(h,'Back to town, everyone.');return}}
  /* patrols: heroes head out past the edge of town instead of idling among the houses (braver and higher level ones go further). 0.93.0: the walk always
     ends outside town. It used to be measured from the Keep, so once the town had grown most patrols ended among the houses */
- if(Math.random()<((leads?1:0)+G.patrol*(1+brave(h)*.25+pz(h,'roam',0)-(pz(h,'slow',1)>1?.2:0)))*roam){const p=wildsSpot(h,R(320,520+h.lvl*90+brave(h)*200));if(p){h.goal={...p,k:'explore'};if(Math.random()<.2)say(h,pick(['Going on patrol.','Let us see what lurks out there.','A walk past the walls.']));return}}
- if(G.watch){const p=watchSpot();if(p){h.goal={...p,k:'watch'};if(Math.random()<.15)say(h,pick(['All quiet on the walls.','Nothing gets past me.','Let them come.']));return}}
+ if(Math.random()<((leads?1:0)+G.patrol*(1+brave(h)*.25+pz(h,'roam',0)-(pz(h,'slow',1)>1?.2:0)))*roam){const p=apart(h,()=>wildsSpot(h,R(320,520+h.lvl*90+brave(h)*200)));if(p){h.goal={...p,k:'explore'};if(Math.random()<.2)say(h,pick(['Going on patrol.','Let us see what lurks out there.','A walk past the walls.']));return}}
+ if(G.watch){const p=apart(h,watchSpot);if(p){h.goal={...p,k:'watch'};if(Math.random()<.15)say(h,pick(['All quiet on the walls.','Nothing gets past me.','Let them come.']));return}}
  const pal=pz(h,'pack',0)?S.her.filter(o=>o!==h&&!o.dead&&!o.inside):[];const base=pal.length&&Math.random()<.6?pick(pal):S.bld.length?pick(S.bld):h,a=R(0,6.283),rad=(170+h.lvl*60)*(pz(h,'slow',1)>1?.6:1)*clamp(roam,.3,1);
  h.goal={x:clamp(base.x+Math.cos(a)*R(50,rad),40,WW-40),y:clamp(base.y+Math.sin(a)*R(50,rad),40,WH-40),k:'wander'};if(Math.random()<.25)say(h,pick(IDLE))}
 function arrive(h){const gl=h.goal;h.goal=null;if(!gl)return;

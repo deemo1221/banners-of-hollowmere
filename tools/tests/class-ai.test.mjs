@@ -96,3 +96,17 @@ test('heroes loaf now and then, but a monster wakes them', async () => {
   const r = await play(`const h=H('hex',700);h.loafCd=0;let n=0;for(let i=0;i<400&&!(h.loaf>S.t);i++){h.goal=null;h.foe=null;think(h);n++}const st=status(h),m=M(760,.1);think(h);return [h.loaf>S.t,st,h.foe===m]`);
   assert.deepEqual(r, [true, 'Taking it easy', true]);
 });
+
+test('heroes of one class pick places away from each other', async () => {
+  const r = await play(`const a=H('path',0),b=H('path',20),far=x=>Math.min(dist(b,x),dist(b.goal,x));b.goal={x:k.x+700,y:k.y,k:'explore'};
+   const spot=()=>({x:k.x+R(-900,900),y:k.y+R(-900,900)});let s=0,p=0;for(let i=0;i<200;i++){s+=far(apart(a,spot));p+=far(spot())}
+   b.party=a.party={mem:[a,b],lead:a,state:'out'};const crew=peers(a).length;b.party=a.party=null;b.cls='hex';return [s/200,p/200,crew,peers(a).length]`);
+  assert.ok(r[0] > r[1] * 1.25, r.join()); assert.equal(r[2], 0, 'party members stay together'); assert.equal(r[3], 0, 'other classes do not count');
+});
+
+test('a Pathfinder leaves a covered raider to the others, a Sellsword still comes', async () => {
+  const r = await play(`const m=M(400,.5);m.raid=true;mkBld('house',m.x,m.y+40,true);const o={};
+   for(const c of ['path','sword']){const w=[H(c,390),H(c,390),H(c,390)];for(const q of w)q.foe=m;const h=H(c,60);h.C=Object.assign({},h.C,{brave:.1});const go=()=>{h.foe=null;h.goal=null;h.fear=null;think(h);return h.foe===m||!!(h.goal&&h.goal.m===m)};
+    let n=0;for(let i=0;i<40;i++)n+=go();for(const q of w){q.dead=true}h.fear=null;let z=0;for(let i=0;i<40;i++)z+=go();o[c]=[n,z];S.her.length=0}return o`);
+  assert.equal(r.path[0], 0, 'covered ' + JSON.stringify(r)); assert.ok(r.path[1] > 0, 'uncovered ' + JSON.stringify(r)); assert.ok(r.sword[0] > 0, JSON.stringify(r));
+});

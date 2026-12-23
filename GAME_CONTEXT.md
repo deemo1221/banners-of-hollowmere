@@ -282,6 +282,8 @@ The classes learn skills from these pools (`SK` for classes, `SUBSK` for subclas
 - **Thief: bounty hunter.** Likes every bounty and is bolder against its target. Robs the town, drinks, loafs, has mostly bad personalities, and other heroes are never neutral about it.
 - The other ten classes use the general profile `CAI_DEF` and differ in nerve, greed, loyalty and bounty leaning.
 
+**Heroes of one class spread out.** They pick destinations away from each other (`apart`), leave well-covered distant monsters to others (`covered`), avoid each other's lairs and rarely tag along behind their own class. Party members are exempt.
+
 **Heroes are meant to be imperfect.** Each hero misjudges danger for 40 to 80 s at a time (`gut(h)`), and sometimes loafs for 8 to 18 s.
 
 Each hero re-thinks every 1.2 to 2 s and takes the **first** of these that applies:

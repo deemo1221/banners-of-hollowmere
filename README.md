@@ -355,6 +355,10 @@ The other ten classes keep the general habits described below and differ in nerv
 - **They misjudge.** For 40 to 80 seconds at a time a hero sees every danger as bigger or smaller than it is, usually by up to a quarter. So it sometimes takes a bad fight or runs from one it would have won. High INT makes the error smaller.
 - **They loaf.** A hero with nothing on sometimes stands about for 8 to 18 seconds ("Taking it easy"). Idlers do it three times as often and Dutiful heroes hardly ever. A monster or a raid wakes them.
 
+**Heroes of one class go their own ways.** When a hero picks somewhere to scout, patrol or keep watch, it draws up to six spots and takes the one furthest from where the others of its class are or are heading (700 px apart is plenty). It leaves a distant monster to the heroes already on it once they are twice as strong as it is and one of them shares its class. When the monster is raiding the town, only Pathfinders and Thieves leave it to others. A lair another of its class is attacking looks 60% less appealing, and heroes tag along behind their own class about a third as often. Heroes of one class still meet by chance, in parties and in big fights.
+
+In 8-minute test games with only four Pathfinders, they spent 3% of their time in the wilds within 150 px of each other (40% before 0.94.0). In games with three each of Sellswords, Pathfinders and Thieves it was 13%, 1% and 12% (27%, 22% and 27% before).
+
 ### The order of decisions
 
 Each hero re-thinks every 1.2 to 2 seconds and takes the first thing on this list that applies:
@@ -386,14 +390,14 @@ Personality and nerve shift these a little. A party's leader uses the "everyone 
 
 Heroes travel at full speed when they explore, hunt or run to a raid in town, and stroll at 70% speed when they wander about town.
 
-In 12 headless 15-minute test games (12 heroes growing to 30, a bounty posted every minute), the classes spent their time like this:
+In 24 headless 15-minute test games (12 heroes growing to 30, a bounty posted every minute), the classes spent their time like this:
 
 | | Away from town | Far out (over 1,000 px) | Walking the watch | Lair and monster bounties taken per game | Scouting bounties taken per game |
 |---|---|---|---|---|---|
-| Sellsword | 9% | 1% | 31% | 2.6 | 0 |
-| Pathfinder | 64% | 42% | 0% | 1.0 | 1.2 |
-| Thief | 34% | 12% | 0% | 18.6 | 2.3 |
-| Hexwright | 31% | 10% | 0% | 4.4 | 0.3 |
+| Sellsword | 9% | 1% | 29% | 2.9 | 0 |
+| Pathfinder | 64% | 44% | 0% | 0.7 | 1.5 |
+| Thief | 39% | 15% | 0% | 19.6 | 2.1 |
+| Hexwright | 36% | 14% | 0% | 4.1 | 0.5 |
 
 ### The Tavern
 
@@ -974,7 +978,7 @@ The Heroes' Graveyard lists every fallen hero with their class, level, the day t
 - [MODELS.md](MODELS.md) has pictures of every hero, monster, building, lair and place in the wilds.
 - `models/` holds the screenshots and model sheets used in these docs. The MODELS.md pictures were all redrawn from 0.89.4, and the old art-style test images (isometric, timber, farmland, flat and semi-3D units, early painted sprites) were removed.
 - `tools/models/` redraws every MODELS.md picture from the current `index.html`: run `bash tools/models/render.sh` (needs Node with Playwright and Python with Pillow).
-- `tools/sim/` has the headless game and raid sims used to test balance changes. `class-sim.mjs` plays full games with regular bounties and reports what each class does with its time and which bounties it takes. `roam-sim.mjs` plays full games and reports how much time heroes spend away from town, idle and exploring. `titan-sim.mjs` pits a party against one Mire Titan at each titan level (`node tools/sim/titan-sim.mjs old` runs `main` for comparison). `warchief-sim.mjs` kills the Warchief in the middle of a raid and counts how many of his goblins the town cuts down (add `old` to run `main`). `lull-sim.mjs` plays full games on the goblin maps and reports, for every warband, how many goblins its village has at home after the march and the rout, and how fast it hatches new ones.
+- `tools/sim/` has the headless game and raid sims used to test balance changes. `class-sim.mjs` plays full games with regular bounties and reports what each class does with its time and which bounties it takes. `spread-sim.mjs` measures how much heroes of one class stick together. `roam-sim.mjs` plays full games and reports how much time heroes spend away from town, idle and exploring. `titan-sim.mjs` pits a party against one Mire Titan at each titan level (`node tools/sim/titan-sim.mjs old` runs `main` for comparison). `warchief-sim.mjs` kills the Warchief in the middle of a raid and counts how many of his goblins the town cuts down (add `old` to run `main`). `lull-sim.mjs` plays full games on the goblin maps and reports, for every warband, how many goblins its village has at home after the march and the rout, and how fast it hatches new ones.
 - `tools/tests/` has automated tests, run with `node --test --test-concurrency=1 tools/tests/*.test.mjs` (needs Node 22 and Playwright with Chromium; with a global Playwright install, set `NODE_PATH` to the global `node_modules`). Each test plays the real `index.html` headless with a seeded random generator.
   - `retarget.test.mjs`: monsters commit to a target. Four heroes fight a spider nest, a bog hulk mire and a troll den for 2 minutes each, and whole 10-minute games are played in the Gloomweald, Frostfang Reach and Hollowmere Vale. No monster may take a target while falling back, re-take an enemy it is ignoring, or switch heroes within 2 s, and target **flips** (a living hero dropped within 1.5 s of being taken, or a hero taken within 1.5 s of dropping one) stay rare.
   - `fights-back.test.mjs`: monsters fight back. A Broodling, Frost Troll and Gnarling Cutter walking back after a chase, and a hurt, shaken Broodling, Gnarling Cutter and Bog Hulk, each strike a hero who hits them (the shaken ones without breaking again within 1.5 s), and a Broodmother with brood nearby strikes a hero already in her reach. A monster that gave up a chase less than 1.5 s ago, or is hit by the hero it is ignoring, doesn't turn on them, and a shaken monster nobody hits stays out of the fight.
@@ -982,7 +986,7 @@ The Heroes' Graveyard lists every fallen hero with their class, level, the day t
   - `self-repair.test.mjs`: a damaged Sellsword Hall with no peasants about doesn't mend for 20 s, then regains 0.4% of its health a second up to full. A hit starts the wait over, a burning building keeps losing health, ruins and unfinished buildings don't mend, and mending is at least 5 times slower than one peasant.
   - `director.test.mjs`: the monster director adds up total and attacking strength correctly, every kind of attack starts through it, its limits hold a due attack back and release it, attack and spawn speeds change the timers, a new game resets it, and M shows its read-out.
   - `hero-director.test.mjs`: the M graph covers the whole game, keeps short raids and reads out on hover, and the hero director adds up total, away, idle and resting strength correctly, guards and armed towers count toward the defence, it tells too few at home from too many idle, calling heroes home and sending them out move the right ones, idle heroes go exploring, patrols end outside town, heroes stay when the town can't spare them and run to raids at full speed, roaming changes how long heroes stay away, a new game resets it, and M shows its read-out.
-  - `class-ai.test.mjs`: a bounty's worth moves the right way with gold, danger, distance, takers, wealth and level; Thieves like bounties most and Pathfinders scouting; every class goes for enough gold; takers don't flip-flop; at most half the heroes chase bounties outside town; Sellswords keep watch, take on more and draw help, while Pathfinders head out; subclasses keep their class's habits; nobody is neutral about a Thief; and loafing heroes wake for a monster.
+  - `class-ai.test.mjs`: a bounty's worth moves the right way with gold, danger, distance, takers, wealth and level; Thieves like bounties most and Pathfinders scouting; every class goes for enough gold; takers don't flip-flop; at most half the heroes chase bounties outside town; Sellswords keep watch, take on more and draw help, while Pathfinders head out; subclasses keep their class's habits; nobody is neutral about a Thief; heroes of one class pick places apart; Pathfinders leave a well-covered raider to others while Sellswords still come; and loafing heroes wake for a monster.
   - `raid-lull.test.mjs`: a village whose warband is out hatches at 35% speed early on and 0.8 ÷ difficulty later (8 goblins instead of 50 in 150 s at 30 minutes), its Goblin Huts slow down the same way, and the lull ends 150 s after the band is routed.
   - `hero-xp.test.mjs`: heroes get 15% more experience from direct gains, attacks and shared kills (killer and helper), level up 15% sooner, and King's Bargain still grants exactly one level.
   - `warchief-death.test.mjs`: when a Warchief or War Leader dies, his goblins deal 30% less damage for 15 s and leave one at a time over 20 s; a band routed for another reason still runs at once.

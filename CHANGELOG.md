@@ -10,23 +10,31 @@ All notable changes to Banners of Hollowmere, newest first. Each entry matches a
 - **New bounty decision** (`btyScore()`), replacing reward × greed ÷ distance: share of the gold − danger + class + personality − wealth and level − distance + waiting − thin town. Class weighs 1.7 times as much as personality. Heroes already attacking the target count toward its danger. Nothing is refused outright any more: enough gold tempts anyone.
 - **No flip-flopping:** takers hold for 15 s, keep the share they signed up for, need a clear drop to give up and then ignore that bounty for 60 s unless it is raised.
 - **No stampedes:** at most half your heroes chase bounties outside town at once.
-- **Heroes are dumber on purpose.** Each misjudges danger for 40 to 80 s at a time (`gut()`), and idle ones sometimes loaf.
-- **Sim.** New `tools/sim/class-sim.mjs`. 12 games each on 0.93.0 and 0.94.0 (4 regions, 3 seeds not used for tuning, 15 minutes, 12 heroes growing to 30, a bounty every minute):
+- **Heroes of one class spread out.** They pick places to scout, patrol and watch away from each other (`apart()`), leave a distant monster to others once those are twice its strength (`covered()`; for raids only Pathfinders and Thieves do this), find a lair another of their class is attacking 60% less appealing, and tag along behind their own class about a third as often. New `tools/sim/spread-sim.mjs`, 8 games of 8 minutes each; share of time in the wilds within 150 px of another hero of the class:
 
   | | 0.93.0 | 0.94.0 |
   |---|---|---|
-  | Sellswords away from town | 36% | 9% |
-  | Pathfinders away from town | 51% | 64% |
-  | Map explored | 76% | 92% |
-  | Share of lair and monster bounties taken by Thieves | 48% | 70% |
-  | Bounties cleared | 105 of 120 | 117 of 135 |
-  | Re-taking a bounty within 10 s of dropping it, per game | 13.8 | 0 |
-  | Most heroes on bounties at once | 53% | 33% |
-  | Heroes lost, per game | 12.8 | 16.4 |
-  | Towns lost | 5 of 12 | 0 of 12 |
+  | Pathfinders, only four Pathfinders in the game | 40% | 3% |
+  | Pathfinders, mixed town | 22% | 1% |
+  | Thieves, mixed town | 27% | 12% |
+  | Sellswords, mixed town | 27% | 13% |
+- **Heroes are dumber on purpose.** Each misjudges danger for 40 to 80 s at a time (`gut()`), and idle ones sometimes loaf.
+- **Sim.** New `tools/sim/class-sim.mjs`. 24 games each on 0.93.0 and 0.94.0 (4 regions, 6 seeds, up to 15 minutes, 12 heroes growing to 30, a bounty every minute):
 
-- **Tried and dropped:** a bigger misjudgment (`GUT` 0.7 instead of 0.45) cost about 7 more heroes per game than none at all.
-- **Tests.** New `tools/tests/class-ai.test.mjs` (12 tests). In `hero-director.test.mjs` two tests now use Hexwrights, since Sellswords stay home, and patrol spots are checked before the town grows around them.
+  | | 0.93.0 | 0.94.0 |
+  |---|---|---|
+  | Sellswords away from town | 37% | 9% |
+  | Pathfinders away from town | 51% | 64% |
+  | Map explored | 76% | 94% |
+  | Share of lair and monster bounties taken by Thieves | 45% | 72% |
+  | Bounties cleared | 211 of 241 | 227 of 264 |
+  | Re-taking a bounty within 10 s of dropping it, per game | 14.7 | 0 |
+  | Heroes lost, per game | 12.2 | 17.0 |
+  | Towns lost | 9 of 24 | 3 of 24 |
+
+- **Tried and dropped:** a bigger misjudgment (`GUT` 0.7 instead of 0.45) cost about 7 more heroes per game than none at all. Letting every class leave raiders to others spread heroes a little more, but cost about 5 more heroes per game.
+- **Tests.** New `tools/tests/class-ai.test.mjs` (14 tests). In `hero-director.test.mjs` two tests now use Hexwrights, since Sellswords stay home, and patrol spots are checked before the town grows around them.
+- **Known:** the spider nest flip-rate check in `retarget.test.mjs` fails at 0.59 against its 0.5 limit. The monsters didn't change: over 8 seeds the rate is 1.2 on 0.93.0 and 1.0 here, and the test's single seed used to be a lucky one.
 - README: How heroes think, Parties, Getting started and About this repository are updated. GAME_CONTEXT updated too.
 
 ## 0.93.0 — Heroes explore and hunt more

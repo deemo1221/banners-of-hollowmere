@@ -23,7 +23,7 @@ for(let i=0;i<${secs}*20;i++){
   else{const m=nearest(S.mon,k,900,m=>!m.dead&&seen(m.x,m.y)&&!m.sub);if(m){S.reward=100;postBounty(m)}}
   if(S.bty.length>n0){S.bty[S.bty.length-1].tag=tag;posted[tag]++}S.reward=z;S.sel=null}
  if(i%20===0){const s=S.hdir.str;if(s.total){A.away+=s.away/s.total;A.idle+=s.idle/s.total;A.n++}
-  let o=0;const al=S.her.filter(h=>!h.dead);for(const b of S.bty){const n=al.filter(h=>h.bounty===b).length;if(n){onSum+=n;onN++;maxOn=Math.max(maxOn,n)}o+=n}maxOut=Math.max(maxOut,o/al.length);
+  let o=0;const al=S.her.filter(h=>!h.dead);for(const b of S.bty){const n=al.filter(h=>h.bounty===b).length;if(n){onSum+=n;onN++;maxOn=Math.max(maxOn,n)}o+=n}maxOut=Math.max(maxOut,o/(al.length||1));
   for(const h of al){const c=C[h.cls];c.n++;if(!heroHome(h))c.away++;if(dist(h,k)>1000)c.far++;if(h.goal&&h.goal.k==='watch')c.watch++;if(h.loaf>S.t&&!h.goal&&!h.foe)c.loaf++;if(h.party)c.party++;if(h.goal&&h.goal.k==='explore')c.expl++;if(h.foe)c.fight++}}}
 for(const h of [...S.her,...S.fallen]){const c=C[h.cls];if(!c)continue;c.kills+=h.kills||0;c.gold+=h.gold||0}for(const h of S.fallen){const q=Object.keys(C).find(q=>q===h.cls||HC[q]===h.C||JSON.stringify(h).includes(HC[q].n)||HC[q].sub.some(u=>JSON.stringify(h).includes(u.n)));if(q)C[q].dead++}
 let ex=0;for(const v of S.ex)ex+=v;
