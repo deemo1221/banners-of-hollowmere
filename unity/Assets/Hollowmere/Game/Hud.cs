@@ -1,0 +1,582 @@
+using System.Collections.Generic;
+using Hollowmere.Sim;
+using UnityEngine;
+
+namespace Hollowmere.Game
+{
+  /// <summary>Everything on screen during a match apart from the map itself, and the mouse and keyboard controls.</summary>
+  public sealed class Hud
+  {
+    const float TopHeight = 46, BottomHeight = 92, SideWidth = 300, MiniWidth = 240, MiniHeight = 180, DragStart = 6;
+    static readonly int[] Rewards = { 50, 100, 200, 400 };
+
+    readonly GameRoot game;
+    readonly List<Rect> panels = new List<Rect>();
+    readonly HashSet<KeyCode> held = new HashSet<KeyCode>();
+    readonly List<string> log = new List<string>();
+    int selected, reward = 100;
+    string placing, toast = "", tip;
+    /// <summary>The hero list opens from the Keep. A hero picked from it offers the way back.</summary>
+    bool rosterOpen, fromRoster, sortByClass;
+    bool bountyTool, dragging, pressed;
+    float toastUntil;
+    Vector2 pressedAt, lastDrag, rosterScroll, pointer;
+
+    public Hud(GameRoot game) { this.game = game; }
+
+    MapView Map => game.Map;
+    World World => game.Session.World;
+    Kingdom Kingdom => Map.Kingdom;
+
+    public void Reset()
+    {
+      selected = 0; placing = null; bountyTool = rosterOpen = fromRoster = dragging = pressed = false; toast = "";
+      log.Clear(); held.Clear(); panels.Clear();
+    }
+
+    public void ReleaseKeys() { held.Clear(); dragging = pressed = false; }
+
+    public static string Clock(float seconds) => (int)(seconds / 60) + ":" + ((int)seconds % 60).ToString("00");
+
+    public void Note(GameEvent e)
+    {
+      if (e.Kind == EventKind.Toast) { toast = e.Text; toastUntil = Time.unscaledTime + 4; return; }
+      log.Add(Clock(World.Time) + "  " + e.Text);
+      if (log.Count > 7) log.RemoveAt(0);
+    }
+
+    void Send(CommandKind kind, string key = null, int target = 0, float x = 0, float y = 0, int amount = 0) =>
+      game.Session.Send(new Command { Kind = kind, Key = key, Target = target, X = x, Y = y, Amount = amount });
+
+    // ---------- camera keys ----------
+
+    public void MoveCamera(float dt)
+    {
+      float x = 0, y = 0;
+      if (held.Contains(KeyCode.A) || held.Contains(KeyCode.LeftArrow)) x--;
+      if (held.Contains(KeyCode.D) || held.Contains(KeyCode.RightArrow)) x++;
+      if (held.Contains(KeyCode.W) || held.Contains(KeyCode.UpArrow)) y--;
+      if (held.Contains(KeyCode.S) || held.Contains(KeyCode.DownArrow)) y++;
+      if (x != 0 || y != 0) Map.Pan(x * Screen.height * .9f * dt, y * Screen.height * .9f * dt);
+    }
+
+    // ---------- one frame ----------
+
+    /// <summary>Draws the interface. When it is not live (a menu is open on top) it ignores the mouse and keyboard.</summary>
+    public void Draw(bool live)
+    {
+      if (game.Session == null) return;
+      live &= !World.Over;
+      if (!live) ReleaseKeys();
+      GUI.enabled = live;
+      var e = Event.current;
+      pointer = e.mousePosition;
+      if (e.type == EventType.Layout) panels.Clear();
+      tip = null;
+      if (live && Keys(e)) return;
+      if (e.type == EventType.Repaint) DrawOverMap();
+      DrawTop();
+      DrawLog();
+      DrawBuildBar();
+      DrawMiniMap();
+      DrawSelection();
+      DrawTips();
+      GUI.enabled = true;
+      if (live) Mouse(e);
+    }
+
+    Rect Panel(Rect r)
+    {
+      if (Event.current.type == EventType.Layout) panels.Add(r);
+      Look.Panel(r);
+      return r;
+    }
+
+    bool OverPanel(Vector2 at) => panels.Exists(p => p.Contains(at));
+
+    bool Keys(Event e)
+    {
+      if (e.type == EventType.KeyUp) { held.Remove(e.keyCode); return false; }
+      if (e.type != EventType.KeyDown || e.keyCode == KeyCode.None || !held.Add(e.keyCode)) return false;
+      switch (e.keyCode)
+      {
+        case KeyCode.Escape:
+          if (placing != null || bountyTool) CancelTool(); else game.OpenMenu();
+          e.Use();
+          return true;
+        case KeyCode.Space: game.Paused = !game.Paused; break;
+        case KeyCode.Alpha1: SetSpeed(1); break;
+        case KeyCode.Alpha2: SetSpeed(2); break;
+        case KeyCode.Alpha3: SetSpeed(3); break;
+        case KeyCode.B: ToggleBounty(); break;
+        case KeyCode.Home: Map.LookAt(Kingdom.Keep.X, Kingdom.Keep.Y); break;
+      }
+      return false;
+    }
+
+    void SetSpeed(int speed) { game.Speed = speed; game.Paused = false; }
+    void CancelTool() { placing = null; bountyTool = false; }
+    void ToggleBounty() { bountyTool = !bountyTool; placing = null; }
+
+    void Mouse(Event e)
+    {
+      if (e.type == EventType.ScrollWheel && !OverPanel(pointer)) { Map.ZoomBy(ZoomFactor(e.delta.y), pointer * Look.Scale); e.Use(); }
+      else if (e.type == EventType.MouseDown && !OverPanel(pointer))
+      {
+        if (e.button == 1) CancelTool();
+        pressed = true; dragging = false; pressedAt = lastDrag = pointer;
+      }
+      else if (e.type == EventType.MouseDrag && pressed)
+      {
+        dragging |= Vector2.Distance(pointer, pressedAt) > DragStart;
+        if (dragging) Map.Pan((lastDrag.x - pointer.x) * Look.Scale, (lastDrag.y - pointer.y) * Look.Scale);
+        lastDrag = pointer;
+      }
+      else if (e.rawType == EventType.MouseUp && pressed)
+      {
+        pressed = false;
+        if (!dragging && e.button == 0) Click(Map.ToMap(pointer * Look.Scale), e.shift);
+        dragging = false;
+      }
+    }
+
+    /// <summary>A quick spin arrives as one big step, so the zoom follows its size.</summary>
+    static float ZoomFactor(float wheel) => Mathf.Pow(1.07f, Mathf.Clamp(Mathf.Abs(wheel), 2, 12) * (wheel > 0 ? 1 : -1));
+
+    void Click(Vector2 at, bool keepTool)
+    {
+      if (placing != null)
+      {
+        bool fits = World.BuildProblem(Kingdom, placing, at.x, at.y) == null;
+        Send(CommandKind.Build, placing, x: at.x, y: at.y);
+        if (fits && !keepTool) placing = null;
+        return;
+      }
+      var found = Map.Find(at);
+      if (!bountyTool) { selected = found?.Id ?? 0; rosterOpen = fromRoster = false; return; }
+      bool target = found is Monster || found is Lair;
+      Send(CommandKind.PostBounty, target: target ? found.Id : 0, x: at.x, y: at.y, amount: reward);
+      if (!keepTool) bountyTool = false;
+    }
+
+    // ---------- on top of the map ----------
+
+    Vector2 Spot(float x, float y) => Map.ToScreen(x, y) / Look.Scale;
+    float Pixel => (Spot(100, 0) - Spot(0, 0)).x / 100;
+
+    void DrawOverMap()
+    {
+      foreach (var b in World.Buildings)
+      {
+        if (!b.Done || b.Order != null) MapBar(b.X, b.Y - b.Radius * 1.5f, 44, b.Done ? b.Order.Progress : b.Progress, Look.Gold);
+        if (b.Done && b.HpShare < .99f) MapBar(b.X, b.Y - b.Radius * 1.5f - 7, 44, b.HpShare, Look.Green);
+      }
+      foreach (var l in World.Lairs) if (Map.Visible(l) && l.HpShare < .99f) MapBar(l.X, l.Y - l.Radius * 2, 50, l.HpShare, Look.Red);
+      foreach (var h in World.Heroes) if (!h.Inside && (h.HpShare < .99f || h.Id == selected)) MapBar(h.X, h.Y - 28, 24, h.HpShare, Look.Green);
+      foreach (var t in World.Townsfolk) if (t.HpShare < .99f) MapBar(t.X, t.Y - 24, 20, t.HpShare, Look.Green);
+      foreach (var m in World.Monsters) if (m.HpShare < .99f && Map.Visible(m)) MapBar(m.X, m.Y - m.Radius * 2 - 12, 24, m.HpShare, Look.Red);
+
+      var chosen = World.Find(selected);
+      if (chosen != null) Ring(chosen.X, chosen.Y, chosen.Radius + 8, Look.Gold);
+
+      foreach (var h in World.Heroes)
+        if (!h.Inside && h.ThoughtFor > 0 && Map.Zoom < 16) Tag(h.X, h.Y - 40, h.Thought, 13, Look.Ink, new Color(.1f, .08f, .06f, .75f * Mathf.Clamp01(h.ThoughtFor)));
+      foreach (var b in World.Bounties)
+        if (b.Kingdom == Kingdom) Tag(b.AtX, b.AtY - (b.Target != null ? b.Target.Radius * 2 + 24 : 20), b.Reward + "g" + (b.Target == null ? " scout" : ""), 15, Color.black, Look.Gold);
+      foreach (var f in Map.Floaters)
+      {
+        var p = Spot(f.X, f.Y - f.Age * 22);
+        Look.Text(new Rect(p.x - 150, p.y - 12, 300, 24), f.Text, 15, Look.Alpha(f.Color, Mathf.Clamp01(2 - f.Age * 1.6f)), TextAnchor.MiddleCenter, true, true);
+      }
+      if (placing != null && !OverPanel(pointer))
+      {
+        var at = Map.ToMap(pointer * Look.Scale);
+        var type = GameData.Buildings[placing];
+        string problem = World.BuildProblem(Kingdom, placing, at.x, at.y);
+        float width = type.Radius * type.SpriteWidth * Sim.World.BuildingScale * Pixel;
+        var picture = Art.Texture(Art.BuildingName(placing, 1, Kingdom.Faith));
+        if (picture != null)
+        {
+          float height = width * picture.height / picture.width;
+          Look.Picture(new Rect(pointer.x - width / 2, pointer.y + width * .24f - height, width, height), picture, .7f);
+        }
+        Ring(at.x, at.y, type.Radius * Sim.World.BuildingScale, problem == null ? Look.Green : Look.Red);
+        if (problem != null) Tag(at.x, at.y + type.Radius + 26, problem, 15, Color.white, Look.Alpha(Look.Red, .9f));
+      }
+    }
+
+    void MapBar(float x, float y, float width, float share, Color c)
+    {
+      var p = Spot(x, y);
+      width *= Mathf.Clamp(Pixel, .6f, 1.6f);
+      Look.Bar(new Rect(p.x - width / 2, p.y, width, 5), share, c);
+    }
+
+    void Ring(float x, float y, float radius, Color c)
+    {
+      for (int i = 0; i < 28; i++)
+      {
+        var p = Spot(x + Mathf.Cos(i * Mathf.PI / 14) * radius, y + Mathf.Sin(i * Mathf.PI / 14) * radius * .7f);
+        Look.Fill(new Rect(p.x - 1.5f, p.y - 1.5f, 3, 3), c);
+      }
+    }
+
+    void Tag(float x, float y, string text, int size, Color ink, Color back)
+    {
+      var p = Spot(x, y);
+      if (p.x < -200 || p.y < -50 || p.x > Look.Width + 200 || p.y > Look.Height + 50) return;
+      float width = Look.Style(size, TextAnchor.MiddleCenter, true).CalcSize(new GUIContent(text)).x + 14;
+      var r = new Rect(p.x - width / 2, p.y - 11, width, 22);
+      Look.Fill(r, back);
+      Look.Text(r, text, size, ink, TextAnchor.MiddleCenter, true);
+    }
+
+    // ---------- top bar ----------
+
+    void DrawTop()
+    {
+      var bar = Panel(new Rect(0, 0, Look.Width, TopHeight));
+      float x = 16;
+      Figure("Gold", Kingdom.Gold.ToString(), Look.Gold, 130);
+      Figure("Heroes", World.Heroes.Count.ToString(), Look.Ink, 110);
+      Figure("Day", World.Day + "  (" + Clock(World.Time) + ")", Look.Ink, 150);
+      bool attacked = Kingdom.Attack > 0;
+      bool weak = Kingdom.Defence < Kingdom.DefenceWanted;
+      Figure("Town", attacked ? weak ? "Under attack, defenders outmatched" : "Under attack, holding" : weak ? "Thinly defended" : "Safe", attacked ? Look.Red : weak ? Look.Gold : Look.Green, 330);
+      Look.Text(new Rect(x, 0, 200, bar.height), World.Region.Name, 16, Look.Dim, TextAnchor.MiddleLeft);
+
+      float right = Look.Width - 96;
+      if (Look.Button(new Rect(right, 7, 84, 32), "Menu")) game.OpenMenu();
+      for (int s = 3; s >= 1; s--) if (Look.Button(new Rect(right -= 48, 7, 42, 32), s + "x", !game.Paused && game.Speed == s)) SetSpeed(s);
+      if (Look.Button(new Rect(right -= 78, 7, 72, 32), game.Paused ? "Paused" : "Pause", game.Paused)) game.Paused = !game.Paused;
+
+      void Figure(string name, string value, Color c, float width)
+      {
+        Look.Text(new Rect(x, 0, 64, bar.height), name, 15, Look.Dim, TextAnchor.MiddleLeft);
+        Look.Text(new Rect(x + name.Length * 8 + 10, 0, width, bar.height), value, 18, c, TextAnchor.MiddleLeft, true);
+        x += width + 20;
+      }
+    }
+
+    // ---------- log and messages ----------
+
+    void DrawLog()
+    {
+      if (Event.current.type != EventType.Repaint) return;
+      float y = TopHeight + 12;
+      for (int i = 0; i < log.Count; i++) y = ShadowLine(y, log[i], Look.Alpha(Look.Ink, .7f + .3f * (i + 1) / log.Count));
+      if (Time.unscaledTime < toastUntil && toast != "")
+      {
+        float width = Look.Style(20, TextAnchor.MiddleCenter, true).CalcSize(new GUIContent(toast)).x + 40;
+        var r = new Rect((Look.Width - width) / 2, TopHeight + 24, width, 40);
+        Look.Panel(r);
+        Look.Text(r, toast, 20, Look.Gold, TextAnchor.MiddleCenter, true);
+      }
+    }
+
+    static float ShadowLine(float y, string text, Color c)
+    {
+      float height = Look.Style(14).CalcHeight(new GUIContent(text), 400);
+      float width = Mathf.Min(400, Look.Style(14).CalcSize(new GUIContent(text)).x);
+      Look.Fill(new Rect(6, y - 2, width + 12, height + 3), Look.Alpha(Look.Background, .72f));
+      Look.Text(new Rect(12, y, 400, height), text, 14, c, TextAnchor.UpperLeft, false, true);
+      return y + height + 3;
+    }
+
+    // ---------- building bar ----------
+
+    static readonly List<BuildingType> Buildable = FindBuildable();
+
+    static List<BuildingType> FindBuildable()
+    {
+      var list = new List<BuildingType>();
+      foreach (var key in GameData.BuildOrder) if (Sim.World.Available(GameData.Buildings[key])) list.Add(GameData.Buildings[key]);
+      return list;
+    }
+
+    void DrawBuildBar()
+    {
+      // temples of other faiths are left out, and all of them until the Keep can take a faith
+      var shown = Buildable.FindAll(t => t.Faith == null || t.Faith == Kingdom.Faith);
+      const float cell = 84;
+      float width = shown.Count * cell + 150;
+      var bar = Panel(new Rect((Look.Width - width) / 2, Look.Height - BottomHeight, width, BottomHeight));
+      float x = bar.x + 8;
+      foreach (var t in shown)
+      {
+        var r = new Rect(x, bar.y + 8, cell - 8, BottomHeight - 16);
+        int cost = World.CostOf(Kingdom, t.Key);
+        bool locked = Kingdom.KeepTier < t.KeepTier, poor = Kingdom.Gold < cost;
+        if (Look.Button(r, "", placing == t.Key, !locked)) { placing = placing == t.Key ? null : t.Key; bountyTool = false; }
+        Look.Picture(new Rect(r.x + 6, r.y + 4, r.width - 12, 48), Art.Texture(Art.BuildingName(t.Key, 1, Kingdom.Faith)), locked ? .35f : 1);
+        Look.Text(new Rect(r.x, r.yMax - 22, r.width, 20), locked ? "Keep " + t.KeepTier : cost + "g", 14, locked ? Look.Dim : poor ? Look.Red : Look.Gold, TextAnchor.MiddleCenter, true);
+        if (r.Contains(pointer)) tip = t.Name + "\n" + t.Description + (locked ? "\nNeeds the Crown Keep at tier " + t.KeepTier + "." : "");
+        x += cell;
+      }
+      var b = new Rect(x + 4, bar.y + 8, 126, BottomHeight - 16);
+      if (Look.Button(new Rect(b.x, b.y, b.width, 40), "Bounty (B)", bountyTool)) ToggleBounty();
+      for (int i = 0; i < Rewards.Length; i++)
+        if (Look.Button(new Rect(b.x + i * 32, b.y + 46, 30, 30), Rewards[i].ToString(), reward == Rewards[i], true, 12)) reward = Rewards[i];
+      if (b.Contains(pointer)) tip = "Bounty\nPick a reward, then click a monster or lair to have it killed, or any land to have it scouted. Heroes decide for themselves if it is worth it.";
+    }
+
+    void DrawTips()
+    {
+      string text = tip;
+      if (text == null && placing != null) text = GameData.Buildings[placing].Name + "\nClick to build. Hold Shift to build more. Right click or Esc cancels.";
+      if (text == null && bountyTool) text = "Bounty of " + reward + " gold\nClick a monster, a lair or any land. Hold Shift to post more. Right click or Esc cancels.";
+      if (text == null) return;
+      const float width = 460;
+      int split = text.IndexOf('\n');
+      string title = text.Substring(0, split), body = text.Substring(split + 1);
+      float height = Look.Style(15).CalcHeight(new GUIContent(body), width - 24) + 42;
+      var r = new Rect((Look.Width - width) / 2, Look.Height - BottomHeight - height - 10, width, height);
+      Look.Panel(r);
+      Look.Text(new Rect(r.x + 12, r.y + 8, width - 24, 24), title, 17, Look.Gold, TextAnchor.UpperLeft, true);
+      Look.Text(new Rect(r.x + 12, r.y + 32, width - 24, height - 34), body, 15, Look.Ink);
+    }
+
+    // ---------- small map ----------
+
+    void DrawMiniMap()
+    {
+      var r = Panel(new Rect(12, Look.Height - MiniHeight - 12, MiniWidth, MiniHeight));
+      var e = Event.current;
+      if (GUI.enabled && (e.type == EventType.MouseDown || e.type == EventType.MouseDrag && !pressed) && e.button == 0 && r.Contains(pointer))
+      {
+        Map.LookAt((pointer.x - r.x) / r.width * Sim.Map.Width, (pointer.y - r.y) / r.height * Sim.Map.Height);
+        e.Use();
+      }
+      if (e.type != EventType.Repaint) return;
+      GUI.DrawTexture(r, Map.GroundTexture);
+      GUI.DrawTexture(r, Map.FogTexture);
+      foreach (var b in World.Buildings) Dot(b.X, b.Y, b.Type.Key == "keep" ? 7 : 3, b.HurtAt > World.Time - 3 ? Look.Red : Look.Ink);
+      foreach (var l in World.Lairs) if (!l.Type.Town && Map.Visible(l)) Dot(l.X, l.Y, 6, Look.Red);
+      foreach (var m in World.Monsters) if (Map.Visible(m)) Dot(m.X, m.Y, 2, new Color(1, .5f, .4f));
+      foreach (var h in World.Heroes) Dot(h.X, h.Y, 3, new Color(.5f, .85f, 1));
+      foreach (var b in World.Bounties) Dot(b.AtX, b.AtY, 4, Look.Gold);
+      Vector2 view = Map.ViewSize, middle = Map.Center;
+      float x0 = X(middle.x - view.x / 2), x1 = X(middle.x + view.x / 2), y0 = Y(middle.y - view.y / 2), y1 = Y(middle.y + view.y / 2);
+      Look.Fill(new Rect(x0, y0, x1 - x0, 1), Color.white); Look.Fill(new Rect(x0, y1, x1 - x0, 1), Color.white);
+      Look.Fill(new Rect(x0, y0, 1, y1 - y0), Color.white); Look.Fill(new Rect(x1, y0, 1, y1 - y0), Color.white);
+
+      float X(float mapX) => r.x + Mathf.Clamp01(mapX / Sim.Map.Width) * r.width;
+      float Y(float mapY) => r.y + Mathf.Clamp01(mapY / Sim.Map.Height) * r.height;
+      void Dot(float mapX, float mapY, float size, Color c) => Look.Fill(new Rect(X(mapX) - size / 2, Y(mapY) - size / 2, size, size), c);
+    }
+
+    // ---------- the selected thing ----------
+
+    float line;
+    Rect side;
+
+    void DrawSelection()
+    {
+      var e = World.Find(selected);
+      if (e == null || !Map.Visible(e)) return;
+      if (rosterOpen) { DrawRoster(); return; }
+      // as tall as what was written in it last time
+      side = Panel(new Rect(Look.Width - SideWidth - 12, TopHeight + 12, SideWidth, Mathf.Max(80, line - side.y + 10)));
+      line = side.y + 12;
+      Title(e.Name);
+      switch (e)
+      {
+        case Building b: BuildingDetails(b); break;
+        case Hero h: HeroDetails(h); break;
+        case Monster m: MonsterDetails(m); break;
+        case Lair l: LairDetails(l); break;
+        case Townsman t:
+          Write(t.Role == TownRole.Peasant ? "Peasant. Builds, repairs and upgrades." : t.Role == TownRole.Guard ? t.Post != null ? "Watchtower guard." : "Town guard." : "Tax collector. Carrying " + t.Carrying + " of " + Kingdom.CollectorLimit + " gold before heading home.");
+          Health(t);
+          break;
+      }
+    }
+
+    void Title(string text) => line = Look.Paragraph(side.x + 14, line, SideWidth - 28, text, 21, Look.Gold, true);
+    void Write(string text, bool dim = false) => line = Look.Paragraph(side.x + 14, line, SideWidth - 28, text, 15, dim ? Look.Dim : Look.Ink) + 2;
+
+    void Pair(string name, string value)
+    {
+      Look.Text(new Rect(side.x + 14, line, SideWidth - 28, 22), name, 15, Look.Dim, TextAnchor.MiddleLeft);
+      Look.Text(new Rect(side.x + 14, line, SideWidth - 28, 22), value, 15, Look.Ink, TextAnchor.MiddleRight);
+      line += 22;
+    }
+
+    void Meter(string text, float share, Color c)
+    {
+      var r = new Rect(side.x + 14, line + 2, SideWidth - 28, 18);
+      Look.Bar(r, share, c);
+      Look.Text(r, text, 13, Color.white, TextAnchor.MiddleCenter, true, true);
+      line += 25;
+    }
+
+    void Health(Entity e) => Meter(Mathf.CeilToInt(e.Hp) + " / " + Mathf.RoundToInt(e.MaxHp), e.HpShare, e is Monster || e is Lair ? Look.Red : HealthGreen);
+    static readonly Color HealthGreen = Look.Hex("#5a9440");
+
+    bool Action(string text, bool enabled = true)
+    {
+      line += 4;
+      bool clicked = Look.Button(new Rect(side.x + 14, line, SideWidth - 28, 38), text, false, enabled, 15);
+      line += 44;
+      return clicked;
+    }
+
+    void BuildingDetails(Building b)
+    {
+      Health(b);
+      if (b.Ruin) { Write("In ruins. Peasants will rebuild it."); return; }
+      if (!b.Done) { Meter("Building " + Mathf.FloorToInt(b.Progress * 100) + "%", b.Progress, Look.Gold); Write(b.Type.Description, true); return; }
+      if (b.Order != null) Meter((b.Order.Kind == WorkKind.Archers ? "Posting archers " : "Upgrading ") + Mathf.FloorToInt(b.Order.Progress * 100) + "%", b.Order.Progress, Look.Gold);
+      Write(b.Type.Description, true);
+      if (b == Kingdom.Keep) { KeepDetails(b); return; }
+      Pair("Waiting for the collector", Mathf.FloorToInt(b.Coffer) + " gold");
+      if (b.Type.Hero != null) GuildDetails(b);
+      if (b.Type.Key == "tower" && !b.Armed && Action("Post archers (" + Sim.World.ArchersCost + "g)", b.Order == null && Kingdom.Gold >= Sim.World.ArchersCost)) Send(CommandKind.PostArchers, target: b.Id);
+      if (b.Armed) Write("Archers are on watch.");
+      if (Action("Demolish (no refund)")) { Send(CommandKind.Demolish, target: b.Id); selected = 0; }
+    }
+
+    void KeepDetails(Building keep)
+    {
+      if (Action("Heroes (" + World.Heroes.FindAll(h => h.Kingdom == Kingdom).Count + ")")) rosterOpen = true;
+      Pair("Tier", Kingdom.KeepTier + " of 3");
+      Pair("Tax gathered so far", Kingdom.Banked + " gold");
+      if (Kingdom.KeepTier < 3)
+      {
+        int cost = Sim.World.KeepUpgradeCost(Kingdom.KeepTier + 1);
+        if (Action("Upgrade to tier " + (Kingdom.KeepTier + 1) + " (" + cost + "g)", keep.Order == null && Kingdom.Gold >= cost)) Send(CommandKind.UpgradeKeep);
+      }
+      Pair("Collectors turn back at", Kingdom.CollectorLimit + " gold");
+      line += 2;
+      if (Look.Button(new Rect(side.x + 14, line, 130, 30), "Less")) Send(CommandKind.SetCollectorLimit, amount: Kingdom.CollectorLimit - 50);
+      if (Look.Button(new Rect(side.x + SideWidth - 144, line, 130, 30), "More")) Send(CommandKind.SetCollectorLimit, amount: Kingdom.CollectorLimit + 50);
+      line += 42;
+      if (Kingdom.Faith != null) { Write("Faith: " + GameData.Faiths[Kingdom.Faith].Name); return; }
+      if (Kingdom.KeepTier < 2) { Write("At tier 2 the realm can choose a faith, which opens its temples.", true); return; }
+      Write("Choose a faith. This can't be changed later.");
+      foreach (var f in GameData.Faiths.Values)
+      {
+        if (Action(f.Name)) Send(CommandKind.ChooseFaith, f.Key);
+        Write(f.Description, true);
+      }
+    }
+
+    void GuildDetails(Building b)
+    {
+      var type = GameData.Heroes[b.Type.Hero];
+      int count = World.HeroesOf(b);
+      Pair("Heroes", count + " of " + Sim.World.HeroesPerGuild);
+      if (Action("Hire a " + type.Name + " (" + type.Cost + "g)", count < Sim.World.HeroesPerGuild && Kingdom.Gold >= type.Cost)) Send(CommandKind.Recruit, target: b.Id);
+      // below the button, so the button stays put for the next click
+      if (b.Training > 0) Meter("Training" + (b.Training > 1 ? " (" + b.Training + " waiting)" : ""), 1 - b.TrainingLeft / Sim.World.TrainingTime, Look.Gold);
+      foreach (var h in World.Heroes)
+      {
+        if (h.Home != b) continue;
+        if (Look.Button(new Rect(side.x + 14, line, SideWidth - 28, 26), h.Name + ", level " + h.Level, false, true, 14)) selected = h.Id;
+        line += 30;
+      }
+    }
+
+    void HeroDetails(Hero h)
+    {
+      Write("Level " + h.Level + " " + h.Title); // personalities stay hidden: players work them out
+      Health(h);
+      Meter("XP " + Mathf.FloorToInt(h.Xp) + " / " + Mathf.RoundToInt(Sim.World.XpNeeded(h)), h.Xp / Sim.World.XpNeeded(h), Look.Hex("#6b7fc0"));
+      Write(Doing(h));
+      Pair("Gold", Mathf.FloorToInt(h.Gold).ToString());
+      Pair("Kills", h.Kills.ToString());
+      Pair("Strength / Dexterity", h.Stats["str"] + " / " + h.Stats["dex"]);
+      Pair("Constitution / Intelligence", h.Stats["con"] + " / " + h.Stats["int"]);
+      Pair("Wisdom / Charisma", h.Stats["wis"] + " / " + h.Stats["cha"]);
+      if (Action("Show on the map")) Map.LookAt(h.X, h.Y);
+      if (fromRoster && Action("Back to all heroes")) { selected = Kingdom.Keep.Id; fromRoster = false; rosterOpen = true; }
+    }
+
+    static string Doing(Hero h)
+    {
+      if (h.Inside) return "Resting at the guild.";
+      if (h.FearFor > 0) return "Running for their life.";
+      if (h.Retreating) return "Hurt and heading home.";
+      if (h.Foe != null) return "Fighting a " + h.Foe.Name + ".";
+      if (h.Bounty != null) return h.Bounty.Target != null ? "After the bounty on a " + h.Bounty.Target.Name + "." : "Scouting for a bounty.";
+      if (h.Goal == null) return "Taking a break.";
+      switch (h.Goal.Kind)
+      {
+        case GoalKind.Explore: return h.Goal.About != null ? "Hunting a " + h.Goal.About.Name + "." : "Exploring the wilds.";
+        case GoalKind.Defend: return "Rushing to defend the town.";
+        case GoalKind.Lair: return "Heading for a lair.";
+        case GoalKind.Watch: return "Keeping watch at the edge of town.";
+        default: return "Wandering near town.";
+      }
+    }
+
+    void MonsterDetails(Monster m)
+    {
+      Write("Level " + m.Level + (m.Raiding ? ". Raiding your town!" : m.Hunting != null ? ". Coming for your houses!" : ""));
+      Health(m);
+      Pair("Danger", m.Threat.ToString("0.0"));
+      BountyAction(m);
+    }
+
+    void LairDetails(Lair l)
+    {
+      Health(l);
+      int home = 0;
+      foreach (var m in World.Monsters) if (m.Home == l && !m.Raiding) home++;
+      Pair("Monsters living here", home.ToString());
+      if (l.Type.Invulnerable) { Write("It cannot be destroyed. Rats and worse climb out as the town grows.", true); return; }
+      Write("Destroy every lair to win.", true);
+      BountyAction(l);
+    }
+
+    void BountyAction(Entity target)
+    {
+      var bounty = World.Bounties.Find(b => b.Target == target && b.Kingdom == Kingdom && !b.Done);
+      if (bounty != null)
+      {
+        Pair("Bounty", bounty.Reward + " gold");
+        if (Action("Cancel the bounty")) Send(CommandKind.CancelBounty, target: bounty.Id);
+      }
+      if (Action((bounty == null ? "Post a bounty (" : "Raise the bounty (") + reward + "g)", Kingdom.Gold >= reward)) Send(CommandKind.PostBounty, target: target.Id, amount: reward);
+    }
+
+    // ---------- list of heroes ----------
+
+    void DrawRoster()
+    {
+      const float row = 44, top = 122;
+      var heroes = World.Heroes.FindAll(h => h.Kingdom == Kingdom);
+      heroes.Sort(CompareHeroes);
+      float room = Look.Height - TopHeight - BottomHeight - 36, height = Mathf.Min(room, top + Mathf.Max(1, heroes.Count) * row + 10);
+      side = Panel(new Rect(Look.Width - SideWidth - 12, TopHeight + 12, SideWidth, height));
+      Look.Text(new Rect(side.x + 14, side.y + 10, 180, 30), "Heroes (" + heroes.Count + ")", 21, Look.Gold, TextAnchor.MiddleLeft, true);
+      if (Look.Button(new Rect(side.x + SideWidth - 84, side.y + 10, 70, 30), "Back", false, true, 15)) { rosterOpen = false; return; }
+      Look.Text(new Rect(side.x + 14, side.y + 52, 60, 30), "Sort by", 15, Look.Dim, TextAnchor.MiddleLeft);
+      if (Look.Button(new Rect(side.x + 76, side.y + 52, 100, 30), "Level", !sortByClass, true, 15)) sortByClass = false;
+      if (Look.Button(new Rect(side.x + 186, side.y + 52, 100, 30), "Class", sortByClass, true, 15)) sortByClass = true;
+      if (heroes.Count == 0) { Look.Text(new Rect(side.x + 14, side.y + 96, SideWidth - 28, 50), "No heroes yet. Build a guild and hire some.", 15, Look.Dim); return; }
+      var view = new Rect(side.x + 10, side.y + 94, SideWidth - 16, height - 102);
+      rosterScroll = GUI.BeginScrollView(view, rosterScroll, new Rect(0, 0, SideWidth - 36, heroes.Count * row));
+      for (int i = 0; i < heroes.Count; i++)
+      {
+        var h = heroes[i];
+        var at = new Rect(2, i * row + 2, SideWidth - 38, row - 6);
+        if (Look.Button(at, "")) { selected = h.Id; rosterOpen = false; fromRoster = true; Map.LookAt(h.X, h.Y); }
+        Look.Picture(new Rect(at.x + 2, at.y + 2, 34, at.height - 4), Art.Texture(Art.HeroName(h, false)));
+        Look.Text(new Rect(at.x + 42, at.y + 1, at.width - 90, 20), h.Name, 14, Look.Ink, TextAnchor.MiddleLeft, true);
+        Look.Text(new Rect(at.x + 42, at.y + 18, at.width - 46, 18), h.Title, 13, Look.Dim, TextAnchor.MiddleLeft);
+        Look.Text(new Rect(at.x + at.width - 70, at.y, 62, at.height), "Level " + h.Level, 14, Look.Gold, TextAnchor.MiddleRight, true);
+      }
+      GUI.EndScrollView();
+    }
+
+    /// <summary>By level: strongest first. By class: classes in A to Z order, strongest first within each.</summary>
+    int CompareHeroes(Hero a, Hero b)
+    {
+      int order = sortByClass ? string.CompareOrdinal(a.Class.Name, b.Class.Name) : 0;
+      if (order == 0) order = b.Level.CompareTo(a.Level);
+      if (order == 0) order = string.CompareOrdinal(a.Class.Name, b.Class.Name);
+      return order != 0 ? order : a.Id.CompareTo(b.Id);
+    }
+  }
+}

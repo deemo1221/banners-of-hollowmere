@@ -1,0 +1,164 @@
+using System;
+using System.Collections.Generic;
+
+namespace Hollowmere.Sim
+{
+  public struct Point
+  {
+    public float X, Y;
+    public Point(float x, float y) { X = x; Y = y; }
+    public float DistanceTo(float x, float y) => MathF.Sqrt((X - x) * (X - x) + (Y - y) * (Y - y));
+  }
+
+  /// <summary>Anything that stands on the map and has health.</summary>
+  public abstract class Entity
+  {
+    public int Id;
+    /// <summary>The kingdom it belongs to. Null for monsters and lairs.</summary>
+    public Kingdom Kingdom;
+    public float X, Y, Radius, Hp, MaxHp, Flash;
+    public bool Dead;
+    public abstract string Name { get; }
+
+    public float Distance(Entity other) => MathF.Sqrt((other.X - X) * (other.X - X) + (other.Y - Y) * (other.Y - Y));
+    public float Distance(float x, float y) => MathF.Sqrt((x - X) * (x - X) + (y - Y) * (y - Y));
+    public float Distance(Point p) => Distance(p.X, p.Y);
+    public float HpShare => MaxHp <= 0 ? 0 : Math.Max(0, Hp / MaxHp);
+  }
+
+  /// <summary>Anything that walks.</summary>
+  public abstract class Unit : Entity
+  {
+    public float Range, AttackEvery = 1.1f, Cooldown, Speed, ThinkIn, Walked, LastAttack = -99, ChilledUntil, ChillBy, StunnedUntil;
+    public int Facing = 1;
+    public Entity Foe;
+    public bool Moving;
+    /// <summary>Indoors: cannot be seen or hurt.</summary>
+    public bool Inside;
+  }
+
+  public enum GoalKind { Wander, Explore, Defend, Bounty, Lair, Watch }
+
+  public sealed class Goal
+  {
+    public float X, Y;
+    public GoalKind Kind;
+    /// <summary>The monster or lair this trip is about, if any.</summary>
+    public Entity About;
+  }
+
+  public sealed class Hero : Unit
+  {
+    public string FullName;
+    public HeroClass Class;
+    public Subclass Subclass;
+    public Personality Personality;
+    public Building Home;
+    public readonly Dictionary<string, int> Stats = new Dictionary<string, int>();
+    public int Level = 1, Kills;
+    public float Xp, Gold, Earned;
+    public Goal Goal;
+    public Bounty Bounty;
+    public float BountySharedWith, BountyRecheckAt;
+    public readonly Dictionary<int, Shunned> ShunnedBounties = new Dictionary<int, Shunned>();
+    public string Thought = "";
+    public float ThoughtFor, HealIn = 2, LoafUntil, LoafAgainAt, HoldUntil, Gut = 1, GutUntil;
+    public float FearFor, FearX, FearY;
+    public bool Retreating, DecidedToRetreat;
+    public float NextRetreatRoll;
+    public override string Name => FullName;
+    public string Title => Subclass != null ? Subclass.Name : Class.Name;
+  }
+
+  public struct Shunned { public float Until; public int Reward; }
+
+  public enum TownRole { Peasant, Guard, Collector }
+
+  public sealed class Townsman : Unit
+  {
+    public string FirstName;
+    public TownRole Role;
+    /// <summary>The watchtower a guard belongs to. Null for Keep guards.</summary>
+    public Building Post;
+    public Building Job, Working;
+    public Point? Goal;
+    public float WaitFor;
+    public int Carrying;
+    public override string Name => FirstName;
+  }
+
+  public sealed class Monster : Unit
+  {
+    public MonsterType Type;
+    public Lair Home;
+    public int Level = 1;
+    public float Xp, Strength = 1, Threat, CalmFor, FleeFor, HauntFor, IgnoreUntil, LeashLength, HealIn = 2, HitAt = -99;
+    public bool Raiding, Risen, Roams, RoleChosen;
+    public Building Hunting;
+    public Entity Ignoring;
+    public Unit HitBy;
+    public Point? Goal, ChaseStart;
+    public override string Name => Type.Name;
+  }
+
+  public sealed class Lair : Entity
+  {
+    public LairType Type;
+    public float SpawnIn, EventIn;
+    /// <summary>Far lairs do not raid before this time.</summary>
+    public float CalmUntil;
+    public override string Name => Type.Name;
+  }
+
+  public enum WorkKind { KeepTier, Archers }
+
+  public sealed class WorkOrder
+  {
+    public WorkKind Kind;
+    public float Work, Progress;
+  }
+
+  public sealed class Building : Entity
+  {
+    public BuildingType Type;
+    public bool Done, Ruin, Armed;
+    public float Progress, Coffer, TaxClock, Cooldown, HurtAt = -999, BurnFor;
+    public Unit BurnedBy;
+    public int Training;
+    public float TrainingLeft;
+    public WorkOrder Order;
+    public override string Name => Type.Name;
+    public bool Standing => Done && !Ruin && !Dead;
+  }
+
+  public sealed class Projectile
+  {
+    public float X, Y, Speed, Damage, Splash;
+    public Entity Target, Source;
+    public bool Magic, Dead;
+  }
+
+  public sealed class Bounty
+  {
+    public int Id, Reward;
+    public Kingdom Kingdom;
+    /// <summary>A monster or lair. Null when the bounty is to scout a spot.</summary>
+    public Entity Target;
+    public float X, Y, PostedAt;
+    public bool Done;
+    public float AtX => Target != null ? Target.X : X;
+    public float AtY => Target != null ? Target.Y : Y;
+  }
+
+  public enum EventKind { Text, Log, Toast, Sound, Puff }
+
+  /// <summary>Something the screen or speakers should show once. The rules never read these back.</summary>
+  public struct GameEvent
+  {
+    public EventKind Kind;
+    public float X, Y;
+    public string Text, Color;
+    /// <summary>Who should see it. Null means everybody.</summary>
+    public Kingdom For;
+  }
+}

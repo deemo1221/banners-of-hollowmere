@@ -2,6 +2,19 @@
 
 All notable changes to Banners of Hollowmere, newest first. Each entry matches a published build.
 
+## Unity 0.1.0 — First playable Unity build
+The browser game is unchanged at 0.96.0. This adds a separate Unity 6.3 LTS project in `unity/`, for PC only.
+- **Playable from start to finish on all four maps:** town building, Keep tiers, faiths, all 13 classes, bounties, fog, lairs and their raids, winning and losing. Numbers and pictures come from the browser game through `tools/unity/export-data.mjs` and `tools/unity/export-sprites.py`.
+- **Main menu** with Play, Settings and Quit. **Pause menu** on Esc with Resume, Settings, Restart (back to map selection) and Quit. Settings holds sound volume and an on/off switch.
+- **Hero list in the Keep.** The Crown Keep's panel has a Heroes button that lists every hero, sorted by level or by class.
+- **Mouse and keyboard only.** No touch controls.
+- **Multiplayer is prepared but not usable.** Actions are plain commands, the rules are repeatable from a seed, and everything belongs to a kingdom. Shared kingdom works in the rules only. Rival kingdoms is refused for now.
+- **Fixed after the first test on a PC:** bounty amounts fit their buttons, the Hire button stays put while a hero trains, the message log has a dark backing, a quick spin of the mouse wheel zooms further, and hero panels no longer give away the hidden personality.
+- **Cleaner pictures.** The sprite exporter removes the thin green rim that grass left around buildings and lairs.
+- **Stand-ins for missing shops and skills:** heroes deal more and take less damage as they level, and Gloomweald monsters are weaker.
+- **Not ported yet:** shops and items, parties, skills, god powers, taverns, goblin village growth, wandering bands, places in the wilds, day and night, and more. The README lists them all.
+- **Tests:** `dotnet test unity/Tests` runs 19 tests of the rules without Unity.
+
 ## 0.96.0 — Every class has a job
 - **Class habits.** New `CAI` table: one profile per class for how it sees danger, how far away it notices raids, what it does with free time, how sociable it is and how it leans on bounties. Subclasses keep their class's profile.
   - **Sellswords defend.** They walk a watch around the outer buildings (`watchSpot()`), notice raids from 60% further, see foes as 30% less dangerous and rarely leave. A Sellsword fighting something stronger than itself draws in heroes from 320 px (`helpCall()`).

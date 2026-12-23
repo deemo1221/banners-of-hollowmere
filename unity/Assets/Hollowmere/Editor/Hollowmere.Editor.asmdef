@@ -1,0 +1,6 @@
+{
+  "name": "Hollowmere.Editor",
+  "references": ["Hollowmere.Sim", "Hollowmere.Game"],
+  "includePlatforms": ["Editor"],
+  "autoReferenced": true
+}
