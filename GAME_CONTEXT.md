@@ -1,6 +1,6 @@
 # Banners of Hollowmere: game context for AI models
 
-This is the reference that AI models read before they propose anything for the game, most often through the AI council dashboard (`dashboard/dashboard.html`). It describes every mechanic and concept that exists in the game as of **0.92.0**, how they fit together, and the design rules behind them.
+This is the reference that AI models read before they propose anything for the game, most often through the AI council dashboard (`dashboard/dashboard.html`). It describes every mechanic and concept that exists in the game as of **0.92.2**, how they fit together, and the design rules behind them.
 
 **What it's for:** proposals have to build on what is really in the game. If an idea needs a mechanic that isn't listed here, it is a **new mechanic**. Say so plainly, and the proposal has to add it. Never write code or design text that assumes it already exists.
 
@@ -143,7 +143,7 @@ These are all of them (the `BUILD` array). The **Crown Keep** (2,400 health, +80
 | 2 | 3 | 3 | Hexwright Spire, Magic Store, Guild Hall, the faith choice and its first two temples, shop tier 2, temple level 2 |
 | 3 | 4 | 4 | Shrine of Renewal, Statue of the Crown, the third temple, shop tier 3, temple level 3 |
 
-- **Peasants:** free, respawn after 40 s, ignore monsters. They take the nearest job with the fewest workers: construction and upgrades first, then repairs, worst damage first. Each repairs 14 + 8 × Keep tier health per second.
+- **Peasants:** free, respawn after 40 s, ignore monsters. They work in this order: (1) upgrades and repairs on standing main buildings (the Keep and everything the player places), (2) main buildings still to be built, (3) houses, Taverns and decorations (building, rebuilding, repairs). Within a step they go for near jobs with few workers and, for repairs, the worst damage. Up to 3 work on one job before the others move on to the next, even if it is less important. A busy peasant leaves its job only for one from an earlier step, and unfinished work keeps its progress. Each repairs 14 + 8 × Keep tier health per second.
 - **Keep guards:** free, respawn after 60 s. 80 + 30 × (tier − 1) health, 20% + 5% per tier armor, 6 × (1 + 0.2 × (tier − 1)) damage. They patrol between houses and fight within 110 px of town. They buy time and aren't meant to win fights.
 
 ## Faiths and god powers
@@ -425,7 +425,8 @@ One system (`S.hdir`) measures hero strength and the town's defence. It only wat
   - **Goblin Watchtower** (300 health): shoots heroes within 175 px for 8 + 3 × size damage.
   - **War Totem** (180 health): goblins within 130 px heal 2% per second and deal +15% damage.
   - Each outbuilding (except the starting towers) adds 0.4 to the hatch level, up to 5.
-- **Warbands:** once a Warchief rises and the village is full, a warband marches on the town, but only if it's at least 70% as strong as your defenders. It is routed if the Warchief dies, half the band falls, or the defenders get twice its strength.
+- **Warbands:** once a Warchief rises and the village is full, a warband marches on the town, but only if it's at least 70% as strong as your defenders. It is routed if half the band falls or the defenders get twice its strength.
+- **Warchief's death:** when the Warchief (or War Leader) dies, his band and any goblin within 300 px deal 30% less damage for 15 s. The band fights on and leaves one goblin at a time, in random order, over 20 s. Goblins take no morale penalty from his death. Code: `GN_SHOCK`, `GN_SHOCK_T`, `GN_SHOCK_R`, `GN_LEAVE_T`, `gnShock(c)`, `gnLeaderless(b)`.
 - **Post-raid lull:** while a warband is out and for 150 s after it is routed, its village's spawning, Goblin Huts and scout bands run at min(35%, 0.8 ÷ difficulty) speed, so heroes have time to counter-attack. A War Leader's march brings the lull to every village. Code: `GN_LULL`, `GN_LULL_SP`, `GN_LULL_K`, `gnLull(l)`, `gnLullStart(l)`.
 - **Goblin War Leader:** a Warchief at level 8 can evolve into him (one per map). Only levels earned from kills count, not the levels goblins hatch with from their village's size. He tours the villages, gathers an army, and marches it on the town.
 - **Scouts:** every village sends a scout band (5 or 6 goblins at 78% strength) every 2½ to 4 minutes, from about 4 minutes in. They hunt wandering monsters within 1,500 px and avoid big beasts. They mostly die, which feeds the wanderers XP.

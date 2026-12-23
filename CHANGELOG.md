@@ -2,6 +2,29 @@
 
 All notable changes to Banners of Hollowmere, newest first. Each entry matches a published build.
 
+## 0.92.2 — Leaderless goblins fight on
+- **A warband no longer turns and runs when its Warchief dies.** Each goblin in the band, and any other goblin within 300 px, deals 30% less damage for 15 s (`GN_SHOCK`, `GN_SHOCK_T`, `GN_SHOCK_R`). The band keeps fighting, and its goblins leave one by one in random order, spread evenly over 20 s (`GN_LEAVE_T`). Before, they all fled within 3 s. An army whose War Leader dies does the same.
+- **No morale penalty for goblins.** The 30% weaker hits replace the −0.15 morale goblins near a dying Warchief used to take, so village goblins don't break and run either. Other families keep the penalty when their leader dies.
+- **Other routs are unchanged:** a band that loses half its warriors or faces twice its strength while its Warchief lives still runs at once.
+- The log, the toast and a goblin's panel say when a band is leaderless.
+- **Sim.** New `tools/sim/warchief-sim.mjs`: 40 raids of 12 goblins and a Warchief on a small town with 8 level 4 heroes, with the Warchief killed mid-fight.
+
+  | | 0.92.1 | 0.92.2 |
+  |---|---|---|
+  | Goblins running 5 s after he dies | 10.6 of 11.9 | 2.4 of 11.9 |
+  | Killed within 40 s | 65% | 92% |
+
+- **Tests.** New `tools/tests/warchief-death.test.mjs` (5 tests).
+- README: Monsters, Goblin villages and About this repository are updated. GAME_CONTEXT updated too.
+
+## 0.92.1 — Builders put main buildings first
+- **Peasants work in order of importance.** First upgrades and repairs on standing main buildings (the Keep and everything the player places), then main buildings still to be built, then houses, Taverns and decorations. Before, all construction, houses included, tended to come before repairs, and distance could outweigh both.
+- **They switch when something more important comes up.** Once a second a busy peasant checks for a job of a better rank and leaves for it. Unfinished work keeps its progress. They never swap between jobs of the same rank.
+- **Up to 3 per job** before the rest move on to the next one, since a 4th adds nothing to construction or upgrades.
+- In code: `peasRank`, `peasJob` and `PEAS_CREW`.
+- **Tests.** New `tools/tests/builder-priority.test.mjs` (5 tests).
+- README: Keep tiers and townsfolk and About this repository are updated. GAME_CONTEXT updated too.
+
 ## 0.92.0 — The hero director
 - **Tracks hero strength.** It lives in `S.hdir`. Twice a second `hdirMeasure()` adds up every hero's `power` times its remaining health into `S.hdir.str`: `total`, `away` and `town`, with the town part split into `ready`, `idle` (part of ready) and `rest` (indoors, running or falling back).
 - **Tracks the town's defence.** `def` = ready heroes + `guards` + `towers` (armed Watchtowers and Bastion Towers), on the same scale as the monsters' threat numbers. `want` = the larger of 25% of total hero strength and 1.25 × the monster strength attacking the town.
