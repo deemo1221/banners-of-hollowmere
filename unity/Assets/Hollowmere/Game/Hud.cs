@@ -267,10 +267,15 @@ namespace Hollowmere.Game
       for (int i = 0; i < log.Count; i++) y = ShadowLine(y, log[i], Look.Alpha(Look.Ink, .7f + .3f * (i + 1) / log.Count));
       if (Time.unscaledTime < toastUntil && toast != "")
       {
-        float width = Look.Style(20, TextAnchor.MiddleCenter, true).CalcSize(new GUIContent(toast)).x + 40;
-        var r = new Rect((Look.Width - width) / 2, TopHeight + 24, width, 40);
+        // between the message log and the side panel, wrapping if it has to
+        const float left = 430;
+        float right = Look.Width - SideWidth - 24;
+        var style = Look.Style(20, TextAnchor.MiddleCenter, true);
+        var content = new GUIContent(toast);
+        float width = Mathf.Min(right - left, style.CalcSize(content).x + 40), height = style.CalcHeight(content, width - 30) + 16;
+        var r = new Rect(Mathf.Clamp((Look.Width - width) / 2, left, right - width), TopHeight + 24, width, height);
         Look.Panel(r);
-        Look.Text(r, toast, 20, Look.Gold, TextAnchor.MiddleCenter, true);
+        Look.Text(new Rect(r.x + 15, r.y, r.width - 30, r.height), toast, 20, Look.Gold, TextAnchor.MiddleCenter, true);
       }
     }
 
@@ -467,8 +472,8 @@ namespace Hollowmere.Game
       const float demolish = 58, width = SideWidth - 36;
       float DescriptionHeight(ItemType i) => Look.Style(12).CalcHeight(new GUIContent(i.Description), width);
       float y = 0, inside = 0;
-      foreach (var i in stock) inside += 28 + DescriptionHeight(i);
-      float room = Look.Height - BottomHeight - 24 - demolish - line, height = Mathf.Min(room, inside);
+      foreach (var i in stock) inside += 30 + DescriptionHeight(i);
+      float room = Look.Height - BottomHeight - 8 - demolish - line, height = Mathf.Min(room, inside);
       var underway = Kingdom.Researching.Find(r => r.Item.Shop == stock[0].Shop);
       stockScroll = GUI.BeginScrollView(new Rect(side.x + 10, line, SideWidth - 14, height), stockScroll, new Rect(0, 0, SideWidth - 32, inside));
       foreach (var i in stock)
@@ -476,9 +481,9 @@ namespace Hollowmere.Game
         bool open = i.Tier <= tier, known = Kingdom.Researched.Contains(i.Key);
         Look.Text(new Rect(4, y, width - 118, 24), i.Name, 14, open ? Look.Ink : Look.Dim, TextAnchor.MiddleLeft, true);
         float description = DescriptionHeight(i);
-        Look.Text(new Rect(4, y + 23, width, description), i.Description, 12, Look.Dim);
-        var right = new Rect(width - 114, y + 1, 114, 24);
-        y += 28 + description;
+        Look.Text(new Rect(4, y + 26, width, description), i.Description, 12, Look.Dim);
+        var right = new Rect(width - 114, y + 1, 114, 23);
+        y += 30 + description;
         if (known) Look.Text(right, "On sale, " + i.Price + "g", 13, Look.Gold, TextAnchor.MiddleRight);
         else if (underway != null && underway.Item == i)
         {

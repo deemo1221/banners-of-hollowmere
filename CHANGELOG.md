@@ -10,6 +10,7 @@ The browser game is unchanged at 0.96.0.
 - **Gear shows.** Heroes look better equipped, their panel lists what they wear and carry, and shops change with their tier.
 - **Temporary balance changes cut back.** The stand-in for skills only adds damage now (15% plus 6% per level) and no longer protects heroes. Gloomweald monsters stay weaker until skills are ported.
 - **The build bar no longer covers the small map** when many buildings are unlocked. Its buttons shrink instead.
+- **Long announcements** no longer run into the message log. They stay between it and the side panel.
 - **Multiplayer design settled, still switched off.** Every player always has their own kingdom. Allied games are won by destroying every lair, rival games by destroying the other players' Keeps. Up to 4 players, with room for 8 later. The shared kingdom mode is gone.
 - **The Guild Hall and Heroes' Statue wait** for parties and loyalty, the only things they do.
 - **Tests:** 22 in all. New ones cover shopping, shop tiers, the Elixir of Life and the multiplayer limits.
