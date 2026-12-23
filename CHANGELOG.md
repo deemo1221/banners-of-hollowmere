@@ -40,6 +40,19 @@ All notable changes to Banners of Hollowmere, newest first. Each entry matches a
 - **Known:** the Vale target flip check in `retarget.test.mjs` still fails. Wandering Bog Hulks and goblins near a village keep starting and dropping fights with each other, with no heroes involved. 0.95.0 goes over the same limit on 1 of 5 seeds, and this version on 2 of 5.
 - README: How heroes think, Parties, Getting started and About this repository are updated. GAME_CONTEXT updated too.
 
+## 0.95.1 — Every kill pays someone
+- **New rule:** every kill gives a hero experience or gold, or gives a monster experience. In 8 test games (up to 15 minutes each, with a god power about once a minute) 224 of 1,826 kills paid nobody on 0.95.0. Now none of 1,991 do.
+- **Monsters killed by god powers** gave nothing. Nearby heroes now split the experience.
+- **Guard, watchtower and Keep kills with no hero within 200 px** gave nothing. The nearest living hero now gets the experience.
+- **Heroes who died before their kill** (an arrow in flight, a bleed or curse, a minion) lost it. Heroes nearby now split its experience and gold, and a bounty goes back to the treasury instead of to the dead hero.
+- **Minions' bounties.** A minion's kill now claims the bounty for its summoner. It used to go back to the treasury.
+- **Feuds.** A hero who kills another in a feud gets 40 + 10 × the loser's level experience.
+- **Lairs** destroyed by the town or by a fallen hero now pay heroes.
+- **Monsters** now get experience for killing guards, peasants and villagers (20) and minions (10). Buildings that burn down pay the monster that lit them. A kill by a dead monster or a Goblin Watchtower goes to the nearest living monster, its own family first.
+- **In the code:** `heirs`, `shareEven`, `monHeir` and `killXpOf`, all used by `die()`.
+- **Tests.** New `every-kill-pays.test.mjs` (10 tests).
+- README: Experience, Levelling and About this repository are updated. GAME_CONTEXT updated too.
+
 ## 0.95.0 — Monsters grow like heroes
 - **Monsters gain 8% health and 4% damage a level,** the same base rates as heroes (was 15% and 12%). A level 8 monster now has ×1.56 its base health and ×1.28 its damage (was ×2.05 and ×1.84). It applies to every monster type, and monster healing grows by 8% a level too.
 - **Even fights stay even.** Heroes also gain stat points, and monsters learn skills at levels 3, 5 and 7; the two about cancel out. New `tools/sim/level-sim.mjs` plays every hero class against 36 monster types at the same level, one on one, without gear (936 duels at each level):

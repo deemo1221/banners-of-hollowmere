@@ -184,8 +184,9 @@ These 27 spells are the whole list (`SPELLS`).
   - CHA: 2% shop discount per point (up to 50%), +0.8% nerve, and better odds of leading a party.
 - **Levels:** XP for the next level is 20 + 20 × level + 4 × level². Each level gives 3 stat points (1 primary, 2 random), +8% health and +4% damage. There is no level cap in the README. Monsters cap at 8.
 - **XP sources** (every one goes through `gainXp`, which multiplies it by `HERO_XP_MULT` = 1.15, so heroes get 15% more than the base numbers below; King's Bargain passes `raw` and still grants exactly one level):
-  - **Kills.** Shared with every hero within 200 px, and the killer gets 1.5× a helper's share. Kills by guards, towers or the Keep are split evenly among heroes within 200 px.
-  - **Kill gold** is shared with the same heroes: half is split evenly between killer and helpers, and the killer keeps the other half (`shareKillGold`). Bounties and a Thief's extra loot are not shared. Town kills pay heroes no gold.
+  - **Kills.** Shared with every hero within 200 px, and the killer gets 1.5× a helper's share. Kills by guards, towers, the Keep, god powers or a hero who has since died are split evenly among heroes within 200 px, or go to the nearest living hero if none is that close.
+  - **Kill gold** is shared with the same heroes: half is split evenly between killer and helpers, and the killer keeps the other half (`shareKillGold`). Bounties and a Thief's extra loot are not shared. Town and god power kills pay heroes no gold; a fallen hero's kill pays its gold to the heroes who get the experience.
+  - **Rule: every kill pays someone.** A hero gets XP or gold, or a monster gets XP (`monHeir` picks the nearest living kin when the killer is dead, a tower or a fire). New ways to kill must keep to it.
   - **Attacks.** 0.5 XP per attack on a monster or lair.
   - **Other.** Destroying lairs, healing allies, Sunken Library lessons and King's Bargain.
 - **Skills:** five in all, each picked at random from three. Levels 1 and 5 come from the class pool, and levels 10, 15 and 20 from the subclass pool.
