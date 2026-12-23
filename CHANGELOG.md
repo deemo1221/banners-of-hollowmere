@@ -28,6 +28,30 @@ All notable changes to Banners of Hollowmere, newest first. Each entry matches a
 - **Test removed.** `retarget.test.mjs`'s "spider nest: at most 0.5 target flips". It passed on 0.93.0 only with its fixed seed; over 6 other seeds 0.93.0 averages 1.36 flips a minute and this version 1.15, over the limit every time. The bog hulk and troll limits and the other spider checks stay.
 - README: Monsters, True wanderers and About this repository are updated. GAME_CONTEXT updated too.
 
+## 0.93.2 — Unreachable class skills removed
+- **117 class skills removed.** Each class had nine skills for levels 10, 15 and 20, but every hero becomes a subclass at level 10 and learns from its subclass's list from then on. No hero could ever get them. Nothing changes in play: heroes learn the same skills, at the same levels, with the same numbers.
+
+  | Class | Level 10 | Level 15 | Level 20 |
+  |---|---|---|---|
+  | Sellsword | Whirlwind, Iron Skin, Bloodlust | Executioner, Rallying Banner, War Cry | Titan's Grip, Earthshaker, Unstoppable |
+  | Hexwright | Chain Lightning, Hexed Ground, Hex Mastery | Meteor, Mirror Image, Unravel | Arcane Storm, Time Stop, Cataclysmic Hex |
+  | Pathfinder | Rain of Arrows, Evasive Roll, Predator | Piercing Shot, Camouflage, Hunting Party | Arrowstorm, Deadly Precision, Apex Hunter |
+  | Tidecaller | Tidal Wave, Moonwell Spring, Spring Tide | Crashing Surf, Lunar Ward, Turn the Tide | Moonfall, High Tide, Ocean's Rhythm |
+  | Starseer | Constellation, Nova Burst, Starfall | Comet, Starshield, Comet | Supernova, Galaxy, Rain of Heaven |
+  | Stonewarden | Avalanche, Mountain's Roar, Living Wall | Earthsplitter, Living Stone, Stone Bastion | Titan's Fist, Mountain Heart, Unbreakable Oath |
+  | Grovekeeper | Thornburst, Wild Growth, Maul | Briar Wall, Tranquility, Heart of the Oak | Wrath of the Wild, World Tree, Primal Avatar |
+  | Gravebinder | Corpse Explosion, Withering Curse, Drain Life | Plague Cloud, Unholy Pact, Dark Legion | Reaper's Harvest, Lich Form, Doom |
+  | Deepcaller | Crushing Depths, Regrowth, Spread the Gift | Maelstrom, Scaled Flesh, Forced Evolution | Call of the Sleeper, Abyssal Form, Perfect Form |
+  | Voidseer | Eldritch Blast, Gaze of the Outer Dark, Fractured Minds | Rift, Shroud of Night, Mass Hysteria | Open the Gate, Thousand Eyes, Total Insanity |
+  | Thief | Pinning Bolt, Cutpurse, Knife in the Dark | Bolt Volley, Shadowstep, Vanish | Heartseeker, Rain of Bolts, Master Thief |
+  | Pallid Mask | Masque of Blades, Dreaming City, Final Curtain | Final Act, Pallid Veil, Unmasking | The King Arrives, Unmasking, The King in Tatters |
+  | Sun Friar | Holy Nova, Renewal, Dawn Aura | Divine Intervention, Radiant Shield, Solar Flare | Miracle, Avatar of Dawn, Sunburst Aura |
+
+- **Also removed:** four old subclass lists that were already switched off, the code for the class-only level 15 skills (`sigSkill()`), and the drawing styles and extra effects of skills nobody has. Class skills are now in one place (`SK`). A few checks for effects only the removed skills could cause, such as a vanished Thief, are still there and do nothing.
+- **Tests.** New `hero-skills.test.mjs` (2 tests).
+- **Pictures.** One sheet for each class with every form (`models/heroes/`, drawn by `tools/models/heroguide.js`), added to MODELS.md.
+- README: new Skills and Class skills sections. GAME_CONTEXT's skill lists are corrected.
+
 ## 0.93.1 — Shared kill gold, and hex burst kills count
 - **Monster gold is now shared.** Every hero within 200 px of a hero's kill gets a cut (the same heroes who share the experience). Half the gold is split evenly between the killer and the helpers, and the killer keeps the other half: 75% with one helper, 67% with two, 60% with four. Before, the killer took it all. The total paid is the same, and lone heroes, bounties and a Thief's extra loot are unaffected (`shareKillGold`).
 - **Fix: monsters killed by a hex burst gave heroes nothing.** The burst's damage has no source, so nobody got the kill: no experience, no gold, and any bounty went back to the treasury. The Hexwright who set off the burst now gets the kill.
