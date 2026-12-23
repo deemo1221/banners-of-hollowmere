@@ -9,6 +9,7 @@ The browser game is unchanged at 0.96.0. This adds a separate Unity 6.3 LTS proj
 - **Hero list in the Keep.** The Crown Keep's panel has a Heroes button that lists every hero, sorted by level or by class.
 - **Mouse and keyboard only.** No touch controls.
 - **Multiplayer is prepared but not usable.** Actions are plain commands, the rules are repeatable from a seed, and everything belongs to a kingdom. Shared kingdom works in the rules only. Rival kingdoms is refused for now.
+- **Cleaner pictures.** The sprite exporter removes the thin green rim that grass left around buildings and lairs.
 - **Stand-ins for missing shops and skills:** heroes deal more and take less damage as they level, and Gloomweald monsters are weaker.
 - **Not ported yet:** shops and items, parties, skills, god powers, taverns, goblin village growth, wandering bands, places in the wilds, day and night, and more. The README lists them all.
 - **Tests:** `dotnet test unity/Tests` runs 19 tests of the rules without Unity.

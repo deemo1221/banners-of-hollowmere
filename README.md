@@ -1044,9 +1044,9 @@ The Heroes' Graveyard lists every fallen hero with their class, level, the day t
 ### Opening it
 
 1. Install **Unity 6.3 LTS** from Unity Hub, with **Windows Build Support**. Any 6.3 version works. If Hub says the exact one is missing, pick the one you have.
-2. In Unity Hub choose **Add > Add project from disk** and pick the `unity` folder of this repository. The first opening takes a few minutes, creates the scene `Assets/Hollowmere/Main.unity` and adds it to the build.
-3. Open that scene and press Play. To make an `.exe`, choose **Hollowmere > Build for Windows** in the menu bar. It lands in `unity/Builds/Windows`.
-4. Unity writes a `.meta` file beside every file and more files in `ProjectSettings`. Commit those the first time, so everyone's project uses the same ids.
+2. In Unity Hub choose **Add > Add project from disk** and pick the `unity` folder of this repository. The first opening takes a few minutes.
+3. Open the scene `Assets/Hollowmere/Main.unity` and press Play. To make an `.exe`, choose **Hollowmere > Build for Windows** in the menu bar. It lands in `unity/Builds/Windows`.
+4. Unity keeps a `.meta` file beside every file. Commit those together with any file you add.
 
 ### Menus
 
@@ -1097,7 +1097,7 @@ There is no online play yet, and nothing in the menus offers it. The rules are b
 - `Assets/Hollowmere/Game`: the map, interface, menus and sound. The ground, trees and sounds are made in code.
 - `Assets/Hollowmere/Editor`: sets up the project and makes the Windows build.
 - `Tests`: tests for the rules, run without Unity with `dotnet test unity/Tests` (needs the .NET 8 SDK). They cover building, hiring, prices, tax, bounties, refused commands, winning, losing and repeatable games, and play three 30-minute games on each map.
-- `tools/unity/export-data.mjs` copies the browser game's tables into `GameData.g.cs`, and `tools/unity/export-sprites.py` (needs Pillow) copies its pictures. Run both again after changing them in `index.html`: `node tools/unity/export-data.mjs && python3 tools/unity/export-sprites.py`.
+- `tools/unity/export-data.mjs` copies the browser game's tables into `GameData.g.cs`, and `tools/unity/export-sprites.py` (needs Pillow and numpy) copies its pictures and removes the green rim that grass left around buildings and lairs. Run both again after changing them in `index.html`: `node tools/unity/export-data.mjs && python3 tools/unity/export-sprites.py`.
 
 ## About this repository
 
