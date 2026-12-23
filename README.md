@@ -905,6 +905,7 @@ The Heroes' Graveyard lists every fallen hero with their class, level, the day t
   - [monster-ideas.md](pending%20ideas/monster-ideas.md): 20 new monster ideas from an AI council run (18 came through; the last 2 were cut off), each with its behaviour, the NEW mechanic it needs, and Claude's call on it (approved, later or rejected). The Coffer Skulker is first in line.
   - [artifact-weapons.md](pending%20ideas/artifact-weapons.md): 20 class-only artifact weapons, each on par with the Runed Blade and with its own active ability, meant to become loot later.
   - [undead-lair-designs.md](pending%20ideas/undead-lair-designs.md): nine undead lair designs built from the four undead monsters the game already has.
+  - [subclass-redesign.md](pending%20ideas/subclass-redesign.md): new ideas for all 26 hero subclasses, melee first. Each one changes its class's signature at level 10, and 75 of the 81 subclass passives become visible effects instead of flat bonuses.
 - [MODELS.md](MODELS.md) has pictures of every hero, monster, building, lair and place in the wilds.
 - `models/` holds the screenshots and model sheets used in these docs. The MODELS.md pictures were all redrawn from 0.89.4, and the old art-style test images (isometric, timber, farmland, flat and semi-3D units, early painted sprites) were removed.
 - `tools/models/` redraws every MODELS.md picture from the current `index.html`: run `bash tools/models/render.sh` (needs Node with Playwright and Python with Pillow).
