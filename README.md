@@ -1070,7 +1070,7 @@ The Heroes' Graveyard lists every fallen hero with their class, level, the day t
 | Home | Back to the Keep |
 | Click on the small map | Jump there |
 
-Click the Crown Keep and press **Heroes** to see all your heroes. The list sorts by level (strongest first) or by class. Clicking a hero opens their details and moves the view to them.
+Click the Crown Keep and press **Heroes** to see all your heroes. The list sorts by level (strongest first) or by class. Clicking a hero opens their details and moves the view to them. As in the browser game, their personality stays hidden, so you work it out from how they behave.
 
 There are no touch controls and no phone layout.
 

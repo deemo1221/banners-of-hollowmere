@@ -120,7 +120,7 @@ namespace Hollowmere.Game
 
     void Mouse(Event e)
     {
-      if (e.type == EventType.ScrollWheel && !OverPanel(pointer)) { Map.ZoomBy(e.delta.y > 0 ? 1.12f : 1 / 1.12f, pointer * Look.Scale); e.Use(); }
+      if (e.type == EventType.ScrollWheel && !OverPanel(pointer)) { Map.ZoomBy(ZoomFactor(e.delta.y), pointer * Look.Scale); e.Use(); }
       else if (e.type == EventType.MouseDown && !OverPanel(pointer))
       {
         if (e.button == 1) CancelTool();
@@ -139,6 +139,9 @@ namespace Hollowmere.Game
         dragging = false;
       }
     }
+
+    /// <summary>A quick spin arrives as one big step, so the zoom follows its size.</summary>
+    static float ZoomFactor(float wheel) => Mathf.Pow(1.07f, Mathf.Clamp(Mathf.Abs(wheel), 2, 12) * (wheel > 0 ? 1 : -1));
 
     void Click(Vector2 at, bool keepTool)
     {
@@ -261,7 +264,7 @@ namespace Hollowmere.Game
     {
       if (Event.current.type != EventType.Repaint) return;
       float y = TopHeight + 12;
-      for (int i = 0; i < log.Count; i++) y = ShadowLine(y, log[i], Look.Alpha(Look.Ink, .5f + .5f * (i + 1) / log.Count));
+      for (int i = 0; i < log.Count; i++) y = ShadowLine(y, log[i], Look.Alpha(Look.Ink, .7f + .3f * (i + 1) / log.Count));
       if (Time.unscaledTime < toastUntil && toast != "")
       {
         float width = Look.Style(20, TextAnchor.MiddleCenter, true).CalcSize(new GUIContent(toast)).x + 40;
@@ -274,6 +277,8 @@ namespace Hollowmere.Game
     static float ShadowLine(float y, string text, Color c)
     {
       float height = Look.Style(14).CalcHeight(new GUIContent(text), 400);
+      float width = Mathf.Min(400, Look.Style(14).CalcSize(new GUIContent(text)).x);
+      Look.Fill(new Rect(6, y - 2, width + 12, height + 3), Look.Alpha(Look.Background, .72f));
       Look.Text(new Rect(12, y, 400, height), text, 14, c, TextAnchor.UpperLeft, false, true);
       return y + height + 3;
     }
@@ -424,7 +429,7 @@ namespace Hollowmere.Game
       if (b.Order != null) Meter((b.Order.Kind == WorkKind.Archers ? "Posting archers " : "Upgrading ") + Mathf.FloorToInt(b.Order.Progress * 100) + "%", b.Order.Progress, Look.Gold);
       Write(b.Type.Description, true);
       if (b == Kingdom.Keep) { KeepDetails(b); return; }
-      if (b.Coffer >= 1) Pair("Waiting for the collector", Mathf.FloorToInt(b.Coffer) + " gold");
+      Pair("Waiting for the collector", Mathf.FloorToInt(b.Coffer) + " gold");
       if (b.Type.Hero != null) GuildDetails(b);
       if (b.Type.Key == "tower" && !b.Armed && Action("Post archers (" + Sim.World.ArchersCost + "g)", b.Order == null && Kingdom.Gold >= Sim.World.ArchersCost)) Send(CommandKind.PostArchers, target: b.Id);
       if (b.Armed) Write("Archers are on watch.");
@@ -461,8 +466,9 @@ namespace Hollowmere.Game
       var type = GameData.Heroes[b.Type.Hero];
       int count = World.HeroesOf(b);
       Pair("Heroes", count + " of " + Sim.World.HeroesPerGuild);
-      if (b.Training > 0) Meter("Training" + (b.Training > 1 ? " (" + b.Training + " waiting)" : ""), 1 - b.TrainingLeft / Sim.World.TrainingTime, Look.Gold);
       if (Action("Hire a " + type.Name + " (" + type.Cost + "g)", count < Sim.World.HeroesPerGuild && Kingdom.Gold >= type.Cost)) Send(CommandKind.Recruit, target: b.Id);
+      // below the button, so the button stays put for the next click
+      if (b.Training > 0) Meter("Training" + (b.Training > 1 ? " (" + b.Training + " waiting)" : ""), 1 - b.TrainingLeft / Sim.World.TrainingTime, Look.Gold);
       foreach (var h in World.Heroes)
       {
         if (h.Home != b) continue;
@@ -473,7 +479,7 @@ namespace Hollowmere.Game
 
     void HeroDetails(Hero h)
     {
-      Write("Level " + h.Level + " " + h.Title + ", " + h.Personality.Key);
+      Write("Level " + h.Level + " " + h.Title); // personalities stay hidden: players work them out
       Health(h);
       Meter("XP " + Mathf.FloorToInt(h.Xp) + " / " + Mathf.RoundToInt(Sim.World.XpNeeded(h)), h.Xp / Sim.World.XpNeeded(h), Look.Hex("#6b7fc0"));
       Write(Doing(h));

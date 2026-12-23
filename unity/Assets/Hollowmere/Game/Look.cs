@@ -14,7 +14,7 @@ namespace Hollowmere.Game
     public static float Height => Screen.height / Scale;
 
     static readonly Dictionary<int, GUIStyle> styles = new Dictionary<int, GUIStyle>();
-    static GUIStyle button, buttonOn;
+    static GUIStyle button, buttonOn, smallButton, smallButtonOn;
 
     public static Color Hex(string text) => ColorUtility.TryParseHtmlString(text, out var c) ? c : Color.magenta;
     public static Color Alpha(Color c, float a) => new Color(c.r, c.g, c.b, a);
@@ -33,9 +33,9 @@ namespace Hollowmere.Game
       return t;
     }
 
-    static GUIStyle MakeButton(Color back, Color hover, Color ink)
+    static GUIStyle MakeButton(Color back, Color hover, Color ink, bool small)
     {
-      var s = new GUIStyle { fontSize = 16, alignment = TextAnchor.MiddleCenter, wordWrap = true, padding = new RectOffset(8, 8, 4, 4) };
+      var s = new GUIStyle { fontSize = 16, alignment = TextAnchor.MiddleCenter, wordWrap = !small, padding = small ? new RectOffset(0, 0, 0, 0) : new RectOffset(8, 8, 4, 4) };
       s.normal.background = Flat(back); s.normal.textColor = ink;
       s.hover.background = Flat(hover); s.hover.textColor = Color.white;
       s.active.background = Flat(Line); s.active.textColor = Color.white;
@@ -46,10 +46,14 @@ namespace Hollowmere.Game
     {
       if (button == null || button.normal.background == null)
       {
-        button = MakeButton(Wood2, Hex("#5a4229"), Ink);
-        buttonOn = MakeButton(Hex("#6b4b22"), Hex("#7d5a2b"), Color.white);
+        Color lit = Hex("#5a4229"), chosen = Hex("#6b4b22"), chosenLit = Hex("#7d5a2b");
+        button = MakeButton(Wood2, lit, Ink, false);
+        buttonOn = MakeButton(chosen, chosenLit, Color.white, false);
+        smallButton = MakeButton(Wood2, lit, Ink, true);
+        smallButtonOn = MakeButton(chosen, chosenLit, Color.white, true);
       }
-      var s = on ? buttonOn : button;
+      bool small = r.width < 50; // no room for a margin
+      var s = small ? on ? smallButtonOn : smallButton : on ? buttonOn : button;
       s.fontSize = size;
       var before = GUI.enabled;
       GUI.enabled = before && enabled;
