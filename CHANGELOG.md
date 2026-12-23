@@ -2,6 +2,13 @@
 
 All notable changes to Banners of Hollowmere, newest first. Each entry matches a published build.
 
+## 0.93.1 — Hex burst kills count
+- **Fix: monsters killed by a hex burst gave heroes nothing.** The burst's damage has no source, so nobody got the kill: no experience, no gold, and any bounty went back to the treasury. The Hexwright who set off the burst now gets the kill.
+- **Rewards are the normal ones.** Experience is split with every hero within 200 px (the killer's share is 1.5 times a helper's), and the monster's gold and any bounty go to the Hexwright.
+- Burst damage is unchanged. `hit()` takes a fourth argument, `by`, that only decides who gets the kill, so a burst still doesn't stack hexes or set off another burst.
+- **Tests.** New `hex-burst.test.mjs` (3 tests).
+- README: Experience, the signature table and About this repository are updated. GAME_CONTEXT updated too.
+
 ## 0.93.0 — Heroes explore and hunt more
 - **Why they bunched up.** Patrol distances were measured from the Keep, so in a grown town most "patrols" ended among the houses, only Pathfinders and Wanderers scouted, and heroes with nothing to do strolled around town.
 - **Patrols end outside town.** `wildsSpot()` picks a spot more than 240 px from every building and clear of known lairs. Base chance 100% (was 40%), adjusted by nerve and personality as before.

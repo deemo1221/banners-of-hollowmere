@@ -1,6 +1,6 @@
 # Banners of Hollowmere: game context for AI models
 
-This is the reference that AI models read before they propose anything for the game, most often through the AI council dashboard (`dashboard/dashboard.html`). It describes every mechanic and concept that exists in the game as of **0.93.0**, how they fit together, and the design rules behind them.
+This is the reference that AI models read before they propose anything for the game, most often through the AI council dashboard (`dashboard/dashboard.html`). It describes every mechanic and concept that exists in the game as of **0.93.1**, how they fit together, and the design rules behind them.
 
 **What it's for:** proposals have to build on what is really in the game. If an idea needs a mechanic that isn't listed here, it is a **new mechanic**. Say so plainly, and the proposal has to add it. Never write code or design text that assumes it already exists.
 
@@ -216,7 +216,7 @@ These 13 classes are the whole roster. There are no other hero classes, no hybri
 | Class | Signature (unique mechanic) | Subclasses (key stat) |
 |---|---|---|
 | Sellsword | **Momentum:** each kill makes it hit harder and faster until the fight ends | Blademaster (STR), Bulwark (CON) |
-| Hexwright | **Hex stacks:** hexes pile up on a target until they burst | Stormcaller (INT), Runeward (WIS) |
+| Hexwright | **Hex stacks:** hexes pile up on a target until they burst; the Hexwright gets the kills | Stormcaller (INT), Runeward (WIS) |
 | Pathfinder | **Hunter's Mark:** marked targets take more damage from every hero. Best scout | Deadeye (DEX), Thornwarden (CON) |
 | Thief | **Backstab:** hits hardest on monsters busy fighting someone else. Crossbow at range, daggers up close, extra loot | Assassin (STR), Shadowshot (DEX) |
 | Sun Friar | **Radiance:** burns nearby undead and wraiths while it heals the most hurt hero nearby | Dawnkeeper (WIS), Battle Friar (STR) |
