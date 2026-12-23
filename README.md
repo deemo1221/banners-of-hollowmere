@@ -1089,7 +1089,7 @@ The numbers for buildings, classes, monsters, lairs and regions are the browser 
 - Shops go up to tier 3, and need the Keep at the same tier. A tier counts for every shop of that kind.
 - Heroes shop with their own gold when they are idle in town. Charisma lowers their price, and personality decides how much they spend and how many potions they carry. The town keeps 40% of each sale, which waits in the nearest Marketplace (or in the shop, if there is none) for a collector.
 - In a fight, a hero drinks a potion only when it thinks that turns a loss into a win. Clever heroes judge this better. Rations are eaten between fights, knives and fire flasks are thrown, a Bravery Draught is drunk instead of fleeing, and an Elixir of Life brings its owner back once.
-- Better weapons and armor change how a hero looks, until they reach level 10 and take a subclass. Shops look better with each tier.
+- Weapons and armor of tier 2 and 3 change how a hero looks, until they reach level 10 and take a subclass. Shops look better with each tier.
 
 **Two temporary balance changes** make up for the missing skills. Heroes deal 15% more damage plus 6% per level after the first (`Skill` in `World.Combat.cs`); since 0.2.0 this no longer protects them as well, because armor and potions do that now. Monsters in the Gloomweald have 0.85 power instead of 1.25 (`RegionPower` in `World.Monsters.cs`), because heroes still lose there without skills. Both should go when skills are ported.
 

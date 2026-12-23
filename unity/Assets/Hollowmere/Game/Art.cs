@@ -35,9 +35,9 @@ namespace Hollowmere.Game
     {
       string prefix = "h_" + h.Class.Key;
       if (h.Subclass != null) return prefix + (h.Subclass == h.Class.Subclasses[0] ? "_s1" : "_s2");
-      // better gear shows. Those pictures have no swing of their own
+      // gear shows from tier 2: the starting look is already better than the tier 1 pictures. Gear pictures have no swing of their own
       int tier = Mathf.Max(h.Weapon?.Tier ?? 0, h.Armor?.Tier ?? 0);
-      if (tier > 0 && Has(prefix + "_g" + tier)) return prefix + "_g" + tier;
+      if (tier > 1 && Has(prefix + "_g" + tier)) return prefix + "_g" + tier;
       return prefix + (swinging ? "_atk" : "_base");
     }
 

@@ -242,7 +242,7 @@ namespace Hollowmere.Game
       Figure("Day", World.Day + "  (" + Clock(World.Time) + ")", Look.Ink, 150);
       bool attacked = Kingdom.Attack > 0;
       bool weak = Kingdom.Defence < Kingdom.DefenceWanted;
-      Figure("Town", attacked ? weak ? "Under attack, defenders outmatched" : "Under attack, holding" : weak ? "Thinly defended" : "Safe", attacked ? Look.Red : weak ? Look.Gold : Look.Green, 330);
+      Figure("Town", attacked ? weak ? "Under attack, outmatched" : "Under attack, holding" : weak ? "Thinly defended" : "Safe", attacked ? Look.Red : weak ? Look.Gold : Look.Green, 330);
       Look.Text(new Rect(x, 0, 200, bar.height), World.Region.Name, 16, Look.Dim, TextAnchor.MiddleLeft);
 
       float right = Look.Width - 96;

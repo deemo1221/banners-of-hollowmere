@@ -7,7 +7,7 @@ The browser game is unchanged at 0.96.0.
 - **Marketplace, Blacksmith and Magic Store** with three tiers each, and all 27 items: consumables, weapons, armor, shields and rings, with the browser game's prices and effects.
 - **You research, heroes buy.** Click a shop to research its items one at a time and to upgrade its tier. Heroes spend their own gold there, and the town keeps 40%.
 - **Heroes use what they carry.** They drink a potion when they think it turns a losing fight around, eat rations between fights, throw knives and fire flasks, drink a Bravery Draught instead of fleeing, and come back once with an Elixir of Life.
-- **Gear shows.** Heroes look better equipped, their panel lists what they wear and carry, and shops change with their tier.
+- **Gear shows.** Heroes look better equipped from tier 2 gear on (the browser game's tier 1 pictures look plainer than the starting ones, so they are left out), their panel lists what they wear and carry, and shops change with their tier.
 - **Temporary balance changes cut back.** The stand-in for skills only adds damage now (15% plus 6% per level) and no longer protects heroes. Gloomweald monsters stay weaker until skills are ported.
 - **The build bar no longer covers the small map** when many buildings are unlocked. Its buttons shrink instead.
 - **Long announcements** no longer run into the message log. They stay between it and the side panel.
