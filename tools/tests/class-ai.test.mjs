@@ -1,4 +1,4 @@
-// Class AI and the bounty decision (0.94.0).
+// Class AI and the bounty decision (0.96.0).
 import { test, after } from 'node:test';
 import assert from 'node:assert/strict';
 import { prep, open, closeAll, ROOT } from './harness.mjs';

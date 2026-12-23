@@ -281,7 +281,7 @@ const MT={
  chief:{ar:0.3,mr:0.1,n:'Gnarling Warchief',fam:'gnar',ai:'pack',hp:260,atk:15,rng:8,cd:1.1,spd:56,r:12,xp:120,loot:60,thr:2.8,col:'#6a5a2a',aura:1,evo:'warlord',elv:8},
  warlord:{ar:0.4,mr:0.15,n:'Goblin War Leader',fam:'gnar',ai:'pack',hp:560,atk:24,rng:9,cd:1.1,spd:58,r:15,xp:320,loot:160,thr:5,col:'#8a6a1a',aura:1,spr:'chief',glow:'#ffcc44'},
  hulk:{ar:0.45,mr:0,n:'Bog Hulk',fam:'hulk',ai:'ambush',hp:190,atk:17,rng:8,cd:1.4,spd:34,r:14,xp:70,loot:30,thr:2.2,col:'#55603a',regen:.03,evo:'titan',elv:4},
- titan:{ar:0.55,mr:0.05,n:'Mire Titan',fam:'hulk',ai:'ambush',hp:480,atk:32,rng:10,cd:1.6,spd:30,r:19,xp:200,loot:90,thr:4.2,col:'#3f4a2a',regen:.03,soft:{lv:4,atk:.06,inC:.25}},
+ titan:{ar:0.55,mr:0.05,n:'Mire Titan',fam:'hulk',ai:'ambush',hp:480,atk:32,rng:10,cd:1.6,spd:30,r:19,xp:200,loot:90,thr:4.2,col:'#3f4a2a',regen:.03,soft:{inC:.25}},
  wraith:{ar:0.3,mr:0,magic:1,n:'Ash Wraith',fam:'wraith',ai:'kite',hp:85,atk:8,rng:90,cd:1.3,spd:66,r:10,xp:50,loot:22,thr:1.8,col:'#cbbbe8',dodge:.12,evo:'revenant',elv:4},
  revenant:{ar:0.5,mr:0.15,magic:1,n:'Ash Revenant',fam:'wraith',ai:'kite',hp:190,atk:15,rng:120,cd:1.1,spd:72,r:12,xp:130,loot:50,thr:3.2,col:'#e8a7a0',dodge:.2},
  rat:{ar:0,mr:0,n:'Sewer Rat',fam:'rat',ai:'swarm',hp:20,atk:4,rng:4,cd:.7,spd:74,r:5,xp:4,loot:3,thr:.3,col:'#6e625a',evo:'plague',elv:3},
@@ -557,7 +557,7 @@ function gobSpawnLvl(l){const ob=(l.out||[]).filter(o=>!o.dead),nb=ob.length-Mat
 function setMonLvl(m,L){while(m.lvl<L){m.lvl++;const ti=MTIER.indexOf(m.lvl);if(ti>0)learn(m,ti)}monStats(m);m.hp=m.maxhp}
 function spawnMon(l){const t=MT[wpick(l.m||l.T.m)],mult=(1+S.t/1200)*(l.type==='grave'||l.type==='hgrave'?GRAVE_MULT:1)*(l.T.town?1:LV.pow||1);const a=R(0,6.283);
  const m={id:S.id++,kind:'mon',born:S.t,T:t,x:l.x+Math.cos(a)*(l.r+8),y:l.y+Math.sin(a)*(l.r+8),r:t.r,lvl:1,xp:0,maxhp:1,hp:1,mult,thr:t.thr,rng:t.rng,cdMax:t.cd,cd:0,home:l,raid:false,foe:null,goal:null,think:0,walk:0,face:1,flash:0,calm:0,flee:0,healT:2,town:!!l.T.town,sk:[]};learn(m,0);monStats(m);m.hp=m.maxhp;if(l.type!=='wild'){const L=Math.max(lairSpawnLvl(),l.type==='warren'?gobSpawnLvl(l):1);if(L>1)setMonLvl(m,L)}S.mon.push(m);return m}
-function monStats(m){if(!m.P)aggr(m);const t=m.T,k=1+.15*(m.lvl-1),P=m.P;m.maxhp=t.hp*m.mult*k*P.hp;m.r=t.r;m.rng=t.rng+P.rng;m.cdMax=t.cd*P.cd;m.spd=t.spd*P.spd;m.thr=t.thr*k*(1+(m.mult-1)*.5)}
+function monStats(m){if(!m.P)aggr(m);const t=m.T,k=monThrK(m),P=m.P;m.maxhp=t.hp*m.mult*monHpK(m)*P.hp;m.r=t.r;m.rng=t.rng+P.rng;m.cdMax=t.cd*P.cd;m.spd=t.spd*P.spd;m.thr=t.thr*k*(1+(m.mult-1)*.5)}
 /* wandering monsters: small bands that belong to no lair. They appear out in the wilds away from the town and lairs,
    drift slowly across the map in loose groups, and give exploring heroes something to find. Up to WILD_MAX alive at once. */
 const WILD_MAX=14,WILD_EVERY=[22,38],WILD_START=12,OWN_START=12; /* 0.88.19: 12 + 12 bands at the start (was 4 + 4); the caps only limit later spawns */
@@ -607,7 +607,7 @@ function monXp(m,n){if(m.dead)return;monKxp(m,n);if(m.lvl>=8)return;m.xp+=n;whil
 /* evolve only when calm (out of combat for 20 seconds: no foe and no damage taken) */
 function monEvolve(m){const nt=MT[m.T.evo],old=m.T.n,f=m.hp/m.maxhp;m.T=nt;monStats(m);m.hp=m.maxhp*Math.max(f,.6);m.flash=.4;S.fx.push({k:'puff',x:m.x,y:m.y,t:.8,r:m.r*2});
  if(seen(m.x,m.y)){logMsg(`${/^[AEIOU]/.test(old)?'An':'A'} ${old} has evolved into ${/^[AEIOU]/.test(nt.n)?'an':'a'} <b>${nt.n}</b>!`);if(nt.aura||nt.n.includes('Titan')||nt.n.includes('Revenant')){toast(`A ${nt.n} has emerged!`);sfx('roar')}}if(S.sel===m)infoKey=''}
-/* 0.94.0: what each class is for. Keyed by class only, so a level 10 subclass keeps its class's habits. A class without a line uses CAI_DEF.
+/* 0.96.0: what each class is for. Keyed by class only, so a level 10 subclass keeps its class's habits. A class without a line uses CAI_DEF.
      fear    how dangerous foes look (below 1: takes on bigger ones), btyFear the same for the target of its own bounty
      duty    how far away it notices a raid on the town, x1 normal
      lair, prey, poi, scout, patrol   chance per decision to go and do that; what is left over is spent about town
@@ -626,7 +626,7 @@ const CAI={
  tide:{bm:-.15,bs:-.15},stone:{bm:-.35,bs:-.35},grove:{bm:-.35,bs:-.35},friar:{bm:-.4,bs:-.4}};
 for(const k in HC)CAI[k]={...CAI_DEF,...CAI[k]};
 const cai=h=>CAI[h.cls]||CAI_DEF;
-/* 0.94.0: heroes misjudge. For 40 to 80 seconds at a time a hero sees every danger as bigger or smaller than it is (usually within a quarter either way,
+/* 0.96.0: heroes misjudge. For 40 to 80 seconds at a time a hero sees every danger as bigger or smaller than it is (usually within a quarter either way,
    less for clever heroes), so now and then it takes a bad fight or runs from one it would have won */
 const GUT=.45;
 function gut(h){if(!(h.gutT>S.t)){h.gutT=S.t+R(40,80);h.gutV=Math.exp((Math.random()+Math.random()+Math.random()-1.5)*GUT*clamp(1.4-smart(h)*.4,.5,1.3))}return h.gutV}
@@ -646,7 +646,7 @@ const PERS={
  prudent:{pot:1.3,ret:.04,flee:.04,bm:-.4},
  companion:{pack:1,flee:-.04},
  idler:{slow:1.25,bm:-1,bs:-1,hunt:.7}};
-/* 0.94.0: Thieves are a bad lot: how often each personality turns up among them (1 for the ones not named) */
+/* 0.96.0: Thieves are a bad lot: how often each personality turns up among them (1 for the ones not named) */
 const THIEF_PERS={greedy:3,reckless:2,craven:2,idler:2,spendthrift:2,companion:.4,dutiful:.2};
 function rollPers(cls){if(cls!=='thief')return pick(PKEYS);let r=Math.random()*PKEYS.reduce((a,k)=>a+(THIEF_PERS[k]??1),0);for(const k of PKEYS)if((r-=THIEF_PERS[k]??1)<=0)return k;return'greedy'}
 const PKEYS=Object.keys(PERS);
@@ -720,7 +720,7 @@ const PREL={ /* how a personality tends to get on with others: + warms over time
  wanderer:{wanderer:2,idler:-1,dutiful:-1}};
 const prel=(a,b)=>{const t=PREL[a.pers];return t?(t[b.pers]??t._??0):0};
 const first=h=>h.name.split(' ')[0];
-/* 0.94.0: nobody is neutral about a Thief. First impressions of one land at least THIEF_REL away from 0, and later changes count half as much again */
+/* 0.96.0: nobody is neutral about a Thief. First impressions of one land at least THIEF_REL away from 0, and later changes count half as much again */
 const THIEF_REL=25;
 function rel(a,b){const R0=a.rel||(a.rel={});let v=R0[b.id];if(v===undefined){v=R0[b.id]=clamp(R(-40,30)+(a.home&&a.home===b.home?10:0)+(a.cls===b.cls?5:0)+bon(b,'cha')*1.5+4*prel(a,b),-100,100);if(b.cls==='thief'&&Math.abs(v)<THIEF_REL)v=R0[b.id]=(v<0||v===0&&Math.random()<.5?-1:1)*(THIEF_REL+Math.abs(v)*.6)}return v}
 function relAdd(a,b,d){if(!a||!b||a===b||a.kind!=='hero'||b.kind!=='hero'||a.dead)return;const v=rel(a,b);a.rel[b.id]=clamp(v+d*(b.cls==='thief'?1.5:1),-100,100)}
@@ -733,7 +733,7 @@ function relTick(dt){S.relT=(S.relT||0)-dt;if(S.relT>0)return;S.relT=1;const hs=
  for(let i=0;i<hs.length;i++)for(let j=i+1;j<hs.length;j++){const a=hs[i],b=hs[j];if(dist(a,b)>160||Math.random()>.12)continue;
   relAdd(a,b,prel(a,b)*2+R(-2.5,2.5));relAdd(b,a,prel(b,a)*2+R(-2.5,2.5));const sp=Math.random()<.5?a:b,ot=sp===a?b:a,v=rel(sp,ot);
   if(Math.random()<.35)say(sp,v>=40?pick([`Good to see you, ${first(ot)}.`,`Drinks later, ${first(ot)}?`,`${first(ot)}! Still in one piece?`]):v<=-40?pick([`Keep walking, ${first(ot)}.`,`What are you looking at, ${first(ot)}?`,`I don't trust ${first(ot)}.`]):v<=-15?pick([`Hmph. ${first(ot)}.`,`${first(ot)} again.`]):pick(IDLE))}}
-/* a hero who likes someone heading off to hunt may tag along (0.94.0: less often behind its own class) */
+/* a hero who likes someone heading off to hunt may tag along (0.96.0: less often behind its own class) */
 const FOLLOW_SAME=.35;
 function rally(h){for(const o of S.her){if(o===h||o.dead||o.inside||o.fear||o.brawl||o.follow||o.party||o.foe||o.bounty||o.post>S.t||o.st==='flee'||dist(o,h)>240||o.hp<o.maxhp*.6)continue;
  const v=rel(o,h),need=pz(o,'pack',0)?15:40;if(v<need||Math.random()>(.35+(v-need)/120)*cai(o).follow*(o.cls===h.cls?FOLLOW_SAME:1)||h.bounty&&btyFull(h.bounty))continue;o.follow={o:h,t:R(25,45)};o.goal=null;say(o,pick([`Right behind you, ${first(h)}.`,`Wait for me, ${first(h)}!`,`I've got your back, ${first(h)}.`]))}}
@@ -894,12 +894,14 @@ function reveal(x,y,rt){const tx=Math.floor(x/T),ty=Math.floor(y/T);for(let j=-r
 function nearest(list,e,maxd,pred){let best=null,bd=maxd;for(const o of list){if(o.dead||o===e)continue;const d=Math.hypot(o.x-e.x,o.y-e.y)-(o.r||0);if(d<bd&&(!pred||pred(o))){bd=d;best=o}}return best}
 const power=h=>h.lvl*Math.max(.5,1+(bon(h,h.C.prim)+bon(h,'con'))*.025)*(1+(h.eq?eqScore(h):0)*.05)*(h.sub?1.3:1);
 const atkOf=e=>baseAtk(e)*(e.mom?1+.06*e.mom:1)*(e.aff&&e.aff.wither?1-e.aff.wither.v:1)*(e.form?(e.form==='cat'?1.5:1.3)+(e.P?e.P.formp:0):1)*(e.P?e.P.atk:1)*(e.buffT>0?1+(e.buffAtk||0):1)*(e.shockT>S.t?1-GN_SHOCK:1);
-/* 0.90.6: softer scaling. A monster type with soft:{lv,atk,inC} (the Mire Titan) gains the usual +12% damage a level only up to
-   level lv, then atk a level. Its regen has two rates. In combat (it has a foe, is falling back, or was hit in the last 5 s) all its
+/* 0.95.0: monsters gain health and damage at the hero rate (8% and 4% a level), so a fight between equals is about as hard at any
+   level. Threat grows with the square root of health x damage, its real strength. Evolving still brings the new type's own base stats.
+   soft:{inC} (the Mire Titan) sets two regen rates. In combat (it has a foe, is falling back, or was hit in the last 5 s) all its
    regen, its T.regen and regen from skills, is multiplied by inC, with no x3 while falling back. Out of combat it regenerates in
    full. Regen doesn't change with level. */
 const monInC=m=>!!(m.foe||m.flee>0||S.t-(m.hitAt??-99)<5);
-const monAtkK=m=>{const L=(m.lvl||1)-1,s=m.T&&m.T.soft;return s&&L>s.lv-1?1+.12*(s.lv-1)+s.atk*(L-s.lv+1):1+.12*L};
+const MON_HP_LVL=.08,MON_ATK_LVL=.04;
+const monHpK=m=>1+MON_HP_LVL*((m.lvl||1)-1),monAtkK=m=>1+MON_ATK_LVL*((m.lvl||1)-1),monThrK=m=>Math.sqrt(monHpK(m)*monAtkK(m));
 const monRegK=m=>{const s=m.T&&m.T.soft;return s&&s.inC!=null&&monInC(m)?s.inC:1};
 const baseAtk=e=>e.kind==='guard'?6*(1+.2*(S.keepTier-1)):e.kind==='hero'?e.C.atk*Math.max(.5,1+bon(e,e.C.prim)*.05)*(1+.04*(e.lvl-1))*(e.sub&&e.sub.atk||1)+(e.P&&e.P.atkF||0):e.kind==='bld'?8:e.T.atk*e.mult*(S.nightK?nf(e,'atk'):1)*monAtkK(e)*(S.mon.some(o=>o!==e&&!o.dead&&o.T.aura&&o.T.fam===e.T.fam&&dist(o,e)<160)?1.25:1);
 function step(e,tx,ty,spd,dt){if(e.kind!=='mon'&&e.aff&&e.aff.chill)spd*=1-e.aff.chill.v;if(e.kind==='mon'&&S.nightK)spd*=nf(e,'spd');const dx=tx-e.x,dy=ty-e.y,d=Math.hypot(dx,dy);if(d<1)return;const m=Math.min(d,spd*dt);e.x=clamp(e.x+dx/d*m,10,WW-10);e.y=clamp(e.y+dy/d*m,10,WH-10);e.face=dx<0?-1:1;e.walk+=dt}
@@ -1067,7 +1069,7 @@ function fight(e,f,dt,spd){const d=dist(e,f)-(f.r||0)-e.r;if(d>e.rng){step(e,f.x
 /* 0.88.25: a big monster bounty makes a hero less likely to run from that monster once the fight starts. BTY_LURE_AT gold gives the full effect */
 const BTY_LURE_AT=400,BTY_LURE_FLEE=.225;
 const bLure=(h,b)=>b&&b.target?clamp((b.reward-75)/(BTY_LURE_AT-75),0,1)*Math.min(1.3,h.C.greed*pz(h,'greed',1)):0;
-/* 0.94.0: does this hero want this bounty? Everything is in one unit, where 1 is worth BTY_GOLD gold:
+/* 0.96.0: does this hero want this bounty? Everything is in one unit, where 1 is worth BTY_GOLD gold:
      my share of the gold - the danger + my class's leaning + my own leaning - how rich I am - how far it is
    and a hero goes when that comes to BTY_GO or more. A bounty nobody has taken slowly looks better (BTY_WAIT), and one that would leave the
    town short of defenders looks worse (BTY_THIN). The class's leaning weighs 1.7 times as much as the personality's. */
@@ -1101,9 +1103,9 @@ function btyRecheck(h){if(S.t<(h.btyT||0)||h.foe&&h.foe===h.bounty.target)return
  if(s<BTY_GO-BTY_SLACK){btyShun(h,b,BTY_DROPPED);h.bounty=null;h.goal=null;say(h,pick(['Not worth it after all.','They can keep their gold.','I have changed my mind.']));return}
  const q=btyPick(h,Math.max(BTY_GO,s+BTY_SWITCH),b);if(q)btyTake(h,q)}
 /* 0.93.0: heroes explore and hunt more. These are chances per decision and distances in px (they were .5, 450, .35, 260, 0 for all but Pathfinders, and .4) */
-const LAIR_PEER=.4,LAIR_REACH=800,PREY_REACH=500; /* 0.94.0: the chances are now set per class in CAI */
+const LAIR_PEER=.4,LAIR_REACH=800,PREY_REACH=500; /* 0.96.0: the chances are now set per class in CAI */
 const lairShy=(h,p)=>S.lairs.some(l=>!l.dead&&!l.T.town&&seen(l.x,l.y)&&dist(l,p)<(power(h)>=l.thr?120:260));
-/* 0.94.0: where to go. A hero thinks of several spots, scores each one and then draws one at random, better spots more likely:
+/* 0.96.0: where to go. A hero thinks of several spots, scores each one and then draws one at random, better spots more likely:
      score = GO_DARK x how unexplored it is - distance from the hero / GO_NEAR + GO_ROOM x room from others of its class
    and the chance of a spot is proportional to e^score. So heroes mostly go somewhere close and unexplored and tend to drift apart, but any spot can come up.
    Room counts up to SPREAD px from where the others are or are heading. Party members and friends tagging along are left out: they mean to stay together.
@@ -1132,7 +1134,7 @@ function wildsSpot(h,d){const k=keep();if(!k)return null;for(let i=0;i<24;i++){c
 /* may this hero head out? Only while the ones left behind still make up the defence the hero director wants. Heroes already out may stay out on the same terms */
 function mayLeave(h){const s=S.hdir.str;if(cai(h).free&&!(S.dir.str.attack>0))return true;return s.def-(heroHome(h)&&heroFit(h)?heroStr(h):0)>=s.want}
 const nearBld=(m,r)=>S.bld.some(b=>!b.dead&&dist(b,m)<b.r+r);
-/* 0.94.0: a Sellsword fighting something stronger than itself draws others in: heroes notice from further away and think better of joining */
+/* 0.96.0: a Sellsword fighting something stronger than itself draws others in: heroes notice from further away and think better of joining */
 const CALL_R=320,CALL_HELP=35;
 const helpCall=o=>o.cls==='sword'&&o.foe&&!o.foe.dead&&o.foe.kind==='mon'&&grpThr(o.foe)>power(o);
 function think(h){const C=h.C,pow=power(h)*allyX(h),leads=h.party&&h.party.lead===h&&h.party.state==='out',A=cai(h),G=leads?CAI_DEF:A; /* G: where to go. The leader of a party on an outing leads an ordinary adventure, whatever its class */
@@ -1870,6 +1872,7 @@ function roamSpot(m){const gh=gobHome(m);let best=null,bs=-1;for(let i=0;i<7;i++
   let sc=1e9;for(const l of S.lairs)if(!l.dead)sc=Math.min(sc,Math.hypot(l.x-x,l.y-y));for(const o of S.mon)if(!o.dead&&o!==m&&!o.town)sc=Math.min(sc,Math.hypot(o.x-x,o.y-y)*1.5);
   for(const b of S.bld)if(!b.dead&&Math.hypot(b.x-x,b.y-y)<420){sc=-1;break}if(sc>bs){bs=sc;best={x,y}}}
  return best&&bs>=0?best:{x:m.home.x+R(-150,150),y:m.home.y+R(-150,150)}}
+const FOE_STICK=2;
 function monThink(m){if(m.foe&&m.foe.vanT>0)m.foe=null;if(m.mad>0){if(!m.foe||m.foe.kind!=='mon'||m.foe.dead){const o=nearest(S.mon,m,220,x=>x!==m&&!x.dead);if(o)m.foe=o}return}
  if(m.flee>0)return;
  if(m.backT>S.t&&!m.foe){const c=closestFoe(m,m.r+40);if(c&&engageOK(m,c)){m.foe=c;m.chA=null}return}
@@ -1886,8 +1889,10 @@ function monThink(m){if(m.foe&&m.foe.vanT>0)m.foe=null;if(m.mad>0){if(!m.foe||m.
  if(m.scout&&scoutThink(m,ag))return;
  if(m.foe&&m.foe.kind==='mon'&&gobHome(m)&&dist(m.foe,m.home)>GOB_HOME_R+GOB_FEUD_PAD){m.foe=null;m.goal={x:m.home.x+R(-60,60),y:m.home.y+R(-60,60)};return}
  if(m.wild&&!isGob(m)&&!m.raid&&m.foe&&m.foe.kind==='mon'){const v=gobVilNear(m,GOBV_FLEE);if(v){const a=Math.atan2(m.y-v.y,m.x-v.x);m.home.x=clamp(m.x+Math.cos(a)*320,60,WW-60);m.home.y=clamp(m.y+Math.sin(a)*320,60,WH-60);giveUp(m,m.home);m.vilFleeT=m.backT;return}}
- /* 0.89.0: a monster still walking up to its target switches to an enemy at most 60% as far away (not wraiths, haunts or hunts) */
- if(m.foe&&isUnit(m.foe)&&ai!=='kite'&&ai!=='stalker'&&ai!=='web'&&!(m.haunt>0)&&!m.hunt&&!m.scout){const f=m.foe,df=dist(m,f);if(df>m.rng+m.r+(f.r||8)+30){let c=closestFoe(m,df*.6);if(c&&isGob(m))c=gobFoe(m,c,df);if(c&&c!==f&&!(gobHome(m)&&dist(c,m.home)>GOB_HOME_R+GOB_FEUD_PAD)){m.foe=c;m.chA=null}}}
+ /* 0.89.0: a monster still walking up to its target switches to an enemy at most 60% as far away (not wraiths, haunts or hunts).
+    0.96.0: only once it has gone after that target for FOE_STICK s */
+ if(m.foeWas!==m.foe){m.foeWas=m.foe;m.foeAt=S.t}
+ if(m.foe&&S.t-m.foeAt>=FOE_STICK&&isUnit(m.foe)&&ai!=='kite'&&ai!=='stalker'&&ai!=='web'&&!(m.haunt>0)&&!m.hunt&&!m.scout){const f=m.foe,df=dist(m,f);if(df>m.rng+m.r+(f.r||8)+30){let c=closestFoe(m,df*.6);if(c&&isGob(m))c=gobFoe(m,c,df);if(c&&c!==f&&!(gobHome(m)&&dist(c,m.home)>GOB_HOME_R+GOB_FEUD_PAD)){m.foe=c;m.chA=null}}}
  if(m.foe)return;
  let t=monTarget(m,ag);
  if(t&&t===m.ignore&&m.ignT>0)t=null;
@@ -1934,7 +1939,7 @@ function upMon(m,dt){const T=m.T;affTick(m,dt);if(m.dead)return;if(m.markT>0)m.m
  else if(T.regen&&!m.foe)m.hp=Math.min(m.maxhp,m.hp+m.maxhp*T.regen*dt*(m.flee>0?3:1));
  if(T.evo&&m.lvl>=T.elv&&!m.foe&&m.calm>EVO_CALM&&(T.evo!=='warlord'||(klvOf(m)>=T.elv&&wlCan(m))))monEvolve(m);
  if(T.heal){m.healT-=dt;if(m.healT<=0){m.healT=2.5;let tg=null,lo=.85;for(const o of S.mon){if(o.dead||o.T.fam!==T.fam||dist(o,m)>130)continue;const f=o.hp/o.maxhp-(T.fam==='gnar'&&o.T.aura&&o.hp<o.maxhp*.85?.5:0);if(f<lo){lo=f;tg=o}}
-  if(tg){const amt=Math.round(T.heal*m.mult*(1+.15*(m.lvl-1)));tg.hp=Math.min(tg.maxhp,tg.hp+amt);S.fx.push({k:'heal',x:m.x,y:m.y-10,x2:tg.x,y2:tg.y-6,t:.5,c:'#9fe07a'});monXp(m,2)}}}
+  if(tg){const amt=Math.round(T.heal*m.mult*monHpK(m));tg.hp=Math.min(tg.maxhp,tg.hp+amt);S.fx.push({k:'heal',x:m.x,y:m.y-10,x2:tg.x,y2:tg.y-6,t:.5,c:'#9fe07a'});monXp(m,2)}}}
  if(m.recov)m.hp=Math.min(m.maxhp,m.hp+m.maxhp*.04*dt);
  if(m.routT&&S.t>=m.routT){m.routT=0;m.raid=false;m.goal=null;m.foe=null;m.flee=14;if(seen(m.x,m.y)&&Math.random()<.5)floatT(m.x,m.y-m.r-12,'Falls back!','#d8d2c4')}
  if(hulkLurk(m))return;
@@ -2083,7 +2088,7 @@ function spawnWanderer(force){const opts=WILDK.filter(o=>(force?o.k===force:o.w>
 /* Fetchling: copies the class of the first hero it meets (reach, damage type, armor, speed, one active skill at 60%) and scales with that hero's level */
 const MIMIC_OK=['strike','cleave','volley','selfheal','shield','buff','blink'];
 function fetchCopy(m,h){const C=h.C,L=h.lvl,f=m.hp/m.maxhp;
- m.T=Object.assign({},MT.fetch,{base:'fetch',n:'Fetchling ('+C.n+')',ar:C.ar,mr:C.mr,magic:C.magic,rng:C.rng,cd:C.cd,spd:Math.max(55,C.spd*.95),hp:Math.round(90*(1+.12*(L-1))),atk:+(C.atk*.8*(1+.05*(L-1))).toFixed(1),thr:1.6*(1+.1*(L-1)),xp:60+L*6,loot:26+L*2});
+ m.T=Object.assign({},MT.fetch,{base:'fetch',n:'Fetchling ('+C.n+')',ar:C.ar,mr:C.mr,magic:C.magic,rng:C.rng,cd:C.cd,spd:Math.max(55,C.spd*.95),hp:Math.round(90*monHpK({lvl:L})),atk:+(C.atk*.8*monAtkK({lvl:L})).toFixed(1),thr:1.6*monThrK({lvl:L}),xp:60+L*6,loot:26+L*2});
  m.mimic={cls:h.cls,col:C.col,ranged:C.rng>40,magic:!!C.magic,of:h.name,h};
  const acts=(h.sk||[]).filter(s=>s.d.a&&MIMIC_OK.includes(s.d.a.t));
  if(acts.length){const s=pick(acts),a=Object.assign({},s.d.a);if(a.m)a.m*=.6;m.sk.push({n:s.n,d:{a},tier:0,cd:R(1,3)});aggr(m)}
