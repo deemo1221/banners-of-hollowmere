@@ -2,6 +2,14 @@
 
 All notable changes to Banners of Hollowmere, newest first. Each entry matches a published build.
 
+## 0.92.1 — Builders put main buildings first
+- **Peasants work in order of importance.** First upgrades and repairs on standing main buildings (the Keep and everything the player places), then main buildings still to be built, then houses, Taverns and decorations. Before, all construction, houses included, tended to come before repairs, and distance could outweigh both.
+- **They switch when something more important comes up.** Once a second a busy peasant checks for a job of a better rank and leaves for it. Unfinished work keeps its progress. They never swap between jobs of the same rank.
+- **Up to 3 per job** before the rest move on to the next one, since a 4th adds nothing to construction or upgrades.
+- In code: `peasRank`, `peasJob` and `PEAS_CREW`.
+- **Tests.** New `tools/tests/builder-priority.test.mjs` (5 tests).
+- README: Keep tiers and townsfolk and About this repository are updated. GAME_CONTEXT updated too.
+
 ## 0.92.0 — The hero director
 - **Tracks hero strength.** It lives in `S.hdir`. Twice a second `hdirMeasure()` adds up every hero's `power` times its remaining health into `S.hdir.str`: `total`, `away` and `town`, with the town part split into `ready`, `idle` (part of ready) and `rest` (indoors, running or falling back).
 - **Tracks the town's defence.** `def` = ready heroes + `guards` + `towers` (armed Watchtowers and Bastion Towers), on the same scale as the monsters' threat numbers. `want` = the larger of 25% of total hero strength and 1.25 × the monster strength attacking the town.

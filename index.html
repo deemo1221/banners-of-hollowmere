@@ -1406,10 +1406,20 @@ function upGuard(u,dt){if(tick(u,dt))return;u.cd-=dt;u.think-=dt;u.flash-=dt;con
   if(!u.foe&&tw&&(!u.goal||Math.hypot(u.goal.x-u.x,u.goal.y-u.y)<8)){const a=R(0,6.283),d=R(40,130);u.goal={x:k.x+Math.cos(a)*d,y:k.y+Math.sin(a)*d*.8}}
   if(!u.foe&&!tw){if(u.goal&&u.goal.k!=='patrol')u.goal=null;if(!u.goal||Math.hypot(u.goal.x-u.x,u.goal.y-u.y)<8){if(u.wait==null)u.wait=u.goal?R(1.5,4):0;if((u.wait-=th)<=0){u.wait=null;u.goal=patrolNext(u,k)}}}}
  if(u.foe){fight(u,u.foe,dt,62);return}if(u.goal)step(u,u.goal.x,u.goal.y,tw?40:PATROL_SPD,dt)}
+/* 0.92.1: what peasants work on first. 0: upgrades and repairs on standing main buildings (the Keep and everything the player places),
+   1: main buildings still to be built, 2: what the town puts up itself (houses, Taverns, decorations): building, rebuilding and repairs. -1: no work.
+   Up to PEAS_CREW go to one job before the rest move on to the next, also to lower ranks; when every job is full they double up. */
+const PEAS_CREW=3,isAux=b=>b.type==='house'||b.type==='tavern'||!!b.T.deco;
+const peasRank=b=>b.done&&!b.upg&&b.hp>=b.maxhp*.99?-1:isAux(b)?2:b.done?0:1;
+/* the best job of a better rank than `below`. Within a rank: near, few workers, badly damaged */
+function peasJob(u,below){let best=null,bs=1e9;for(const b of S.bld){const rk=peasRank(b);if(rk<0||rk>=below)continue;
+  const crew=S.town.filter(o=>o!==u&&o.job===b).length,full=crew>=PEAS_CREW;if(full&&u.job)continue;
+  const sc=(full?1e6:0)+rk*1e5+dist(u,b)+(!b.done||b.upg?0:(b.type==='keep'?100:300)*(b.hp/b.maxhp))+crew*250;if(sc<bs){bs=sc;best=b}}return best}
 function upPeas(u,dt){if(tick(u,dt))return;u.flash-=dt;const k=keep();if(!k)return;
  if(u.scared>0){u.scared-=dt;step(u,k.x,k.y+k.r,70,dt);return}
  if(u.job&&(u.job.dead||(u.job.done&&!u.job.upg&&u.job.hp>=u.job.maxhp)))u.job=null,u.working=null;
- if(!u.job){let best=null,bs=1e9;for(const b of S.bld){const need=!b.done||b.upg?0:b.hp<b.maxhp*.99?(b.type==='keep'?100:300)*(b.hp/b.maxhp):-1;if(need<0)continue;const crew=S.town.filter(o=>o!==u&&o.job===b).length;const sc=dist(u,b)+need+crew*250;if(sc<bs){bs=sc;best=b}}u.job=best}
+ /* a free peasant takes the best job; a busy one looks up once a second and leaves only for a job of a better rank */
+ if(!u.job)u.job=peasJob(u,9);else if((u.think-=dt)<=0){u.think=1;const j=peasJob(u,peasRank(u.job));if(j){u.job=j;u.working=null}}
  if(u.job){const b=u.job;if(dist(u,b)<b.r+10){u.working=b;u.walk+=dt*.3;if(Math.random()<dt*2)sfxAt('hammer',b.x,b.y);if(b.done){b.hp=Math.min(b.maxhp,b.hp+(14+8*S.keepTier)*dt);if(Math.random()<dt*2)floatT(b.x+R(-b.r,b.r)*.6,b.y-b.r,'+','#8fd06a')}}else{u.working=null;step(u,b.x+(u.id%3-1)*b.r*.6,b.y+b.r*.6,55,dt)}return}
  u.working=null;if(!u.goal||Math.hypot(u.goal.x-u.x,u.goal.y-u.y)<6){const a=R(0,6.283);u.goal={x:k.x+Math.cos(a)*R(60,130),y:k.y+k.r+Math.sin(a)*40}}step(u,u.goal.x,u.goal.y,30,dt)}
 function drawTown(u){if(u.kind==='walk'){drawWalk(u);return}const {x,y}=u,bob=Math.sin(u.walk*12)*1.3,f=u.face,W=u.flash>0?'#fff':null;
