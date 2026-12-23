@@ -38,10 +38,7 @@ namespace Hollowmere.Game
           if (random.Next(60) == 0) c = Blend(c, specks[random.Next(specks.Length)], .5f);
           pixels[(h - 1 - y) * w + x] = new Color32(Lift(c.r, shade), Lift(c.g, shade), Lift(c.b, shade), 255);
         }
-      var t = new Texture2D(w, h, TextureFormat.RGBA32, false) { filterMode = FilterMode.Bilinear, wrapMode = TextureWrapMode.Clamp };
-      t.SetPixels32(pixels);
-      t.Apply(false, false);
-      return t;
+      return Finish(pixels, w, h);
     }
 
     /// <summary>A tree of the region's kind: "oak", "pine" or "dead".</summary>
@@ -81,10 +78,7 @@ namespace Hollowmere.Game
           int cx = w / 2 + (int)(Mathf.Cos(a) * d * 1.1f), cy = 60 + (int)(Mathf.Sin(a) * d);
           Disc(p, w, cx, cy, 12, 11, Tint(leaves[random.Next(leaves.Length)], (cy - 60) / 2 - (cx - w / 2) / 3));
         }
-      var t = new Texture2D(w, h, TextureFormat.RGBA32, false) { filterMode = FilterMode.Bilinear, wrapMode = TextureWrapMode.Clamp };
-      t.SetPixels32(p);
-      t.Apply(false, false);
-      return t;
+      return Finish(p, w, h);
     }
 
     /// <summary>A soft white disc for shadows, smoke, bolts and rings.</summary>
@@ -97,8 +91,39 @@ namespace Hollowmere.Game
           float dx = (x + .5f) / size * 2 - 1, dy = (y + .5f) / size * 2 - 1;
           p[y * size + x] = new Color32(255, 255, 255, (byte)(255 * Mathf.Clamp01((1 - Mathf.Sqrt(dx * dx + dy * dy)) / softness)));
         }
-      var t = new Texture2D(size, size, TextureFormat.RGBA32, false) { filterMode = FilterMode.Bilinear, wrapMode = TextureWrapMode.Clamp };
-      t.SetPixels32(p);
+      return Finish(p, size, size);
+    }
+
+    /// <summary>A soft white circle outline for blasts and god powers.</summary>
+    public static Texture2D Circle(int size, float thickness)
+    {
+      var p = new Color32[size * size];
+      for (int y = 0; y < size; y++)
+        for (int x = 0; x < size; x++)
+        {
+          float dx = (x + .5f) / size * 2 - 1, dy = (y + .5f) / size * 2 - 1, off = Mathf.Abs(Mathf.Sqrt(dx * dx + dy * dy) - (1 - thickness)) / thickness;
+          p[y * size + x] = new Color32(255, 255, 255, (byte)(255 * Mathf.Clamp01(1.3f * (1 - off))));
+        }
+      return Finish(p, size, size);
+    }
+
+    /// <summary>What is left of a monster.</summary>
+    public static Texture2D Bones()
+    {
+      const int w = 24, h = 14;
+      var p = new Color32[w * h];
+      Color32 bone = Look.Hex("#d8ceb4"), shade = Look.Hex("#8f8468");
+      Limb(p, w, 3, 3, 20, 7, 2, shade);
+      Limb(p, w, 3, 8, 20, 3, 2, bone);
+      Disc(p, w, 11, 8, 4, 4, bone);
+      Set(p, w, 9, 8, shade); Set(p, w, 13, 8, shade);
+      return Finish(p, w, h);
+    }
+
+    static Texture2D Finish(Color32[] pixels, int w, int h)
+    {
+      var t = new Texture2D(w, h, TextureFormat.RGBA32, false) { filterMode = FilterMode.Bilinear, wrapMode = TextureWrapMode.Clamp };
+      t.SetPixels32(pixels);
       t.Apply(false, false);
       return t;
     }

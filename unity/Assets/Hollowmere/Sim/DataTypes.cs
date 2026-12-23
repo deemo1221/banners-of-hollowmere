@@ -18,6 +18,8 @@ namespace Hollowmere.Sim
   public sealed class HeroClass
   {
     public string Key, Name, MainStat;
+    /// <summary>What only this class can do.</summary>
+    public string Signature, SignatureText;
     public int Cost;
     public float Hp, Attack, Range, Cooldown, Speed, Armor, MagicResist, Greed, Nerve, Vision, Heal, Splash;
     public bool Magic;
@@ -30,6 +32,8 @@ namespace Hollowmere.Sim
   {
     public string Name, Stat, Description;
     public float Hp = 1, Attack = 1, Cooldown = 1, Heal = 1, Splash = 1, Range, DamageCut, Nerve;
+    /// <summary>Thieves only: they fight differently with the knife and the crossbow.</summary>
+    public float KnifeAttack = 1, BowAttack = 1, BowRange, BowCooldown = 1.15f;
     public bool TwoTargets, HealsAll;
   }
 

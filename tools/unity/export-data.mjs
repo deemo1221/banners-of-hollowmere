@@ -29,7 +29,7 @@ const table = (name, helpers = {}) => vm.runInNewContext(`(${literal(name)})`, h
 const BT = table('BT'), FAITH = table('FAITH'), HC = table('HC'), MT = table('MT'), LT = table('LT'), PERS = table('PERS');
 const CAI_DEF = table('CAI_DEF'), CAI = table('CAI'), LEVELS = table('LEVELS'), LRANGE = table('LRANGE'), LAIR_FAR = table('LAIR_FAR');
 const FIRST = table('FIRST'), LAST = table('LAST'), FIGHT = table('FIGHT'), IDLE = table('IDLE'), THIEF_PERS = table('THIEF_PERS');
-const LEASH = table('LEASH'), MSZ = table('MSPR_SZ'), BW = table('BSPR_W'), LW = table('LSPR_W');
+const SIG = table('SIG'), LEASH = table('LEASH'), MSZ = table('MSPR_SZ'), BW = table('BSPR_W'), LW = table('LSPR_W');
 
 const str = s => JSON.stringify(s ?? '');
 const num = v => { const n = Number(v ?? 0); return Number.isInteger(n) ? `${n}` : `${n}f`; };
@@ -42,8 +42,9 @@ const dict = (name, type, o, f) => `    public static readonly Dictionary<string
 const building = (k, b) => make('BuildingType', [['Key', str(k)], ['Name', str(b.n)], ['Cost', n0(b.cost)], ['Radius', num(b.r)], ['Hp', num(b.hp)], ['Tax', n0(b.tax)],
   ['Hero', b.hero && str(b.hero)], ['KeepTier', num(b.kt || 1)], ['Faith', b.rel && str(b.rel)], ['Shop', b.shop ? 'true' : undefined], ['Decoration', b.deco ? 'true' : undefined],
   ['SpriteWidth', num(BW[k] || 2.8)], ['Description', str(b.desc)]]);
-const sub = s => make('Subclass', [['Name', str(s.n)], ['Stat', str(s.k)], ['Hp', num(s.hp || 1)], ['Attack', num(s.atk || s.katk || 1)], ['Cooldown', num(s.cd || 1)], ['Heal', num(s.heal || 1)],
-  ['Splash', num(s.splash || 1)], ['Range', n0(s.rng)], ['DamageCut', n0(s.dr)], ['Nerve', n0(s.brave)], ['TwoTargets', s.multi ? 'true' : undefined], ['HealsAll', s.aoe ? 'true' : undefined], ['Description', str(s.d)]]);
+const sub = s => make('Subclass', [['Name', str(s.n)], ['Stat', str(s.k)], ['Hp', num(s.hp || 1)], ['Attack', num(s.atk || 1)], ['Cooldown', num(s.cd || 1)], ['Heal', num(s.heal || 1)],
+  ['Splash', num(s.splash || 1)], ['Range', n0(s.rng)], ['DamageCut', n0(s.dr)], ['Nerve', n0(s.brave)], ['TwoTargets', s.multi ? 'true' : undefined], ['HealsAll', s.aoe ? 'true' : undefined],
+  ['KnifeAttack', n0(s.katk)], ['BowAttack', n0(s.batk)], ['BowRange', n0(s.brng)], ['BowCooldown', n0(s.bcd)], ['Description', str(s.d)]]);
 const hero = (k, h) => {
   const prims = [...new Set([h.prim, ...h.sub.map(x => x.k)])].slice(0, 2), a = { ...CAI_DEF, ...CAI[k] };
   const habits = make('Habits', [['Fear', num(a.fear)], ['BountyFear', num(a.btyFear)], ['Duty', num(a.duty)], ['Lair', num(a.lair)], ['Prey', num(a.prey)], ['Scout', num(a.scout)], ['Patrol', num(a.patrol)],
@@ -51,7 +52,7 @@ const hero = (k, h) => {
     ['Watch', a.watch ? 'true' : undefined], ['Free', a.free ? 'true' : undefined], ['Loner', a.loner ? 'true' : undefined], ['Cover', a.cover ? 'true' : undefined]]);
   return make('HeroClass', [['Key', str(k)], ['Name', str(h.n)], ['Cost', num(h.cost)], ['Hp', num(h.hp)], ['Attack', num(h.atk)], ['Range', num(h.rng)], ['Cooldown', num(h.cd)], ['Speed', num(h.spd)],
     ['Armor', num(h.ar)], ['MagicResist', num(h.mr)], ['Magic', h.magic ? 'true' : undefined], ['Greed', num(h.greed)], ['Nerve', num(h.brave)], ['Vision', num(h.vis)], ['Heal', n0(h.heal)], ['Splash', n0(h.splash)],
-    ['MainStat', str(h.prim)], ['StatOrder', strs(h.order)], ['PrimaryStats', strs(prims)], ['Subclasses', `new[] { ${h.sub.map(sub).join(', ')} }`], ['Habits', habits]]);
+    ['Signature', str(SIG[k][0])], ['SignatureText', str(SIG[k][1])], ['MainStat', str(h.prim)], ['StatOrder', strs(h.order)], ['PrimaryStats', strs(prims)], ['Subclasses', `new[] { ${h.sub.map(sub).join(', ')} }`], ['Habits', habits]]);
 };
 const monster = (k, m) => make('MonsterType', [['Key', str(k)], ['Name', str(m.n)], ['Family', str(m.fam)], ['Behaviour', str(m.ai)], ['Hp', num(m.hp)], ['Attack', num(m.atk)], ['Range', num(m.rng)], ['Cooldown', num(m.cd)],
   ['Speed', num(m.spd)], ['Radius', num(m.r)], ['Xp', num(m.xp)], ['Loot', num(m.loot)], ['Threat', num(m.thr)], ['Armor', n0(m.ar)], ['MagicResist', n0(m.mr)], ['Magic', m.magic ? 'true' : undefined],
@@ -73,6 +74,54 @@ const item = (k, i) => {
     ['Power', n0(i.v)], ['Attack', n0(p.atkF)], ['Armor', n0(p.ar)], ['MagicResist', n0(p.mr)], ['Hp', n0(p.hpF)], ['Dodge', n0(p.dodge)], ['Crit', n0(p.crit)], ['Regen', n0(p.regen)], ['LifeSteal', n0(p.ls)], ['Speed', num(p.spd || 1), '1'],
     ['MainStat', n0(s.prim)], ['Con', n0(s.con)], ['Dex', n0(s.dex)], ['AllStats', n0(s.all)], ['BlastEvery', n0(a.every)], ['BlastRadius', n0(a.r)], ['BlastPower', n0(a.m)]]);
 };
+// ---------- skills, mutations, pets and god powers ----------
+
+const Pa = o => ({ p: o }), Ac = (t, cd, o) => ({ a: { t, cd, ...o } });
+/* Runs `const name={...}` together with every later `Object.assign(name,{...})`. */
+function merged(name, helpers = {}) {
+  const parts = [literal(name)];
+  for (const m of src.matchAll(new RegExp(`Object\\.assign\\(${name},(?=\\{)`, 'g'))) {
+    let depth = 0, i = m.index + m[0].length;
+    for (const start = i; i < src.length; i++) {
+      const c = src[i];
+      if (c === "'" || c === '"') { for (i++; src[i] !== c; i++) if (src[i] === '\\') i++; continue; }
+      if (c === '{') depth++;
+      if (c === '}' && --depth === 0) { parts.push(src.slice(start, i + 1)); break; }
+    }
+  }
+  return vm.runInNewContext(`Object.assign(${parts.map(p => `(${p})`).join(',')})`, helpers);
+}
+const SK = merged('SK', { Pa, Ac }), SUBSK = merged('SUBSK', { Pa, Ac }), SKFX = merged('SKFX'), MUTS = table('MUTS', { Pa, Ac }), PETS = table('PETS');
+const SPELLS = table('SPELLS'), TEMPLE_UP = table('TEMPLE_UP'), TEMPLE_WORK = table('TEMPLE_WORK');
+/* The browser game's own wording for what a skill does. */
+const from = src.indexOf('const PL={'), describe = vm.runInNewContext(`${src.slice(from, src.indexOf('function aggr(', from))};skDesc`);
+
+/* Fields are translated by name, and one that is not listed here stops the script, so a new kind of skill can't be dropped by accident. */
+const PERKS = { atk: 'Attack', hp: 'Hp', cd: 'Interval', spd: 'Speed', heal: 'Heal', rng: 'Range', ar: 'Armor', mr: 'MagicResist', dodge: 'Dodge', ls: 'LifeSteal', crit: 'Crit', regen: 'Regen', brave: 'Nerve', vis: 'Vision',
+  stab: 'Backstab', mom: 'Momentum', hexd: 'HexBlast', mark: 'Mark', rad: 'Radiance', tide: 'Tide', star: 'Starfall', guard: 'Guard', mutr: 'MutationRate', mad: 'Madness', exe: 'Execute', cap: 'Summons', affp: 'Affliction', formp: 'BeastForm' };
+const KINDS = { strike: 'Strike', cleave: 'Area', curse: 'Curse', volley: 'Volley', selfheal: 'HealSelf', shield: 'Shield', buff: 'Buff', gheal: 'HealGroup', save: 'Save', taunt: 'Taunt', blink: 'Leap' };
+const ABILITY = { cd: 'Every', r: 'Radius', m: 'Power', st: 'Stun', n: 'Shots', w: 'Below', f: 'Heals', dr: 'DamageCut', d: 'Lasts', atk: 'AttackUp', a: 'HealAmount', rot: 'Rot', wither: 'Wither', frail: 'Frailty', chill: 'Chill',
+  kb: 'KnockBack', slow: 'Slow', sd: 'EffectLasts', bleed: 'Bleed', expose: 'Expose', daze: 'Daze', fear: 'Fear', exec: 'Finisher' };
+const fields = (o, names, what) => Object.entries(o).map(([k, v]) => {
+  if (!names[k]) throw new Error(`${what} uses "${k}", which the Unity version does not know yet`);
+  return [names[k], num(+(+v).toFixed(4))];
+});
+const skill = ([n, d]) => {
+  const { t, at, ...rest } = d.a || {};
+  if (d.a && !KINDS[t]) throw new Error(`${n} is a "${t}" skill, which the Unity version does not know yet`);
+  return make('Skill', [['Name', str(n)], ['Color', SKFX[n] ? str(SKFX[n][1].slice(0, 7)) : undefined], ['Passive', d.p && make('Perks', fields(d.p, PERKS, n))],
+    ['Ability', d.a && make('Ability', [['Kind', `AbilityKind.${KINDS[t]}`], ['AtFoe', at === 'foe' ? 'true' : undefined], ...fields(rest, ABILITY, n)])], ['Description', str(describe(d))]]);
+};
+const pool = tiers => `new[]\n      {\n${tiers.map(t => `        new[] { ${t.map(skill).join(', ')} },`).join('\n')}\n      }`;
+const mutation = (k, m) => make('Mutation', [['Key', str(k)], ['Name', str(m.n)], ['Says', str(m.say)], ['Skill', skill([m.n, m.d(1)])], ['Strong', skill([m.n, m.d(1.25)])]]);
+const PET_SIZE = JSON.parse(src.match(/PH=(\{wolf:[^}]*\})/)[1].replace(/(\w+):/g, '"$1":').replace(/:\./g, ':0.'));
+const pet = (k, p) => make('PetType', [['Key', str(k)], ['Name', str(p.n)], ['Hp', num(p.hp)], ['HpPerLevel', num(p.hpL)], ['Attack', num(p.atk)], ['AttackPerLevel', num(p.atkL)], ['Cooldown', num(p.cd)], ['Speed', num(p.spd)], ['Range', num(p.rng)],
+  ['Radius', num(p.r)], ['Armor', n0(p.ar)], ['MagicResist', n0(p.mr)], ['SpriteSize', num(PET_SIZE[k])]]);
+const powerKey = n => n.toLowerCase().replace(/[^a-z]/g, '');
+const powers = Object.fromEntries(Object.entries(SPELLS).flatMap(([temple, list]) => list.map(p => [powerKey(p.n), { ...p, temple }])));
+const power = (k, p) => make('PowerType', [['Key', str(k)], ['Name', str(p.n)], ['Description', str(p.d)], ['Temple', str(p.temple)], ['Level', num(p.lv)], ['Cost', num(p.cost)], ['Every', num(p.cd)], ['Radius', num(p.r)], ['Color', str(p.c.slice(0, 7))],
+  ['Target', p.tgt && `PowerTarget.${p.tgt === 'hero' ? 'Hero' : 'Monster'}`], ['ReachesFog', p.fog ? 'true' : undefined], ['Delay', n0(p.delay)]]);
+
 const buildOrder = table('BUILD');
 fs.writeFileSync(OUT, `// Generated by tools/unity/export-data.mjs from index.html ${version}. Do not edit by hand: change the table in index.html and run the script again.
 using System.Collections.Generic;
@@ -94,6 +143,17 @@ ${dict('Monsters', 'MonsterType', MT, monster)}
 ${dict('Lairs', 'LairType', LT, lair)}
 ${dict('Personalities', 'Personality', PERS, persona)}
 ${dict('Items', 'ItemType', ITEMS, item)}
+    /// <summary>What each hero class and monster family can learn: a list for every tier, of which it gets one skill at random.</summary>
+${dict('Skills', 'Skill[][]', SK, (k, t) => pool(t))}
+    /// <summary>What a subclass can learn at levels 10, 15 and 20.</summary>
+${dict('SubclassSkills', 'Skill[][]', SUBSK, (k, t) => pool(t))}
+${dict('Mutations', 'Mutation', MUTS, mutation)}
+${dict('Pets', 'PetType', PETS, pet)}
+${dict('Powers', 'PowerType', powers, power)}
+    /// <summary>Gold and work to raise a temple to a level.</summary>
+    public static readonly int[] TempleCost = { ${TEMPLE_UP.join(', ')} };
+    public static readonly float[] TempleWork = { ${TEMPLE_WORK.join(', ')} };
+
     public static readonly Region[] Regions =
     {
 ${LEVELS.map(l => `      ${region(l)},`).join('\n')}
@@ -101,4 +161,4 @@ ${LEVELS.map(l => `      ${region(l)},`).join('\n')}
   }
 }
 `);
-console.log(`Wrote ${path.relative(ROOT, OUT)} from version ${version}: ${Object.keys(BT).length} buildings, ${Object.keys(HC).length} classes, ${Object.keys(MT).length} monsters, ${Object.keys(LT).length} lairs, ${LEVELS.length} regions, ${Object.keys(ITEMS).length} items`);
+console.log(`Wrote ${path.relative(ROOT, OUT)} from version ${version}: ${Object.keys(BT).length} buildings, ${Object.keys(HC).length} classes, ${Object.keys(MT).length} monsters, ${Object.keys(LT).length} lairs, ${LEVELS.length} regions, ${Object.keys(ITEMS).length} items, ${[...Object.values(SK), ...Object.values(SUBSK)].flat(2).length} skills, ${Object.keys(powers).length} god powers`);

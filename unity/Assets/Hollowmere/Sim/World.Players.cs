@@ -32,6 +32,8 @@ namespace Hollowmere.Sim
         case CommandKind.Demolish: Demolish(k, Own(k, c.Target)); break;
         case CommandKind.Research: StartResearch(k, c.Key); break;
         case CommandKind.UpgradeShop: UpgradeShop(k, Own(k, c.Target)); break;
+        case CommandKind.UpgradeTemple: UpgradeTemple(k, Own(k, c.Target)); break;
+        case CommandKind.CastPower: CastPower(k, Own(k, c.Target), c.Key, c.X, c.Y); break;
         case CommandKind.SetCollectorLimit: k.CollectorLimit = Math.Min(600, Math.Max(50, c.Amount)); break;
       }
     }

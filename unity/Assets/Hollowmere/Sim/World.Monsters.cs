@@ -29,8 +29,9 @@ namespace Hollowmere.Sim
         foreach (var c in l.Type.Monsters) { kind = c.Monster; if ((roll -= c.Weight) <= 0) break; }
       }
       float a = Rng.Range(0, MathF.PI * 2);
-      var m = new Monster { Id = nextId++, Type = GameData.Monsters[kind], Home = l, Strength = (1 + Time / 1200) * (l.Type.Town ? 1 : RegionPower), X = l.X + MathF.Cos(a) * (l.Radius + 8), Y = l.Y + MathF.Sin(a) * (l.Radius + 8) };
+      var m = new Monster { Id = nextId++, Type = GameData.Monsters[kind], Home = l, Strength = (1 + Time / 1200) * (l.Type.Town ? 1 : Region.Power), X = l.X + MathF.Cos(a) * (l.Radius + 8), Y = l.Y + MathF.Sin(a) * (l.Radius + 8) };
       m.Level = Math.Min(SpawnLevelMax, 1 + (int)(Time / 480 + Rng.Value()));
+      for (int level = 1; level <= m.Level; level++) LearnAt(m, level);
       Refresh(m);
       m.Hp = m.MaxHp;
       Monsters.Add(m);
@@ -41,9 +42,10 @@ namespace Hollowmere.Sim
     static void Refresh(Monster m)
     {
       var t = m.Type;
+      var p = m.Perks = TotalPerks(m);
       float hp = 1 + .08f * (m.Level - 1), attack = 1 + .04f * (m.Level - 1);
-      m.MaxHp = t.Hp * m.Strength * hp;
-      m.Radius = t.Radius; m.Range = t.Range; m.AttackEvery = t.Cooldown; m.Speed = t.Speed;
+      m.MaxHp = t.Hp * m.Strength * hp * p.Hp;
+      m.Radius = t.Radius; m.Range = t.Range + p.Range; m.AttackEvery = t.Cooldown * p.Interval; m.Speed = t.Speed * p.Speed;
       m.Threat = t.Threat * MathF.Sqrt(hp * attack) * (1 + (m.Strength - 1) * .5f);
     }
 
@@ -63,6 +65,7 @@ namespace Hollowmere.Sim
       {
         m.Xp -= 30 * m.Level++;
         float before = m.MaxHp;
+        LearnAt(m, m.Level);
         Refresh(m);
         m.Hp += m.MaxHp - before;
         Float(m.X, m.Y - m.Radius - 14, "Level " + m.Level, "#ff9a6a");
@@ -159,8 +162,12 @@ namespace Hollowmere.Sim
       m.Moving = false;
       m.Cooldown -= dt; m.ThinkIn -= dt; m.Flash -= dt;
       if (m.HauntFor > 0) m.HauntFor -= dt;
+      Rot(m, dt);
+      if (m.Dead) return;
+      if (m.MadUntil > 0 && !Mad(m, Time)) { m.MadUntil = 0; m.Foe = null; }
       if (m.StunnedUntil > Time) return;
       if (m.Foe != null && (m.Foe.Dead || m.Foe is Building b && b.Ruin || m.Foe is Unit u && u.Inside || m.Distance(m.Foe) > (m.HauntFor > 0 ? 850 : 380))) m.Foe = null;
+      if (m.Foe is Monster kin && !Mad(m, Time) && !Mad(kin, Time)) m.Foe = null; // the madness has passed, so they make up
       m.CalmFor = m.Foe != null ? 0 : m.CalmFor + dt;
 
       // a monster that has chased too far gives up and ignores that foe for a while. Raiders and hunters never do
@@ -174,6 +181,7 @@ namespace Hollowmere.Sim
 
       bool inCombat = m.Foe != null || Time - m.HitAt < 5;
       if (t.Regen > 0) m.Hp = Math.Min(m.MaxHp, m.Hp + m.MaxHp * t.Regen * (inCombat ? t.RegenInCombat : 1) * dt);
+      if (m.Perks.Regen > 0) m.Hp = Math.Min(m.MaxHp, m.Hp + m.MaxHp * m.Perks.Regen * (inCombat && t.RegenInCombat > 0 ? t.RegenInCombat : 1) * dt);
       if (t.EvolvesTo != null && t.EvolvesTo != "warlord" && m.Level >= t.EvolveLevel && m.CalmFor > 20)
       {
         string old = m.Name;
@@ -190,6 +198,9 @@ namespace Hollowmere.Sim
         return;
       }
       if (m.ThinkIn <= 0) { m.ThinkIn = Rng.Range(.4f, .8f); Think(m); }
+      UseSkills(m, dt);
+      if (m.Dead) return;
+      if (m.Foe != null && m.Foe.Dead) m.Foe = null;
       if (m.Foe != null)
       {
         // web spinners back away from melee heroes while they shoot
@@ -202,6 +213,50 @@ namespace Hollowmere.Sim
         else Fight(m, m.Foe, m.Speed, dt);
       }
       else if (m.Goal != null && m.Distance(m.Goal.Value) > 6) Step(m, m.Goal.Value.X, m.Goal.Value.Y, m.Speed * (m.Raiding || m.Hunting != null ? 1 : .55f), dt);
+    }
+
+    // ---------- losing heart ----------
+
+    /// <summary>Below this morale a monster falls back. Behaviours without a number never do: undead and trolls fight to the end.</summary>
+    static float Nerve(MonsterType t)
+    {
+      switch (t.Behaviour)
+      {
+        case "swarm": case "arson": return .45f;
+        case "pack": case "ambush": case "web": case "stalker": return .3f;
+        case "kite": case "wisp": return .25f;
+        default: return 0;
+      }
+    }
+
+    float Might(Unit u) => u.Hp * DamageOf(u) / u.AttackEvery;
+
+    /// <summary>High when the monster is healthy and its family outweighs the heroes and guards around it.</summary>
+    float Morale(Monster m)
+    {
+      float ours = Might(m), theirs = 0, leader = 0;
+      foreach (var o in Monsters)
+      {
+        if (o == m || o.Dead || o.Type.Family != m.Type.Family) continue;
+        float d = o.Distance(m);
+        if (d < 140) ours += Might(o);
+        if (d < 160 && o.Type.Leader) leader = .1f;
+      }
+      foreach (var h in Heroes) if (!h.Dead && !h.Inside && h.Distance(m) < 140) theirs += Might(h);
+      foreach (var t in Townsfolk) if (!t.Dead && t.Role == TownRole.Guard && t.Distance(m) < 140) theirs += Might(t);
+      return m.HpShare * (.5f + ours / Math.Max(1, ours + theirs)) + leader;
+    }
+
+    /// <summary>A shaken monster runs for its lair for a few seconds, then may fight again. Goblin raiders never break.</summary>
+    bool FallsBack(Monster m)
+    {
+      float nerve = Nerve(m.Type);
+      if (nerve == 0 || m.Home == null || m.SteadyUntil > Time || Mad(m, Time) || m.Raiding && m.Type.Family == "gnar" || Morale(m) >= nerve) return false;
+      Scare(m, m.Type.Behaviour == "ambush" ? 6 : Rng.Range(3, 6));
+      m.SteadyUntil = Time + m.FleeFor + 6;
+      m.Hunting = null;
+      if (m.Type.Leader || Rng.Chance(.25f)) Float(m.X, m.Y - m.Radius - 12, "Falls back!", "#d8d2c4");
+      return true;
     }
 
     void HealFamily(Monster m)
@@ -219,9 +274,11 @@ namespace Hollowmere.Sim
 
     Unit NearestPerson(Monster m, float reach)
     {
-      Unit hero = Nearest(Heroes, m, reach, h => Fair(m, h)), other = Nearest(Townsfolk, m, reach * .8f, t => Fair(m, t));
-      return hero == null ? other : other == null || hero.Distance(m) <= other.Distance(m) ? hero : other;
+      Unit hero = Nearest(Heroes, m, reach, h => Fair(m, h)), other = Nearest(Townsfolk, m, reach * .8f, t => Fair(m, t)), pet = Nearest(Pets, m, reach * .8f, p => Fair(m, p));
+      return Closer(m, hero, Closer(m, other, pet));
     }
+
+    static Unit Closer(Monster m, Unit a, Unit b) => a == null ? b : b == null || a.Distance(m) <= b.Distance(m) ? a : b;
 
     Hero WeakestHero(Monster m, float reach)
     {
@@ -233,12 +290,17 @@ namespace Hollowmere.Sim
     void Think(Monster m)
     {
       string ai = m.Type.Behaviour;
+      if (Mad(m, Time))
+      {
+        if (!(m.Foe is Monster)) m.Foe = Nearest(Monsters, m, 220);
+        return;
+      }
       bool town = m.Home?.Type.Town == true;
       float notice = (m.Raiding || town ? 190 : 140) * (ai == "ambush" ? .8f : 1);
 
       // someone hitting it matters more than a wall
       if (m.Foe is Building && m.HitBy != null && Fair(m, m.HitBy) && Time - m.HitAt < 1.5f && m.HitBy.Distance(m) < 260 && Rng.Chance(.6f)) m.Foe = m.HitBy;
-      if (m.Foe != null) return;
+      if (m.Foe != null) { if (m.Foe is Unit) FallsBack(m); return; }
       if (m.HauntFor > 0)
       {
         m.Foe = WeakestHero(m, 800);
@@ -260,7 +322,7 @@ namespace Hollowmere.Sim
       if (ai == "arson") target = (Entity)NearestPerson(m, 60) ?? Nearest(Buildings, m, notice * 1.6f, b => b.Standing && b.BurnFor <= 0);
       else if (ai == "relentless") target = (Entity)NearestPerson(m, 60) ?? Nearest(Buildings, m, notice * 1.4f, b => !b.Ruin);
       else if (ai == "kite") target = WeakestHero(m, notice * 1.3f);
-      else if (ai == "web") target = Nearest(Heroes, m, notice * 1.3f, h => Fair(m, h) && h.ChilledUntil <= Time);
+      else if (ai == "web") target = Nearest(Heroes, m, notice * 1.3f, h => Fair(m, h) && h.Suffers(AfflictionKind.Chill, Time) <= 0);
       target = target ?? (Entity)NearestPerson(m, notice) ?? Nearest(Buildings, m, m.Raiding || town ? 230 : 110, b => !b.Ruin);
       bool homebody = (ai == "ambush" || ai == "troll") && !m.Roams && !m.Raiding && m.Home != null;
       if (target != null && homebody && target.Distance(m.Home) > (ai == "troll" ? 380 : 280)) target = null;
@@ -287,8 +349,5 @@ namespace Hollowmere.Sim
       if (m.Roams && NearBuilding(x, y, 420)) return; // roamers keep clear of the town
       m.Goal = new Point(x, y);
     }
-
-    /// <summary>Eases Gloomweald for now: without skills, heroes there lose to the spiders in most test games. Use Region.Power again once skills are ported.</summary>
-    float RegionPower => Region.Key == "gloom" ? .85f : Region.Power;
   }
 }

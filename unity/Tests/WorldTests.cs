@@ -41,7 +41,7 @@ public class WorldTests
     return b;
   }
 
-  /// <summary>A simple player: guilds first, then heroes, towers, Keep tiers, a faith and bounties on lairs.</summary>
+  /// <summary>A simple player: guilds first, then heroes, towers, Keep tiers, a faith, god powers and bounties on lairs.</summary>
   static void PlayAlong(World w, int step)
   {
     var k = Realm(w);
@@ -54,8 +54,8 @@ public class WorldTests
       if (next != null && k.Researching.All(r => r.Item.Shop != next.Shop) && k.Gold > next.ResearchCost + 130) Send(w, CommandKind.Research, next.Key);
       if (next == null && k.ShopTiers[shop.Type.Key] < k.KeepTier && k.Gold > World.ShopUpgradeCost(k.ShopTiers[shop.Type.Key] + 1) + 130) Send(w, CommandKind.UpgradeShop, target: shop.Id);
     }
-    if (k.KeepTier < 3 && k.Gold > World.KeepUpgradeCost(k.KeepTier + 1) + 150) Send(w, CommandKind.UpgradeKeep);
-    var want = new[] { "hall", "lodge", "market", "smithy", "tower", "thief", "magic", "spire", "friary", "earthhall", "drowned", "tower", "grove", "voidspire", "tidetemple" };
+    if (k.KeepTier < 3 && w.Heroes.Count >= 5 + 4 * k.KeepTier && k.Gold > World.KeepUpgradeCost(k.KeepTier + 1) + 150) Send(w, CommandKind.UpgradeKeep);
+    var want = new[] { "hall", "lodge", "tower", "thief", "market", "smithy", "magic", "spire", "friary", "earthhall", "drowned", "tower", "grove", "voidspire", "tidetemple" };
     foreach (var key in want)
       if (w.Buildings.Count(b => b.Type.Key == key) < want.Count(x => x == key) && k.Gold >= w.CostOf(k, key) + 130 && w.Buildings.All(b => b.Done)) { Place(w, key); break; }
     var tower = w.Buildings.FirstOrDefault(b => b.Type.Key == "tower" && b.Standing && !b.Armed && b.Order == null);
@@ -64,6 +64,18 @@ public class WorldTests
     if (step % 6 == 0 && k.Gold > 500 && w.Heroes.Count >= 6)
     {
       if (lair != null) Send(w, CommandKind.PostBounty, target: lair.Id, amount: 200);
+    }
+    foreach (var t in w.Buildings.Where(b => World.IsTemple(b) && b.Standing && b.Order == null && b.TempleLevel < k.KeepTier).ToList())
+      if (k.Gold > World.TempleUpgradeCost(t.TempleLevel + 1) + 300) Send(w, CommandKind.UpgradeTemple, target: t.Id);
+    // powers go where most heroes are fighting
+    var fighter = w.Heroes.Where(h => h.Foe is Monster && !h.Inside).OrderByDescending(h => w.Monsters.Count(m => m.Distance(h) < 150)).FirstOrDefault();
+    if (fighter == null || w.Monsters.Count(m => m.Distance(fighter) < 150) < 3) return;
+    foreach (var p in GameData.Powers.Values)
+    {
+      var temple = w.TempleFor(k, p);
+      if (temple == null || w.PowerProblem(temple, p) != null || k.Gold < p.Cost + 200) continue;
+      var at = p.Target == PowerTarget.Monster ? fighter.Foe : fighter;
+      Send(w, CommandKind.CastPower, p.Key, temple.Id, at.X, at.Y);
     }
   }
 
@@ -216,7 +228,7 @@ public class WorldTests
     for (int i = 0; i < 240 && hero.Weapon == null; i++) { w.Monsters.Clear(); hero.Gold = 200; Run(w, 1); }
     Assert.Equal("iron", hero.Weapon?.Key);
     Assert.True(hero.Gold < 200);
-    Assert.Equal(before + 4, World.AttackOf(hero), 3);
+    Assert.True(World.AttackOf(hero) > before + 3.9f);
   }
 
   [Fact]

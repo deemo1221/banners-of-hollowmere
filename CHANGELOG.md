@@ -2,6 +2,18 @@
 
 All notable changes to Banners of Hollowmere, newest first. Each entry matches a published build.
 
+## Unity 0.3.0 — Skills, class signatures and god powers
+The browser game is unchanged at 0.96.0.
+- **Skills for everyone.** Heroes learn one at levels 1, 5, 10, 15 and 20, monsters at 1, 3, 5 and 7. All 468 come from the browser game and are used by themselves.
+- **All 13 class signatures:** momentum, hexes, marks, tides, falling stars, guarding, bear and panther forms, wolves and treants, skeletons, mutations, madness, backstabs and loot, executions, and the Sun Friar's holy light.
+- **27 god powers.** Temples go up to level 3 and each level opens a power. Cast them from the temple's panel or from the new list above the small map. A circle shows their true reach.
+- **New sights:** summoned beasts and skeletons, animal forms, mutated heroes, bones where monsters fell, blasts, and circles for lasting powers and spells on heroes and monsters.
+- **More in the panels.** Heroes show their signature, skills and mutations with a description when you point at them. Monsters show their skills, and summons say who they belong to.
+- **Monsters lose their nerve** and fall back for a moment when hurt and outmatched, as in the browser game.
+- **Temporary balance changes removed.** Heroes' stand-in damage bonus is gone and Gloomweald monsters are back at full power.
+- **Not yet:** the loyalty effects some god powers have in the browser game. They wait for loyalty.
+- **Tests:** 34 in all. New ones cover learning skills, momentum, mutations, skeletons, raising temples, and casting every god power.
+
 ## Unity 0.2.0 — Shops and items
 The browser game is unchanged at 0.96.0.
 - **Marketplace, Blacksmith and Magic Store** with three tiers each, and all 27 items: consumables, weapons, armor, shields and rings, with the browser game's prices and effects.

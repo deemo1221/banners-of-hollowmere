@@ -65,10 +65,12 @@ namespace Hollowmere.Sim
       foreach (var b in Buildings.ToArray()) if (!b.Dead) UpdateBuilding(b, dt);
       foreach (var k in Kingdoms) if (!k.Lost) UpdateKingdom(k, dt);
       foreach (var t in Townsfolk.ToArray()) if (!t.Dead) UpdateTownsman(t, dt);
+      foreach (var p in Pets.ToArray()) if (!p.Dead) UpdatePet(p, dt);
       foreach (var l in Lairs.ToArray()) if (!l.Dead) UpdateLair(l, dt);
       foreach (var h in Heroes.ToArray()) if (!h.Dead) UpdateHero(h, dt);
       foreach (var m in Monsters.ToArray()) if (!m.Dead) UpdateMonster(m, dt);
       foreach (var p in Projectiles.ToArray()) if (!p.Dead) UpdateProjectile(p, dt);
+      UpdatePowers();
       CheckScoutBounties();
       Separate(dt);
       RemoveDead();
@@ -79,6 +81,8 @@ namespace Hollowmere.Sim
       Buildings.RemoveAll(e => e.Dead);
       Heroes.RemoveAll(e => e.Dead);
       Townsfolk.RemoveAll(e => e.Dead);
+      Pets.RemoveAll(e => e.Dead);
+      Corpses.RemoveAll(c => c.Until <= Time);
       Monsters.RemoveAll(e => e.Dead);
       Lairs.RemoveAll(e => e.Dead);
       Projectiles.RemoveAll(p => p.Dead);
@@ -92,6 +96,7 @@ namespace Hollowmere.Sim
       foreach (var e in Monsters) if (e.Id == id) return e;
       foreach (var e in Lairs) if (e.Id == id) return e;
       foreach (var e in Townsfolk) if (e.Id == id) return e;
+      foreach (var e in Pets) if (e.Id == id) return e;
       return null;
     }
 
@@ -148,7 +153,7 @@ namespace Hollowmere.Sim
 
     void Step(Unit u, float x, float y, float speed, float dt)
     {
-      if (u.ChilledUntil > Time) speed *= 1 - u.ChillBy;
+      speed *= 1 - u.Suffers(AfflictionKind.Chill, Time);
       float dx = x - u.X, dy = y - u.Y, d = MathF.Sqrt(dx * dx + dy * dy);
       if (d < 1) return;
       float move = Math.Min(d, speed * dt);
@@ -166,6 +171,7 @@ namespace Hollowmere.Sim
       foreach (var h in Heroes) if (!h.Dead && !h.Inside) moving.Add(h);
       foreach (var m in Monsters) if (!m.Dead) moving.Add(m);
       foreach (var t in Townsfolk) if (!t.Dead) moving.Add(t);
+      foreach (var p in Pets) if (!p.Dead) moving.Add(p);
       moving.Sort((a, b) => a.X != b.X ? a.X.CompareTo(b.X) : a.Id.CompareTo(b.Id));
       float strength = Math.Min(1, dt * 10);
       for (int i = 0; i < moving.Count; i++)
@@ -197,6 +203,8 @@ namespace Hollowmere.Sim
 
     void Float(float x, float y, string text, string color) => Events.Add(new GameEvent { Kind = EventKind.Text, X = x, Y = y, Text = text, Color = color });
     void Puff(float x, float y) => Events.Add(new GameEvent { Kind = EventKind.Puff, X = x, Y = y });
+    /// <summary>A ring of colour that spreads out to a radius.</summary>
+    void Burst(float x, float y, float radius, string color) => Events.Add(new GameEvent { Kind = EventKind.Burst, X = x, Y = y, Radius = radius, Color = color });
     void Sound(string name, float x, float y) => Events.Add(new GameEvent { Kind = EventKind.Sound, X = x, Y = y, Text = name });
     void Log(Kingdom k, string text) => Events.Add(new GameEvent { Kind = EventKind.Log, Text = text, For = k });
     void Toast(Kingdom k, string text) => Events.Add(new GameEvent { Kind = EventKind.Toast, Text = text, For = k });

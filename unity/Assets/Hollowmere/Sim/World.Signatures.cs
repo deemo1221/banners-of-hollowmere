@@ -1,0 +1,318 @@
+using System;
+using System.Collections.Generic;
+
+namespace Hollowmere.Sim
+{
+  // What only one class can do: its signature, and the beasts and skeletons some of them call.
+  public sealed partial class World
+  {
+    public readonly List<Pet> Pets = new List<Pet>();
+    public readonly List<Corpse> Corpses = new List<Corpse>();
+    const float CorpseLasts = 30;
+    /// <summary>Lasting mutations one Deepcaller may keep on its allies.</summary>
+    const int MutationsGiven = 2;
+
+    static bool Is(Hero h, string subclass) => h?.Subclass != null && h.Subclass.Name == subclass;
+
+    // ---------- moment to moment ----------
+
+    void UpdateSignature(Hero h, float dt)
+    {
+      switch (h.Class.Key)
+      {
+        case "thief": ChooseWeapon(h, dt); break;
+        case "grove": CallBeasts(h, dt); ChangeShape(h, dt); break;
+        case "grave": RaiseDead(h, dt); break;
+        case "sword":
+          h.CalmFor = h.Foe != null ? 0 : h.CalmFor + dt;
+          if (h.CalmFor > 8) h.Momentum = 0;
+          break;
+      }
+      if ((h.SignatureIn -= dt) > 0) return;
+      h.SignatureIn = 1;
+      switch (h.Class.Key)
+      {
+        case "path":
+          if (h.Foe is Monster prey && !prey.Dead) Mark(prey, .2f + h.Perks.Mark, 6);
+          break;
+        case "friar":
+          float light = DamageOf(h) * .6f * (1 + h.Perks.Radiance);
+          foreach (var m in Monsters) if (!m.Dead && Undead(m) && m.Distance(h) < 90) Hit(m, light, h);
+          break;
+        case "deep": GrowMutation(h); break;
+      }
+    }
+
+    static bool Undead(Monster m) => m.Type.Family == "bone" || m.Type.Family == "wraith";
+
+    void Mark(Monster m, float value, float seconds)
+    {
+      m.MarkedBy = m.MarkedUntil > Time ? Math.Max(m.MarkedBy, value) : value;
+      m.MarkedUntil = Math.Max(m.MarkedUntil, Time + seconds);
+    }
+
+    /// <summary>Tidecallers swing between high and low tide every 10 seconds, each at its own time.</summary>
+    public bool HighTide(Hero h) => (int)((Time + h.Id * 3) / 10) % 2 == 0;
+
+    /// <summary>Called whenever a hero's hit lands on a monster.</summary>
+    void SignatureHit(Hero h, Monster m, float damage)
+    {
+      switch (h.Class.Key)
+      {
+        case "hex":
+          if (++m.Hexes >= 3) BurstHexes(h, m);
+          break;
+        case "tide":
+          if (!HighTide(h)) { Afflict(m, AfflictionKind.Chill, Math.Min(.5f, .3f * (1 + h.Perks.Tide * .5f)), 2.5f, h); break; }
+          float heal = damage * .25f * (1 + h.Perks.Tide);
+          foreach (var o in Heroes) if (!o.Dead && !o.Inside && o.Kingdom == h.Kingdom && o.Distance(h) < 80) o.Hp = Math.Min(o.MaxHp, o.Hp + heal);
+          break;
+        case "void":
+          if (Rng.Chance(.12f + h.Perks.Madness)) Madden(m, 4);
+          break;
+        case "pallid":
+          if (m.Hp <= 0 || m.HpShare >= .12f + h.Perks.Execute) break;
+          m.Hp = 0;
+          h.HasteUntil = Math.Max(h.HasteUntil, Time + 3);
+          Float(m.X, m.Y - m.Radius - 14, "Executed!", "#ffe28a");
+          break;
+        case "grave":
+          bool plague = Is(h, "Plaguebringer");
+          float power = AfflictionPower(h), weaker = Math.Min(.6f, .2f * power);
+          Afflict(m, AfflictionKind.Rot, damage * (plague ? .4f : .25f) * power, plague ? 6 : 4, h);
+          if (Rng.Chance(plague ? .5f : .25f)) Afflict(m, AfflictionKind.Wither, weaker, 4, h);
+          if (plague && Rng.Chance(.35f)) Afflict(m, AfflictionKind.Frailty, weaker, 4, h);
+          if (plague && Rng.Chance(.35f)) Afflict(m, AfflictionKind.Chill, Math.Min(.6f, .25f * power), 4, h);
+          break;
+      }
+    }
+
+    void SignatureKill(Hero h, Monster m)
+    {
+      if (h.Class.Key == "sword")
+      {
+        h.Momentum = (int)Math.Min(5 + h.Perks.Momentum, h.Momentum + 1);
+        h.CalmFor = 0;
+        Float(h.X, h.Y - 34, "Momentum " + h.Momentum, "#ff8a5a");
+      }
+      else if (h.Class.Key == "thief")
+      {
+        float loot = MathF.Round(Rng.Range(2, 6));
+        Earn(h, loot);
+        Float(h.X, h.Y - 34, "+" + loot + " loot", "#ffe28a");
+      }
+    }
+
+    /// <summary>The burst itself has no attacker, so it can't pile up new hexes, but the Hexwright gets the kills.</summary>
+    void BurstHexes(Hero h, Monster middle)
+    {
+      middle.Hexes = 0;
+      float damage = DamageOf(h) * (1.2f + h.Perks.HexBlast), x = middle.X, y = middle.Y;
+      Burst(x, y, 50, "#b080ff");
+      Float(x, y - middle.Radius - 14, "Hex!", "#d7b8ff");
+      foreach (var m in Monsters) if (!m.Dead && m.Distance(x, y) < 45 + m.Radius) Hit(m, damage, null, h);
+    }
+
+    void Starfall(Hero h, Entity at)
+    {
+      float damage = DamageOf(h) * (2 + h.Perks.Starfall), x = at.X, y = at.Y;
+      Burst(x, y, 70, "#ffffff");
+      Sound("boom", x, y);
+      Float(x, y - at.Radius - 16, "Starfall!", "#ffffff");
+      foreach (var m in Monsters) if (!m.Dead && m.Distance(x, y) < 70 + m.Radius) Hit(m, damage, h);
+    }
+
+    static bool Mad(Monster m, float now) => m.MadUntil > now;
+
+    /// <summary>A mad monster turns on its own kind. Leaders resist half the time.</summary>
+    void Madden(Monster m, float seconds)
+    {
+      if (m.Dead || m.Type.Leader && Rng.Chance(.5f)) return;
+      m.MadUntil = Math.Max(m.MadUntil, Time + seconds);
+      m.Foe = null;
+      m.ThinkIn = 0;
+      Float(m.X, m.Y - m.Radius - 10, "Mad!", "#ff5aff");
+    }
+
+    /// <summary>A Stonewarden close by takes part of the damage meant for another hero. Returns what is left.</summary>
+    float Guarded(Hero h, float damage, Entity source)
+    {
+      if (h.Class.Key == "stone") return damage;
+      var warden = Heroes.Find(o => o != h && o.Class.Key == "stone" && !o.Dead && !o.Inside && o.Kingdom == h.Kingdom && o.Distance(h) < 90);
+      if (warden == null) return damage;
+      float share = damage * Math.Min(.6f, .25f + warden.Perks.Guard);
+      warden.Hp -= share * (warden.ShieldUntil > Time ? 1 - warden.ShieldCut : 1);
+      warden.Flash = .12f;
+      if (warden.Hp <= 0) Die(warden, source);
+      return damage - share;
+    }
+
+    // ---------- thieves ----------
+
+    /// <summary>A Thief knifes what is close and shoots the rest. An Assassin keeps to the knife and a Shadowshot to the crossbow.</summary>
+    void ChooseWeapon(Hero h, float dt)
+    {
+      h.WeaponSwapIn -= dt;
+      var foe = h.Foe;
+      if (foe == null || foe.Dead) return;
+      float gap = h.Distance(foe) - foe.Radius - h.Radius;
+      bool bow = Is(h, "Assassin") ? gap > 230 || h.HpShare < .35f : gap >= (Is(h, "Shadowshot") ? 14 : 60);
+      if (bow != h.Bow && h.WeaponSwapIn <= 0) { h.Bow = bow; h.WeaponSwapIn = .8f; Refresh(h); }
+      if (h.Bow && Is(h, "Shadowshot") && foe is Monster m && m.Foe == h && gap < 45)
+      {
+        float d = Math.Max(1, h.Distance(m));
+        Step(h, h.X + (h.X - m.X) / d * 30, h.Y + (h.Y - m.Y) / d * 30, h.Speed * .9f, dt);
+      }
+    }
+
+    /// <summary>How much harder a Thief hits with the weapon in hand. The knife is deadliest on a monster busy with someone else.</summary>
+    float ThiefDamage(Hero h, Entity foe)
+    {
+      if (h.Bow) return h.Subclass?.BowAttack ?? 1;
+      float knife = h.Subclass?.KnifeAttack ?? 1;
+      if (!(foe is Monster m) || m.Foe == h) return knife;
+      Float(m.X, m.Y - m.Radius - 12, "Backstab!", "#e8e0ff");
+      return knife * (1.6f + h.Perks.Backstab);
+    }
+
+    // ---------- mutations ----------
+
+    static int MutationLimit(Hero h) => h.Class.Key != "deep" ? 2 : Is(h, "Leviathan Spawn") ? 4 : 3;
+
+    bool CanMutate(Hero giver, Hero h)
+    {
+      if (h.Mutations.Count >= MutationLimit(h)) return false;
+      if (h == giver) return true;
+      int given = 0;
+      foreach (var o in Heroes) if (!o.Dead && o != giver) given += o.MutatedBy.FindAll(by => by == giver).Count;
+      return given < MutationsGiven;
+    }
+
+    /// <summary>Every so often a Deepcaller changes itself or an ally nearby, whoever has changed least. It lasts for good.</summary>
+    void GrowMutation(Hero h)
+    {
+      if (h.MutateIn < 0) h.MutateIn = Rng.Range(15, 25);
+      if ((h.MutateIn -= 1) > 0) return;
+      var able = Heroes.FindAll(o => !o.Dead && !o.Inside && o.Kingdom == h.Kingdom && (o == h || o.Distance(h) < 160) && CanMutate(h, o));
+      if (able.Count == 0) { h.MutateIn = 10; return; }
+      int fewest = int.MaxValue;
+      foreach (var o in able) fewest = Math.Min(fewest, o.Mutations.Count);
+      Mutate(h, Rng.Pick(able.FindAll(o => o.Mutations.Count == fewest)));
+      h.MutateIn = 40 / (1 + h.Perks.MutationRate);
+    }
+
+    void Mutate(Hero giver, Hero h)
+    {
+      var fresh = new List<Mutation>();
+      foreach (var m in GameData.Mutations.Values) if (!h.Mutations.Contains(m)) fresh.Add(m);
+      var gift = Rng.Pick(fresh);
+      h.Mutations.Add(gift);
+      if (h != giver) h.MutatedBy.Add(giver);
+      AddSkill(h, h != giver && Is(giver, "Abyssal Maw") ? gift.Strong : gift.Skill);
+      float share = h.HpShare;
+      Refresh(h);
+      h.Hp = Math.Min(h.MaxHp, h.MaxHp * (share + .1f));
+      Burst(h.X, h.Y, 24, "#7ac8b8");
+      Float(h.X, h.Y - 36, "Mutation: " + gift.Name, "#7ac8b8");
+      Say(h, gift.Says);
+      Log(h.Kingdom, giver.Name + (h == giver ? " mutates: " : " mutates " + h.Name + ": ") + gift.Name + ".");
+    }
+
+    // ---------- beasts and skeletons ----------
+
+    int PetsOf(Hero h, string kind = null)
+    {
+      int n = 0;
+      foreach (var p in Pets) if (!p.Dead && p.Owner == h && (kind == null || p.Type.Key == kind)) n++;
+      return n;
+    }
+
+    public static int PetLimit(Hero h) => h.Class.Key == "grave" ? (int)Math.Min(9, 1 + h.Level / 4 + h.Perks.Summons + (Is(h, "Bonecaller") ? 2 : 0))
+      : h.Class.Key == "grove" ? (int)Math.Min(7, 1 + h.Level / 10 + h.Perks.Summons + (Is(h, "Packcaller") ? 2 : 0)) : 0;
+
+    void AddPet(Hero h, string kind, float x, float y)
+    {
+      var t = GameData.Pets[kind];
+      var p = new Pet { Id = nextId++, Kingdom = h.Kingdom, Type = t, Owner = h, X = x, Y = y, Radius = t.Radius, Attack = t.Attack + t.AttackPerLevel * h.Level, Range = t.Range, AttackEvery = t.Cooldown, Speed = t.Speed, Cooldown = .5f };
+      p.MaxHp = p.Hp = MathF.Round(t.Hp + t.HpPerLevel * h.Level);
+      Pets.Add(p);
+      Puff(x, y);
+      Sound("cast", x, y);
+      Float(x, y - 18, t.Name + "!", "#9aff9a");
+    }
+
+    void CallBeasts(Hero h, float dt)
+    {
+      if ((h.SummonIn -= dt) > 0 || h.Foe == null || h.Foe.Dead || PetsOf(h) >= PetLimit(h)) return;
+      h.SummonIn = 20;
+      string kind = !Is(h, "Packcaller") ? "wolf" : PetsOf(h, "treant") < 1 + h.Level / 15 && Rng.Chance(.4f) ? "treant" : "direwolf";
+      float a = Rng.Range(0, MathF.PI * 2);
+      AddPet(h, kind, h.X + MathF.Cos(a) * 18, h.Y + MathF.Sin(a) * 12);
+      if (Rng.Chance(.5f)) Say(h, Rng.Chance(.5f) ? "Come, friend of the wood!" : "The forest answers.");
+    }
+
+    /// <summary>Gravebinders need a corpse for each skeleton. A Bonecaller raises stronger dead from stronger monsters.</summary>
+    void RaiseDead(Hero h, float dt)
+    {
+      if ((h.SummonIn -= dt) > 0) return;
+      h.SummonIn = 2.5f;
+      if (PetsOf(h) >= PetLimit(h)) return;
+      Corpse best = null;
+      float nearest = 230;
+      foreach (var c in Corpses) if (h.Distance(c.X, c.Y) < nearest) { nearest = h.Distance(c.X, c.Y); best = c; }
+      if (best == null) return;
+      Corpses.Remove(best);
+      AddPet(h, !Is(h, "Bonecaller") ? "skel" : best.Type.Range > 40 ? "skelarch" : best.Type.Radius >= 10 || best.Type.Hp >= 100 ? "boneknight" : "skel", best.X, best.Y);
+      if (Rng.Chance(.4f)) Say(h, Rng.Pick(RaiseLines));
+    }
+    static readonly string[] RaiseLines = { "Rise and serve.", "Up. You fight for me now.", "Your bones are mine." };
+
+    void UpdatePet(Pet p, float dt)
+    {
+      p.Moving = false;
+      p.Flash -= dt; p.Cooldown -= dt; p.ThinkIn -= dt;
+      var owner = p.Owner;
+      if (owner.Dead) { p.Dead = true; Puff(p.X, p.Y); return; }
+      Rot(p, dt);
+      if (p.Dead) return;
+      Entity anchor = owner.Inside && owner.Home != null && !owner.Home.Dead ? (Entity)owner.Home : owner;
+      if (p.Foe != null && (p.Foe.Dead || p.Foe.Distance(anchor) > 260)) p.Foe = null;
+      if (p.ThinkIn <= 0)
+      {
+        p.ThinkIn = Rng.Range(.4f, .7f);
+        if (p.Foe == null) p.Foe = !owner.Inside && owner.Foe is Monster prey && !prey.Dead ? prey : Nearest(Monsters, anchor, 150, m => p.Kingdom.Seen(m.X, m.Y));
+      }
+      if (p.Foe != null) { Fight(p, p.Foe, p.Speed, dt); return; }
+      float a = p.Id * 1.7f, reach = anchor == owner ? 26 : anchor.Radius + 16, x = anchor.X + MathF.Cos(a) * reach, y = anchor.Y + MathF.Sin(a) * reach * .6f;
+      if (p.Distance(x, y) > 10) Step(p, x, y, p.Speed, dt);
+    }
+
+    /// <summary>Grovekeepers become a bear when monsters close in. A Wildshaper is a panther while healthy.</summary>
+    void ChangeShape(Hero h, float dt)
+    {
+      bool wild = Is(h, "Wildshaper");
+      bool close = Nearest(Monsters, h, wild ? 110 : 80) != null;
+      h.FormIn -= dt;
+      if (close && h.HpShare > .25f)
+      {
+        h.CalmFor = 0;
+        var want = wild && h.HpShare > .6f ? BeastForm.Panther : BeastForm.Bear;
+        if (h.Form == want || h.FormIn > 0) return;
+        Become(want, 2);
+        Float(h.X, h.Y - 30, want == BeastForm.Panther ? "Panther form" : wild ? "Dire bear form" : "Bear form", "#c8a070");
+      }
+      else if (h.Form != BeastForm.None)
+      {
+        h.CalmFor += dt;
+        if (h.CalmFor > 3 || h.HpShare <= .25f) Become(BeastForm.None, 1);
+      }
+
+      void Become(BeastForm form, float wait)
+      {
+        h.Form = form; h.FormIn = wait;
+        Refresh(h);
+        Puff(h.X, h.Y);
+      }
+    }
+  }
+}
