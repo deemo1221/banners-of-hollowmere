@@ -2,6 +2,30 @@
 
 All notable changes to Banners of Hollowmere, newest first. Each entry matches a published build.
 
+## 0.93.2 — Unreachable class skills removed
+- **117 class skills removed.** Each class had nine skills for levels 10, 15 and 20, but every hero becomes a subclass at level 10 and learns from its subclass's list from then on. No hero could ever get them. Nothing changes in play: heroes learn the same skills, at the same levels, with the same numbers.
+
+  | Class | Level 10 | Level 15 | Level 20 |
+  |---|---|---|---|
+  | Sellsword | Whirlwind, Iron Skin, Bloodlust | Executioner, Rallying Banner, War Cry | Titan's Grip, Earthshaker, Unstoppable |
+  | Hexwright | Chain Lightning, Hexed Ground, Hex Mastery | Meteor, Mirror Image, Unravel | Arcane Storm, Time Stop, Cataclysmic Hex |
+  | Pathfinder | Rain of Arrows, Evasive Roll, Predator | Piercing Shot, Camouflage, Hunting Party | Arrowstorm, Deadly Precision, Apex Hunter |
+  | Tidecaller | Tidal Wave, Moonwell Spring, Spring Tide | Crashing Surf, Lunar Ward, Turn the Tide | Moonfall, High Tide, Ocean's Rhythm |
+  | Starseer | Constellation, Nova Burst, Starfall | Comet, Starshield, Comet | Supernova, Galaxy, Rain of Heaven |
+  | Stonewarden | Avalanche, Mountain's Roar, Living Wall | Earthsplitter, Living Stone, Stone Bastion | Titan's Fist, Mountain Heart, Unbreakable Oath |
+  | Grovekeeper | Thornburst, Wild Growth, Maul | Briar Wall, Tranquility, Heart of the Oak | Wrath of the Wild, World Tree, Primal Avatar |
+  | Gravebinder | Corpse Explosion, Withering Curse, Drain Life | Plague Cloud, Unholy Pact, Dark Legion | Reaper's Harvest, Lich Form, Doom |
+  | Deepcaller | Crushing Depths, Regrowth, Spread the Gift | Maelstrom, Scaled Flesh, Forced Evolution | Call of the Sleeper, Abyssal Form, Perfect Form |
+  | Voidseer | Eldritch Blast, Gaze of the Outer Dark, Fractured Minds | Rift, Shroud of Night, Mass Hysteria | Open the Gate, Thousand Eyes, Total Insanity |
+  | Thief | Pinning Bolt, Cutpurse, Knife in the Dark | Bolt Volley, Shadowstep, Vanish | Heartseeker, Rain of Bolts, Master Thief |
+  | Pallid Mask | Masque of Blades, Dreaming City, Final Curtain | Final Act, Pallid Veil, Unmasking | The King Arrives, Unmasking, The King in Tatters |
+  | Sun Friar | Holy Nova, Renewal, Dawn Aura | Divine Intervention, Radiant Shield, Solar Flare | Miracle, Avatar of Dawn, Sunburst Aura |
+
+- **Also removed:** four old subclass lists that were already switched off, the code for the class-only level 15 skills (`sigSkill()`), and the drawing styles and extra effects of skills nobody has. Class skills are now in one place (`SK`). A few checks for effects only the removed skills could cause, such as a vanished Thief, are still there and do nothing.
+- **Tests.** New `hero-skills.test.mjs` (2 tests).
+- **Pictures.** One sheet for each class with every form (`models/heroes/`, drawn by `tools/models/heroguide.js`), added to MODELS.md.
+- README: new Skills and Class skills sections. GAME_CONTEXT's skill lists are corrected.
+
 ## 0.93.0 — Heroes explore and hunt more
 - **Why they bunched up.** Patrol distances were measured from the Keep, so in a grown town most "patrols" ended among the houses, only Pathfinders and Wanderers scouted, and heroes with nothing to do strolled around town.
 - **Patrols end outside town.** `wildsSpot()` picks a spot more than 240 px from every building and clear of known lairs. Base chance 100% (was 40%), adjusted by nerve and personality as before.

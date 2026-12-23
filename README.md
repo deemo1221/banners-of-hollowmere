@@ -285,7 +285,10 @@ At **level 10** every hero evolves into one of two subclasses and gets a new loo
 - **Kills by the town.** When a Keep guard, a watchtower or the Keep kills a monster, the heroes within 200 px split its experience evenly.
 - **Fighting.** Every attack on a monster or lair gives 0.5 XP.
 - **Other sources:** destroying lairs, healing allies and reading in a Sunken Library (whose floating "+N xp" shows the amount after the bonus).
-- **Skills.** Heroes learn a new skill every few levels. Each skill comes from a pool for their class or subclass. The hero's panel lists them.
+
+### Skills
+
+A hero learns **five skills**: at levels 1 and 5 from its class, then at levels 10, 15 and 20 from its subclass. Each time it gets one of three at random. The hero's panel lists what it knows. [Class skills](#class-skills) names them all.
 
 ## Classes
 
@@ -326,6 +329,57 @@ The hero panel describes each signature in one short sentence.
 | **Deepcaller** | **Mutation:** grows permanent mutations (fins, shells, tentacles and more) on itself and nearby allies, each with a buff or a new skill | **Leviathan Spawn** (CON) is huge and holds one extra mutation. **Abyssal Maw** (STR) tears foes apart, and its mutations are 25% stronger. |
 | **Voidseer** | **Madness:** its hits can drive monsters mad so they attack each other | **Outer Herald** (INT) has rifts that swallow crowds. **Mindwarden** (WIS) is tougher and shields allies' minds. |
 | **Pallid Mask** | **Execution:** instantly kills badly wounded monsters and gains speed from each one | **Masked Duelist** (DEX) is faster and deadlier. **Tattered Saint** (CHA) is tougher and heals and shelters allies. |
+
+### Class skills
+
+Each cell lists the three skills a hero can get at that level.
+
+| Class or subclass | Level 1 | Level 5 |
+|---|---|---|
+| **Sellsword** | Heavy Arm, Shield Training, Battle Rhythm | Cleave, Second Wind, Taunting Roar |
+| **Hexwright** | Searing Mind, Frost Skin, Volatile Hexes | Fireburst, Blink, Mana Ward |
+| **Pathfinder** | Steady Aim, Quick Feet, Hunter's Eye | Multishot, Pinning Arrow, Eagle Eye |
+| **Tidecaller** | Tidal Grace, Ebb and Flow, Moon Phases | Riptide, Healing Rain, Undertow |
+| **Starseer** | Starlit Eye, Far Sight, Shooting Stars | Falling Star, Star Lance, Twinkle |
+| **Stonewarden** | Granite Skin, Rooted, Shieldbearer | Boulder Toss, Stone Wall, Tremor |
+| **Grovekeeper** | Barkskin, Nature's Bounty, Feral Instinct | Entangle, Rejuvenate, Call of the Wild |
+| **Gravebinder** | Grave Pact, Lingering Rot, Bone Collector | Soul Bolt, Curse of Rot, Bone Shield |
+| **Deepcaller** | Brine Hide, Pressure of the Deep, Unstable Flesh | Tentacle Lash, Grasp of the Deep, Ink Cloud |
+| **Voidseer** | Whispers, Unseen Ward, Whispering Madness | Void Bolt, Madness, Fold Space |
+| **Thief** | Nimble, Quick Reload, Dirty Fighting | Poisoned Dagger, Caltrops, Smoke Bomb |
+| **Pallid Mask** | Pale Mask, Tattered Silk, Cruel Mercy | Yellow Sign, Flurry, Fade Away |
+| **Sun Friar** | Gentle Light, Righteous Arm, Searing Light | Sanctuary, Lantern Flash, Prayer of Vigor |
+
+| Subclass | Level 10 | Level 15 | Level 20 |
+|---|---|---|---|
+| **Blademaster** (Sellsword) | Riposte, Blade Dance, Keen Edge | Bladestorm, Duelist, Sunder | Thousand Cuts, Sword Saint, Deathblow |
+| **Bulwark** (Sellsword) | Shield Wall, Challenge, Thick Plate | Bulwark Slam, Iron Will, Brace | Fortress, Rally the Line, Unyielding |
+| **Stormcaller** (Hexwright) | Thunderclap, Static Charge, Ball Lightning | Lightning Storm, Storm Speed, Sky Bolt | Tempest, Eye of the Storm, Chain Storm |
+| **Runeward** (Hexwright) | Rune of Warding, Runed Skin, Glyph Bolt | Rune Prison, Sigil Shield, Inscribed | Grand Ward, Runic Mastery, Rune Burst |
+| **Deadeye** (Pathfinder) | Headshot, Steady Breath, Crippling Shot | Sniper, Ricochet, Explosive Arrow | Killshot, Eagle Spirit, Barrage |
+| **Thornwarden** (Pathfinder) | Thorn Volley, Bramble Hide, Snare Trap | Wild Spirit, Thicket, Splinter Shot | Forest Wrath, Warden of the Wood, Strangleroot |
+| **Stormtide** (Tidecaller) | Breaker, Undertow Pull, Salt Spray | Tsunami, Storm Surge, Hailstorm | Drowning Deep, Wrath of the Sea, Typhoon |
+| **Moonwell** (Tidecaller) | Moonlight, Silver Tide, Lunar Veil | Full Moon, Pale Light, Moonbeam | Eclipse Rite, Mother Moon, Tidal Blessing |
+| **Astromancer** (Starseer) | Meteor Shard, Starfire, Gravity Well | Comet Rain, Orbit, Star Collapse | Big Bang, Cosmic Mind, Meteor Storm |
+| **Starward** (Starseer) | Starlight Ward, Nebula Cloak, Guiding Star | Polaris, Astral Body, Star Bind | Celestial Aegis, Heavenly Guard, Starfall Shield |
+| **Mountainheart** (Stonewarden) | Stoneskin, Deep Roots, Granite Taunt | Landslide, Ore Veins, Cairn Guard | Mountain Form, Immovable, Peak Fortress |
+| **Quakefist** (Stonewarden) | Seismic Punch, Fault Line, Rock Knuckles | Shockwave, Momentum, Boulder Smash | Cataclysm, Earthbreaker, Meteor Fist |
+| **Packcaller** (Grovekeeper) | Pack Howl, Alpha Bond, Mending Pack | Thicket Guardians, Hunt Together, Spirit Swarm | Lord of Beasts, Stampede, Eternal Grove |
+| **Wildshaper** (Grovekeeper) | Ursine Might, Rend, Thick Hide | Savage Roar, Feral Frenzy, Pounce | Avatar of the Wild, Rampage, Primal Regeneration |
+| **Bonecaller** (Gravebinder) | Bone Wall, Grave Call, Marrow Feast | Command the Dead, Ossuary Lord, Bone Spear | Army of the Dead, Death Knight Vow, Requiem |
+| **Plaguebringer** (Gravebinder) | Blight, Festering Wounds, Enfeeble | Pestilence, Virulence, Contagion | Black Death, Plague Lord, Rotting Nova |
+| **Leviathan Spawn** (Deepcaller) | Barnacle Hide, Crushing Coil, Abyss Roar | Tidal Bulk, Sunken Shield, Undertow Grip | Kraken Form, Depths Rise, Endless Regrowth |
+| **Abyssal Maw** (Deepcaller) | Rend, Rows of Teeth, Frenzy of the Deep | Devour, Feeding Frenzy, Blood in the Water | Swallow Whole, Maw of the Sleeper, Thrashing Horror |
+| **Outer Herald** (Voidseer) | Star Rift, Herald Voice, Shriek | Unmaking, Void Tendrils, Cosmic Dread | The Stars Are Right, Herald Ascendant, Gate of a Thousand Eyes |
+| **Mindwarden** (Voidseer) | Mind Shield, Iron Sanity, Psychic Lance | Mass Calm, Thoughtwall, Lucid | Mind Fortress, Unbroken Mind, Psychic Storm |
+| **Assassin** (Thief) | Garrote, Killer Instinct, Twin Fangs | Death Mark, Cold Blood, Throat Slit | Thousand Cuts, Perfect Kill, Assassinate |
+| **Shadowshot** (Thief) | Steady Aim, Barbed Bolt, Tumble | Repeating Crossbow, Eagle Eye, Crippling Shot | Hail of Bolts, Deadshot, Ballista Bolt |
+| **Masked Duelist** (Pallid Mask) | Lunge, Feint, Disarm | Whirling Silk, Perfect Form, Riposte of Masks | Death of a Thousand Masks, Grand Duelist, Coup de Grace |
+| **Tattered Saint** (Pallid Mask) | Rag Blessing, Holy Tatters, Martyr | Pallid Sanctuary, Faded Grace, Veil of Rags | Saintly Revel, Pallid Sainthood, Last Rites |
+| **Dawnkeeper** (Sun Friar) | Dawnlight, Radiance, Morning Ward | Sunrise, Halo, Blinding Dawn | Eternal Day, Saint of Dawn, Resurrection |
+| **Battle Friar** (Sun Friar) | Sun Hammer, Zeal, Holy Fervor | Solar Flare, Crusader Plate, Righteous Charge | Wrath of the Sun, Avatar of Light, Blazing Smite |
+
+[MODELS.md](MODELS.md#every-form-of-each-class) has a picture of every form of each class.
 
 ### Minions
 
@@ -918,6 +972,7 @@ The Heroes' Graveyard lists every fallen hero with their class, level, the day t
   - `hero-director.test.mjs`: the M graph covers the whole game, keeps short raids and reads out on hover, and the hero director adds up total, away, idle and resting strength correctly, guards and armed towers count toward the defence, it tells too few at home from too many idle, calling heroes home and sending them out move the right ones, idle heroes go exploring, patrols end outside town, heroes stay when the town can't spare them and run to raids at full speed, roaming changes how long heroes stay away, a new game resets it, and M shows its read-out.
   - `raid-lull.test.mjs`: a village whose warband is out hatches at 35% speed early on and 0.8 ÷ difficulty later (8 goblins instead of 50 in 150 s at 30 minutes), its Goblin Huts slow down the same way, and the lull ends 150 s after the band is routed.
   - `hero-xp.test.mjs`: heroes get 15% more experience from direct gains, attacks and shared kills (killer and helper), level up 15% sooner, and King's Bargain still grants exactly one level.
+  - `hero-skills.test.mjs`: heroes can learn every skill in the class and subclass pools, and a level 20 hero has five skills.
   - `warchief-death.test.mjs`: when a Warchief or War Leader dies, his goblins deal 30% less damage for 15 s and leave one at a time over 20 s; a band routed for another reason still runs at once.
   - `war-leader.test.mjs`: a Warchief at level 7 stays a Warchief and one that reaches level 8 through kills becomes the Goblin War Leader; one given level 8 by hatching, as a big village does, does not.
   - `titan-scaling.test.mjs`: a Mire Titan's damage scales as before up to level 4 and by +6% a level after (×1.60 at level 8), its health scaling is unchanged, it regenerates 3% a second out of combat and 0.75% in combat at every level, and Bog Hulks and Frost Giants keep the old scaling and regen.
