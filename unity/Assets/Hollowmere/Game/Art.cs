@@ -61,7 +61,8 @@ namespace Hollowmere.Game
 
     public static string MonsterName(MonsterType t, bool swinging) => swinging && Has("m_" + t.Sprite + "_atk") ? "m_" + t.Sprite + "_atk" : "m_" + t.Sprite;
 
-    public static string TownsmanName(Townsman t, bool swinging) => (t.Role == TownRole.Guard ? "t_guard" : "t_worker") + (swinging ? "_atk" : "");
+    const int VillagerLooks = 12;
+    public static string TownsmanName(Townsman t, bool swinging) => t.Role == TownRole.Villager ? "t_villager" + t.Id % VillagerLooks : (t.Role == TownRole.Guard ? "t_guard" : "t_worker") + (swinging ? "_atk" : "");
 
     public static string BuildingName(string type, int tier = 1, string faith = null, bool armed = false)
     {
@@ -70,6 +71,14 @@ namespace Hollowmere.Game
       if (faith != null && Has(name + "_" + faith)) return name + "_" + faith;
       if (GameData.Buildings[type].Shop) return name + tier;
       return armed && Has(name + "A") ? name + "A" : name;
+    }
+
+    /// <summary>Gardens and stalls come in three looks.</summary>
+    public static string BuildingName(Building b)
+    {
+      if (!b.Type.Decoration) return BuildingName(b.Type.Key, b.Type.Shop ? b.Kingdom.ShopTiers[b.Type.Key] : b.Kingdom.KeepTier, b.Kingdom.Faith, b.Armed);
+      string name = "b_" + b.Type.Key;
+      return b.Id % 3 > 0 && Has(name + b.Id % 3) ? name + b.Id % 3 : name;
     }
 
     /// <summary>A gnarling village's main building has a picture for each size.</summary>

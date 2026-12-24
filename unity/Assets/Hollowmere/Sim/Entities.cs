@@ -127,6 +127,14 @@ namespace Hollowmere.Sim
     public string Title => Subclass != null ? Subclass.Name : Class.Name;
   }
 
+  /// <summary>A fallen hero, and where the headstone stands until a graveyard takes them in.</summary>
+  public sealed class Grave
+  {
+    public string Name, Title, Cause;
+    public int Level, Day;
+    public float X, Y;
+  }
+
   public enum PartyState { InTown, Gathering, Out }
 
   /// <summary>Up to four heroes who set out from the Guild Hall together and follow their leader.</summary>
@@ -167,7 +175,8 @@ namespace Hollowmere.Sim
 
   public struct Shunned { public float Until; public int Reward; }
 
-  public enum TownRole { Peasant, Guard, Collector }
+  /// <summary>A villager carries a little gold from home to a building in town.</summary>
+  public enum TownRole { Peasant, Guard, Collector, Villager }
 
   public sealed class Townsman : Unit
   {
@@ -179,6 +188,10 @@ namespace Hollowmere.Sim
     public Point? Goal;
     public float WaitFor;
     public int Carrying;
+    /// <summary>Villagers: the house they came from, how many stops they still make on the way, and how long they keep running.</summary>
+    public Building Home;
+    public int Stops;
+    public float ScaredFor;
     public override string Name => FirstName;
   }
 
@@ -319,6 +332,8 @@ namespace Hollowmere.Sim
     public Lair Parent;
     public int Slot;
     public float ActIn;
+    /// <summary>The Heroes' Graveyard only: who lies there.</summary>
+    public readonly List<Grave> Buried = new List<Grave>();
     public override string Name => Size > 0 ? GameData.Villages[Size - 1].Seat : Type.Name;
   }
 

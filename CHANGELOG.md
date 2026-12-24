@@ -2,6 +2,17 @@
 
 All notable changes to Banners of Hollowmere, newest first. Each entry matches a published build.
 
+## Unity 0.6.0 — Saved games, the Heroes' Graveyard and decorations
+The browser game is unchanged at 0.96.0.
+- **Save and load** from the pause menu, in three slots, and load from the main menu. Saving over a used slot asks first, and a loaded game starts paused.
+- **Autosave** every two minutes, when you leave a match and when you close the game. It is deleted when the match ends.
+- **The Heroes' Graveyard** rises near town after the fifth hero dies. Its panel lists who lies there, how they died and when, and its undead march on the town. Headstones mark the graves until then.
+- **Decorations:** the townsfolk put up gardens, market stalls, wells, a notice board, windmills and bakeries as the town grows.
+- **Villagers** stroll around town and bring a little gold to your buildings.
+- **Clearer fights.** Text that finds no free spot is left out, and a crowd shouting the same thing is shown once.
+- **Balance** is about the same as 0.5.0. The README has the numbers.
+- **Tests:** 78 in all. New ones cover saving and loading, graveyards, decorations and villagers.
+
 ## Unity 0.5.0 — Goblin villages, the wilds, day and night
 The browser game is unchanged at 0.96.0.
 - **Goblin villages** grow through five sizes and raise huts, watchtowers and war totems. Destroy the Warchief's seat and the rest is abandoned.

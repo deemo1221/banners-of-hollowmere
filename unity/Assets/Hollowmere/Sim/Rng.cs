@@ -7,6 +7,8 @@ namespace Hollowmere.Sim
   {
     uint state;
 
+    Rng() { }
+
     public Rng(int seed)
     {
       state = (uint)seed * 2654435761u ^ 0x9E3779B9u;

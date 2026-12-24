@@ -46,7 +46,7 @@ namespace Hollowmere.Game
       for (int i = 0; i < dark.Length; i++) { dark[i] = Darkest * w.Dark; warm[i] = 0; }
       foreach (var b in w.Buildings)
       {
-        if (b.Dead || b.Ruin || !b.Done) continue;
+        if (b.Dead || b.Ruin || !b.Done || b.Type.Unlit) continue;
         bool house = b.Type.Key == "house";
         float reach = b.Type.Key == "keep" ? 230 : house ? 60 : b.Radius * 1.5f + 50;
         Light(b.X, b.Y - b.Radius * .5f, reach, house ? .75f : 1);

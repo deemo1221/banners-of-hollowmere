@@ -32,9 +32,10 @@ const FIRST = table('FIRST'), LAST = table('LAST'), FIGHT = table('FIGHT'), IDLE
 const SIG = table('SIG'), LEASH = merged('LEASH'), MSZ = table('MSPR_SZ'), BW = table('BSPR_W'), LW = table('LSPR_W');
 const GTOWN = table('GTOWN'), GHALL = table('GHALL'), GOUT = table('GOUT'), POI = table('POI'), POI_W = Object.fromEntries(table('POI_W')), NIGHT_FAM = table('NIGHT_FAM');
 const WILD_KINDS = table('WILD_KINDS'), WILD_FAV = table('WILD_FAV'), WILDK = pushed('WILDK');
-const CLS_LOYAL = table('CLS_LOYAL'), PERS_LOYAL = table('PERS_LOYAL'), PJOIN = table('PJOIN'), CJOIN = table('CJOIN'), PREL = table('PREL');
+const CLS_LOYAL = table('CLS_LOYAL'), PERS_LOYAL = table('PERS_LOYAL'), PJOIN = table('PJOIN'), CJOIN = table('CJOIN'), PREL = table('PREL'), DECO = table('DECO');
 /* Drawn in code in the browser game. export-models.mjs turns these into pictures of this width. */
 for (const k of ['guildhall', 'statue', 'tavern']) BW[k] = 4.4;
+for (const k of Object.keys(DECO)) BW[k] = 6;
 
 const str = s => JSON.stringify(s ?? '');
 const num = v => { const n = Number(v ?? 0); return Number.isInteger(n) ? `${n}` : `${n}f`; };
@@ -45,7 +46,7 @@ const n0 = v => (v ? num(v) : undefined);
 const dict = (name, type, o, f) => `    public static readonly Dictionary<string, ${type}> ${name} = new Dictionary<string, ${type}>\n    {\n${Object.entries(o).map(([k, v]) => `      [${str(k)}] = ${f(k, v)},`).join('\n')}\n    };\n`;
 
 const building = (k, b) => make('BuildingType', [['Key', str(k)], ['Name', str(b.n)], ['Cost', n0(b.cost)], ['Radius', num(b.r)], ['Hp', num(b.hp)], ['Tax', n0(b.tax)],
-  ['Hero', b.hero && str(b.hero)], ['KeepTier', num(b.kt || 1)], ['Faith', b.rel && str(b.rel)], ['Shop', b.shop ? 'true' : undefined], ['Decoration', b.deco ? 'true' : undefined],
+  ['Hero', b.hero && str(b.hero)], ['KeepTier', num(b.kt || 1)], ['Faith', b.rel && str(b.rel)], ['Shop', b.shop ? 'true' : undefined], ['Decoration', b.deco ? 'true' : undefined], ['Unlit', b.nolight ? 'true' : undefined],
   ['SpriteWidth', num(BW[k] || 2.8)], ['Description', str(b.desc)]]);
 const sub = s => make('Subclass', [['Name', str(s.n)], ['Stat', str(s.k)], ['Hp', num(s.hp || 1)], ['Attack', num(s.atk || 1)], ['Cooldown', num(s.cd || 1)], ['Heal', num(s.heal || 1)],
   ['Splash', num(s.splash || 1)], ['Range', n0(s.rng)], ['DamageCut', n0(s.dr)], ['Nerve', n0(s.brave)], ['TwoTargets', s.multi ? 'true' : undefined], ['HealsAll', s.aoe ? 'true' : undefined],
@@ -154,6 +155,8 @@ namespace Hollowmere.Sim
     public static readonly string[] FightLines = ${strs(FIGHT)};
     public static readonly string[] IdleLines = ${strs(IDLE)};
 ${dict('Buildings', 'BuildingType', BT, building)}
+    /// <summary>What the townsfolk put up for show as the town grows.</summary>
+${dict('Decorations', 'DecorationPlan', DECO, (k, d) => make('DecorationPlan', [['FirstAt', num(d.first)], ['OneMorePer', num(d.per)], ['Most', num(d.max)], ['AtTheEdge', d.far ? 'true' : undefined]]))}
 ${dict('Faiths', 'FaithType', FAITH, (k, f) => make('FaithType', [['Key', str(k)], ['Name', str(f.n)], ['Description', str(f.d)], ['Temples', strs(f.t)]]))}
 ${dict('Heroes', 'HeroClass', HC, hero)}
     /// <summary>What a class with no habits of its own does. Party leaders on an outing go by these, whatever their class.</summary>

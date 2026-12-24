@@ -22,7 +22,7 @@ namespace Hollowmere.Game
     bool rosterOpen, fromRoster, sortByClass;
     bool bountyTool, dragging, pressed;
     float toastUntil;
-    Vector2 pressedAt, lastDrag, rosterScroll, stockScroll, pointer;
+    Vector2 pressedAt, lastDrag, rosterScroll, graveScroll, stockScroll, pointer;
 
     public Hud(GameRoot game) { this.game = game; }
 
@@ -250,12 +250,14 @@ namespace Hollowmere.Game
         var p = Spot(f.X, f.Y - f.Age * 22);
         float width = f.Text.Length * 9 + 4;
         var r = new Rect(p.x - width / 2, p.y - 9, width, 18);
-        for (int tries = 0; tries < 12; tries++)
+        int hit = -1;
+        for (int tries = 0; tries < 8; tries++)
         {
-          int hit = floaterSpots.FindIndex(o => o.Overlaps(r));
+          hit = floaterSpots.FindIndex(o => o.Overlaps(r));
           if (hit < 0) break;
           r.y = floaterSpots[hit].y - r.height - .5f;
         }
+        if (hit >= 0) continue; // no room left here
         floaterSpots.Add(r);
         float lift = p.y - 9 - r.y;
         f.Lift = lift > f.Lift ? Mathf.Lerp(f.Lift, lift, .35f) : lift;
@@ -498,11 +500,14 @@ namespace Hollowmere.Game
           if (Action("Show its owner")) { selected = pet.Owner.Id; Map.LookAt(pet.Owner.X, pet.Owner.Y); }
           break;
         case Townsman t:
-          Write(t.Role == TownRole.Peasant ? "Peasant. Builds, repairs and upgrades." : t.Role == TownRole.Guard ? t.Post != null ? "Watchtower guard." : "Town guard." : "Tax collector. Carrying " + t.Carrying + " of " + Kingdom.CollectorLimit + " gold before heading home.");
+          Write(t.Role == TownRole.Villager ? VillagerDoing(t) : t.Role == TownRole.Peasant ? "Peasant. Builds, repairs and upgrades." : t.Role == TownRole.Guard ? t.Post != null ? "Watchtower guard." : "Town guard." : "Tax collector. Carrying " + t.Carrying + " of " + Kingdom.CollectorLimit + " gold before heading home.");
           Health(t);
           break;
       }
     }
+
+    static string VillagerDoing(Townsman t) =>
+      "Villager with " + t.Carrying + " gold from home. " + (t.ScaredFor > 0 ? "Running from monsters!" : t.Stops > 0 || t.Job == null ? "Strolling around town." : "Bringing it to the " + t.Job.Name + ", where a tax collector will pick it up.");
 
     void Title(string text) => line = Look.Paragraph(side.x + 14, line, SideWidth - 28, text, 21, Look.Gold, true);
     void Write(string text, bool dim = false) => line = Look.Paragraph(side.x + 14, line, SideWidth - 28, text, 15, dim ? Look.Dim : Look.Ink) + 2;
@@ -541,6 +546,7 @@ namespace Hollowmere.Game
       if (b.Order != null) Meter((b.Order.Kind == WorkKind.Archers ? "Posting archers " : b.Order.Kind == WorkKind.Temple ? "Raising the temple " : "Upgrading ") + Mathf.FloorToInt(b.Order.Progress * 100) + "%", b.Order.Progress, Look.Gold);
       Write(b.Type.Description, true);
       if (b == Kingdom.Keep) { KeepDetails(b); return; }
+      if (b.Type.Decoration) return;
       Pair("Waiting for the collector", Mathf.FloorToInt(b.Coffer) + " gold");
       if (Sim.World.IsTemple(b)) TempleDetails(b);
       if (b.Type.Hero != null) GuildDetails(b);
@@ -797,7 +803,7 @@ namespace Hollowmere.Game
       }
     }
 
-    static string An(Entity e) => ("AEIOU".IndexOf(e.Name[0]) >= 0 ? "an " : "a ") + e.Name;
+    static string An(Entity e) => Sim.World.AOrAn(e.Name);
 
     void MonsterDetails(Monster m)
     {
@@ -831,9 +837,28 @@ namespace Hollowmere.Game
       int home = 0;
       foreach (var m in World.Monsters) if (m.Home == l && !m.Raiding) home++;
       Pair("Monsters living here", home.ToString());
+      if (l.Type.Key == "hgrave") { GraveyardDetails(l); return; }
       if (l.Type.Invulnerable) { Write("It cannot be destroyed. Rats and worse climb out as the town grows.", true); return; }
       Write("Destroy every lair to win.", true);
       BountyAction(l);
+    }
+
+    /// <summary>Who lies here, the latest first.</summary>
+    void GraveyardDetails(Lair l)
+    {
+      Write("It cannot be destroyed. The dead march on the town every few minutes, and the more heroes rest here, the more undead it keeps.", true);
+      Pair("Graves", l.Buried.Count + " of " + Sim.World.GravesPerYard);
+      const float row = 44;
+      float room = Look.Height - BottomHeight - 16 - line, height = Mathf.Min(room, l.Buried.Count * row);
+      graveScroll = GUI.BeginScrollView(new Rect(side.x + 10, line, SideWidth - 14, height), graveScroll, new Rect(0, 0, SideWidth - 32, l.Buried.Count * row));
+      for (int i = 0; i < l.Buried.Count; i++)
+      {
+        var g = l.Buried[l.Buried.Count - 1 - i];
+        Look.Text(new Rect(4, i * row, SideWidth - 36, 20), g.Name + ", level " + g.Level + " " + g.Title, 13, Look.Ink, TextAnchor.MiddleLeft, true);
+        Look.Text(new Rect(4, i * row + 19, SideWidth - 36, 18), "Day " + g.Day + ". " + g.Cause, 12, Look.Dim, TextAnchor.MiddleLeft);
+      }
+      GUI.EndScrollView();
+      line += height + 4;
     }
 
     void OutbuildingDetails(Lair l)

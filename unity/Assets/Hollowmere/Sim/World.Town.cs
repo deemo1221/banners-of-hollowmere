@@ -144,6 +144,8 @@ namespace Hollowmere.Sim
       UpdateParties(k, dt);
       UpdateLoyalty(k, dt);
       GrowTown(k, dt);
+      Decorate(k, dt);
+      SendVillagers(k, dt);
       FillTownRoles(k, dt);
     }
 
@@ -157,16 +159,17 @@ namespace Hollowmere.Sim
       if ((k.HouseIn -= dt) > 0) return;
       OpenTavern(k);
       int houses = 0, others = 0, heroes = 0;
-      foreach (var b in Buildings) if (b.Kingdom == k && !b.Dead) { if (b.Type.Key == "house") houses++; else if (b.Done) others++; }
+      foreach (var b in Buildings) if (b.Kingdom == k && !b.Dead) { if (b.Type.Key == "house") houses++; else if (b.Done && !b.Type.Decoration) others++; }
       foreach (var h in Heroes) if (h.Kingdom == k && !h.Dead) heroes++;
       k.HouseIn = Rng.Range(22, 32) * (1 + houses / 20f);
       if (houses < (int)(StartHouses + heroes * .9f + others * .7f) && SpawnHouse(k) != null && (houses + 1) % 5 == 0) Log(k, "Hollowmere grows: " + (houses + 1) + " houses now.");
     }
 
-    /// <summary>Houses and taverns go up on their own. When destroyed they fall into ruins, and peasants rebuild them for free.</summary>
-    static bool GrowsByItself(Building b) => b.Type.Key == "house" || b.Type.Key == "tavern";
+    /// <summary>Houses, taverns and decorations go up on their own. When destroyed they fall into ruins, and peasants rebuild them for free.</summary>
+    static bool GrowsByItself(Building b) => b.Type.Key == "house" || b.Type.Key == "tavern" || b.Type.Decoration;
 
-    Building SpawnHouse(Kingdom k, string type = "house")
+    /// <summary>Finds a spot near the middle of town, or the outermost one it can for things that belong at the edge.</summary>
+    Building SpawnHouse(Kingdom k, string type = "house", bool atTheEdge = false)
     {
       var near = Buildings.FindAll(b => b.Kingdom == k && b.Standing);
       if (near.Count == 0) return null;
@@ -179,7 +182,7 @@ namespace Hollowmere.Sim
         if (!HouseFits(k, x, y, r)) continue;
         int neighbours = 0;
         foreach (var b in Buildings) if (b.Type.Key == "house" && b.Distance(x, y) < 165) neighbours++;
-        float score = k.Keep.Distance(x, y) * (1 - .1f * Math.Min(neighbours, 4)) + Rng.Range(0, 240);
+        float score = atTheEdge ? Rng.Range(0, 160) - k.Keep.Distance(x, y) : k.Keep.Distance(x, y) * (1 - .1f * Math.Min(neighbours, 4)) + Rng.Range(0, 240);
         if (score < best) { best = score; spot = new Point(x, y); }
       }
       if (best == float.MaxValue) return null;
@@ -264,6 +267,7 @@ namespace Hollowmere.Sim
       if (t.StunnedUntil > Time) return;
       if (t.Role == TownRole.Guard) UpdateGuard(t, dt);
       else if (t.Role == TownRole.Peasant) UpdatePeasant(t, dt);
+      else if (t.Role == TownRole.Villager) UpdateVillager(t, dt);
       else UpdateCollector(t, dt);
     }
 
@@ -299,7 +303,7 @@ namespace Hollowmere.Sim
       else if (g.Goal != null && g.Distance(g.Goal.Value) > 6) Step(g, g.Goal.Value.X, g.Goal.Value.Y, tower ? 40 : 46, dt);
     }
 
-    /// <summary>What peasants work on first. 0: upgrades and repairs on main buildings. 1: main buildings still to be built. 2: houses and taverns. -1: no work.</summary>
+    /// <summary>What peasants work on first. 0: upgrades and repairs on main buildings. 1: main buildings still to be built. 2: houses, taverns and decorations. -1: no work.</summary>
     static int WorkRank(Building b) => b.Done && b.Order == null && b.Hp >= b.MaxHp * .99f ? -1 : GrowsByItself(b) ? 2 : b.Done ? 0 : 1;
 
     Building FindJob(Townsman p, int betterThan)

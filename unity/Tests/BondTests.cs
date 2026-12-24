@@ -193,7 +193,7 @@ public class BondTests
     var (w, k, heroes) = Start("thief", 1, "smithy");
     var thief = heroes[0];
     var smithy = w.Buildings.First(b => b.Type.Key == "smithy");
-    var log = Run(w, 600, () => thief.Stolen > 0, () => { w.Monsters.Clear(); thief.LoyaltyBase = 0; thief.LoyaltyDrift = -.3f; smithy.Coffer = Math.Max(smithy.Coffer, 400); });
+    var log = Run(w, 600, () => thief.Stolen > 0, () => { w.Monsters.Clear(); thief.Hp = thief.MaxHp; thief.LoyaltyBase = 0; thief.LoyaltyDrift = -.3f; smithy.Coffer = Math.Max(smithy.Coffer, 400); });
     Assert.InRange(thief.Stolen, 1, World.RobMost);
     Assert.Contains(log, l => l.Contains("robbed the"));
   }

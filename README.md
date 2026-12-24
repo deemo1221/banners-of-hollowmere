@@ -1039,7 +1039,7 @@ The Heroes' Graveyard lists every fallen hero with their class, level, the day t
 
 ## Unity version (PC)
 
-`unity/` holds the start of a Unity version of the game, for PC only. The browser game stays the complete one. It is a first playable build: you build a town, hire heroes, post bounties and destroy every lair on any of the four maps, but many systems are still missing (see below). Unity 0.2.0 added shops and items, 0.3.0 skills, class signatures and god powers, 0.4.0 friendships, parties, loyalty and taverns, and 0.5.0 adds goblin villages, places and wanderers in the wilds, and day and night.
+`unity/` holds the start of a Unity version of the game, for PC only. The browser game stays the complete one. It is a first playable build: you build a town, hire heroes, post bounties and destroy every lair on any of the four maps, and you can save and load. Online play is still missing (see below). Unity 0.2.0 added shops and items, 0.3.0 skills, class signatures and god powers, 0.4.0 friendships, parties, loyalty and taverns, 0.5.0 goblin villages, places and wanderers in the wilds, and day and night, and 0.6.0 adds saved games, the Heroes' Graveyard, decorations and villagers.
 
 ### Opening it
 
@@ -1050,10 +1050,13 @@ The Heroes' Graveyard lists every fallen hero with their class, level, the day t
 
 ### Menus
 
-- **Main menu:** Play (opens the map selection screen), Settings and Quit.
-- **Pause menu (Esc):** Resume, Settings, Restart and Quit. The game stands still while it is open. Restart goes back to the map selection screen, and Quit closes the game.
+- **Main menu:** Play (opens the map selection screen), Load game (once there is a save), Settings and Quit.
+- **Pause menu (Esc):** Resume, Save game, Load game, Settings, Restart and Quit. The game stands still while it is open. Restart goes back to the map selection screen, and Quit closes the game.
 - **Settings:** sound only for now, with a volume slider and an on/off switch. Both are remembered.
 - **Map selection:** the four regions, or a random one.
+- **Save game and Load game:** three slots and an autosave. Each shows when it was saved, the map, the day and clock, your heroes and the lairs left. Saving over a used slot asks for a second click. A loaded game starts paused.
+
+The autosave is written every two minutes of game time, when you leave a match and when you close the game. It is deleted when that match is won or lost. Your own three slots stay. Saves hold the whole game, down to the dice, so a loaded game goes on exactly as it would have. They are kept in `%USERPROFILE%\AppData\LocalLow\DefaultCompany\Banners of Hollowmere\saves`, one small file each. The menu says so if a save is damaged or can't be read. The browser game has no saves.
 
 ### Controls
 
@@ -1083,17 +1086,19 @@ Click a temple to raise its level and see its three god powers. Every power you 
 
 Click a goblin village, one of its huts, watchtowers or totems, or a place in the wilds to read what it does and how it stands. A monster's panel says what it is up to, such as marching in a warband or following a hero's scent. The top bar shows the day and whether it is day, dusk, night or dawn.
 
+Click the Heroes' Graveyard to read who lies there, how they died and on which day. Villagers and decorations explain themselves too.
+
 Demolishing a building takes two clicks, since there is no refund.
 
-Damage and healing numbers that pop up in the same spot within half a second are added up into one, newer text pushes older text up instead of covering it, and numbers are left out when you zoom far out.
+Damage and healing numbers that pop up in the same spot within half a second are added up into one, newer text moves up instead of covering older text, a crowd shouting the same thing is shown once, text that finds no free spot is left out, and numbers are left out when you zoom far out.
 
 There are no touch controls and no phone layout.
 
 ### What is in it
 
-The numbers for buildings, classes, monsters, lairs and regions are the browser game's, copied from 0.96.0. In the game so far: the four regions with their eight lairs, fog, Keep tiers 1 to 3, faiths, all 13 classes with their guilds and temples, subclasses, ability scores, personalities, Watchtowers with archers, the Shrine of Renewal, houses that grow and get rebuilt, sewer grates, peasants, guards and tax collectors, bounties, the 0.96.0 class habits and bounty decisions, shops and items, skills, class signatures with their summoned beasts and skeletons, god powers, friendships and brawls, parties and the Guild Hall, loyalty and the Statue of the Crown, taverns, thieves robbing the town, monster behaviours, levels and evolving, goblin villages with their warbands and the War Leader, wandering bands and rare wanderers, places in the wilds, day and night, lair raids, the shared kill rewards, sound, and the win and lose screens.
+The numbers for buildings, classes, monsters, lairs and regions are the browser game's, copied from 0.96.0. In the game so far: the four regions with their eight lairs, fog, Keep tiers 1 to 3, faiths, all 13 classes with their guilds and temples, subclasses, ability scores, personalities, Watchtowers with archers, the Shrine of Renewal, houses that grow and get rebuilt, sewer grates, peasants, guards and tax collectors, bounties, the 0.96.0 class habits and bounty decisions, shops and items, skills, class signatures with their summoned beasts and skeletons, god powers, friendships and brawls, parties and the Guild Hall, loyalty and the Statue of the Crown, taverns, thieves robbing the town, monster behaviours, levels and evolving, goblin villages with their warbands and the War Leader, wandering bands and rare wanderers, places in the wilds, day and night, the Heroes' Graveyard, decorations and villagers, saved games, lair raids, the shared kill rewards, sound, and the win and lose screens.
 
-**Not in it yet:** the Heroes' Graveyard, decorations, saved games, and online play.
+**Not in it yet:** online play.
 
 **Shops and items** follow the browser game:
 
@@ -1151,9 +1156,24 @@ Bands of monsters wander between them, along with rare ones: the **Fetchling** c
 
 **Day and night.** A day lasts three minutes. In the dark the undead, wraiths, spiders and hounds are bolder, goblins are drowsy, and heroes see less far. Buildings, heroes, guards and shrines light up the map. The night is drawn a little lighter than in the browser game, so monsters stay visible.
 
+**The Heroes' Graveyard.** A headstone marks where each hero fell. The fifth death raises a graveyard near town, and everyone who fell before is moved there. It holds 20 graves, then another one appears. The dead rise from it and march on the town every four minutes or so, one at first and up to three later, and more undead live there the more heroes it holds. They are weaker than other monsters. It can't be destroyed, and you don't need to destroy it to win.
+
+**Decorations** are put up by the townsfolk as the number of houses grows. They cost nothing and are only for show:
+
+| Decoration | First at | Most |
+|---|---|---|
+| Garden | 6 houses | 6 |
+| Market stalls | 7 houses | 3 |
+| Well | 8 houses | 3 |
+| Notice board | 9 houses | 1 |
+| Windmill, at the edge of town | 14 houses | 2 |
+| Bakery | 16 houses | 2 |
+
+**Villagers**, up to five at a time, leave their houses, stroll around town and then bring 10 gold to a guild, shop, temple, tower or tavern, where it waits for a tax collector. They run from monsters.
+
 **The two temporary balance changes of 0.1.0 and 0.2.0 are gone.** Heroes no longer get extra damage in place of skills, and Gloomweald monsters are back at their full 1.25 power.
 
-**Balance.** Villages and warbands make the game much harder than 0.4.0 was. A simple test player that doesn't plan ahead now wins 7 of 12 games in the Emberscar and none of 12 on each of the other three maps. In 0.4.0 it won 18 of 24 in Hollowmere Vale. This matches the browser game: an even simpler player that plays both versions loses every game in both, after about the same time. Expect to have to break the goblin villages early.
+**Balance.** Villages and warbands make the game much harder than 0.4.0 was, and 0.6.0 is about as hard as 0.5.0. A simple test player that doesn't plan ahead wins 5 of 12 games in the Emberscar, 1 of 12 in Hollowmere Vale, 1 of 12 in the Frostfang Reach and none of 12 in the Gloomweald. In 0.4.0 it won 18 of 24 in Hollowmere Vale. This matches the browser game: an even simpler player that plays both versions loses every game in both, after about the same time. Expect to have to break the goblin villages early.
 
 ### Multiplayer
 
@@ -1163,6 +1183,7 @@ There is no online play yet, and nothing in the menus offers it. The rules are b
 - The rules run in fixed steps of 1/30 s with their own seeded dice. The same seed and commands play out the same game on the same machine.
 - Everything a realm owns belongs to a `Kingdom`, and every player gets a kingdom of their own. Players never share one.
 - The host picks how the game is won. **Allied:** all players win together by destroying every lair. **Rivals:** you win by destroying the other players' Keeps. Both modes have a name in the rules (`MatchMode`), and starting one is refused until it is built.
+- A whole game can be written to a small file and read back exactly, which could later bring a player who lost the connection up to date.
 - A match holds up to 4 players (`MatchSetup.MaxPlayers`). The design leaves room for 8, so that number can be raised later.
 - The screen only talks to an `IGameSession`. Today that is `LocalSession`, the game on your own PC. An online session would take its place.
 
@@ -1171,8 +1192,8 @@ There is no online play yet, and nothing in the menus offers it. The rules are b
 - `Assets/Hollowmere/Sim`: the rules, in plain C# that does not use Unity. `World` is split by subject (`World.Heroes.cs`, `World.Monsters.cs` and so on), and each class's behaviour is a row of numbers in `Habits`.
 - `Assets/Hollowmere/Game`: the map, interface, menus and sound. The ground, trees and sounds are made in code.
 - `Assets/Hollowmere/Editor`: sets up the project and makes the Windows build.
-- `Tests`: tests for the rules, run without Unity with `dotnet test unity/Tests` (needs the .NET 8 SDK). They cover building, hiring, prices, tax, bounties, refused commands, shops, gear, skills, signatures, every god power, friendships, brawls, parties, loyalty, taverns, robbery, villages, warbands, the War Leader, wanderers, places, day and night, winning, losing and repeatable games, and play three games of up to 35 minutes on each map.
-- `tools/unity/export-data.mjs` copies the browser game's tables into `GameData.g.cs`, and `tools/unity/export-sprites.py` (needs Pillow and numpy) copies its pictures and removes the green rim that grass left around buildings and lairs. `tools/unity/export-models.mjs` (needs Playwright with Chromium) takes pictures of the Guild Hall, Statue, Tavern and the places in the wilds, which the browser game draws in code. Run all three again, in this order, after changing them in `index.html`: `node tools/unity/export-data.mjs && python3 tools/unity/export-sprites.py && node tools/unity/export-models.mjs`.
+- `Tests`: tests for the rules, run without Unity with `dotnet test unity/Tests` (needs the .NET 8 SDK). They cover building, hiring, prices, tax, bounties, refused commands, shops, gear, skills, signatures, every god power, friendships, brawls, parties, loyalty, taverns, robbery, villages, warbands, the War Leader, wanderers, places, day and night, graveyards, decorations, villagers, saving and loading, winning, losing and repeatable games, and play three games of up to 35 minutes on each map.
+- `tools/unity/export-data.mjs` copies the browser game's tables into `GameData.g.cs`, and `tools/unity/export-sprites.py` (needs Pillow and numpy) copies its pictures and removes the green rim that grass left around buildings and lairs. `tools/unity/export-models.mjs` (needs Playwright with Chromium) takes pictures of the Guild Hall, Statue, Tavern, decorations, villagers and the places in the wilds, which the browser game draws in code. Run all three again, in this order, after changing them in `index.html`: `node tools/unity/export-data.mjs && python3 tools/unity/export-sprites.py && node tools/unity/export-models.mjs`.
 
 ## About this repository
 
