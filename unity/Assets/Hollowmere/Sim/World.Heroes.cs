@@ -169,16 +169,24 @@ namespace Hollowmere.Sim
     /// <summary>A monster's threat plus most of the threat of the visible monsters around it.</summary>
     float GroupThreat(Monster m, Kingdom k)
     {
-      float s = m.Threat * m.HpShare;
+      float s = m.Threat * m.HpShare + TowerThreat(m, k);
       foreach (var o in Monsters) if (o != m && !o.Dead && o.Distance(m) < 150 && k.Seen(o.X, o.Y)) s += .85f * o.Threat * o.HpShare;
       return s;
     }
 
-    float LairStrength(Lair l)
+    /// <summary>Every known goblin watchtower whose arrows reach there.</summary>
+    float TowerThreat(Entity at, Kingdom k)
+    {
+      float s = 0;
+      foreach (var l in Lairs) if (l != at && IsTower(l) && l.Distance(at) < TowerCover && k.Seen(l.X, l.Y)) s += l.HpShare;
+      return s;
+    }
+
+    float LairStrength(Lair l, Kingdom k)
     {
       float guards = 0;
       foreach (var m in Monsters) if (!m.Dead && m.Distance(l) < l.Radius + 200) guards += m.Threat * (m.Home == l ? 1 : .85f);
-      return l.Type.Threat * .5f * (l.HpShare + .3f) + guards;
+      return l.Threat * .5f * (l.HpShare + .3f) + guards + TowerThreat(l, k);
     }
 
     static float BountyPull(Hero h, Bounty b) => b?.Target == null ? 0 : Clamp((b.Reward - 75) / 325f, 0, 1) * Math.Min(1.3f, h.Class.Greed * h.Personality.Greed);
@@ -192,7 +200,7 @@ namespace Hollowmere.Sim
         ground = HomeGround(m, h.Kingdom);
         if (m.Raiding || m.Home?.Type.Town == true || NearBuilding(m.X, m.Y, NearTown)) ground = Math.Max(ground, HomeGround(h, h.Kingdom));
       }
-      else threat = foe is Lair l ? l.Type.Threat * l.HpShare : 1;
+      else threat = foe is Lair l ? l.Threat * l.HpShare + (IsTower(l) ? TowerThreat(l, h.Kingdom) + ThreatNear(l, 150) * .85f : 0) : 1;
       bool wanted = h.Bounty != null && h.Bounty.Target == foe;
       float danger = threat / Courage(h) * (1 - .4f * ground) * Dread(h) * (wanted ? h.Class.Habits.BountyFear : 1);
       float hurt = 1 - h.HpShare;
@@ -263,13 +271,13 @@ namespace Hollowmere.Sim
       if (b.Target != null)
       {
         Resist(b.Target, out float armor, out float magic);
-        need = (b.Target is Monster m ? GroupThreat(m, h.Kingdom) : LairStrength((Lair)b.Target)) * (.8f + (h.Class.Magic ? magic : armor)) * (1 - .4f * HomeGround(b.Target, h.Kingdom));
+        need = (b.Target is Monster m ? GroupThreat(m, h.Kingdom) : LairStrength((Lair)b.Target, h.Kingdom)) * (.8f + (h.Class.Magic ? magic : armor)) * (1 - .4f * HomeGround(b.Target, h.Kingdom));
       }
       else
       {
         need = .1f * me;
         foreach (var m in Monsters) if (!m.Dead && m.Distance(b.X, b.Y) < 250 && h.Kingdom.Seen(m.X, m.Y)) need += m.Threat;
-        foreach (var l in Lairs) if (!l.Dead && l.Distance(b.X, b.Y) < 260 && h.Kingdom.Seen(l.X, l.Y)) need += l.Type.Threat;
+        foreach (var l in Lairs) if (!l.Dead && l.Distance(b.X, b.Y) < 260 && h.Kingdom.Seen(l.X, l.Y)) need += l.Threat;
       }
       var habits = h.Class.Habits;
       bool hunt = b.Target != null;
@@ -373,7 +381,7 @@ namespace Hollowmere.Sim
       return spots[spots.Count - 1].at;
     }
 
-    bool NearScaryLair(Hero h, float x, float y) => Lairs.Exists(l => !l.Dead && !l.Type.Town && h.Kingdom.Seen(l.X, l.Y) && l.Distance(x, y) < (Power(h) >= l.Type.Threat ? 120 : 260));
+    bool NearScaryLair(Hero h, float x, float y) => Lairs.Exists(l => !l.Dead && !l.Type.Town && h.Kingdom.Seen(l.X, l.Y) && l.Distance(x, y) < (Power(h) >= l.Threat ? 120 : 260));
 
     /// <summary>Stale: also check on land nobody has watched for a while, as Pathfinders do.</summary>
     Point? ScoutSpot(Hero h, bool stale)
@@ -472,6 +480,17 @@ namespace Hollowmere.Sim
         return;
       }
 
+      var tower = Nearest(Lairs, h, Math.Max(notice, TowerReach + 20), l => IsTower(l) && k.Seen(l.X, l.Y));
+      if (tower != null)
+      {
+        if (h.Foe == tower) return;
+        if (WantsToFlee(h, tower)) { RunFrom(h, tower); return; }
+        h.Foe = tower;
+        h.Goal = null;
+        if (Rng.Chance(.5f)) Say(h, Rng.Pick(TowerLines));
+        return;
+      }
+
       // helping someone nearby
       if (HelpFriend(h, habits)) return;
       if (h.Following != null && FollowFriend(h)) return;
@@ -518,6 +537,8 @@ namespace Hollowmere.Sim
       if (Rng.Chance(.25f)) Say(h, Rng.Pick(GameData.IdleLines));
     }
 
+    static readonly string[] TowerLines = { "Bring down that tower!", "Those archers are first.", "Burn the watchtower!" };
+
     static void Go(Hero h, float x, float y, GoalKind kind, Entity about = null) => h.Goal = new Goal { X = Map.ClampX(x, 40), Y = Map.ClampY(y, 40), Kind = kind, About = about };
 
     /// <summary>Tries the things a hero might do outside town, in order. Each has a chance set by its class.</summary>
@@ -531,11 +552,11 @@ namespace Hollowmere.Sim
         foreach (var l in Lairs)
         {
           if (l.Dead || l.Type.Invulnerable || !k.Seen(l.X, l.Y) || h.Distance(l) > 800 + h.Level * 150) continue;
-          float need = LairStrength(l);
+          float need = LairStrength(l, k);
           if (pow * (.8f + Nerve(h) * .4f) < need * Dread(h)) continue;
           int peers = 0;
           foreach (var o in Heroes) if (IsPeer(h, o) && (o.Foe == l || o.Goal?.About == l)) peers++;
-          float score = (1 + pow / need) / (1 + h.Distance(l) / 400) * MathF.Pow(.4f, peers);
+          float score = (1 + pow / need) / (1 + h.Distance(l) / 400) * MathF.Pow(.4f, peers) * (IsTower(l) ? 1.8f : 1);
           if (score > bestScore) { bestScore = score; best = l; }
         }
         if (best != null)
@@ -543,7 +564,7 @@ namespace Hollowmere.Sim
           if (h.Distance(best) < 380) h.Foe = best;
           else Go(h, best.X, best.Y, GoalKind.Lair, best);
           Rally(h);
-          Say(h, "That " + best.Name + " looks poorly guarded.");
+          Say(h, IsTower(best) ? "That watchtower has to come down first." : "That " + best.Name + " looks poorly guarded.");
           return true;
         }
       }
@@ -559,6 +580,11 @@ namespace Hollowmere.Sim
           Say(h, "Spotted something worth hunting.");
           return true;
         }
+      }
+      if (Rng.Chance(habits.Places * (1 + h.Personality.Roam / GameData.CommonHabits.Places)))
+      {
+        var place = BestPlace(h);
+        if (place != null) { Go(h, place.X + Rng.Range(-10, 10), place.Y + place.Radius * .7f, GoalKind.Place, place); Say(h, place.Type.Says); return true; }
       }
       if (Rng.Chance(habits.Scout + h.Personality.Roam * Math.Min(1, habits.Scout / .5f)))
       {
@@ -650,6 +676,7 @@ namespace Hollowmere.Sim
         else if (goal.Kind == GoalKind.Lair && goal.About != null && !goal.About.Dead) h.Foe = goal.About;
         else if (goal.Kind == GoalKind.Tavern) EnterTavern(h, (Building)goal.About);
         else if (goal.Kind == GoalKind.Rob) Rob(h, goal);
+        else if (goal.Kind == GoalKind.Place) Visit(h, (Place)goal.About);
       }
       else Step(h, h.Goal.X, h.Goal.Y, h.Speed * (h.Goal.Kind == GoalKind.Wander || h.Goal.Kind == GoalKind.Watch ? .7f : 1), dt);
     }

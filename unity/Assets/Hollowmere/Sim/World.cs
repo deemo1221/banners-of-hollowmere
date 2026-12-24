@@ -42,6 +42,7 @@ namespace Hollowmere.Sim
       Kingdoms.Add(kingdom);
       kingdom.Keep = AddBuilding(kingdom, "keep", Map.Width / 2, Map.Height / 2, true);
       PlaceLairs();
+      ScatterPlaces();
       kingdom.Reveal(kingdom.Keep.X, kingdom.Keep.Y, 12, 0);
       for (int i = 0; i < StartHouses; i++) SpawnHouse(kingdom);
       kingdom.HousesAdded = 0;
@@ -50,7 +51,7 @@ namespace Hollowmere.Sim
     }
 
     public Kingdom KingdomOf(int player) => Kingdoms[player];
-    public int Day => (int)(Time / 180) + 1;
+    public int Day => (int)(Time / DayLength) + 1;
     /// <summary>Lairs send monsters faster as the game goes on.</summary>
     float Difficulty => 1 + Time / 420;
 
@@ -62,11 +63,16 @@ namespace Hollowmere.Sim
       const float dt = TickLength;
       while (commands.Count > 0) Apply(commands.Dequeue());
       Time += dt;
+      UpdateNight();
       foreach (var b in Buildings.ToArray()) if (!b.Dead) UpdateBuilding(b, dt);
       foreach (var k in Kingdoms) if (!k.Lost) UpdateKingdom(k, dt);
       foreach (var t in Townsfolk.ToArray()) if (!t.Dead) UpdateTownsman(t, dt);
       foreach (var p in Pets.ToArray()) if (!p.Dead) UpdatePet(p, dt);
       foreach (var l in Lairs.ToArray()) if (!l.Dead) UpdateLair(l, dt);
+      UpdateWarLeader(dt);
+      UpdatePlaces(dt);
+      UpdateBands(dt);
+      UpdateWanderers(dt);
       foreach (var h in Heroes.ToArray()) if (!h.Dead) UpdateHero(h, dt);
       foreach (var m in Monsters.ToArray()) if (!m.Dead) UpdateMonster(m, dt);
       foreach (var p in Projectiles.ToArray()) if (!p.Dead) UpdateProjectile(p, dt);
@@ -95,6 +101,7 @@ namespace Hollowmere.Sim
       foreach (var e in Heroes) if (e.Id == id) return e;
       foreach (var e in Monsters) if (e.Id == id) return e;
       foreach (var e in Lairs) if (e.Id == id) return e;
+      foreach (var e in Places) if (e.Id == id) return e;
       foreach (var e in Townsfolk) if (e.Id == id) return e;
       foreach (var e in Pets) if (e.Id == id) return e;
       return null;
@@ -154,6 +161,7 @@ namespace Hollowmere.Sim
     void Step(Unit u, float x, float y, float speed, float dt)
     {
       speed *= 1 - u.Suffers(AfflictionKind.Chill, Time);
+      if (Dark > 0 && u is Monster m) speed *= InTheDark(NightOf(m).Speed);
       float dx = x - u.X, dy = y - u.Y, d = MathF.Sqrt(dx * dx + dy * dy);
       if (d < 1) return;
       float move = Math.Min(d, speed * dt);
@@ -189,7 +197,7 @@ namespace Hollowmere.Sim
         }
     }
     readonly List<Unit> moving = new List<Unit>();
-    static float Give(Unit u) => u is Monster m && (m.Type.Behaviour == "ambush" || m.Type.Behaviour == "troll") ? .25f : 1;
+    static float Give(Unit u) => u is Monster m && (m.Type.Behaviour == "ambush" || m.Type.Behaviour == "troll") ? .25f : u is Monster big && big.Type.Behaviour == "colossus" ? .02f : 1;
 
     void EndGame(bool won)
     {

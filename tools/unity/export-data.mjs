@@ -26,10 +26,12 @@ function literal(name) {
 }
 const table = (name, helpers = {}) => vm.runInNewContext(`(${literal(name)})`, helpers);
 
-const BT = table('BT'), FAITH = table('FAITH'), HC = table('HC'), MT = table('MT'), LT = table('LT'), PERS = table('PERS');
+const BT = table('BT'), FAITH = table('FAITH'), HC = table('HC'), MT = merged('MT'), LT = table('LT'), PERS = table('PERS');
 const CAI_DEF = table('CAI_DEF'), CAI = table('CAI'), LEVELS = table('LEVELS'), LRANGE = table('LRANGE'), LAIR_FAR = table('LAIR_FAR');
 const FIRST = table('FIRST'), LAST = table('LAST'), FIGHT = table('FIGHT'), IDLE = table('IDLE'), THIEF_PERS = table('THIEF_PERS');
-const SIG = table('SIG'), LEASH = table('LEASH'), MSZ = table('MSPR_SZ'), BW = table('BSPR_W'), LW = table('LSPR_W');
+const SIG = table('SIG'), LEASH = merged('LEASH'), MSZ = table('MSPR_SZ'), BW = table('BSPR_W'), LW = table('LSPR_W');
+const GTOWN = table('GTOWN'), GHALL = table('GHALL'), GOUT = table('GOUT'), POI = table('POI'), POI_W = Object.fromEntries(table('POI_W')), NIGHT_FAM = table('NIGHT_FAM');
+const WILD_KINDS = table('WILD_KINDS'), WILD_FAV = table('WILD_FAV'), WILDK = pushed('WILDK');
 const CLS_LOYAL = table('CLS_LOYAL'), PERS_LOYAL = table('PERS_LOYAL'), PJOIN = table('PJOIN'), CJOIN = table('CJOIN'), PREL = table('PREL');
 /* Drawn in code in the browser game. export-models.mjs turns these into pictures of this width. */
 for (const k of ['guildhall', 'statue', 'tavern']) BW[k] = 4.4;
@@ -49,7 +51,7 @@ const sub = s => make('Subclass', [['Name', str(s.n)], ['Stat', str(s.k)], ['Hp'
   ['Splash', num(s.splash || 1)], ['Range', n0(s.rng)], ['DamageCut', n0(s.dr)], ['Nerve', n0(s.brave)], ['TwoTargets', s.multi ? 'true' : undefined], ['HealsAll', s.aoe ? 'true' : undefined],
   ['KnifeAttack', n0(s.katk)], ['BowAttack', n0(s.batk)], ['BowRange', n0(s.brng)], ['BowCooldown', n0(s.bcd)], ['Description', str(s.d)]]);
 const habitsOf = (a, party) => make('Habits', [['Fear', num(a.fear)], ['BountyFear', num(a.btyFear)], ['Duty', num(a.duty)], ['Lair', num(a.lair)], ['Prey', num(a.prey)], ['Scout', num(a.scout)], ['Patrol', num(a.patrol)],
-    ['PreyMax', num(a.preyMax)], ['Help', n0(a.help)], ['Lazy', num(a.lazy)], ['Retreat', n0(a.ret)], ['Wealth', num(a.wealth)], ['LikesHunts', n0(a.bm)], ['LikesScouting', n0(a.bs)],
+    ['PreyMax', num(a.preyMax)], ['Help', n0(a.help)], ['Lazy', num(a.lazy)], ['Places', num(a.poi)], ['Retreat', n0(a.ret)], ['Wealth', num(a.wealth)], ['LikesHunts', n0(a.bm)], ['LikesScouting', n0(a.bs)],
     ['Watch', a.watch ? 'true' : undefined], ['Free', a.free ? 'true' : undefined], ['Loner', a.loner ? 'true' : undefined], ['Cover', a.cover ? 'true' : undefined],
   ['Party', num(+(a.party * party).toFixed(4)), '1'], ['Follow', num(a.follow), '1'], ['Tavern', num(a.tav), '1']]);
 const hero = (k, h) => {
@@ -61,10 +63,15 @@ const hero = (k, h) => {
 const monster = (k, m) => make('MonsterType', [['Key', str(k)], ['Name', str(m.n)], ['Family', str(m.fam)], ['Behaviour', str(m.ai)], ['Hp', num(m.hp)], ['Attack', num(m.atk)], ['Range', num(m.rng)], ['Cooldown', num(m.cd)],
   ['Speed', num(m.spd)], ['Radius', num(m.r)], ['Xp', num(m.xp)], ['Loot', num(m.loot)], ['Threat', num(m.thr)], ['Armor', n0(m.ar)], ['MagicResist', n0(m.mr)], ['Magic', m.magic ? 'true' : undefined],
   ['Dodge', n0(m.dodge)], ['Regen', n0(m.regen)], ['RegenInCombat', num(m.soft && m.soft.inC != null ? m.soft.inC : 0)], ['Heal', n0(m.heal)], ['Leader', m.aura ? 'true' : undefined], ['RiseChance', n0(m.rise)],
-  ['EvolvesTo', m.evo && str(m.evo)], ['EvolveLevel', n0(m.elv)], ['Leash', num(LEASH[m.ai] || 400)], ['Sprite', str(m.spr || k)], ['SpriteSize', num(MSZ[k] || 3)]]);
+  ['Spoils', m.spoils ? 'true' : undefined], ['EvolvesTo', m.evo && str(m.evo)], ['EvolveLevel', n0(m.elv)], ['Leash', num(LEASH[m.ai] || 400)], ['Sprite', str(m.spr || k)], ['SpriteSize', num(MSZ[k] || 3)]]);
 const spawn = m => `new[] { ${m.map(([k, w]) => `new SpawnChance(${str(k)}, ${num(w)})`).join(', ')} }`;
 const lair = (k, l) => make('LairType', [['Key', str(k)], ['Name', str(l.n)], ['Hp', num(l.hp)], ['Threat', num(l.thr)], ['Radius', num(l.r)], ['Cap', num(l.cap)], ['SpawnEvery', num(l.every)], ['Armor', n0(l.ar)], ['MagicResist', n0(l.mr)],
-  ['Invulnerable', l.inv ? 'true' : undefined], ['Town', l.town ? 'true' : undefined], ['RingMin', n0(LRANGE[k] && LRANGE[k][0])], ['RingMax', n0(LRANGE[k] && LRANGE[k][1])], ['SpriteWidth', num(LW[k] || 3)], ['Monsters', spawn(l.m)]]);
+  ['Invulnerable', l.inv ? 'true' : undefined], ['Town', l.town ? 'true' : undefined], ['Outbuilding', l.sat ? 'true' : undefined], ['RingMin', n0(LRANGE[k] && LRANGE[k][0])], ['RingMax', n0(LRANGE[k] && LRANGE[k][1])], ['SpriteWidth', num(LW[k] || 3)], ['Monsters', spawn(l.m)]]);
+const village = (d, i) => make('VillageSize', [['Name', str(d.n)], ['Seat', str(GHALL[i + 1])], ['Cap', num(d.cap)], ['SpawnRate', num(d.sp)], ['Hp', num(d.hp)], ['Adds', strs(GOUT[i + 1])], ['Monsters', spawn(d.m)]]);
+const place = (k, p) => make('PlaceType', [['Key', str(k)], ['Name', str(p.n)], ['Description', str(p.d)], ['Says', str(p.say)], ['Radius', num(p.r)], ['Weight', n0(POI_W[k])]]);
+const night = (k, f) => make('NightHabits', [['Attack', num(f.atk || 1), '1'], ['Speed', num(f.spd || 1), '1'], ['Notice', num(f.ag || 1), '1'], ['Spawns', num(f.sp || 1), '1']]);
+const wanderer = o => make('Wanderer', [['Monster', str(o.k)], ['Weight', num(o.w)], ['Fewest', num(o.n[0])], ['Most', num(o.n[1])], ['AtOnce', n0(o.max)],
+  ['Favourite', `new Dictionary<string, float> { ${Object.entries(WILD_FAV).filter(([, f]) => f[o.k]).map(([r, f]) => `[${str(r)}] = ${num(f[o.k])}`).join(', ')} }`]]);
 const region = l => make('Region', [['Key', str(l.k)], ['Name', str(l.n)], ['Description', str(l.d)], ['Power', num(l.pow)], ['Lairs', strs(l.lairs)], ['FarLairs', strs(LAIR_FAR[l.k])],
   ['Ground', str(l.g.base)], ['Blotches', strs(l.g.blot)], ['Sand', l.g.sand && strs(l.g.sand)], ['Specks', strs(l.g.speck)], ['Fog', `new[] { ${l.g.fog.join(', ')} }`], ['Tree', str(l.g.tree)], ['TreeCount', num(l.g.treeN)],
   ['Leaves', l.g.leaf && strs(l.g.leaf.flat())]]);
@@ -95,6 +102,11 @@ function merged(name, helpers = {}) {
     }
   }
   return vm.runInNewContext(`Object.assign(${parts.map(p => `(${p})`).join(',')})`, helpers);
+}
+/* Runs `const name=[...]` together with every later `name.push(...)` of plain objects. */
+function pushed(name) {
+  const more = [...src.matchAll(new RegExp(`^${name}\\.push\\((.*)\\);$`, 'gm'))].map(m => m[1]);
+  return vm.runInNewContext(`[...${literal(name)},${more.join(',')}]`);
 }
 const SK = merged('SK', { Pa, Ac }), SUBSK = merged('SUBSK', { Pa, Ac }), SKFX = merged('SKFX'), MUTS = table('MUTS', { Pa, Ac }), PETS = table('PETS');
 const SPELLS = table('SPELLS'), TEMPLE_UP = table('TEMPLE_UP'), TEMPLE_WORK = table('TEMPLE_WORK');
@@ -149,6 +161,22 @@ ${dict('Heroes', 'HeroClass', HC, hero)}
 
 ${dict('Monsters', 'MonsterType', MT, monster)}
 ${dict('Lairs', 'LairType', LT, lair)}
+    /// <summary>What a gnarling village is at each size, smallest first.</summary>
+    public static readonly VillageSize[] Villages =
+    {
+${GTOWN.slice(1).map((d, i) => `      ${village(d, i)},`).join('\n')}
+    };
+${dict('Places', 'PlaceType', POI, place)}
+    /// <summary>How monster families change in the dark.</summary>
+${dict('Night', 'NightHabits', NIGHT_FAM, night)}
+    /// <summary>How likely each kind of lair is to send out a wandering band. A lair of that kind on the map adds 1.</summary>
+${dict('BandKinds', 'float', WILD_KINDS, (k, w) => num(w))}
+    /// <summary>Monsters that belong to no lair.</summary>
+    public static readonly Wanderer[] Wanderers =
+    {
+${WILDK.map(o => `      ${wanderer(o)},`).join('\n')}
+    };
+
 ${dict('Personalities', 'Personality', PERS, persona)}
 ${dict('Items', 'ItemType', ITEMS, item)}
     /// <summary>What each hero class and monster family can learn: a list for every tier, of which it gets one skill at random.</summary>

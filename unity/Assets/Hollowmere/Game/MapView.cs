@@ -5,7 +5,17 @@ using UnityEngine;
 namespace Hollowmere.Game
 {
   /// <summary>Text drifting up from something that just happened.</summary>
-  public sealed class Floater { public float X, Y, Age; public string Text; public Color Color; }
+  public sealed class Floater
+  {
+    public float X, Y, Age;
+    public string Text;
+    public Color Color;
+    /// <summary>Plain damage and healing numbers. Hits in quick succession are added up into one of these.</summary>
+    public bool Number;
+    public int Amount;
+    /// <summary>How far it was pushed up to make room for newer text, in interface pixels.</summary>
+    public float Lift;
+  }
 
   /// <summary>Draws a world: ground, trees, buildings, people, monsters and fog. It only reads the world and never changes it.</summary>
   public sealed class MapView
@@ -13,7 +23,8 @@ namespace Hollowmere.Game
     /// <summary>Land nobody has watched for this long goes dim, and monsters there are hidden.</summary>
     const float ForgetAfter = 180;
     const float SwingTime = .28f, BurstTime = .5f, FallHeight = 420, GuardSize = .29f, WorkerSize = .27f;
-    const int GroundOrder = -32000, FogOrder = 32000, MarkOrder = -20001, ShadowOrder = -20000, AirOrder = 30000;
+    const int GroundOrder = -32000, FogOrder = 32000, MarkOrder = -20001, ShadowOrder = -20000, AirOrder = 30000, NightOrder = 31000;
+    const float AddUpWithin = .45f, AddUpReach = 22;
     public const float MinZoom = 5, MaxZoom = 34;
 
     public World World { get; private set; }
@@ -21,6 +32,7 @@ namespace Hollowmere.Game
     public readonly List<Floater> Floaters = new List<Floater>();
     public Texture2D GroundTexture { get; private set; }
     public Texture2D FogTexture { get; private set; }
+    readonly Night night = new Night();
 
     readonly Camera camera;
     readonly Sprite dot, softDot, circle, bones;
@@ -75,6 +87,7 @@ namespace Hollowmere.Game
       camera.backgroundColor = new Color32((byte)f[0], (byte)f[1], (byte)f[2], 255);
       camera.orthographicSize = 11;
       LookAt(kingdom.Keep.X, kingdom.Keep.Y);
+      night.Begin(NewPicture("Night", null, NightOrder));
     }
 
     /// <summary>A picture that covers the whole map.</summary>
@@ -109,7 +122,7 @@ namespace Hollowmere.Game
       for (int i = 0; i < World.Region.TreeCount; i++)
       {
         float x = 20 + (float)random.NextDouble() * (Sim.Map.Width - 40), y = 20 + (float)random.NextDouble() * (Sim.Map.Height - 40);
-        if (Kingdom.Keep.Distance(x, y) < 260 || World.Lairs.Exists(l => l.Distance(x, y) < l.Radius + 60)) continue;
+        if (Kingdom.Keep.Distance(x, y) < 260 || World.Lairs.Exists(l => l.Distance(x, y) < l.Radius + 60) || World.Places.Exists(p => p.Distance(x, y) < p.Radius * 1.3f + 20)) continue;
         var r = NewPicture("Tree", kinds[random.Next(kinds.Length)], OrderOf(y));
         r.transform.localPosition = At(x, y);
         float size = .5f + (float)random.NextDouble() * .4f;
@@ -119,11 +132,12 @@ namespace Hollowmere.Game
       treesCheckedFor = 0;
     }
 
-    /// <summary>Trees standing where a building goes up are felled.</summary>
+    /// <summary>Trees standing where a building or gnarling hut goes up are felled.</summary>
     void FellTrees()
     {
       int newest = 0;
       foreach (var b in World.Buildings) newest = Mathf.Max(newest, b.Id);
+      foreach (var l in World.Lairs) newest = Mathf.Max(newest, l.Id);
       if (newest == treesCheckedFor) return;
       treesCheckedFor = newest;
       foreach (var t in trees)
@@ -131,13 +145,14 @@ namespace Hollowmere.Game
         if (!t.enabled) continue;
         var p = t.transform.localPosition;
         float x = p.x * Art.PixelsPerUnit, y = -p.y * Art.PixelsPerUnit;
-        if (World.Buildings.Exists(b => b.Distance(x, y) < b.Radius + 26)) t.enabled = false;
+        if (World.Buildings.Exists(b => b.Distance(x, y) < b.Radius + 26) || World.Lairs.Exists(l => l.Distance(x, y) < l.Radius + 26)) t.enabled = false;
       }
     }
 
     public void Clear()
     {
       if (root != null) Object.Destroy(root);
+      night.End();
       foreach (var o in made) Object.Destroy(o);
       made.Clear(); figures.Clear(); spares.Clear(); blasts.Clear(); puffs.Clear(); trees.Clear(); Floaters.Clear();
       root = null; World = null; Kingdom = null; GroundTexture = FogTexture = null;
@@ -180,14 +195,14 @@ namespace Hollowmere.Game
     // ---------- what is where ----------
 
     public bool Visible(float x, float y) => Kingdom.Seen(x, y) && World.Time - Kingdom.LastSeen[Sim.Map.Tile(x, y)] < ForgetAfter;
-    public bool Visible(Entity e) => e.Kingdom == Kingdom || (e is Lair ? Kingdom.Seen(e.X, e.Y) : Visible(e.X, e.Y));
+    public bool Visible(Entity e) => e.Kingdom == Kingdom || (e is Lair || e is Place ? Kingdom.Seen(e.X, e.Y) : Visible(e.X, e.Y));
 
     /// <summary>The thing at a spot on the map, or null. A filter narrows it to what is wanted.</summary>
     public Entity Find(Vector2 at, System.Predicate<Entity> wanted = null)
     {
       Entity best = null;
       float bestScore = 1;
-      Consider(World.Heroes, 14); Consider(World.Monsters, 12); Consider(World.Pets, 8); Consider(World.Townsfolk, 10); Consider(World.Lairs, 8); Consider(World.Buildings, 4);
+      Consider(World.Heroes, 14); Consider(World.Monsters, 12); Consider(World.Pets, 8); Consider(World.Townsfolk, 10); Consider(World.Lairs, 8); Consider(World.Buildings, 4); Consider(World.Places, 4);
       return best;
 
       void Consider<T>(List<T> list, float grace) where T : Entity
@@ -196,7 +211,7 @@ namespace Hollowmere.Game
         foreach (var e in list)
         {
           if (e.Dead || e is Unit u && u.Inside || !Visible(e) || wanted != null && !wanted(e)) continue;
-          float height = e is Building || e is Lair ? e.Radius * .5f : 8;
+          float height = e is Building || e is Lair || e is Place ? e.Radius * .5f : 8;
           float score = e.Distance(at.x, at.y + height) / (e.Radius + grace);
           if (score < bestScore) { bestScore = score; best = e; }
         }
@@ -208,7 +223,7 @@ namespace Hollowmere.Game
     public void Show(GameEvent e)
     {
       if (!Visible(e.X, e.Y)) return;
-      if (e.Kind == EventKind.Text) { if (Floaters.Count < 80) Floaters.Add(new Floater { X = e.X, Y = e.Y, Text = e.Text, Color = Look.Hex(e.Color) }); }
+      if (e.Kind == EventKind.Text) AddText(e);
       else if (e.Kind == EventKind.Burst) { if (blasts.Count < 60) blasts.Add(new Blast { X = e.X, Y = e.Y, Radius = e.Radius, Color = Look.Hex(e.Color) }); }
       else if (e.Kind == EventKind.Puff && puffs.Count < 60)
       {
@@ -216,6 +231,22 @@ namespace Hollowmere.Game
         r.transform.localPosition = At(e.X, e.Y - 6);
         puffs.Add(new Puff { Picture = r });
       }
+    }
+
+    /// <summary>Numbers of one colour that pop up in the same spot within a moment become one running total, so a big fight stays readable.</summary>
+    void AddText(GameEvent e)
+    {
+      var c = Look.Hex(e.Color);
+      bool number = int.TryParse(e.Text, out int amount);
+      if (number)
+        foreach (var f in Floaters)
+        {
+          if (!f.Number || f.Age > AddUpWithin || f.Color != c || Mathf.Abs(f.X - e.X) + Mathf.Abs(f.Y - e.Y) > AddUpReach) continue;
+          f.Amount += amount;
+          f.Text = (e.Text[0] == '+' ? "+" : "") + f.Amount;
+          return;
+        }
+      if (Floaters.Count < 80) Floaters.Add(new Floater { X = e.X, Y = e.Y, Text = e.Text, Color = c, Number = number, Amount = amount });
     }
 
     public void Draw(float dt)
@@ -227,6 +258,7 @@ namespace Hollowmere.Game
       sparesUsed = 0;
       foreach (var c in World.Corpses) if (Visible(c.X, c.Y)) Stamp(bones, c.X, c.Y, 15, OrderOf(c.Y) - 20, new Color(1, 1, 1, Mathf.Clamp01((c.Until - World.Time) / 5)));
       foreach (var b in World.Buildings) DrawBuilding(b);
+      foreach (var p in World.Places) if (Visible(p)) DrawPlace(p);
       foreach (var l in World.Lairs) if (Visible(l)) DrawLair(l);
       foreach (var h in World.Heroes) if (!h.Inside) DrawHero(h);
       foreach (var p in World.Pets) if (Visible(p)) DrawUnit(p, Art.PetName(p), p.Type.SpriteSize, 7);
@@ -238,6 +270,7 @@ namespace Hollowmere.Game
       DrawBolts();
       DrawPowers();
       DrawBlasts(dt);
+      night.Draw(World, Center, ViewSize);
       for (int i = sparesUsed; i < spares.Count; i++) spares[i].enabled = false;
       for (int i = puffs.Count - 1; i >= 0; i--)
       {
@@ -269,7 +302,7 @@ namespace Hollowmere.Game
     }
 
     /// <summary>Shows a picture at a width in map pixels, standing on the given y.</summary>
-    static void Place(Figure f, float width, float bottom, float shadowWidth)
+    static void Stand(Figure f, float width, float bottom, float shadowWidth)
     {
       if (f.Picture.sprite == null) return;
       float scale = width / f.Picture.sprite.rect.width;
@@ -286,7 +319,7 @@ namespace Hollowmere.Game
       var f = FigureFor(b, Art.BuildingName(b.Type.Key, b.Type.Shop ? b.Kingdom.ShopTiers[b.Type.Key] : b.Kingdom.KeepTier, b.Kingdom.Faith, b.Armed));
       float width = b.Type.Radius * b.Type.SpriteWidth * Sim.World.BuildingScale;
       f.Body.localPosition = At(b.X, b.Y);
-      Place(f, width, width * .24f, width * .95f);
+      Stand(f, width, width * .24f, width * .95f);
       f.Picture.sortingOrder = OrderOf(b.Y + width * .12f);
       Color c = b.Ruin ? new Color(.4f, .35f, .32f, .6f + .3f * b.Progress) : b.Done ? Color.white : new Color(.8f, .75f, .65f, .35f + .5f * b.Progress);
       if (b.BurnFor > 0) c = Color.Lerp(c, new Color(1, .5f, .2f), .3f + .2f * Mathf.Sin(World.Time * 12));
@@ -295,15 +328,22 @@ namespace Hollowmere.Game
 
     void DrawLair(Lair l)
     {
-      int size = 0;
-      if (l.Type.Key == "warren") foreach (var m in World.Monsters) if (m.Home == l && !m.Raiding) size++;
-      size = 1 + size / 2;
-      var f = FigureFor(l, Art.LairName(l.Type.Key, size));
-      float width = l.Type.Key == "warren" ? 30 * (2.6f + size * .55f) : l.Radius * l.Type.SpriteWidth;
+      var f = FigureFor(l, Art.LairName(l.Type.Key, l.Size));
+      float width = l.Size > 0 ? 30 * (2.6f + l.Size * .55f) : l.Radius * l.Type.SpriteWidth;
       f.Body.localPosition = At(l.X, l.Y);
-      Place(f, width, width * .22f, width * .9f);
+      Stand(f, width, width * .22f, width * .9f);
       f.Picture.sortingOrder = OrderOf(l.Y + width * .1f);
       f.Picture.color = Tint(l, Color.white);
+    }
+
+    void DrawPlace(Place p)
+    {
+      var f = FigureFor(p, Art.PlaceName(p, World.Time));
+      float width = p.Radius * 4.4f;
+      f.Body.localPosition = At(p.X, p.Y);
+      Stand(f, width, width * .24f, 0);
+      f.Picture.sortingOrder = OrderOf(p.Y + p.Radius * .4f);
+      if (p.Type.Key == "shrine" && p.ReadyAt <= World.Time) Stamp(softDot, p.X, p.Y - 24, 34, OrderOf(p.Y + p.Radius * .4f) + 1, new Color(.56f, .88f, 1, .3f + .15f * Mathf.Sin(World.Time * 3)));
     }
 
     void DrawHero(Hero h)
@@ -336,7 +376,7 @@ namespace Hollowmere.Game
       f.Y += (u.Y - f.Y) * ease;
       f.Body.localPosition = At(f.X, f.Y);
       float width = f.Picture.sprite == null ? 0 : f.Picture.sprite.rect.width * scale;
-      Place(f, width, foot, u.Radius * 2.6f);
+      Stand(f, width, foot, u.Radius * 2.6f);
       float step = u.Moving ? Mathf.Sin(u.Walked * 11 + u.Id) : 0, swing = Swinging(u) ? Mathf.Sin((World.Time - u.LastAttack) / SwingTime * Mathf.PI) : 0;
       f.Picture.transform.localPosition += new Vector3(swing * u.Facing * 3 / Art.PixelsPerUnit, Mathf.Abs(step) * 2.2f / Art.PixelsPerUnit, 0);
       f.Picture.transform.localRotation = Quaternion.Euler(0, 0, step * 3 - swing * 9 * u.Facing);
@@ -401,7 +441,7 @@ namespace Hollowmere.Game
       foreach (var p in World.Projectiles)
       {
         if (!Visible(p.X, p.Y)) continue;
-        Color c = p.Source is Monster ? new Color(1, .5f, .3f) : p.Magic ? new Color(.78f, .62f, 1) : new Color(.95f, .9f, .75f);
+        Color c = p.Source is Monster || p.Source is Lair ? new Color(1, .5f, .3f) : p.Magic ? new Color(.78f, .62f, 1) : new Color(.95f, .9f, .75f);
         Stamp(dot, p.X, p.Y, p.Magic ? 9.6f : 4.8f, AirOrder, c);
       }
     }

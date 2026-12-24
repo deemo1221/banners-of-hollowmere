@@ -43,7 +43,9 @@ namespace Hollowmere.Game
     public void Note(GameEvent e)
     {
       if (e.Kind == EventKind.Toast) { toast = e.Text; toastUntil = Time.unscaledTime + 4; return; }
-      log.Add(Clock(World.Time) + "  " + e.Text);
+      string entry = Clock(World.Time) + "  " + e.Text;
+      if (log.Count > 0 && log[log.Count - 1] == entry) return; // two villages can say the same thing at once
+      log.Add(entry);
       if (log.Count > 7) log.RemoveAt(0);
     }
 
@@ -182,7 +184,7 @@ namespace Hollowmere.Game
     Vector2 Spot(float x, float y) => Map.ToScreen(x, y) / Look.Scale;
     float Pixel => (Spot(100, 0) - Spot(0, 0)).x / 100;
 
-    static readonly Color PartyBlue = Look.Hex("#4f86b8");
+    static readonly Color PartyBlue = Look.Hex("#4f86b8"), NightBlue = Look.Hex("#a9bcf0");
 
     void DrawOverMap()
     {
@@ -207,15 +209,12 @@ namespace Hollowmere.Game
           if (h == one.Party.Leader) Tag(h.X, h.Y + 18, "leader", 12, Color.white, Look.Alpha(PartyBlue, .8f));
         }
 
+      floaterSpots.Clear();
       foreach (var h in World.Heroes)
-        if (!h.Inside && h.ThoughtFor > 0 && Map.Zoom < 16) Tag(h.X, h.Y - 40, h.Thought, 13, Look.Ink, new Color(.1f, .08f, .06f, .75f * Mathf.Clamp01(h.ThoughtFor)));
+        if (!h.Inside && h.ThoughtFor > 0 && Map.Zoom < 16) floaterSpots.Add(Tag(h.X, h.Y - 40, h.Thought, 13, Look.Ink, new Color(.1f, .08f, .06f, .75f * Mathf.Clamp01(h.ThoughtFor))));
       foreach (var b in World.Bounties)
         if (b.Kingdom == Kingdom) Tag(b.AtX, b.AtY - (b.Target != null ? b.Target.Radius * 2 + 24 : 20), b.Reward + "g" + (b.Target == null ? " scout" : ""), 15, Color.black, Look.Gold);
-      foreach (var f in Map.Floaters)
-      {
-        var p = Spot(f.X, f.Y - f.Age * 22);
-        Look.Text(new Rect(p.x - 150, p.y - 12, 300, 24), f.Text, 15, Look.Alpha(f.Color, Mathf.Clamp01(2 - f.Age * 1.6f)), TextAnchor.MiddleCenter, true, true);
-      }
+      DrawFloaters();
       if (casting != null && !OverPanel(pointer))
       {
         var at = Map.ToMap(pointer * Look.Scale);
@@ -241,6 +240,32 @@ namespace Hollowmere.Game
       }
     }
 
+    /// <summary>Newer text keeps its spot and pushes older text up, and all of it keeps clear of what heroes say, so lines never cover each other. Seen from far away only words are shown.</summary>
+    void DrawFloaters()
+    {
+      for (int i = Map.Floaters.Count - 1; i >= 0; i--)
+      {
+        var f = Map.Floaters[i];
+        if (f.Number && Map.Zoom > NumbersUpTo) continue;
+        var p = Spot(f.X, f.Y - f.Age * 22);
+        float width = f.Text.Length * 9 + 4;
+        var r = new Rect(p.x - width / 2, p.y - 9, width, 18);
+        for (int tries = 0; tries < 12; tries++)
+        {
+          int hit = floaterSpots.FindIndex(o => o.Overlaps(r));
+          if (hit < 0) break;
+          r.y = floaterSpots[hit].y - r.height - .5f;
+        }
+        floaterSpots.Add(r);
+        float lift = p.y - 9 - r.y;
+        f.Lift = lift > f.Lift ? Mathf.Lerp(f.Lift, lift, .35f) : lift;
+        Look.Text(new Rect(p.x - 220, p.y - 12 - f.Lift, 440, 24), f.Text, 15, Look.Alpha(f.Color, Mathf.Clamp01(2 - f.Age * 1.6f)), TextAnchor.MiddleCenter, true, true);
+      }
+    }
+    const float NumbersUpTo = 20;
+    /// <summary>Where text already stands this frame.</summary>
+    readonly List<Rect> floaterSpots = new List<Rect>();
+
     void MapBar(float x, float y, float width, float share, Color c)
     {
       var p = Spot(x, y);
@@ -259,14 +284,15 @@ namespace Hollowmere.Game
       }
     }
 
-    void Tag(float x, float y, string text, int size, Color ink, Color back)
+    Rect Tag(float x, float y, string text, int size, Color ink, Color back)
     {
       var p = Spot(x, y);
-      if (p.x < -200 || p.y < -50 || p.x > Look.Width + 200 || p.y > Look.Height + 50) return;
+      if (p.x < -200 || p.y < -50 || p.x > Look.Width + 200 || p.y > Look.Height + 50) return default;
       float width = Look.Style(size, TextAnchor.MiddleCenter, true).CalcSize(new GUIContent(text)).x + 14;
       var r = new Rect(p.x - width / 2, p.y - 11, width, 22);
       Look.Fill(r, back);
       Look.Text(r, text, size, ink, TextAnchor.MiddleCenter, true);
+      return r;
     }
 
     // ---------- top bar ----------
@@ -277,7 +303,7 @@ namespace Hollowmere.Game
       float x = 16;
       Figure("Gold", Kingdom.Gold.ToString(), Look.Gold, 130);
       Figure("Heroes", World.Heroes.Count.ToString(), Look.Ink, 110);
-      Figure("Day", World.Day + "  (" + Clock(World.Time) + ")", Look.Ink, 150);
+      Figure("Day", World.Day + ", " + World.Phase.ToString().ToLowerInvariant() + "  (" + Clock(World.Time) + ")", World.Phase == DayPhase.Night ? NightBlue : Look.Ink, 190);
       bool attacked = Kingdom.Attack > 0;
       bool weak = Kingdom.Defence < Kingdom.DefenceWanted;
       Figure("Town", attacked ? weak ? "Under attack, outmatched" : "Under attack, holding" : weak ? "Thinly defended" : "Safe", attacked ? Look.Red : weak ? Look.Gold : Look.Green, 330);
@@ -396,7 +422,8 @@ namespace Hollowmere.Game
       GUI.DrawTexture(r, Map.GroundTexture);
       GUI.DrawTexture(r, Map.FogTexture);
       foreach (var b in World.Buildings) Dot(b.X, b.Y, b.Type.Key == "keep" ? 7 : 3, b.HurtAt > World.Time - 3 ? Look.Red : Look.Ink);
-      foreach (var l in World.Lairs) if (!l.Type.Town && Map.Visible(l)) Dot(l.X, l.Y, 6, Look.Red);
+      foreach (var p in World.Places) if (Map.Visible(p)) Dot(p.X, p.Y, 4, PlaceColor(p));
+      foreach (var l in World.Lairs) if (!l.Type.Town && Map.Visible(l)) Dot(l.X, l.Y, l.Type.Outbuilding ? 3 : 6, Look.Red);
       foreach (var m in World.Monsters) if (Map.Visible(m)) Dot(m.X, m.Y, 2, new Color(1, .5f, .4f));
       foreach (var p in World.Pets) Dot(p.X, p.Y, 2, new Color(.5f, .85f, 1));
       foreach (var h in World.Heroes) Dot(h.X, h.Y, 3, new Color(.5f, .85f, 1));
@@ -410,6 +437,9 @@ namespace Hollowmere.Game
       float Y(float mapY) => r.y + Mathf.Clamp01(mapY / Sim.Map.Height) * r.height;
       void Dot(float mapX, float mapY, float size, Color c) => Look.Fill(new Rect(X(mapX) - size / 2, Y(mapY) - size / 2, size, size), c);
     }
+
+    static Color PlaceColor(Place p) => p.Held ? HeldPlace : p.Type.Key == "hamlet" ? FreePlace : p.Used ? UsedPlace : NewPlace;
+    static readonly Color HeldPlace = Look.Hex("#e07050"), FreePlace = Look.Hex("#e8d090"), UsedPlace = Look.Hex("#6a7a76"), NewPlace = Look.Hex("#8fe0d0");
 
     // ---------- god powers ----------
 
@@ -460,11 +490,12 @@ namespace Hollowmere.Game
         case Hero h: HeroDetails(h); break;
         case Monster m: MonsterDetails(m); break;
         case Lair l: LairDetails(l); break;
-        case Pet p:
-          Write("Fights beside " + p.Owner.Name + " and falls when they do.");
-          Health(p);
-          Pair("Attack", Mathf.RoundToInt(p.Attack).ToString());
-          if (Action("Show its owner")) { selected = p.Owner.Id; Map.LookAt(p.Owner.X, p.Owner.Y); }
+        case Place p: PlaceDetails(p); break;
+        case Pet pet:
+          Write("Fights beside " + pet.Owner.Name + " and falls when they do.");
+          Health(pet);
+          Pair("Attack", Mathf.RoundToInt(pet.Attack).ToString());
+          if (Action("Show its owner")) { selected = pet.Owner.Id; Map.LookAt(pet.Owner.X, pet.Owner.Y); }
           break;
         case Townsman t:
           Write(t.Role == TownRole.Peasant ? "Peasant. Builds, repairs and upgrades." : t.Role == TownRole.Guard ? t.Post != null ? "Watchtower guard." : "Town guard." : "Tax collector. Carrying " + t.Carrying + " of " + Kingdom.CollectorLimit + " gold before heading home.");
@@ -491,7 +522,7 @@ namespace Hollowmere.Game
       line += 25;
     }
 
-    void Health(Entity e) => Meter(Mathf.CeilToInt(e.Hp) + " / " + Mathf.RoundToInt(e.MaxHp), e.HpShare, e is Monster || e is Lair ? Look.Red : HealthGreen);
+    void Health(Entity e) => Meter(Mathf.CeilToInt(e.Hp) + " / " + Mathf.CeilToInt(e.MaxHp), e.HpShare, e is Monster || e is Lair ? Look.Red : HealthGreen);
     static readonly Color HealthGreen = Look.Hex("#5a9440");
 
     bool Action(string text, bool enabled = true)
@@ -521,10 +552,17 @@ namespace Hollowmere.Game
       DemolishAction(b);
     }
 
+    /// <summary>Asks for a second click, because there is no way back.</summary>
     void DemolishAction(Building b)
     {
-      if (Action("Demolish (no refund)")) { Send(CommandKind.Demolish, target: b.Id); selected = 0; }
+      bool sure = demolishing == b.Id && Time.unscaledTime < demolishUntil;
+      if (!Action(sure ? "Click again to demolish it" : "Demolish (no refund)")) return;
+      if (sure) { Send(CommandKind.Demolish, target: b.Id); selected = demolishing = 0; return; }
+      demolishing = b.Id;
+      demolishUntil = Time.unscaledTime + 4;
     }
+    int demolishing;
+    float demolishUntil;
 
     void TempleDetails(Building b)
     {
@@ -739,17 +777,18 @@ namespace Hollowmere.Game
       if (h.FearFor > 0) return "Running for their life.";
       if (h.Brawling != null) return (h.BrawlToDeath ? "Fighting to the death with " : "Brawling with ") + h.Brawling.Name + ".";
       if (h.Retreating) return "Hurt and heading home.";
-      if (h.Foe != null) return "Fighting a " + h.Foe.Name + ".";
-      if (h.Bounty != null) return h.Bounty.Target != null ? "After the bounty on a " + h.Bounty.Target.Name + "." : "Scouting for a bounty.";
+      if (h.Foe != null) return "Fighting " + An(h.Foe) + ".";
+      if (h.Bounty != null) return h.Bounty.Target != null ? "After the bounty on " + An(h.Bounty.Target) + "." : "Scouting for a bounty.";
       if (h.Following != null) return "Following " + h.Following.Name + ".";
       if (h.Party != null && h.Party.State == PartyState.Gathering) return "Meeting " + h.Party.Name + " at the Guild Hall.";
       if (h.Party != null && h.Party.State == PartyState.Out) return (h.Party.Leader == h ? "Leading " : "Out with ") + h.Party.Name + ".";
       if (h.Goal == null) return "Taking a break.";
       switch (h.Goal.Kind)
       {
-        case GoalKind.Explore: return h.Goal.About != null ? "Hunting a " + h.Goal.About.Name + "." : "Exploring the wilds.";
+        case GoalKind.Explore: return h.Goal.About != null ? "Hunting " + An(h.Goal.About) + "." : "Exploring the wilds.";
         case GoalKind.Defend: return "Rushing to defend the town.";
         case GoalKind.Lair: return "Heading for a lair.";
+        case GoalKind.Place: return "Heading for " + An(h.Goal.About) + ".";
         case GoalKind.Shop: return "Off to buy " + Sim.World.WithArticle(h.Goal.Item) + ".";
         case GoalKind.Tavern: return "Heading to the Tavern.";
         case GoalKind.Rob: return "Up to no good.";
@@ -758,24 +797,61 @@ namespace Hollowmere.Game
       }
     }
 
+    static string An(Entity e) => ("AEIOU".IndexOf(e.Name[0]) >= 0 ? "an " : "a ") + e.Name;
+
     void MonsterDetails(Monster m)
     {
-      Write("Level " + m.Level + (m.Raiding ? ". Raiding your town!" : m.Hunting != null ? ". Coming for your houses!" : ""));
+      Write("Level " + m.Level + ". " + Doing(m));
       Health(m);
       Pair("Danger", m.Threat.ToString("0.0"));
       SkillRows(m);
       BountyAction(m);
     }
 
+    static string Doing(Monster m)
+    {
+      if (m.Warband != null && m.Raiding) return m.Warband.Leader == m ? "Leading a warband to your town!" : "Marching in a warband!";
+      if (m.Warband != null) return m.Warband.Leader == m ? "Gathering an army." : "Joining the War Leader's army.";
+      if (m.LeavesAt > 0) return "Leaderless: weakened, and about to slip away.";
+      if (m.Raiding) return "Raiding your town!";
+      if (m.Hunting != null) return "Coming for your houses!";
+      if (m.Tour != null) return "Going from village to village to gather an army.";
+      if (m.Scouts != null) return "Scouting around its village.";
+      if (m.Shape != null) return "Wearing the shape of " + m.Shape.Name + ".";
+      if (m.Trailing != null) return "Following the scent of " + m.Trailing.Name + ".";
+      if (m.Band?.Place != null) return "Keeping to the " + m.Band.Place.Name + ".";
+      return m.Home == null ? "Wandering the wilds." : "Keeping near its lair.";
+    }
+
     void LairDetails(Lair l)
     {
       Health(l);
+      if (l.Type.Outbuilding) { OutbuildingDetails(l); return; }
+      if (l.Size > 0) Write("Heart of a " + GameData.Villages[l.Size - 1].Name + ", size " + l.Size + " of " + GameData.Villages.Length + ". It grows over time and raises huts, watchtowers and war totems. Destroy it and the rest is abandoned.", true);
       int home = 0;
       foreach (var m in World.Monsters) if (m.Home == l && !m.Raiding) home++;
       Pair("Monsters living here", home.ToString());
       if (l.Type.Invulnerable) { Write("It cannot be destroyed. Rats and worse climb out as the town grows.", true); return; }
       Write("Destroy every lair to win.", true);
       BountyAction(l);
+    }
+
+    void OutbuildingDetails(Lair l)
+    {
+      Write(l.Type.Key == "ghut" ? "Houses more goblins and sends one out every so often." : l.Type.Key == "gtower" ? "Shoots arrows at heroes who come close." : "Heals nearby goblins and makes them fight harder.");
+      Write("Part of a goblin village. It is rebuilt for as long as the " + l.Parent.Name + " stands, and does not have to be destroyed to win.", true);
+      BountyAction(l);
+    }
+
+    void PlaceDetails(Place p)
+    {
+      Write(p.Type.Description, true);
+      bool guarded = p.Woken && World.Monsters.Exists(m => m.Band?.Place == p);
+      if (p.Type.Key == "hamlet") Write(p.Held ? "Held by monsters. The heroes who free it split " + Sim.World.HamletPay + " gold." : "Free. The villagers are going about their work.");
+      else if (p.Type.Key == "shrine") Write(p.ReadyAt > World.Time ? "Recharging, ready in " + Mathf.CeilToInt(p.ReadyAt - World.Time) + " seconds." : "Ready to bless a hero.");
+      else Write(p.Used ? "Already searched." : guarded ? "Its guardians are awake." : "Not yet searched.");
+      if (p.TimesFreed > 0) Pair("Freed", p.TimesFreed == 1 ? "once" : p.TimesFreed + " times");
+      Write("Heroes visit places on their own. A scouting bounty brings them closer.", true);
     }
 
     void BountyAction(Entity target)

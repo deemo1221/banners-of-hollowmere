@@ -18,6 +18,8 @@ namespace Hollowmere.Sim
     public Kingdom Kingdom;
     public float X, Y, Radius, Hp, MaxHp, Flash;
     public bool Dead;
+    /// <summary>When gnarlings started ganging up on it.</summary>
+    public float CrowdedSince;
     public abstract string Name { get; }
 
     public float Distance(Entity other) => MathF.Sqrt((other.X - X) * (other.X - X) + (other.Y - Y) * (other.Y - Y));
@@ -56,13 +58,13 @@ namespace Hollowmere.Sim
 
   public sealed class LearnedSkill { public Skill Skill; public float Cooldown; }
 
-  public enum GoalKind { Wander, Explore, Defend, Bounty, Lair, Watch, Shop, Follow, Party, Tavern, Rob }
+  public enum GoalKind { Wander, Explore, Defend, Bounty, Lair, Watch, Shop, Follow, Party, Tavern, Rob, Place }
 
   public sealed class Goal
   {
     public float X, Y;
     public GoalKind Kind;
-    /// <summary>The monster or lair this trip is about, if any.</summary>
+    /// <summary>The monster, lair, building or place this trip is about, if any.</summary>
     public Entity About;
     /// <summary>What it means to buy there.</summary>
     public ItemType Item;
@@ -193,16 +195,131 @@ namespace Hollowmere.Sim
     public Entity Ignoring;
     public Unit HitBy;
     public Point? Goal, ChaseStart;
+    /// <summary>Levels it has fought its way to, not counting the ones it hatched with. A Warchief needs 8 to become the War Leader.</summary>
+    public int KillLevel = 1;
+    public float KillXp;
+    /// <summary>The wandering band it belongs to. Those monsters have no lair.</summary>
+    public Band Band;
+    // gnarlings
+    public ScoutParty Scouts;
+    public Warband Warband;
+    /// <summary>The War Leader only: how his tour of the villages is going.</summary>
+    public Tour Tour;
+    /// <summary>Its leader fell and it hits weaker until then. And when it slips away from a beaten warband, 0 if it does not.</summary>
+    public float ShockedUntil, LeavesAt;
+    /// <summary>Where it keeps in a marching warband, seen from the leader.</summary>
+    public float MarchAhead, MarchAside, MarchPlaceUntil;
+    // wanderers
+    /// <summary>Fetchlings: the hero it copied.</summary>
+    public Hero Shape;
+    /// <summary>Ossuary Crawlers: the corpse it is after.</summary>
+    public Corpse Meal;
+    public float EatenFor;
+    /// <summary>Dirgehounds: whose scent it follows, and from which moment on.</summary>
+    public Hero Trailing;
+    public float TrailFrom;
+    public Duel Duel;
+    public Trek Trek;
+    public override string Name => Type.Name;
+  }
+
+  /// <summary>Monsters that wander the wilds together.</summary>
+  public sealed class Band
+  {
+    /// <summary>The ground it keeps to right now.</summary>
+    public float X, Y;
+    /// <summary>The place it guards or has overrun, if any.</summary>
+    public Place Place;
+    public int Size = 1;
+    /// <summary>Hounds: half the pack is dead and the rest have lost heart.</summary>
+    public bool Scattered;
+    public float HowledAt = -99;
+  }
+
+  /// <summary>Weak gnarlings a village sends out to hunt wandering monsters.</summary>
+  public sealed class ScoutParty
+  {
+    public Lair Home;
+    public Monster Leader;
+    public float Until;
+    public Point? Next;
+    public Monster Prey;
+  }
+
+  /// <summary>Gnarlings under one leader. The War Leader's army gathers for a while before it marches.</summary>
+  public sealed class Warband
+  {
+    public Monster Leader;
+    public readonly List<Monster> Members = new List<Monster>();
+    /// <summary>How many set out.</summary>
+    public int Size;
+    public float CheckIn = 1;
+  }
+
+  public enum TourPhase { Visiting, Resting, Marching }
+
+  public sealed class Tour
+  {
+    public TourPhase Phase;
+    public float RestFor;
+    public int Done;
+    /// <summary>Villages still to visit, nearest first. Null before the round starts.</summary>
+    public List<Lair> Stops;
+  }
+
+  /// <summary>The Oathless Rider's quarrel with one hero.</summary>
+  public sealed class Duel
+  {
+    public Hero Mark, Nemesis;
+    public int Anger;
+    public float RestUntil, RecoverUntil, RecoverAgainAt, ShoveIn = 4;
+    /// <summary>How much each attacker hurt it. It halves every 8 seconds.</summary>
+    public readonly Dictionary<Unit, (float damage, float at)> HurtBy = new Dictionary<Unit, (float, float)>();
+  }
+
+  /// <summary>The Cairnback's walk around the map.</summary>
+  public sealed class Trek
+  {
+    public readonly List<Point> Points = new List<Point>();
+    public int Next, Turn;
+    public float EndAngle, SlamIn = 3;
+    public bool Shelled;
+  }
+
+  /// <summary>A mark heroes leave behind outside town. Dirgehounds follow these.</summary>
+  public struct Scent { public float X, Y, At; public Hero Hero; }
+
+  /// <summary>A ruin, shrine, library, hoard or hamlet in the wilds.</summary>
+  public sealed class Place : Entity
+  {
+    public PlaceType Type;
+    /// <summary>Hamlets: monsters hold it. Hoards: its guardians have risen. Everything but shrines and hamlets: emptied for good.</summary>
+    public bool Held, Woken, Used;
+    /// <summary>Shrines: when it can bless again. Hamlets: when it was last freed, and when monsters may come back.</summary>
+    public float ReadyAt, FreedAt, RetakenAt;
+    public int TimesFreed;
     public override string Name => Type.Name;
   }
 
   public sealed class Lair : Entity
   {
     public LairType Type;
-    public float SpawnIn, EventIn;
+    public float SpawnIn, EventIn, Threat;
     /// <summary>Far lairs do not raid before this time.</summary>
     public float CalmUntil;
-    public override string Name => Type.Name;
+    // gnarling villages
+    /// <summary>1 to 5 for a gnarling village, 0 for everything else.</summary>
+    public int Size;
+    public float GrowIn, RebuildIn, ScoutsIn, WeighIn, RegroupUntil;
+    /// <summary>Until then it raises new gnarlings slowly, because its warband was just beaten.</summary>
+    public float LullUntil;
+    /// <summary>Its warband while that is out.</summary>
+    public Warband Warband;
+    /// <summary>Outbuildings: the village they belong to, their spot in it, and when they next do something.</summary>
+    public Lair Parent;
+    public int Slot;
+    public float ActIn;
+    public override string Name => Size > 0 ? GameData.Villages[Size - 1].Seat : Type.Name;
   }
 
   public enum WorkKind { KeepTier, Archers, ShopTier, Temple }
