@@ -56,7 +56,7 @@ namespace Hollowmere.Sim
       var at = new Townsman { X = x, Y = y }; // only a spot to measure from
       if (power.Target == PowerTarget.Hero)
       {
-        target = Nearest(Heroes, at, ClickReach, h => !h.Inside && h.Kingdom == k);
+        target = Nearest(Heroes, at, ClickReach, h => !h.Inside && Friendly(h.Kingdom, k));
         if (target == null) { Toast(k, "Click on a hero."); return; }
       }
       else if (power.Target == PowerTarget.Monster)
@@ -81,7 +81,7 @@ namespace Hollowmere.Sim
     float PowerStrength => 1 + Time / 1200;
 
     List<Monster> MonstersIn(float x, float y, float reach) => Monsters.FindAll(m => !m.Dead && m.Distance(x, y) < reach + m.Radius);
-    List<Hero> HeroesIn(Kingdom k, float x, float y, float reach) => Heroes.FindAll(h => !h.Dead && !h.Inside && h.Kingdom == k && h.Distance(x, y) < reach + h.Radius);
+    List<Hero> HeroesIn(Kingdom k, float x, float y, float reach) => Heroes.FindAll(h => !h.Dead && !h.Inside && Friendly(h.Kingdom, k) && h.Distance(x, y) < reach + h.Radius);
 
     void Land(PowerType power, Kingdom k, float x, float y, Unit target = null)
     {

@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using Hollowmere.Net;
 using Hollowmere.Sim;
 using UnityEngine;
 
@@ -15,7 +16,9 @@ namespace Hollowmere.Game
     int sure = -1;
     string message;
 
-    public Menus(GameRoot game) { this.game = game; }
+    public Menus(GameRoot game) { this.game = game; online = new Online(game); }
+
+    readonly Online online;
 
     public void Reset() { settings = false; CloseSlots(); }
     void OpenSlots(Slots what) { slots = what; sure = -1; message = null; Saves.Refresh(); }
@@ -55,14 +58,15 @@ namespace Hollowmere.Game
       Look.Picture(new Rect(mid - 480, Look.Height / 2 - 90, 250, 220), Art.Texture("b_keep3"));
       Look.Picture(new Rect(mid + 230, Look.Height / 2 - 90, 250, 220), Art.Texture("l_warren5"));
       bool saves = Saves.Any;
-      int pressed = saves ? ButtonColumn("Main menu", "Play", "Load game", "Settings", "Quit") : ButtonColumn("Main menu", "Play", "Settings", "Quit");
-      if (!saves && pressed > 0) pressed++;
+      int pressed = saves ? ButtonColumn("Main menu", "Play", "Multiplayer", "Load game", "Settings", "Quit") : ButtonColumn("Main menu", "Play", "Multiplayer", "Settings", "Quit");
+      if (!saves && pressed > 1) pressed++;
       switch (pressed)
       {
         case 0: game.ShowMapSelection(); break;
-        case 1: OpenSlots(Slots.Loading); break;
-        case 2: settings = true; break;
-        case 3: GameRoot.QuitGame(); break;
+        case 1: online.Reset(); game.ShowOnline(); break;
+        case 2: OpenSlots(Slots.Loading); break;
+        case 3: settings = true; break;
+        case 4: GameRoot.QuitGame(); break;
       }
     }
 
@@ -72,6 +76,7 @@ namespace Hollowmere.Game
       if (settings) { DrawSettings(); return; }
       if (slots != Slots.Closed) { DrawSlots(); return; }
       if (EscapePressed()) { game.Resume(); return; }
+      if (game.Online != null) { DrawOnlinePause(); return; }
       switch (ButtonColumn("Paused", "Resume", "Save game", "Load game", "Settings", "Restart", "Quit"))
       {
         case 0: game.Resume(); break;
@@ -81,6 +86,24 @@ namespace Hollowmere.Game
         case 4: game.ShowMapSelection(); break;
         case 5: GameRoot.QuitGame(); break;
       }
+    }
+
+    /// <summary>Online there is no saving, and the game goes on behind the menu.</summary>
+    void DrawOnlinePause()
+    {
+      switch (ButtonColumn("Menu", "Resume", "Settings", game.Online.IsHost ? "End the game for everyone" : "Leave the game", "Quit"))
+      {
+        case 0: game.Resume(); break;
+        case 1: settings = true; break;
+        case 2: game.ShowMainMenu(); break;
+        case 3: GameRoot.QuitGame(); break;
+      }
+    }
+
+    public void DrawOnline()
+    {
+      Backdrop(1);
+      online.Draw(EscapePressed());
     }
 
     /// <summary>The list of saves, to save into or to load from.</summary>
@@ -162,14 +185,58 @@ namespace Hollowmere.Game
       return string.Join(", ", names);
     }
 
-    public void DrawEnd(World world, Kingdom kingdom)
+    /// <summary>What there is to say once the match, or this player's part in it, is over.</summary>
+    public void DrawOutcome(World world, Kingdom kingdom)
     {
+      if (world.Over) DrawEnd(world, kingdom);
+      else if (game.Online?.Ended != null) DrawCutOff(game.Online.Ended);
+      else if (kingdom.Lost && watching != game.Online) DrawFallen(world);
+    }
+
+    /// <summary>The game whose player has fallen and wants to see the rest.</summary>
+    IOnlineGame watching;
+
+    void DrawCutOff(string why)
+    {
+      Backdrop(.7f);
+      bool back = game.Online is GuestGame guest && guest.CanReturn;
+      if (Notice("The game has stopped", why + (back ? " You can come back to it under the same name." : ""), back ? "Join again" : "Multiplayer", "Main menu", out bool first)) { if (first) { online.Reset(); game.ShowOnline(); } else game.ShowMainMenu(); }
+    }
+
+    void DrawFallen(World world)
+    {
+      if (Notice("Your Keep has fallen", world.Rivalry ? "You are out of the game, but you can watch how it ends." : "Your allies fight on. They can still win this for all of you.", "Watch", "Leave", out bool first)) { if (first) watching = game.Online; else game.ShowMainMenu(); }
+    }
+
+    /// <summary>A short message with two answers. True when one was picked.</summary>
+    static bool Notice(string title, string text, string yes, string no, out bool first)
+    {
+      const float width = 520, height = 230;
+      float x = (Look.Width - width) / 2, y = (Look.Height - height) / 2;
+      Look.Panel(new Rect(x, y, width, height));
+      Look.Text(new Rect(x, y + 18, width, 44), title, 28, Look.Gold, TextAnchor.MiddleCenter, true);
+      Look.Text(new Rect(x + 30, y + 72, width - 60, 80), text, 17, Look.Ink, TextAnchor.UpperCenter);
+      first = Look.Button(new Rect(x + 30, y + height - 62, 220, 44), yes, size: 18);
+      return Look.Button(new Rect(x + width - 250, y + height - 62, 220, 44), no, size: 18) || first;
+    }
+
+    static string Outcome(World world, Kingdom kingdom, bool won)
+    {
+      if (!world.Rivalry) return won ? "Every lair in " + world.Region.Name + " is destroyed." : world.Kingdoms.Count > 1 ? "Every Crown Keep was destroyed." : "The Crown Keep was destroyed.";
+      if (won) return "Every other Crown Keep has fallen.";
+      var winner = world.Kingdoms.Find(world.WonBy);
+      return winner == null ? "No Crown Keep is left standing." : winner.Name + " is the last one standing.";
+    }
+
+    void DrawEnd(World world, Kingdom kingdom)
+    {
+      bool won = world.WonBy(kingdom);
       Backdrop(.7f);
       const float width = 520, height = 500;
       float x = (Look.Width - width) / 2, y = (Look.Height - height) / 2;
       Look.Panel(new Rect(x, y, width, height));
-      Look.Text(new Rect(x, y + 20, width, 50), world.Won ? "Victory" : "Hollowmere has fallen", 34, world.Won ? Look.Gold : Look.Red, TextAnchor.MiddleCenter, true);
-      Look.Text(new Rect(x + 30, y + 72, width - 60, 30), world.Won ? "Every lair in " + world.Region.Name + " is destroyed." : "The Crown Keep was destroyed.", 17, Look.Ink, TextAnchor.MiddleCenter);
+      Look.Text(new Rect(x, y + 20, width, 50), won ? "Victory" : world.Rivalry ? "Defeat" : "Hollowmere has fallen", 34, won ? Look.Gold : Look.Red, TextAnchor.MiddleCenter, true);
+      Look.Text(new Rect(x + 30, y + 72, width - 60, 30), Outcome(world, kingdom, won), 17, Look.Ink, TextAnchor.MiddleCenter);
       int kills = 0;
       foreach (var h in kingdom.Roll) kills += h.Kills;
       float line = y + 118;
@@ -181,7 +248,7 @@ namespace Hollowmere.Game
       Look.Text(new Rect(x + 40, line, width - 80, 26), "Greatest heroes", 18, Look.Gold, TextAnchor.MiddleLeft, true);
       line += 28;
       for (int i = 0; i < 3 && i < best.Count; i++) Stat(best[i].Name + ", level " + best[i].Level + " " + best[i].Title + (best[i].Dead ? " (fallen)" : ""), best[i].Kills + " kills");
-      if (Look.Button(new Rect(x + 30, y + height - 62, 220, 44), "Choose a map", size: 18)) { game.ShowMapSelection(); return; }
+      if (Look.Button(new Rect(x + 30, y + height - 62, 220, 44), game.Online != null ? "Play online again" : "Choose a map", size: 18)) { if (game.Online != null) { online.Reset(); game.ShowOnline(); } else game.ShowMapSelection(); return; }
       if (Look.Button(new Rect(x + width - 250, y + height - 62, 220, 44), "Main menu", size: 18)) game.ShowMainMenu();
 
       void Stat(string name, string value)

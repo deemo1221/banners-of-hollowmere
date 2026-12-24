@@ -74,7 +74,7 @@ namespace Hollowmere.Sim
       }
       if (b.Armed && (b.Cooldown -= dt) <= 0)
       {
-        var m = Nearest(Monsters, b, 190);
+        var m = OrRival(Nearest(Monsters, b, 190), b.Kingdom, b, 190);
         if (m != null)
         {
           b.Cooldown = 1.1f;
@@ -154,7 +154,7 @@ namespace Hollowmere.Sim
     void GrowTown(Kingdom k, float dt)
     {
       int grates = 0;
-      foreach (var l in Lairs) if (l.Type.Key == "grate" && !l.Dead) grates++;
+      foreach (var l in Lairs) if (l.Type.Key == "grate" && !l.Dead && NearestRealm(l.X, l.Y) == k) grates++;
       if (grates < Math.Max(k.HeroesHired > 0 ? 1 : 0, k.HousesAdded / 6)) OpenGrate(k);
       if ((k.HouseIn -= dt) > 0) return;
       OpenTavern(k);
@@ -178,7 +178,7 @@ namespace Hollowmere.Sim
       for (int i = 0; i < 120; i++)
       {
         var o = Rng.Pick(near);
-        float a = Rng.Range(0, MathF.PI * 2), d = o.Radius + r + Rng.Range(34, 110), x = o.X + MathF.Cos(a) * d, y = o.Y + MathF.Sin(a) * d;
+        float a = Rng.Range(0, MathF.PI * 2), d = o.Radius + r + Rng.Range(34, 110), x = o.X + Maths.Cos(a) * d, y = o.Y + Maths.Sin(a) * d;
         if (!HouseFits(k, x, y, r)) continue;
         int neighbours = 0;
         foreach (var b in Buildings) if (b.Type.Key == "house" && b.Distance(x, y) < 165) neighbours++;
@@ -207,7 +207,7 @@ namespace Hollowmere.Sim
       for (int i = 0; i < 40; i++)
       {
         var h = Rng.Pick(houses);
-        float a = Rng.Range(0, MathF.PI * 2), d = h.Radius + r + Rng.Range(12, 60), x = h.X + MathF.Cos(a) * d, y = h.Y + MathF.Sin(a) * d;
+        float a = Rng.Range(0, MathF.PI * 2), d = h.Radius + r + Rng.Range(12, 60), x = h.X + Maths.Cos(a) * d, y = h.Y + Maths.Sin(a) * d;
         if (!k.Seen(x, y) || Buildings.Exists(b => b.Distance(x, y) < b.Radius + r + 6) || Lairs.Exists(l => l.Distance(x, y) < 150)) continue;
         AddLair("grate", x, y);
         Log(k, "A sewer grate opens as the town grows. Something is moving down there.");
@@ -278,11 +278,13 @@ namespace Hollowmere.Sim
       var k = g.Kingdom;
       bool tower = g.Post != null;
       var post = g.Post ?? k.Keep;
-      if (g.Foe != null && (g.Foe.Dead || (tower ? g.Foe.Distance(post) > 300 : !InTown(k, g.Foe, 170)))) g.Foe = null;
+      bool Near(Unit u) => k.Seen(u.X, u.Y) && (tower ? u.Distance(post) < 280 : InTown(k, u, 110));
+      if (g.Foe != null && (g.Foe.Dead || g.Foe is Unit gone && gone.Inside || (tower ? g.Foe.Distance(post) > 300 : !InTown(k, g.Foe, 170)))) g.Foe = null;
       if (g.ThinkIn <= 0)
       {
         float wait = g.ThinkIn = Rng.Range(.4f, .7f);
-        if (g.Foe == null) g.Foe = Nearest(Monsters, g, tower ? 260 : 300, m => k.Seen(m.X, m.Y) && (tower ? m.Distance(post) < 280 : InTown(k, m, 110)));
+        float reach = tower ? 260 : 300;
+        if (g.Foe == null) g.Foe = OrRival(Nearest(Monsters, g, reach, Near), k, g, reach, Near);
         if (g.Foe == null && (g.Goal == null || g.Distance(g.Goal.Value) < 8) && (g.WaitFor -= wait) <= 0)
         {
           g.WaitFor = tower ? 0 : Rng.Range(1.5f, 4);
@@ -290,7 +292,7 @@ namespace Hollowmere.Sim
           if (houses == null || houses.Count == 0 || Rng.Chance(.12f))
           {
             float a = Rng.Range(0, MathF.PI * 2), d = post.Radius + Rng.Range(20, 110);
-            g.Goal = new Point(post.X + MathF.Cos(a) * d, post.Y + MathF.Sin(a) * d * .8f);
+            g.Goal = new Point(post.X + Maths.Cos(a) * d, post.Y + Maths.Sin(a) * d * .8f);
           }
           else
           {
@@ -347,7 +349,7 @@ namespace Hollowmere.Sim
       if (p.Goal == null || p.Distance(p.Goal.Value) < 6)
       {
         float a = Rng.Range(0, MathF.PI * 2);
-        p.Goal = new Point(k.Keep.X + MathF.Cos(a) * Rng.Range(60, 130), k.Keep.Y + k.Keep.Radius + MathF.Sin(a) * 40);
+        p.Goal = new Point(k.Keep.X + Maths.Cos(a) * Rng.Range(60, 130), k.Keep.Y + k.Keep.Radius + Maths.Sin(a) * 40);
       }
       Step(p, p.Goal.Value.X, p.Goal.Value.Y, 30, dt);
     }
@@ -404,9 +406,11 @@ namespace Hollowmere.Sim
       foreach (var m in Monsters)
       {
         if (m.Dead) continue;
+        if (Kingdoms.Count > 1 && NearestRealm(m.X, m.Y) != k) continue; // somebody else's problem
         bool raider = m.Raiding || m.Hunting != null;
         if (raider || (m.Home?.Type.Town == true || m.HauntFor > 0 || m.Foe != null) && NearBuilding(m.X, m.Y, NearTown)) attack += m.Threat * m.HpShare;
       }
+      if (Rivalry) foreach (var h in Heroes) if (Hostile(k, h) && !h.Dead && !h.Inside && Buildings.Exists(b => b.Kingdom == k && !b.Dead && b.Distance(h) < b.Radius + NearTown)) attack += StrengthOf(h);
       k.Defence = home;
       k.Attack = attack;
       k.DefenceWanted = Math.Max(.25f * total, 1.25f * attack);

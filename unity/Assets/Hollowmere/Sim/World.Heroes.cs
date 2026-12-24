@@ -102,7 +102,7 @@ namespace Hollowmere.Sim
         h.Stats[Rng.Pick(AllStats)]++;
         if (h.Level == 10 && h.Subclass == null)
         {
-          float a = MathF.Pow(h.Stats[h.Class.Subclasses[0].Stat], 2), b = MathF.Pow(h.Stats[h.Class.Subclasses[1].Stat], 2);
+          float a = Maths.Pow(h.Stats[h.Class.Subclasses[0].Stat], 2), b = Maths.Pow(h.Stats[h.Class.Subclasses[1].Stat], 2);
           h.Subclass = h.Class.Subclasses[Rng.Chance(a / (a + b)) ? 0 : 1];
           Log(h.Kingdom, h.Name + " has become a " + h.Subclass.Name + ".");
           Toast(h.Kingdom, h.Name + " evolved into a " + h.Subclass.Name + "!");
@@ -141,7 +141,7 @@ namespace Hollowmere.Sim
       if (h.GutUntil <= Time)
       {
         h.GutUntil = Time + Rng.Range(40, 80);
-        h.Gut = MathF.Exp((Rng.Value() + Rng.Value() + Rng.Value() - 1.5f) * .45f * Clamp(1.4f - Smart(h) * .4f, .5f, 1.3f));
+        h.Gut = Maths.Exp((Rng.Value() + Rng.Value() + Rng.Value() - 1.5f) * .45f * Clamp(1.4f - Smart(h) * .4f, .5f, 1.3f));
       }
       return h.Gut * h.Class.Habits.Fear;
     }
@@ -156,8 +156,8 @@ namespace Hollowmere.Sim
     float Allies(Hero h, float reach = 160)
     {
       float n = 0;
-      foreach (var o in Heroes) if (o != h && !o.Dead && !o.Inside && o.Kingdom == h.Kingdom && o.Distance(h) < reach) n += AllyWorth(h, o);
-      foreach (var t in Townsfolk) if (!t.Dead && t.Role == TownRole.Guard && t.Kingdom == h.Kingdom && t.Distance(h) < reach) n += .5f;
+      foreach (var o in Heroes) if (o != h && !o.Dead && !o.Inside && Friendly(o.Kingdom, h.Kingdom) && o.Distance(h) < reach) n += AllyWorth(h, o);
+      foreach (var t in Townsfolk) if (!t.Dead && t.Role == TownRole.Guard && Friendly(t.Kingdom, h.Kingdom) && t.Distance(h) < reach) n += .5f;
       float ground = HomeGround(h, h.Kingdom), walls = 0;
       if (ground > 0)
         foreach (var b in Buildings) if (b.Kingdom == h.Kingdom && b.Standing && b.Distance(h) < reach + b.Radius) walls += b.Type.Key == "keep" ? 1 : b.Type.Key == "tower" ? .5f : .15f;
@@ -199,6 +199,11 @@ namespace Hollowmere.Sim
         threat = GroupThreat(m, h.Kingdom);
         ground = HomeGround(m, h.Kingdom);
         if (m.Raiding || m.Home?.Type.Town == true || NearBuilding(m.X, m.Y, NearTown)) ground = Math.Max(ground, HomeGround(h, h.Kingdom));
+      }
+      else if (Hostile(h.Kingdom, foe))
+      {
+        threat = StrengthAt(foe, h.Kingdom);
+        ground = HomeGround(h, h.Kingdom);
       }
       else threat = foe is Lair l ? l.Threat * l.HpShare + (IsTower(l) ? TowerThreat(l, h.Kingdom) + ThreatNear(l, 150) * .85f : 0) : 1;
       bool wanted = h.Bounty != null && h.Bounty.Target == foe;
@@ -271,7 +276,7 @@ namespace Hollowmere.Sim
       if (b.Target != null)
       {
         Resist(b.Target, out float armor, out float magic);
-        need = (b.Target is Monster m ? GroupThreat(m, h.Kingdom) : LairStrength((Lair)b.Target, h.Kingdom)) * (.8f + (h.Class.Magic ? magic : armor)) * (1 - .4f * HomeGround(b.Target, h.Kingdom));
+        need = StrengthAt(b.Target, h.Kingdom) * (.8f + (h.Class.Magic ? magic : armor)) * (1 - .4f * HomeGround(b.Target, h.Kingdom));
       }
       else
       {
@@ -375,7 +380,7 @@ namespace Hollowmere.Sim
         weights[i] = 2.5f * spots[i].dark - h.Distance(p) / near + room * clear / 700;
         top = Math.Max(top, weights[i]);
       }
-      for (int i = 0; i < weights.Length; i++) total += weights[i] = MathF.Exp(weights[i] - top);
+      for (int i = 0; i < weights.Length; i++) total += weights[i] = Maths.Exp(weights[i] - top);
       float roll = Rng.Range(0, total);
       for (int i = 0; i < weights.Length; i++) if ((roll -= weights[i]) <= 0) return spots[i].at;
       return spots[spots.Count - 1].at;
@@ -390,7 +395,7 @@ namespace Hollowmere.Sim
       var spots = new List<(Point, float)>();
       for (int i = 0; i < 60 && spots.Count < 12; i++)
       {
-        float a = Rng.Range(0, MathF.PI * 2), d = Rng.Range(150, 2400), x = Map.ClampX(h.X + MathF.Cos(a) * d, 40), y = Map.ClampY(h.Y + MathF.Sin(a) * d, 40), dark = 0;
+        float a = Rng.Range(0, MathF.PI * 2), d = Rng.Range(150, 2400), x = Map.ClampX(h.X + Maths.Cos(a) * d, 40), y = Map.ClampY(h.Y + Maths.Sin(a) * d, 40), dark = 0;
         for (int u = -1; u < 2; u++)
           for (int v = -1; v < 2; v++)
           {
@@ -413,7 +418,7 @@ namespace Hollowmere.Sim
         float reach = Rng.Range(320, 520 + h.Level * 90 + Nerve(h) * 200);
         for (int i = 0; i < 24; i++)
         {
-          float a = Rng.Range(0, MathF.PI * 2), d = reach + i * 30, x = Map.ClampX(keep.X + MathF.Cos(a) * d, 40), y = Map.ClampY(keep.Y + MathF.Sin(a) * d, 40);
+          float a = Rng.Range(0, MathF.PI * 2), d = reach + i * 30, x = Map.ClampX(keep.X + Maths.Cos(a) * d, 40), y = Map.ClampY(keep.Y + Maths.Sin(a) * d, 40);
           if (NearBuilding(x, y, NearTown) || NearScaryLair(h, x, y)) continue;
           spots.Add((new Point(x, y), 0));
           break;
@@ -433,18 +438,18 @@ namespace Hollowmere.Sim
       for (int i = 0; i < 12; i++)
       {
         var o = outer[Rng.Below((outer.Count + 1) / 2)];
-        float a = MathF.Atan2(o.Y - keep.Y, o.X - keep.X) + Rng.Range(-.8f, .8f), d = o.Radius + Rng.Range(20, 70);
-        spots.Add((new Point(Map.ClampX(o.X + MathF.Cos(a) * d, 40), Map.ClampY(o.Y + MathF.Sin(a) * d, 40)), 0));
+        float a = Maths.Atan2(o.Y - keep.Y, o.X - keep.X) + Rng.Range(-.8f, .8f), d = o.Radius + Rng.Range(20, 70);
+        spots.Add((new Point(Map.ClampX(o.X + Maths.Cos(a) * d, 40), Map.ClampY(o.Y + Maths.Sin(a) * d, 40)), 0));
       }
       return ChooseSpot(h, spots, 1500, 5);
     }
 
     /// <summary>Are the heroes already on this monster twice as strong as it is?</summary>
-    bool Covered(Hero h, Monster m)
+    bool Covered(Hero h, Unit m)
     {
       float s = 0;
       foreach (var o in Heroes) if (o != h && !o.Dead && !o.Inside && (o.Foe == m || o.Goal?.About == m)) s += StrengthOf(o);
-      return s >= 2 * GroupThreat(m, h.Kingdom);
+      return s >= 2 * StrengthAt(m, h.Kingdom);
     }
 
     bool MayLeave(Hero h)
@@ -456,6 +461,9 @@ namespace Hollowmere.Sim
 
     // ---------- deciding ----------
 
+    /// <summary>The closest thing a hero can see that means trouble.</summary>
+    Unit CloseThreat(Hero h, float notice) => OrRival(Nearest(Monsters, h, notice, m => h.Kingdom.Seen(m.X, m.Y)), h.Kingdom, h, notice);
+
     void Think(Hero h)
     {
       var habits = h.Class.Habits;
@@ -465,11 +473,14 @@ namespace Hollowmere.Sim
       if (h.Party != null && ThinkInParty(h, notice)) return;
 
       // fighting, or something close enough to fight
-      if (h.Foe is Monster && Rng.Chance(.12f) && WantsToFlee(h, h.Foe)) { RunFrom(h, h.Foe); return; }
-      var threat = Nearest(Monsters, h, notice, m => k.Seen(m.X, m.Y));
+      if ((h.Foe is Monster || h.Foe is Unit && Hostile(k, h.Foe)) && Rng.Chance(.12f) && WantsToFlee(h, h.Foe)) { RunFrom(h, h.Foe); return; }
+      var threat = CloseThreat(h, notice);
       if (threat == null)
-        threat = Nearest(Monsters, h, (420 + 300 * Nerve(h)) * h.Personality.Duty * habits.Duty,
-          m => (m.Raiding || m.Hunting != null || m.Home?.Type.Town == true) && k.Seen(m.X, m.Y) && NearBuilding(m.X, m.Y, 220) && !(habits.Cover && Covered(h, m)));
+      {
+        float duty = (420 + 300 * Nerve(h)) * h.Personality.Duty * habits.Duty;
+        threat = OrRival(Nearest(Monsters, h, duty, m => (m.Raiding || m.Hunting != null || m.Home?.Type.Town == true) && k.Seen(m.X, m.Y) && NearBuilding(m.X, m.Y, 220) && !(habits.Cover && Covered(h, m))),
+          k, h, duty, u => !(habits.Cover && Covered(h, u)) && Buildings.Exists(b => b.Kingdom == k && !b.Dead && b.Distance(u) < b.Radius + 220));
+      }
       if (threat != null)
       {
         if (h.Distance(threat) > 400) { h.Foe = null; Go(h, threat.X, threat.Y, GoalKind.Defend, threat); return; }
@@ -533,7 +544,7 @@ namespace Hollowmere.Sim
       }
       var near = Rng.Pick(Buildings.FindAll(b => b.Kingdom == k && !b.Dead));
       float angle = Rng.Range(0, MathF.PI * 2), reach = 170 + h.Level * 60;
-      Go(h, near.X + MathF.Cos(angle) * Rng.Range(50, reach), near.Y + MathF.Sin(angle) * Rng.Range(50, reach), GoalKind.Wander);
+      Go(h, near.X + Maths.Cos(angle) * Rng.Range(50, reach), near.Y + Maths.Sin(angle) * Rng.Range(50, reach), GoalKind.Wander);
       if (Rng.Chance(.25f)) Say(h, Rng.Pick(GameData.IdleLines));
     }
 
@@ -556,7 +567,7 @@ namespace Hollowmere.Sim
           if (pow * (.8f + Nerve(h) * .4f) < need * Dread(h)) continue;
           int peers = 0;
           foreach (var o in Heroes) if (IsPeer(h, o) && (o.Foe == l || o.Goal?.About == l)) peers++;
-          float score = (1 + pow / need) / (1 + h.Distance(l) / 400) * MathF.Pow(.4f, peers) * (IsTower(l) ? 1.8f : 1);
+          float score = (1 + pow / need) / (1 + h.Distance(l) / 400) * Maths.Pow(.4f, peers) * (IsTower(l) ? 1.8f : 1);
           if (score > bestScore) { bestScore = score; best = l; }
         }
         if (best != null)
@@ -660,7 +671,7 @@ namespace Hollowmere.Sim
       h.Retreating = false;
 
       if (h.Class.Heal > 0 && h.Form == BeastForm.None && (h.HealIn -= dt) <= 0) { h.HealIn = 2.2f; HealAround(h); }
-      if (h.Foe != null && (h.Foe.Dead || h.Distance(h.Foe) > 420)) h.Foe = null;
+      if (h.Foe != null && (h.Foe.Dead || h.Distance(h.Foe) > 420 || Hostile(h.Kingdom, h.Foe) && (h.Foe is Unit gone && gone.Inside || h.Foe is Building b && b.Ruin))) h.Foe = null;
       if (h.ThinkIn <= 0) { h.ThinkIn = Rng.Range(1.2f, 2) * h.Personality.Slow; Think(h); if (h.FearFor > 0) return; }
       UseItems(h, dt);
       UseSkills(h, dt);
@@ -699,6 +710,6 @@ namespace Hollowmere.Sim
     }
 
     /// <summary>Nobody heals a bitter enemy.</summary>
-    bool Healable(Hero healer, Hero o) => !o.Dead && !o.Inside && o.Kingdom == healer.Kingdom && o.Distance(healer) < 140 && (o == healer || Feeling(healer, o) > -50);
+    bool Healable(Hero healer, Hero o) => !o.Dead && !o.Inside && Friendly(o.Kingdom, healer.Kingdom) && o.Distance(healer) < 140 && (o == healer || Feeling(healer, o) > -50);
   }
 }

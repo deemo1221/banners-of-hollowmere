@@ -63,6 +63,20 @@ namespace Hollowmere.Game
       return clicked;
     }
 
+    /// <summary>A line the player can type in.</summary>
+    public static string Input(Rect r, string text, int longest)
+    {
+      if (input == null || input.normal.background == null)
+      {
+        input = MakeButton(Background, Background, Ink, true);
+        input.fontSize = 18; input.alignment = TextAnchor.MiddleLeft; input.padding = new RectOffset(10, 10, 4, 4); input.clipping = TextClipping.Clip;
+        input.focused.background = Flat(Hex("#2c2117")); input.focused.textColor = Color.white;
+      }
+      Fill(new Rect(r.x - 1, r.y - 1, r.width + 2, r.height + 2), Line);
+      return GUI.TextField(r, text, longest, input);
+    }
+    static GUIStyle input;
+
     public static void Fill(Rect r, Color c)
     {
       if (Event.current.type != EventType.Repaint) return;

@@ -95,7 +95,7 @@ namespace Hollowmere.Sim
         var near = Buildings.FindAll(b => b.Standing && b != v.Home && b.Distance(v) < StrollReach);
         var to = near.Count > 0 ? Rng.Pick(near) : v.Home;
         float a = Rng.Range(0, MathF.PI * 2), d = to.Radius + Rng.Range(10, 30);
-        v.Goal = new Point(to.X + MathF.Cos(a) * d, to.Y + Math.Abs(MathF.Sin(a)) * d * .8f + 4);
+        v.Goal = new Point(to.X + Maths.Cos(a) * d, to.Y + Math.Abs(Maths.Sin(a)) * d * .8f + 4);
       }
       if (v.Distance(v.Goal.Value) >= 6) { Step(v, v.Goal.Value.X, v.Goal.Value.Y, VillagerSpeed * .8f, dt); return; }
       v.Goal = null;
@@ -109,7 +109,7 @@ namespace Hollowmere.Sim
     void Bury(Hero h, Entity killer)
     {
       var k = h.Kingdom;
-      k.Unburied.Add(new Grave { Name = h.Name, Title = h.Title, Level = h.Level, Day = Day, Cause = CauseOf(killer), X = h.X, Y = h.Y });
+      k.Unburied.Add(new Grave { Name = h.Name, Title = h.Title, Level = h.Level, Day = Day, Cause = CauseOf(h, killer), X = h.X, Y = h.Y });
       var yard = Lairs.Find(HasRoom);
       if (yard == null && k.HeroesFallen >= GravesToRise) yard = RaiseGraveyard(k);
       while (yard != null && k.Unburied.Count > 0 && HasRoom(yard)) { yard.Buried.Add(k.Unburied[0]); k.Unburied.RemoveAt(0); }
@@ -117,13 +117,14 @@ namespace Hollowmere.Sim
 
     static bool HasRoom(Lair l) => l.Type.Key == "hgrave" && l.Buried.Count < GravesPerYard;
 
-    static string CauseOf(Entity killer)
+    static string CauseOf(Hero h, Entity killer)
     {
       switch (killer)
       {
         case null: return "Died of their wounds";
         case Monster m: return "Slain by " + AOrAn(m.Name) + (m.Level > 1 ? " (level " + m.Level + ")" : "");
         case Lair l: return "Slain by " + AOrAn(l.Name);
+        case Hero rival when h.Kingdom != rival.Kingdom: return "Slain by " + rival.Name + " of " + rival.Kingdom.Name;
         case Hero rival: return "Killed by " + rival.Name + " in a feud";
         default: return "Died in battle";
       }
@@ -135,7 +136,7 @@ namespace Hollowmere.Sim
     {
       for (int i = 0; i < 300; i++)
       {
-        float a = Rng.Range(0, MathF.PI * 2), d = Rng.Range(240, 260 + i * 1.5f), x = k.Keep.X + MathF.Cos(a) * d, y = k.Keep.Y + MathF.Sin(a) * d * .8f;
+        float a = Rng.Range(0, MathF.PI * 2), d = Rng.Range(240, 260 + i * 1.5f), x = k.Keep.X + Maths.Cos(a) * d, y = k.Keep.Y + Maths.Sin(a) * d * .8f;
         if (x < 80 || y < 80 || x > Map.Width - 80 || y > Map.Height - 80 || Buildings.Exists(b => b.Distance(x, y) < b.Radius + 50) || Lairs.Exists(l => l.Distance(x, y) < l.Radius + 80)) continue;
         var yard = AddLair("hgrave", x, y);
         k.Reveal(x, y, 3, Time);

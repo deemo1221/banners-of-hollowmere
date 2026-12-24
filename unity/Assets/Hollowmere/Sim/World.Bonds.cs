@@ -91,8 +91,8 @@ namespace Hollowmere.Sim
       float bestValue = float.MinValue;
       foreach (var o in Heroes)
       {
-        if (o == h || o.Dead || o.Inside || o.Kingdom != h.Kingdom || !(o.Foe is Monster foe) || foe.Dead) continue;
-        bool calls = o.Class.Key == "sword" && GroupThreat(foe, o.Kingdom) > Power(o);
+        if (o == h || o.Dead || o.Inside || o.Kingdom != h.Kingdom || !(o.Foe is Unit foe) || !(foe is Monster) && !Hostile(h.Kingdom, foe) || foe.Dead) continue;
+        bool calls = o.Class.Key == "sword" && StrengthAt(foe, o.Kingdom) > Power(o);
         if (o.Distance(h) > (calls ? 320 : pack ? 280 : 220)) continue;
         float value = Feeling(h, o) + habits.Help + (calls ? 35 : 0);
         if (value > bestValue) { bestValue = value; best = o; }
@@ -124,7 +124,7 @@ namespace Hollowmere.Sim
     {
       var friend = h.Following;
       if (h.Party != null || friend.Dead || friend.Inside || friend.FearFor > 0 || friend.Retreating || friend.Brawling != null || h.FollowUntil <= Time || Feeling(h, friend) < 0) { h.Following = null; return false; }
-      if (friend.Foe != null && !friend.Foe.Dead && !(friend.Foe is Monster && WantsToFlee(h, friend.Foe))) { h.Foe = friend.Foe; return true; }
+      if (friend.Foe != null && !friend.Foe.Dead && !((friend.Foe is Monster || Hostile(h.Kingdom, friend.Foe)) && WantsToFlee(h, friend.Foe))) { h.Foe = friend.Foe; return true; }
       Go(h, friend.X + Rng.Range(-35, 35), friend.Y + Rng.Range(-35, 35), GoalKind.Follow, friend);
       return true;
     }

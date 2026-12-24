@@ -35,7 +35,7 @@ namespace Hollowmere.Game
       texture = null; sprite = null; picture = null;
     }
 
-    public void Draw(World w, Vector2 center, Vector2 view)
+    public void Draw(World w, Vector2 center, Vector2 view, System.Predicate<Entity> seen)
     {
       picture.enabled = w.Dark > .02f;
       if (!picture.enabled) return;
@@ -46,14 +46,14 @@ namespace Hollowmere.Game
       for (int i = 0; i < dark.Length; i++) { dark[i] = Darkest * w.Dark; warm[i] = 0; }
       foreach (var b in w.Buildings)
       {
-        if (b.Dead || b.Ruin || !b.Done || b.Type.Unlit) continue;
+        if (b.Dead || b.Ruin || !b.Done || b.Type.Unlit || !seen(b)) continue;
         bool house = b.Type.Key == "house";
         float reach = b.Type.Key == "keep" ? 230 : house ? 60 : b.Radius * 1.5f + 50;
         Light(b.X, b.Y - b.Radius * .5f, reach, house ? .75f : 1);
         Warm(b.X, b.Y - b.Radius * .5f, reach * .7f, Glow * w.Dark);
       }
-      foreach (var h in w.Heroes) if (!h.Inside) Light(h.X, h.Y - 8, 80, .9f);
-      foreach (var t in w.Townsfolk) if (!t.Inside) Light(t.X, t.Y - 6, 45, .7f);
+      foreach (var h in w.Heroes) if (!h.Inside && seen(h)) Light(h.X, h.Y - 8, 80, .9f);
+      foreach (var t in w.Townsfolk) if (!t.Inside && seen(t)) Light(t.X, t.Y - 6, 45, .7f);
       foreach (var p in w.Places) if (p.Type.Key == "shrine" && p.ReadyAt <= w.Time) Light(p.X, p.Y - 20, 60, .8f);
       for (int i = 0; i < pixels.Length; i++)
       {

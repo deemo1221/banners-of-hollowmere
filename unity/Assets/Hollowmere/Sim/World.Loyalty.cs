@@ -25,7 +25,7 @@ namespace Hollowmere.Sim
     /// <summary>Loyalty rises while you keep posting bounties and falls while there are none.</summary>
     void UpdateLoyalty(Kingdom k, float dt)
     {
-      k.BountyFlow *= MathF.Exp(-dt / 180);
+      k.BountyFlow *= Maths.Exp(-dt / 180);
       if ((k.LoyaltyIn -= dt) > 0) return;
       k.LoyaltyIn = 10;
       float by = k.BountyFlow >= 300 ? .006f : k.BountyFlow >= 120 ? .003f : k.BountyFlow < 40 && !Bounties.Exists(b => b.Kingdom == k && !b.Done) ? -.003f : 0;
