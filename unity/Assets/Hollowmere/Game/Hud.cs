@@ -219,8 +219,7 @@ namespace Hollowmere.Game
       floaterSpots.Clear();
       foreach (var h in World.Heroes)
         if (!h.Inside && h.ThoughtFor > 0 && Map.Zoom < 16 && Map.Visible(h)) floaterSpots.Add(Tag(h.X, h.Y - 40, h.Thought, 13, Look.Ink, new Color(.1f, .08f, .06f, .75f * Mathf.Clamp01(h.ThoughtFor))));
-      foreach (var b in World.Bounties)
-        if (b.Kingdom == Kingdom) Tag(b.AtX, b.AtY - (b.Target != null ? b.Target.Radius * 2 + 24 : 20), b.Reward + "g" + (b.Target == null ? " scout" : ""), 15, Color.black, Look.Gold);
+      foreach (var b in World.Bounties) if (b.Kingdom == Kingdom) BountyMarker(b);
       DrawFloaters();
       if (casting != null && !OverPanel(pointer))
       {
@@ -245,6 +244,14 @@ namespace Hollowmere.Game
         Ring(at.x, at.y, type.Radius * Sim.World.BuildingScale, problem == null ? Look.Green : Look.Red);
         if (problem != null) Tag(at.x, at.y + type.Radius + 26, problem, 15, Color.white, Look.Alpha(Look.Red, .9f));
       }
+    }
+
+    /// <summary>A banner over the one to be killed, or standing on the spot to be scouted, with the reward below it.</summary>
+    void BountyMarker(Bounty b)
+    {
+      const float width = 32, height = 58;
+      var r = Tag(b.AtX, b.AtY - (b.Target != null ? b.Target.Radius * 2 + 24 : 0), b.Reward + "g", 15, Color.black, Look.Gold);
+      if (r.width > 0) Look.Picture(new Rect(r.center.x - width / 2, r.y - height - 1.5f + 1.5f * Mathf.Sin(World.Time * 2.5f + b.Id), width, height), Art.Texture(Art.BountyName(b)));
     }
 
     /// <summary>Newer text keeps its spot and pushes older text up, and all of it keeps clear of what heroes say, so lines never cover each other. Seen from far away only words are shown.</summary>
@@ -666,8 +673,8 @@ namespace Hollowmere.Game
     /// <summary>What the shop can sell. Heroes buy only what has been researched.</summary>
     void DrawStock(List<ItemType> stock, int tier)
     {
-      const float demolish = 58, width = SideWidth - 36;
-      float DescriptionHeight(ItemType i) => Look.Style(12).CalcHeight(new GUIContent(i.Description), width);
+      const float demolish = 58, width = SideWidth - 36, icon = 38, beside = icon + 8;
+      float DescriptionHeight(ItemType i) => Mathf.Max(icon + 4, Look.Style(12).CalcHeight(new GUIContent(i.Description), width - beside));
       float y = 0, inside = 0;
       foreach (var i in stock) inside += 30 + DescriptionHeight(i);
       float room = Look.Height - BottomHeight - 8 - demolish - line, height = Mathf.Min(room, inside);
@@ -678,7 +685,8 @@ namespace Hollowmere.Game
         bool open = i.Tier <= tier, known = Kingdom.Researched.Contains(i.Key);
         Look.Text(new Rect(4, y, width - 118, 24), i.Name, 14, open ? Look.Ink : Look.Dim, TextAnchor.MiddleLeft, true);
         float description = DescriptionHeight(i);
-        Look.Text(new Rect(4, y + 26, width, description), i.Description, 12, Look.Dim);
+        Look.Picture(new Rect(4, y + 26, icon, icon), Art.Texture(Art.ItemName(i)), open ? 1 : .45f);
+        Look.Text(new Rect(4 + beside, y + 26, width - beside, description), i.Description, 12, Look.Dim);
         var right = new Rect(width - 114, y + 1, 114, 23);
         y += 30 + description;
         if (known) Look.Text(right, "On sale, " + i.Price + "g", 13, Look.Gold, TextAnchor.MiddleRight);
@@ -781,14 +789,13 @@ namespace Hollowmere.Game
       Pair("Strength / Dexterity", Stats("str", "dex"));
       Pair("Constitution / Intelligence", Stats("con", "int"));
       Pair("Wisdom / Charisma", Stats("wis", "cha"));
-      var gear = new List<string>();
-      foreach (var i in new[] { h.Weapon, h.Armor, h.Shield }) if (i != null) gear.Add(i.Name);
-      foreach (var i in h.Rings) gear.Add(i.Name);
-      Write("Wears: " + (gear.Count == 0 ? "only what they came in" : string.Join(", ", gear)));
-      var pack = new List<string>();
-      foreach (var i in GameData.Items.Values)
-        if (h.Pack.TryGetValue(i.Key, out int n) && n > 0) pack.Add(i.Name + (n > 1 ? " x" + n : ""));
-      if (pack.Count > 0) Write("Carries: " + string.Join(", ", pack));
+      var gear = new List<ItemType>();
+      foreach (var i in new[] { h.Weapon, h.Armor, h.Shield }) if (i != null) gear.Add(i);
+      gear.AddRange(h.Rings);
+      if (gear.Count == 0) Write("Wears: only what they came in"); else ItemRow("Wears", gear, i => 1);
+      var pack = new List<ItemType>();
+      foreach (var i in GameData.Items.Values) if (h.Pack.TryGetValue(i.Key, out int n) && n > 0) pack.Add(i);
+      if (pack.Count > 0) ItemRow("Carries", pack, i => h.Pack[i.Key]);
       if (World.Hostile(Kingdom, h)) { SignatureRow(h); SkillRows(h); BountyAction(h); return; }
       if (h.Party != null) Write("Party: " + h.Party.Title + ", " + (h.Party.Leader == h ? "as its leader" : "led by " + h.Party.Leader.Name) + " (" + h.Party.Members.Count + " of " + Sim.World.PartySize + ")");
       BondRows(h);
@@ -798,6 +805,26 @@ namespace Hollowmere.Game
       if (fromRoster && Action("Back to all heroes")) { selected = Kingdom.Keep.Id; fromRoster = false; rosterOpen = true; }
 
       string Stats(string a, string b) => Sim.World.StatOf(h, a) + " / " + Sim.World.StatOf(h, b);
+    }
+
+    /// <summary>Pictures of items in a row, or more rows if they do not fit. Pointing at one tells what it is.</summary>
+    void ItemRow(string label, List<ItemType> items, System.Func<ItemType, int> countOf)
+    {
+      const float size = 34, step = size + 4, from = 64;
+      Look.Text(new Rect(side.x + 14, line, from, size), label, 15, Look.Dim, TextAnchor.MiddleLeft);
+      float x = from;
+      foreach (var i in items)
+      {
+        if (x + size > SideWidth - 28) { x = from; line += step; }
+        var r = new Rect(side.x + 14 + x, line, size, size);
+        bool over = r.Contains(pointer);
+        if (over) tip = i.Name + "\n" + i.Description;
+        Look.Fill(r, over ? Look.Line : Look.Wood2);
+        Look.Picture(new Rect(r.x + 1, r.y + 1, size - 2, size - 2), Art.Texture(Art.ItemName(i)));
+        if (countOf(i) > 1) Look.Text(new Rect(r.x, r.y, size - 2, size), "x" + countOf(i), 12, Color.white, TextAnchor.LowerRight, true, true);
+        x += step;
+      }
+      line += step + 2;
     }
 
     /// <summary>What only this class can do, and how it stands right now.</summary>

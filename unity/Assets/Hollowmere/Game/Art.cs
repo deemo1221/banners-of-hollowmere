@@ -4,14 +4,14 @@ using UnityEngine;
 
 namespace Hollowmere.Game
 {
-  /// <summary>Finds the picture for everything in the game. Pictures come from Resources/Sprites, written by tools/unity/export-sprites.py.</summary>
+  /// <summary>Finds the picture for everything in the game. Pictures come from Resources/Sprites, written by the scripts in tools/unity.</summary>
   public static class Art
   {
     /// <summary>Map pixels per Unity unit. The rules measure in map pixels with y pointing down.</summary>
     public const float PixelsPerUnit = 32;
 
     static readonly Dictionary<string, Texture2D> textures = new Dictionary<string, Texture2D>();
-    static readonly Dictionary<string, Sprite> sprites = new Dictionary<string, Sprite>();
+    static readonly Dictionary<string, Sprite> sprites = new Dictionary<string, Sprite>(), centered = new Dictionary<string, Sprite>(), partSprites = new Dictionary<string, Sprite>();
 
     public static Texture2D Texture(string name)
     {
@@ -29,7 +29,25 @@ namespace Hollowmere.Game
       return sprites[name] = t == null ? null : Standing(t);
     }
 
-    public static Sprite Standing(Texture2D t) => UnityEngine.Sprite.Create(t, new Rect(0, 0, t.width, t.height), new Vector2(.5f, 0), PixelsPerUnit, 0, SpriteMeshType.FullRect);
+    /// <summary>A sprite that is placed by its middle and is one unit wide, or null if there is no such picture.</summary>
+    public static Sprite Centered(string name)
+    {
+      if (centered.TryGetValue(name, out var s) && s != null) return s;
+      var t = Texture(name);
+      return centered[name] = t == null ? null : Middle(t);
+    }
+
+    /// <summary>A moving part of a building, placed by the point it is held by and at the same scale as the building.</summary>
+    public static Sprite Part(MovingPart p)
+    {
+      if (partSprites.TryGetValue(p.Picture, out var s) && s != null) return s;
+      var t = Texture(p.Picture);
+      return partSprites[p.Picture] = t == null ? null : UnityEngine.Sprite.Create(t, new Rect(0, 0, t.width, t.height), new Vector2(p.Hold.x, 1 - p.Hold.y), PixelsPerUnit, 0, SpriteMeshType.FullRect);
+    }
+
+    public static Sprite Middle(Texture2D t) => UnityEngine.Sprite.Create(t, new Rect(0, 0, t.width, t.height), new Vector2(.5f, .5f), t.width, 0, SpriteMeshType.FullRect);
+
+    static Sprite Standing(Texture2D t) => UnityEngine.Sprite.Create(t, new Rect(0, 0, t.width, t.height), new Vector2(.5f, 0), PixelsPerUnit, 0, SpriteMeshType.FullRect);
 
     public static string HeroName(Hero h, bool swinging)
     {
@@ -62,7 +80,97 @@ namespace Hollowmere.Game
     public static string MonsterName(MonsterType t, bool swinging) => swinging && Has("m_" + t.Sprite + "_atk") ? "m_" + t.Sprite + "_atk" : "m_" + t.Sprite;
 
     const int VillagerLooks = 12;
-    public static string TownsmanName(Townsman t, bool swinging) => t.Role == TownRole.Villager ? "t_villager" + t.Id % VillagerLooks : (t.Role == TownRole.Guard ? "t_guard" : "t_worker") + (swinging ? "_atk" : "");
+    public static string TownsmanName(Townsman t, bool swinging)
+    {
+      if (t.Role == TownRole.Villager) return "t_villager" + t.Id % VillagerLooks;
+      if (t.Role == TownRole.Collector) return "t_collector";
+      return (t.Role == TownRole.Guard ? "t_guard" : "t_worker") + (swinging ? "_atk" : "");
+    }
+
+    const int TreeLooks = 4;
+    public static string TreeName(Region region, int look) => "tree_" + region.Key + look % TreeLooks;
+
+    /// <summary>What is left of a monster.</summary>
+    public static string RemainsName(MonsterType t)
+    {
+      switch (t.Family)
+      {
+        case "gnar": return "r_goblin";
+        case "spider": return "r_spider";
+        case "bone": case "ossuary": case "rider": return "r_bones";
+        case "wraith": case "fetch": return "r_cloth";
+        case "frost": return "r_ice";
+        case "imp": return "r_ember";
+        case "hulk": case "colossus": return "r_mud";
+        default: return "r_beast";
+      }
+    }
+
+    const int VeteranLevel = 10;
+    /// <summary>Marks where a hero fell until there is a graveyard.</summary>
+    public static string HeadstoneName(Grave g) => g.Level >= VeteranLevel ? "s_grave_veteran" : "s_grave";
+
+    public static string BountyName(Bounty b) => b.Target == null ? "s_bounty_scout" : "s_bounty";
+    public static string ItemName(ItemType i) => "i_" + i.Key;
+    /// <summary>The picture a god power leaves on the ground. Not every power has one.</summary>
+    public static string PowerName(string power) => "fx_" + power;
+
+    /// <summary>What an attack from afar looks like in the air. All of these pictures point to the right.</summary>
+    public static string ShotName(Projectile p)
+    {
+      if (p.Source is Hero h) return p.Magic ? "shot_magic" : h.Class.Key == "thief" ? "shot_bolt" : "shot_arrow";
+      if (p.Source is Lair) return "shot_crude";
+      if (!(p.Source is Monster m)) return p.Magic ? "shot_magic" : "shot_arrow";
+      if (m.Type.Key == "slinger") return "shot_stone";
+      switch (m.Type.Family)
+      {
+        case "wraith": return "shot_ash";
+        case "frost": return "shot_ice";
+        case "imp": return "shot_fire";
+        case "spider": case "ossuary": return "shot_web";
+        default: return p.Magic ? "shot_hex" : "shot_crude";
+      }
+    }
+
+    static readonly Dictionary<string, Color> trails = new Dictionary<string, Color>
+    {
+      ["shot_magic"] = Color.white, ["shot_hex"] = Look.Hex("#90f060"), ["shot_ash"] = Look.Hex("#ff8a50"), ["shot_ice"] = Look.Hex("#b0ecff"), ["shot_fire"] = Look.Hex("#ffb040"),
+    };
+    /// <summary>What a shot sheds in flight, if anything.</summary>
+    public static bool ShotTrail(Projectile p, out Color c)
+    {
+      if (!trails.TryGetValue(ShotName(p), out c)) return false;
+      c *= ShotColor(p);
+      return true;
+    }
+
+    /// <summary>What some creatures shed wherever they go, and how many specks a second. None for most.</summary>
+    public static float Shed(Unit u, out Color c)
+    {
+      c = Color.white;
+      if (u is Pet pet) { c = Look.Hex("#90c860"); return pet.Type.Key == "treant" ? .8f : 0; }
+      if (!(u is Monster m)) return 0;
+      switch (m.Type.Family)
+      {
+        case "imp": c = Look.Hex("#ff9a40"); return m.Type.Key == "fiend" ? 5 : 2.5f;
+        case "wraith": c = Look.Hex("#b0a8a0"); return 3;
+        case "frost": c = Look.Hex("#d0f0ff"); return m.Type.Behaviour == "wisp" ? 4 : 1.5f;
+        case "hulk": c = Look.Hex("#8ca050"); return 1.2f;
+        case "fetch": c = Look.Hex("#c0a0ff"); return 1.5f;
+      }
+      if (m.Type.Key == "slime" || m.Type.Key == "plague") { c = Look.Hex("#a0d050"); return 1; }
+      return 0;
+    }
+
+    static readonly Dictionary<string, Color> magic = new Dictionary<string, Color>
+    {
+      ["hex"] = Look.Hex("#e08aff"), ["tide"] = Look.Hex("#8ad0ff"), ["star"] = Look.Hex("#bcd0ff"), ["stone"] = Look.Hex("#e8c890"), ["grove"] = Look.Hex("#a8ec80"), ["grave"] = Look.Hex("#9cf0c0"),
+      ["deep"] = Look.Hex("#6cdccc"), ["void"] = Look.Hex("#b488ff"), ["pallid"] = Look.Hex("#ff9c9c"), ["friar"] = Look.Hex("#ffdc70"),
+    };
+
+    /// <summary>The magic of each class has its own colour. Other shots are painted in theirs.</summary>
+    public static Color ShotColor(Projectile p) => p.Magic && p.Source is Hero h ? MagicColor(h) : Color.white;
+    public static Color MagicColor(Unit u) => u is Hero h && magic.TryGetValue(h.Class.Key, out var c) ? c : u is Hero ? Color.white : new Color(1, .75f, .5f);
 
     public static string BuildingName(string type, int tier = 1, string faith = null, bool armed = false)
     {
@@ -73,7 +181,7 @@ namespace Hollowmere.Game
       return armed && Has(name + "A") ? name + "A" : name;
     }
 
-    /// <summary>Gardens and stalls come in three looks.</summary>
+    /// <summary>A decoration can come in up to three looks, such as b_stalls, b_stalls1 and b_stalls2.</summary>
     public static string BuildingName(Building b)
     {
       if (!b.Type.Decoration) return BuildingName(b.Type.Key, b.Type.Shop ? b.Kingdom.ShopTiers[b.Type.Key] : b.Kingdom.KeepTier, b.Kingdom.Faith, b.Armed);
