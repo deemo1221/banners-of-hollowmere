@@ -7,7 +7,7 @@ namespace Hollowmere.Sim
   public sealed partial class World
   {
     const float TowerReach = 175, TowerCover = TowerReach + 40, VillageGuarded = 320, HomeGroundReach = 260, HomeFeudReach = HomeGroundReach + 120;
-    const float LullLasts = 150, ShockLasts = 15, ShockReach = 300, ShockCut = .3f, SlipAwayOver = 20;
+    const float RebuildWait = 155, LullLasts = 150, ShockLasts = 15, ShockReach = 300, ShockCut = .3f, SlipAwayOver = 20;
     /// <summary>A warband sets out when it is this strong next to all your defenders, breaks when only this share is left, and breaks when the defenders around it are this many times stronger.</summary>
     const float DaresAt = .7f, BreaksAt = .5f, OutmatchedAt = 2;
     const int CrowdStart = 4, StaysHome = 2, TourRounds = 3, ArmyLeast = 6;
@@ -78,18 +78,23 @@ namespace Hollowmere.Sim
       Toast(null, "The " + old + " is now a " + l.Name + "!");
     }
 
-    /// <summary>Puts back one lost outbuilding every few minutes.</summary>
+    /// <summary>Puts back one lost outbuilding every few minutes. The wait starts when one is lost.</summary>
     void Rebuild(Lair l, float dt)
     {
+      string missing = MissingFrom(l);
+      if (missing == null) { l.RebuildIn = RebuildWait; return; }
       if ((l.RebuildIn -= dt) > 0) return;
-      l.RebuildIn = Rng.Range(140, 170);
+      l.RebuildIn = RebuildWait;
+      AddOutbuilding(l, missing);
+      if (KnownTo(l)) Log(null, "The goblins rebuild a " + GameData.Lairs[missing].Name + ".");
+    }
+
+    string MissingFrom(Lair l)
+    {
       var have = Outbuildings(l).ConvertAll(o => o.Type.Key);
       var want = new List<string>(StartTowers);
       for (int i = 0; i < l.Size; i++) want.AddRange(GameData.Villages[i].Adds);
-      string missing = want.Find(t => !have.Remove(t));
-      if (missing == null) return;
-      AddOutbuilding(l, missing);
-      if (KnownTo(l)) Log(null, "The goblins rebuild a " + GameData.Lairs[missing].Name + ".");
+      return want.Find(t => !have.Remove(t));
     }
 
     /// <summary>Each outbuilding raises the level new gnarlings hatch at. The two towers every village starts with do not.</summary>

@@ -58,6 +58,9 @@ namespace Hollowmere.Game
       for (int i = 0; i < pixels.Length; i++)
       {
         float d = dark[i] * (1 - warm[i]), a = d + warm[i];
+        int column = i % Columns, row = Rows - 1 - i / Columns;
+        // the fog that hides the land is not darkened, so neither is the empty space around the map
+        if (X(column) < 0 || Y(row) < 0 || X(column) > Sim.Map.Width || Y(row) > Sim.Map.Height) a = 0;
         Color c = a <= 0 ? Sky : (Sky * d + Fire * warm[i]) / a;
         c.a = a;
         pixels[i] = c;

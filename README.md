@@ -1083,6 +1083,8 @@ Click a temple to raise its level and see its three god powers. Every power you 
 
 Click a goblin village, one of its huts, watchtowers or totems, or a place in the wilds to read what it does and how it stands. A monster's panel says what it is up to, such as marching in a warband or following a hero's scent. The top bar shows the day and whether it is day, dusk, night or dawn.
 
+Demolishing a building takes two clicks, since there is no refund.
+
 Damage and healing numbers that pop up in the same spot within half a second are added up into one, newer text pushes older text up instead of covering it, and numbers are left out when you zoom far out.
 
 There are no touch controls and no phone layout.
@@ -1129,7 +1131,7 @@ The numbers for buildings, classes, monsters, lairs and regions are the browser 
 
 **Monsters lose their nerve** as in the browser game: a hurt monster facing stronger foes may fall back for a moment, and leaders steady the ones around them.
 
-**Goblin villages** grow through five sizes, from a Warchief's hut to a great stronghold. They raise huts (more goblins), watchtowers (shoot at heroes) and war totems (heal and embolden goblins), and rebuild what they lose while the Warchief's seat stands. Only the seat counts as a lair: destroy it and the rest is abandoned.
+**Goblin villages** grow through five sizes, from a Warchief's hut to a great stronghold. They raise huts (more goblins), watchtowers (shoot at heroes) and war totems (heal and embolden goblins), and rebuild a lost one after about two and a half minutes while the Warchief's seat stands. Only the seat counts as a lair: destroy it and the rest is abandoned.
 
 - From minute 5 a village with enough goblins sends a **warband** behind its Warchief, and is thinly held while it is away. If the Warchief falls, or most of the band does, the rest slip away and the village needs a while to recover.
 - A Warchief who wins eight levels in battle becomes the **Goblin War Leader**. He goes from village to village, gathers an army and marches on you.

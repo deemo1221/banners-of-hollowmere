@@ -12,6 +12,7 @@ The browser game is unchanged at 0.96.0.
 - **Readable fights.** Damage numbers in the same spot are added up, and text no longer covers other text.
 - **More in the panels.** Villages, their outbuildings and places explain themselves, and monsters say what they are up to. Places show on the small map.
 - **Harder,** as in the browser game, because of the villages. The README has the numbers.
+- **Demolish asks twice,** so one stray click can't cost you a guild.
 - **Tests:** 66 in all. New ones cover villages, warbands, the War Leader, wanderers, places, and day and night.
 
 ## Unity 0.4.0 — Friendships, parties, loyalty and taverns

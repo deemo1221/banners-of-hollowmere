@@ -78,6 +78,8 @@ public class WildsTests
     Assert.Equal("Warchief's Longhouse", village.Name);
     Assert.Equal(5, Outbuildings(w, village).Count);
     Outbuildings(w, village).First(o => o.Type.Key == "gtotem").Dead = true;
+    Run(w, 100);
+    Assert.DoesNotContain(Outbuildings(w, village), o => o.Type.Key == "gtotem");
     village.RebuildIn = .01f;
     Run(w, 1);
     Assert.Contains(Outbuildings(w, village), o => o.Type.Key == "gtotem");

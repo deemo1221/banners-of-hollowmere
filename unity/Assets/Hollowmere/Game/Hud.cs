@@ -43,7 +43,9 @@ namespace Hollowmere.Game
     public void Note(GameEvent e)
     {
       if (e.Kind == EventKind.Toast) { toast = e.Text; toastUntil = Time.unscaledTime + 4; return; }
-      log.Add(Clock(World.Time) + "  " + e.Text);
+      string entry = Clock(World.Time) + "  " + e.Text;
+      if (log.Count > 0 && log[log.Count - 1] == entry) return; // two villages can say the same thing at once
+      log.Add(entry);
       if (log.Count > 7) log.RemoveAt(0);
     }
 
@@ -207,8 +209,9 @@ namespace Hollowmere.Game
           if (h == one.Party.Leader) Tag(h.X, h.Y + 18, "leader", 12, Color.white, Look.Alpha(PartyBlue, .8f));
         }
 
+      floaterSpots.Clear();
       foreach (var h in World.Heroes)
-        if (!h.Inside && h.ThoughtFor > 0 && Map.Zoom < 16) Tag(h.X, h.Y - 40, h.Thought, 13, Look.Ink, new Color(.1f, .08f, .06f, .75f * Mathf.Clamp01(h.ThoughtFor)));
+        if (!h.Inside && h.ThoughtFor > 0 && Map.Zoom < 16) floaterSpots.Add(Tag(h.X, h.Y - 40, h.Thought, 13, Look.Ink, new Color(.1f, .08f, .06f, .75f * Mathf.Clamp01(h.ThoughtFor))));
       foreach (var b in World.Bounties)
         if (b.Kingdom == Kingdom) Tag(b.AtX, b.AtY - (b.Target != null ? b.Target.Radius * 2 + 24 : 20), b.Reward + "g" + (b.Target == null ? " scout" : ""), 15, Color.black, Look.Gold);
       DrawFloaters();
@@ -237,10 +240,9 @@ namespace Hollowmere.Game
       }
     }
 
-    /// <summary>Newer text keeps its spot and pushes older text up, so lines never cover each other. Seen from far away only words are shown.</summary>
+    /// <summary>Newer text keeps its spot and pushes older text up, and all of it keeps clear of what heroes say, so lines never cover each other. Seen from far away only words are shown.</summary>
     void DrawFloaters()
     {
-      floaterSpots.Clear();
       for (int i = Map.Floaters.Count - 1; i >= 0; i--)
       {
         var f = Map.Floaters[i];
@@ -261,6 +263,7 @@ namespace Hollowmere.Game
       }
     }
     const float NumbersUpTo = 20;
+    /// <summary>Where text already stands this frame.</summary>
     readonly List<Rect> floaterSpots = new List<Rect>();
 
     void MapBar(float x, float y, float width, float share, Color c)
@@ -281,14 +284,15 @@ namespace Hollowmere.Game
       }
     }
 
-    void Tag(float x, float y, string text, int size, Color ink, Color back)
+    Rect Tag(float x, float y, string text, int size, Color ink, Color back)
     {
       var p = Spot(x, y);
-      if (p.x < -200 || p.y < -50 || p.x > Look.Width + 200 || p.y > Look.Height + 50) return;
+      if (p.x < -200 || p.y < -50 || p.x > Look.Width + 200 || p.y > Look.Height + 50) return default;
       float width = Look.Style(size, TextAnchor.MiddleCenter, true).CalcSize(new GUIContent(text)).x + 14;
       var r = new Rect(p.x - width / 2, p.y - 11, width, 22);
       Look.Fill(r, back);
       Look.Text(r, text, size, ink, TextAnchor.MiddleCenter, true);
+      return r;
     }
 
     // ---------- top bar ----------
@@ -518,7 +522,7 @@ namespace Hollowmere.Game
       line += 25;
     }
 
-    void Health(Entity e) => Meter(Mathf.CeilToInt(e.Hp) + " / " + Mathf.RoundToInt(e.MaxHp), e.HpShare, e is Monster || e is Lair ? Look.Red : HealthGreen);
+    void Health(Entity e) => Meter(Mathf.CeilToInt(e.Hp) + " / " + Mathf.CeilToInt(e.MaxHp), e.HpShare, e is Monster || e is Lair ? Look.Red : HealthGreen);
     static readonly Color HealthGreen = Look.Hex("#5a9440");
 
     bool Action(string text, bool enabled = true)
@@ -548,10 +552,17 @@ namespace Hollowmere.Game
       DemolishAction(b);
     }
 
+    /// <summary>Asks for a second click, because there is no way back.</summary>
     void DemolishAction(Building b)
     {
-      if (Action("Demolish (no refund)")) { Send(CommandKind.Demolish, target: b.Id); selected = 0; }
+      bool sure = demolishing == b.Id && Time.unscaledTime < demolishUntil;
+      if (!Action(sure ? "Click again to demolish it" : "Demolish (no refund)")) return;
+      if (sure) { Send(CommandKind.Demolish, target: b.Id); selected = demolishing = 0; return; }
+      demolishing = b.Id;
+      demolishUntil = Time.unscaledTime + 4;
     }
+    int demolishing;
+    float demolishUntil;
 
     void TempleDetails(Building b)
     {
