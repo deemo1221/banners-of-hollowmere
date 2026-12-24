@@ -2,7 +2,7 @@
 
 Design notes only, written against version 0.93.0 on December 23, 2026 and revised on December 24. **None of this is in the game**, and every number is an untested starting point.
 
-Twelve of the 13 classes keep their class ability, and each of their subclasses gives it a new twist. The Pallid Mask becomes a new class design, the Player. Across all 26 subclasses, 75 of the 81 subclass passives are replaced or reworked into effects you can see in a fight. The flat damage and health bonuses that now define most subclasses shrink to make room. Nothing here is in the game yet.
+Eleven of the 13 classes keep their class ability, and each of their subclasses gives it a new twist. The other two become new class designs: the Pallid Mask turns into the Player, and the Starseer into the Fallen Star. Across all 26 subclasses, 75 of the 81 subclass passives are replaced or reworked into effects you can see in a fight. The flat damage and health bonuses that now define most subclasses shrink to make room. Nothing here is in the game yet.
 
 Three rules shape every change:
 
@@ -10,7 +10,7 @@ Three rules shape every change:
 - **Passives that do something.** A new passive has a trigger and a visible result. Six passives stay as they are because they already build on the class ability.
 - **No new controls.** Everything fires on its own, since you never command heroes.
 
-The active skills stay as they are, except for two on the Abyssal Maw, which becomes a support, and all of the Pallid Mask’s.
+The active skills stay as they are, except for two on the Abyssal Maw, which becomes a support, and all of the Pallid Mask’s and the Starseer’s.
 
 ## Subclass roles, today and proposed
 
@@ -27,7 +27,7 @@ Today 20 of the 26 subclasses are mainly “more damage” or “harder to kill�
 | Hexwright | **Stormcaller:** damage → lightning that jumps between foes | **Runeward:** tank → bursts that shield and silence |
 | Pathfinder | **Deadeye:** damage → lone hunter who ramps up on one big target | **Thornwarden:** tank → trapper who slows groups |
 | Tidecaller | **Stormtide:** damage → pushes and pulls the crowd | **Moonwell:** healer → healing pools on the ground |
-| Starseer | **Astromancer:** damage → draws star patterns that explode | **Starward:** tank → drops shields on allies in danger |
+| Starseer | **Astromancer, now Meteor Knight:** damage → dives onto the back row, each landing harder than the last | **Starward, now Evening Guard:** tank → lands in the crowd and draws its attacks |
 | Grovekeeper | **Packcaller:** beasts → one coordinated pack | **Wildshaper:** shapeshifter → every change of form is an attack |
 | Gravebinder | **Bonecaller:** minions → minions that earn promotions | **Plaguebringer:** afflictions → a real contagion |
 | Voidseer | **Outer Herald:** damage → madness that spreads | **Mindwarden:** tank → turns monsters into bodyguards |
@@ -112,7 +112,7 @@ All five of the Abyssal Maw’s active skills deal damage today, so two change t
 
 **Execution today:** a hit that leaves a monster below 12% health kills it, and the Pallid Mask attacks faster for 3 seconds.
 
-The Pallid Mask is the one class replaced as a whole. It becomes **the Player**, an actor who performs *The King in Yellow* in the middle of a battle. The first act leaves monsters slow and distracted, and the second act destroys them. It does little damage itself, but makes everything your other heroes do to a crowd count again.
+The Pallid Mask is one of two classes replaced as a whole. It becomes **the Player**, an actor who performs *The King in Yellow* in the middle of a battle. The first act leaves monsters slow and distracted, and the second act destroys them. It does little damage itself, but makes everything your other heroes do to a crowd count again.
 
 **New class ability, The Two Acts** (every 16 s):
 
@@ -187,7 +187,7 @@ Replacing the Dawnkeeper’s Radiance passive also ends its name clash with the 
 
 ## Ranged and caster classes
 
-Grovekeeper and Gravebinder already have distinct subclasses, so they keep more of what they have.
+Grovekeeper and Gravebinder already have distinct subclasses, so they keep more of what they have. The Starseer changes the most: it becomes a melee class.
 
 ### Hexwright
 
@@ -241,17 +241,65 @@ Grovekeeper and Gravebinder already have distinct subclasses, so they keep more 
 
 **Starfall today:** every fifth attack calls down a star for 200% damage within 70 px.
 
-- **Astromancer twist, Star Chart:** each fallen star leaves a point of light for 20 seconds. Three points join into a triangle that explodes, hitting everything inside it or within 30 px of its edges for 150% damage. Base bonus: damage +45% → +25%, range stays +40.
-- **Starward twist, Falling Shield:** if a hero within 190 px is below 60% health, the star falls on them instead. It shields them for 150% of its attack damage for 8 seconds and pushes monsters within 50 px back by 30 px. Base bonus: health +50% → +35%, damage taken −25% → −15%.
+The Starseer is the second class replaced as a whole. It becomes **the Fallen Star**, a knight made of starlight who drops out of the sky onto the enemy’s back row. It arrives blazing and slowly burns down. The old class called stars down. This one is the star that came down and stayed to fight.
 
-| Subclass | Level | Replaces | New passive | What it does |
-| --- | --- | --- | --- | --- |
-| Astromancer | 10 | Starfire | Gravity’s Pull | Just before a star lands it drags monsters within 100 px 20 px closer |
-| Astromancer | 15 | Orbit | Reading the Crowd | Stars fall on the thickest crowd in range instead of on its target |
-| Astromancer | 20 | Cosmic Mind | Comet’s Return | A star that hits 4 or more monsters counts as 2 attacks toward the next one |
-| Starward | 10 | Nebula Cloak | Fated | A blow that would take over 25% of a nearby hero’s health misses, once every 20 s |
-| Starward | 15 | Astral Body | Borrowed Light | A shield that runs out unused gives 2 attacks toward the next star |
-| Starward | 20 | Heavenly Guard | Constant Stars | Damage to a shielded hero is split between all of its shields |
+Its job is breaking the back line. Other melee heroes hit whatever is in front of them, while the Fallen Star leaps over the front row to reach Hexers, Slingers and Bone Archers. It also gives the Star Gods a real front-line fighter.
+
+**New class ability, Falling Star** (every 12 s):
+
+1. **The landing:** it leaps to a monster up to 260 px away, deals 180% magic damage within 45 px and stuns what it hits for 1 second.
+2. **The shine, 5 seconds:** it takes 40% less damage.
+3. **The dim:** until the next leap it has only its ordinary armor, so it needs to kill quickly.
+
+Its sword deals physical damage and its landing deals magic damage, so few monsters resist both.
+
+**Stats:** its key stats become STR and WIS. It has medium health and armor and fast attacks, and it fights in melee instead of at long range.
+
+**How it behaves:**
+
+- It goes for healers first, then archers and casters. It only fights front-row monsters if nothing else is left.
+- It waits until another hero has the monsters’ attention, then leaps.
+- While shining it is as brave as a Stonewarden. When dim it cuts its way back to the nearest hero.
+- It likes bounties on ranged monsters and goblin villages, and doesn’t mind long trips.
+- In a raid it goes for the archers and healers behind the main group.
+- It leaps even when nobody can follow, so it may be surrounded when its light runs out.
+- Two Fallen Stars pick different targets.
+
+**Subclasses:**
+
+- **Meteor Knight (STR), damage, replaces the Astromancer:** every hit while shining adds 10% to its next landing, up to 100%.
+- **Evening Guard (WIS), tank, replaces the Starward:** it shines for 8 seconds instead of 5, and its landing makes monsters within 100 px attack it for 3 seconds.
+
+Like the Player, a Fallen Star learns one of three skills at each level, picked at random. Skills with a cooldown in brackets are used on their own timer. The rest are passive.
+
+| Class or subclass | Level | Skill | What it does |
+| --- | --- | --- | --- |
+| Fallen Star | 1 | Still Burning | Monsters that hit it while it shines take 20% of the damage back |
+| Fallen Star | 1 | Long Fall | It can leap 60 px further, and a landing from over 200 px away stuns for 2 s instead of 1 s |
+| Fallen Star | 1 | Dazzle | Monsters caught in the landing miss a quarter of their attacks for 4 s |
+| Fallen Star | 5 | Rise Again | It leaps back to the nearest hero when its light runs out |
+| Fallen Star | 5 | Star Shard (every 8 s) | Throws a splinter of itself at an archer, caster or healer within 160 px for 180% damage and interrupts its skill |
+| Fallen Star | 5 | Burn Bright (every 14 s) | When dim with monsters close by, it spends 10% of its health to shine for 3 s more |
+| Meteor Knight | 10 | Crater | The landing leaves burning ground for 4 s |
+| Meteor Knight | 10 | Ember Trail | Monsters it leaps over take 60% damage and burn for 3 s |
+| Meteor Knight | 10 | Shock Wave (every 10 s) | Slams its sword down for 160% damage within 60 px. Used while shining, it counts as 3 hits toward the next landing |
+| Meteor Knight | 15 | White Heat | While shining, its sword ignores half of a monster’s armor |
+| Meteor Knight | 15 | Feed the Fire | Each kill while shining keeps it shining 1.5 s longer, up to 6 s extra per leap |
+| Meteor Knight | 15 | Skyfall (every 18 s) | Calls three small stars onto archers, casters and healers within 200 px, for 120% damage each |
+| Meteor Knight | 20 | Second Fall | Killing the monster it lands on lets it leap once more within 3 s |
+| Meteor Knight | 20 | Blaze of Glory | A landing with the full 100% bonus hits everything within 90 px instead of 45 px |
+| Meteor Knight | 20 | Supernova (every 30 s) | Near the end of its shine it lets out all its light at once, for 350% damage within 90 px, and goes dim |
+| Evening Guard | 10 | Lantern | Heroes within 100 px take 10% less damage while it shines |
+| Evening Guard | 10 | Gentle Landing | The landing also shields heroes within 100 px for 10% of their health for 6 s |
+| Evening Guard | 10 | Evening Bell (every 15 s) | Makes monsters within 120 px attack it for 3 s, even while it is dim |
+| Evening Guard | 15 | Come to My Light | It can leap to a hero below 30% health instead of a monster |
+| Evening Guard | 15 | Dying Light | When its light runs out, monsters within 80 px move 40% slower for 3 s |
+| Evening Guard | 15 | Vesper (every 16 s) | Heals heroes within 120 px for 8% of their health and frees them from slows and fear |
+| Evening Guard | 20 | Last Star Standing | A killing blow makes it shine for 6 s at 1 health instead, once every 3 minutes |
+| Evening Guard | 20 | Nightfall | At night it never goes fully dim, and takes 20% less damage between leaps |
+| Evening Guard | 20 | North Star (every 30 s) | Plants its light in the ground for 8 s. Heroes within 100 px of it take 20% less damage and can’t be frightened |
+
+All of the Starseer’s current skills go, because they are built for a mage who fights from far away. The Star Gods and their powers stay. The ideas not chosen are in [the magic, melee and ranged concepts](https://claude.ai/artifact/SKSPBL6am2KViNf12xPYh3) and [the first four ideas](https://claude.ai/artifact/TzwGmyZdaJHq8PzbU4G7DS).
 
 ### Grovekeeper
 
@@ -308,11 +356,11 @@ Grovekeeper and Gravebinder already have distinct subclasses, so they keep more 
 The melee classes should come first, because that is where the sameness is worst. A sensible order:
 
 1. **Trial of four:** Bulwark, Quakefist, Abyssal Maw and Battle Friar. They cover four different new roles, and the Abyssal Maw can use the game’s existing temporary mutations.
-2. **The other six melee subclasses, then the Player as a project of its own.**
+2. **The other six melee subclasses, then the Player and the Fallen Star as projects of their own.**
 3. **Hexwright and Gravebinder,** whose twists also rein in the two strongest damage classes.
-4. **The remaining ten ranged subclasses.**
+4. **The remaining eight ranged subclasses.**
 
-Three new building blocks carry most of the ideas: shields that absorb a set amount of damage, areas on the ground that slow, heal or trap, and effects that trigger when a hero is hit. The stag, Death Knight, Great Alpha, decoy and stone shell need new art or a recolor of existing art. So do the Player’s two subclasses.
+Three new building blocks carry most of the ideas: shields that absorb a set amount of damage, areas on the ground that slow, heal or trap, and effects that trigger when a hero is hit. The stag, Death Knight, Great Alpha, decoy and stone shell need new art or a recolor of existing art. So do the Player’s two subclasses. The Fallen Star needs all-new hero art and a leaping attack.
 
 ### Balance risks
 
@@ -323,7 +371,7 @@ None of these numbers has been tested. Each step needs simulated games before it
 - **Chain effects need their limits.** Perfect Cut, Curtain Call, Spreading Madness and Patient Zero can all feed themselves, so their cooldowns and caps matter.
 - **Lair damage changes the length of a game.** Lairbreaker and Carrier are the first subclass passives aimed at lairs, and destroying lairs is how you win.
 - **The Deadeye could grow too strong.** It keeps the party’s 20% bonus and can double its own damage on top, so long fights against one big monster need testing.
-- **The Player is nearly useless alone.** It needs other heroes hitting its audience, so it should be tested in small towns as well as large ones.
+- **The Player is nearly useless alone.** It needs other heroes hitting its audience, so it should be tested in small towns as well as large ones. The Fallen Star has the opposite problem: it can leap too deep and die before anyone reaches it.
 
 ### Open choices
 
