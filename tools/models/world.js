@@ -14,6 +14,6 @@ R.wilds=SHEET(cells,{cols:2,cw:260,ch:190,sc:1.5,bg:'#5a7a44',bg2:'#557440'});
 // buildings under each faith
 cells=[];const nonT=Object.keys(BT).filter(t=>!['tidetemple','observatory','earthhall','grove','ossuary','drowned','voidspire','pallid','friary','yard'].includes(t));
 const FN={null:'No faith',star:'Star Gods',earth:'Earth Gods',old:'Forgotten Ones'};
-for(const t of nonT)for(const f of [null,'star','earth','old'])cells.push({label:BT[t].n,sub:FN[f],ay:.76,sc:t==='keep'||t==='bastion'?.8:1,draw(){S.faith=f;S.keepTier=1;S.tier[t]=1;const b={id:500+cells.length,kind:'bld',type:t,T:BT[t],x:0,y:0,r:BT[t].r*BSC,maxhp:1,hp:1,done:true,prog:1,cd:0,flash:0,armed:true};drawBld(b);S.faith=null}});
+for(const t of nonT)for(const f of [null,'star','earth','old'])cells.push({label:BT[t].n,sub:FN[f],ay:.76,sc:t==='keep'?.8:1,draw(){S.faith=f;S.keepTier=1;S.tier[t]=1;const b={id:500+cells.length,kind:'bld',type:t,T:BT[t],x:0,y:0,r:BT[t].r*BSC,maxhp:1,hp:1,done:true,prog:1,cd:0,flash:0,armed:true};drawBld(b);S.faith=null}});
 R['faith-buildings']=SHEET(cells,{cols:4,cw:230,ch:200,sc:1.2});
 return R;

@@ -10,6 +10,11 @@ The browser game is unchanged by this. The rules are the same as in Unity 0.7.0.
 - **Market stalls and gardens** have one look each for now. The two extra plain looks of each are gone.
 - `tools/unity/cut-sheets.py` cuts the pictures out of the painted sheets in `art/painted/sheets`. `export-models.mjs` now only makes the villagers.
 
+## 0.96.1 — Bastion Tower removed
+- **The Bastion Tower is gone from the game.** It couldn't be built since 0.27, but its stats, ballista, drawing code and faith banner were still there. They are removed from the browser game and from the Unity version's building table.
+- Nothing changes in play, because no game could contain one. Watchtowers, with or without archers, work as before.
+- README, MODELS.md and GAME_CONTEXT.md are updated, and the building pictures are redrawn without it. Older entries below still mention the tower as part of the history.
+
 ## Unity 0.7.0 — Multiplayer
 The browser game is unchanged at 0.96.0.
 - **Play online with 2 to 4 players**, each with a kingdom of their own. One hosts, the others join by the host's address. No accounts and no servers. The README explains the router setting needed for games over the internet.

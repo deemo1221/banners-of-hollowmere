@@ -652,7 +652,7 @@ One system, the **hero director** (since 0.92.0), watches where your heroes' str
 | In town | All the others |
 | &nbsp;&nbsp;Idle | Ready heroes with nothing to do: no fight, bounty, friend or party to follow, and no errand or walk that leads out of town |
 | &nbsp;&nbsp;Resting or running | Heroes indoors (healing or drinking), fleeing or falling back. They can't help right now |
-| Defending the town | Heroes in town who are ready to fight, plus town guards, armed Watchtowers and Bastion Towers. Guards and towers have no power number, so theirs is worked out from their health and damage. Summoned pets are not counted |
+| Defending the town | Heroes in town who are ready to fight, plus town guards and armed Watchtowers. Guards and towers have no power number, so theirs is worked out from their health and damage. Summoned pets are not counted |
 
 **It judges the balance.** The defence it wants is a quarter of your total hero strength, or 1.25 times the monster strength attacking the town if that is more. From that it says:
 
@@ -1096,7 +1096,7 @@ There are no touch controls and no phone layout.
 
 ### What is in it
 
-The numbers for buildings, classes, monsters, lairs and regions are the browser game's, copied from 0.96.0. In the game so far: the four regions with their eight lairs, fog, Keep tiers 1 to 3, faiths, all 13 classes with their guilds and temples, subclasses, ability scores, personalities, Watchtowers with archers, the Shrine of Renewal, houses that grow and get rebuilt, sewer grates, peasants, guards and tax collectors, bounties, the 0.96.0 class habits and bounty decisions, shops and items, skills, class signatures with their summoned beasts and skeletons, god powers, friendships and brawls, parties and the Guild Hall, loyalty and the Statue of the Crown, taverns, thieves robbing the town, monster behaviours, levels and evolving, goblin villages with their warbands and the War Leader, wandering bands and rare wanderers, places in the wilds, day and night, the Heroes' Graveyard, decorations and villagers, saved games, multiplayer, lair raids, the shared kill rewards, sound, and the win and lose screens.
+The numbers for buildings, classes, monsters, lairs and regions are the browser game's, copied from 0.96.1. In the game so far: the four regions with their eight lairs, fog, Keep tiers 1 to 3, faiths, all 13 classes with their guilds and temples, subclasses, ability scores, personalities, Watchtowers with archers, the Shrine of Renewal, houses that grow and get rebuilt, sewer grates, peasants, guards and tax collectors, bounties, the 0.96.0 class habits and bounty decisions, shops and items, skills, class signatures with their summoned beasts and skeletons, god powers, friendships and brawls, parties and the Guild Hall, loyalty and the Statue of the Crown, taverns, thieves robbing the town, monster behaviours, levels and evolving, goblin villages with their warbands and the War Leader, wandering bands and rare wanderers, places in the wilds, day and night, the Heroes' Graveyard, decorations and villagers, saved games, multiplayer, lair raids, the shared kill rewards, sound, and the win and lose screens.
 
 **Shops and items** follow the browser game:
 

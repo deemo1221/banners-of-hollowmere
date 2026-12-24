@@ -197,7 +197,6 @@ const BT={
  market:{n:'Marketplace',cost:180,r:28,hp:500,roof:'#b9472f',wall:'#c8b48c',tax:.4,shop:1,desc:'Sells consumables: tonics, rations, throwing knives and more. Research new goods and upgrade its tier to unlock better ones.'},
  smithy:{n:'Blacksmith',cost:260,r:26,hp:600,roof:'#3e3a38',wall:'#8d8378',tax:.2,shop:1,desc:'Forges weapons, armor and shields for heroes. Research new gear and upgrade its tier to unlock better pieces.'},
  magic:{kt:2,n:'Magic Store',cost:300,r:24,hp:450,roof:'#2a6f7a',wall:'#b8c4c8',tax:.2,shop:1,desc:'Sells enchanted rings: magic resistance, stat boosts and rings with spells. Heroes wear up to two.'},
- bastion:{n:'Bastion Tower',kt:3,cost:400,r:20,hp:1000,roof:'#1f3a6a',wall:'#9aa3b0',tax:.1,desc:'A heavy stone tower with a ballista. Long range and big hits.'},
  statue:{n:'Statue of the Crown',kt:3,cost:200,r:13,hp:400,roof:'#d8c070',wall:'#cfc8b8',tax:0,desc:'A monument to the realm. Every statue makes all your heroes a little more loyal, so they drink less and Thieves rob less. Each new statue costs 150 gold more than the last.'},
  shrine:{n:'Shrine of Renewal',kt:3,cost:350,r:24,hp:500,roof:'#3f8a5a',wall:'#b8c0b0',tax:.1,desc:'Heroes and townsfolk near the shrine heal 3% of their health every second.'},
  tower:{n:'Watchtower',cost:150,r:16,hp:450,roof:'#2f4f86',wall:'#b8aa8c',tax:.1,desc:'Houses 2 guards who patrol around it. It only shoots at monsters once you pay to post archers in it. Each watchtower you own makes the next one 50% dearer.'},
@@ -665,7 +664,7 @@ function temper(h){const b=brave(h);return b>.85?'Fearless':b>.6?'Bold':b>.4?'St
 /* strength in numbers: heroes count the allies around them (other heroes count fully, Keep and tower guards half) and feel
    that much stronger when deciding to flee, retreat, drink a potion or take on a lair or bounty */
 function allies(h,r=160){let n=0;for(const o of S.her)if(o!==h&&!o.dead&&!o.inside&&dist(o,h)<r)n+=allyW(h,o);for(const u of S.town)if(u.kind==='guard'&&!u.dead&&dist(u,h)<r)n+=.5;
- const hg=homeGround(h);if(hg){let w=0;for(const b of S.bld)if(b.done&&!b.dead&&!b.ruin&&dist(b,h)<r+b.r)w+=b.type==='keep'?1:b.type==='tower'||b.type==='bastion'?.5:.15;n+=Math.min(1.5,w)}
+ const hg=homeGround(h);if(hg){let w=0;for(const b of S.bld)if(b.done&&!b.dead&&!b.ruin&&dist(b,h)<r+b.r)w+=b.type==='keep'?1:b.type==='tower'?.5:.15;n+=Math.min(1.5,w)}
  return clamp(n,0,4+2*hg)}
 /* home ground: near the Keep (1) or beside any other standing building (0.7) heroes are defending their own town, 0 out in the wilds.
    There the Keep, towers and buildings count as allies too, and a raid on the town is met with more courage (see wantsFlee) */
@@ -2348,10 +2347,10 @@ function newHdir(){return{roam:1,duty:1,min:.25,margin:1.25,idleMax:.3,str:newHs
 /* a hero's strength is its power, the number it compares with monsters' threat, times the health it has left. Guards and towers have no
    power number, so theirs comes from health x damage per second. DEF_K puts that on the threat scale: it is the middle value of
    threat / sqrt(health x damage per second) over all monster types */
-const DEF_K=.045,TOWER_DPS={tower:9/1.1,bastion:22/1.6};
+const DEF_K=.045,TOWER_DPS={tower:9/1.1};
 const heroStr=h=>power(h)*Math.max(0,h.hp/h.maxhp);
 const guardStr=u=>DEF_K*Math.sqrt(pw(u))*Math.max(0,u.hp/u.maxhp);
-const towerStr=b=>b.done&&!b.ruin&&!b.dead&&(b.type==='bastion'||b.type==='tower'&&b.armed)?DEF_K*Math.sqrt(b.maxhp*TOWER_DPS[b.type])*Math.max(0,b.hp/b.maxhp):0;
+const towerStr=b=>b.done&&!b.ruin&&!b.dead&&b.type==='tower'&&b.armed?DEF_K*Math.sqrt(b.maxhp*TOWER_DPS[b.type])*Math.max(0,b.hp/b.maxhp):0;
 const heroHome=h=>h.inside||nearBld(h,DIR_NEAR);
 const heroFit=h=>!h.inside&&!h.fear&&h.st!=='flee';
 /* nothing to do: no fight, bounty, friend or party to follow, and no errand or walk that leads out of town */
@@ -2438,7 +2437,6 @@ function upBld(b,dt){b.flash-=dt;if(b.burnT>0){b.burnT-=dt;if(b.done&&!b.ruin){b
  if(b.upg){const crew=Math.min(3,S.town.filter(u=>u.working===b).length);b.upg.prog+=dt*crew/b.upg.work;if(b.upg.prog>=1)finishUpg(b)}
  if(b.T.hero){trainTick(b,dt);S.inc+=b.rate||0;b.rate=(b.rate||0)*Math.exp(-dt/60)}else if(b.T.tax){S.inc+=b.T.tax;b.taxT=(b.taxT??R(0,TAX_EVERY))+dt;if(b.taxT>=TAX_EVERY){b.taxT-=TAX_EVERY;const amt=Math.round(b.T.tax*TAX_EVERY);b.coffer=Math.min(250,(b.coffer||0)+amt);}}
  if(b.type==='shrine'){for(const o of [...S.her,...S.town,...S.cols])if(!o.dead&&!o.inside&&o.hp<o.maxhp&&dist(o,b)<150)o.hp=Math.min(o.maxhp,o.hp+o.maxhp*.03*dt)}
- if(b.type==='bastion'){b.cd-=dt;if(b.cd<=0){const m=nearest(S.mon,b,250)||nearest(S.lairs,b,160,l=>l.T.town&&!l.T.inv);if(m){b.cd=1.6;S.proj.push({x:b.x,y:b.y-58,t:m,dmg:22,src:b,sp:460,k:'bolt'})}}}
  if(b.type==='tower'&&b.armed){b.cd-=dt;if(b.cd<=0){const rng=b.type==='keep'?210:190,m=nearest(S.mon,b,rng)||nearest(S.lairs,b,rng*.6,l=>l.T.town&&!l.T.inv);if(m){b.cd=b.type==='keep'?1.4:1.1;S.proj.push({x:b.x,y:b.y-(b.type==='keep'?50:38),t:m,dmg:b.type==='keep'?10:9,src:b,sp:380,k:'bolt'})}}}}
 function upProj(p,dt){if(p.t.dead){p.dead=1;return}const ty=p.t.y-(p.t.kind==='bld'?10:4),dx=p.t.x-p.x,dy=ty-p.y,d=Math.hypot(dx,dy),mv=p.sp*dt;
  if(d<=mv+3){hit(p.t,p.dmg,p.src);if(p.rid&&p.src){rider(p.src,p.t,p.rid);if(p.rid.chain&&!p.src.dead)chainHit(p.src,p.t,p.rid,p.dmg)}if(p.splash){for(const m of S.mon)if(m!==p.t&&!m.dead&&dist(m,p.t)<p.splash)hit(m,p.dmg*.5,p.src);S.fx.push({k:'boom',x:p.t.x,y:p.t.y,t:.35})}p.dead=1}
@@ -2915,7 +2913,7 @@ function fTent3(dx,dy,dz,len,dir,tm,ph,th,hole){const N=10,W=[],S3=[];
  for(let i=1;i<N-1;i+=2){const p=[P[i][0]*.3+R[i][0]*.7,P[i][1]*.3+R[i][1]*.7],r=S3[i]*.3+.2;g.beginPath();g.ellipse(p[0],p[1],r,r*.7,0,0,7);g.fillStyle=suck.col;g.fill()}}
 function fTentI(dx,dy,len,dir,tm,id,th){fTent3(dx,dy,0,len,dir,tm,id,th)}
 function fTreeI(dx,dy,sz,id){const p=gp(dx,dy);fTree(p[0],p[1],sz,id)}
-const FTOP={house:21,keep:50,hall:38,thief:44,lodge:33,market:24,smithy:27,magic:33,spire:90,tower:48,bastion:60,shrine:37};
+const FTOP={house:21,keep:50,hall:38,thief:44,lodge:33,market:24,smithy:27,magic:33,spire:90,tower:48,shrine:37};
 function drawFaithDeco(b){const tm=S.t,fa=S.faith,id=b.id,T=b.type,G='#e8b94a',B='#2a4a9a',C='#f4ecd8',P='#4a1a6a',V='#b070ff';
  const ax=T==='house'&&id%3===1?'y':'x',top=T==='keep'&&S.keepTier>=3?100:FTOP[T]||b.r*1.6;
  if(fa==='star')switch(T){
@@ -2930,7 +2928,7 @@ function drawFaithDeco(b){const tm=S.t,fa=S.faith,id=b.id,T=b.type,G='#e8b94a',B
   case'magic':onFace('L',14,()=>fPaint('moon',-9,12,3,'#b8c4c8',tm));for(let i=0;i<5;i++){const a=tm*.8+i*1.2566,p=IP(Math.cos(a)*19,Math.sin(a)*19,26);fStar(p[0],p[1],1.8,i%2?'#ffffff':'#ffe28a')}break;
   case'spire':{const m=IP(0,0,108);fMoon(m[0],m[1],5,'#5a6a9a');for(let i=0;i<4;i++){const a=tm*.9+i*1.57,p=IP(Math.cos(a)*13,Math.sin(a)*13,98);fStar(p[0],p[1],1.8,'#ffe28a')}break}
   case'tower':at(0,0,44,()=>isoBox(6,6,3,M('#5a504a','stone')));{const p=IP(0,0,47);for(let i=0;i<3;i++){const fl=Math.sin(tm*10+i*2)*1.5;poly(i===1?'#ffe28a':'#ff9a3a',p[0]-4+i*4-2,p[1],p[0]-4+i*4,p[1]-7-fl-(i===1?3:0),p[0]-4+i*4+2,p[1])}g.globalAlpha=.25+.1*Math.sin(tm*5);circ(p[0],p[1]-4,11,'#ffd36a');g.globalAlpha=1}onFace('L',7,()=>fCloth(-3,40,6,10,C,'star',B,tm));break;
-  default:{const s=IP(0,0,top+10);fSunS(s[0],s[1],5,tm)}if(T==='bastion')onFace('L',12,()=>fCloth(-3,50,6,12,C,'star',B,tm))}
+  default:{const s=IP(0,0,top+10);fSunS(s[0],s[1],5,tm)}}
  else if(fa==='earth')switch(T){
   case'house':fMoss(20,14,12,9,ax,3,id);onFace('L',7,()=>{fFlowerBox(2.5,5,4);fIvyF(-9.5,-7,12,8,id)});fShrooms(-10,10,3,0);break;
   case'keep':{const R=M(fsT(b).roof,'roof');if(!b._spr||b._spr.t!==FRAME){for(let i=0;i<4;i++){const p=IP(-14+i*9,12-(i%2)*3,36+(i%2)*3);ell(p[0],p[1],4,1.8,'#4f7a30');ell(p[0]-.8,p[1]-.6,2.2,1,'#6a9a40')}
@@ -3106,8 +3104,6 @@ const ISO_BLD={
   onFace('R',14,()=>{RF('#1d2a3a',-5,9,9,8);g.save();g.scale(1,-1);emblem('star',-.5,-13,3,'#ffe28a');g.restore()});
   isoDome(13,18,M(c.R,'none'));const f=IP(0,0,18+15);line('#c2a14a',1.6,f[0],f[1],f[0],f[1]-8);circ(f[0],f[1]-10,3,'#ffe28a');
   for(let i=0;i<4;i++){const p=(tm*.4+i/4)%1,q=IP(-14+i*9,10,30+p*24);g.globalAlpha=(1-p)*(b.done?1:.5);circ(q[0],q[1],1.6,'#9ff0f0')}g.globalAlpha=b.done?1:.45+.5*b.prog},
- bastion(b,c){const S_=M(c.W,'stone');isoShadow(24,24,62);isoBox(24,24,56,S_);onFace('L',12,()=>{RF('#3a2a1a',-4,0,8,14);RF('#3a2a1a',-1.5,30,3,9)});onFace('R',12,()=>{RF('#3a2a1a',-1.5,38,3,9)});
-  merlons(24,24,56,S_,3);const a=IP(-6,0,60),q=IP(10,0,64);line('#6b4a2a',3,a[0],a[1],q[0],q[1]);banP(12,12,56,'#1f3a6a')},
  shrine(b,c){const tm=c.tm,S_=M(c.W,'stone');const o=IP(0,0,8),gr=g.createRadialGradient(o[0],o[1],2,o[0],o[1],32);gr.addColorStop(0,`rgba(143,208,106,${.45+.15*Math.sin(tm*2)})`);gr.addColorStop(1,'rgba(143,208,106,0)');g.fillStyle=gr;g.beginPath();g.arc(o[0],o[1],32,0,7);g.fill();
   isoShadow(24,24,26);isoCyl(17,3,M('#9aa08a','stone'));const P=[[-10,-10],[10,-10],[-10,10]];
   for(const [px,py] of P)at(px,py,3,()=>isoCyl(2.2,21,S_));const ob=IP(0,0,11);circ(ob[0],ob[1],4+Math.sin(tm*3),'#c8f0a0');at(10,10,3,()=>isoCyl(2.2,21,S_));
@@ -3205,7 +3201,7 @@ const ISO_BLD={
  _(b,c){const r=b.r,Wd=M(c.W,'wood');isoShadow(r*1.3,r*.9,r);isoBox(r*1.3,r*.9,r*.6,Wd,false);onFace('L',r*.45,()=>{RF('#3a2a1a',-5,0,10,12)});isoGable(r*1.3,r*.9,r*.6,r*.5,M(c.R,'roof'),'x',Wd);banP(r*.6,r*.45,0,c.R)}
 };
 /* painted buildings: tiered keep, market, smithy and magic shop, an armed tower, and faith versions of the town;
-   the guildhall and bastion keep their modelled look. Size scales with the footprint. */
+   the guildhall keeps its modelled look. Size scales with the footprint. */
 const BSPR_W={keep:2.3,hall:2.9,spire:2.4,thief:2.9,lodge:2.9,tidetemple:2.9,observatory:2.8,earthhall:2.9,grove:3.1,ossuary:2.8,drowned:2.9,voidspire:2.5,pallid:2.9,friary:2.9,market:3.0,smithy:2.9,magic:2.9,shrine:2.6,tower:2.3,house:3.0};
 function bldSprKey(b){const T=b.type,f=S.faith;if(f&&SPR_SRC['b_'+T+'_'+f])return 'b_'+T+'_'+f;
  if(T==='keep')return 'b_keep'+Math.max(1,Math.min(3,S.keepTier||1));if(T==='market'||T==='smithy'||T==='magic')return 'b_'+T+Math.max(1,Math.min(3,(S.tier&&S.tier[T])||1));
