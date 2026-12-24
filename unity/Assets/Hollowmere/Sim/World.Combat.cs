@@ -18,7 +18,9 @@ namespace Hollowmere.Sim
       else if (u is Monster m)
       {
         bool led = Monsters.Exists(o => o != m && !o.Dead && o.Type.Leader && o.Type.Family == m.Type.Family && o.Distance(m) < 160);
-        damage = m.Type.Attack * m.Strength * (1 + .04f * (m.Level - 1)) * (led ? 1.25f : 1) * m.Perks.Attack;
+        damage = m.Type.Attack * m.Strength * (1 + .04f * (m.Level - 1)) * (led ? 1.25f : 1) * m.Perks.Attack * InTheDark(NightOf(m).Attack);
+        if (m.ShockedUntil > Time) damage *= 1 - ShockCut;
+        if (m.Duel != null) damage *= MathF.Pow(1.1f, Math.Min(3, m.Duel.Anger));
       }
       else if (u is Pet p) damage = p.Attack;
       else damage = GuardAttack(u.Kingdom);
@@ -73,6 +75,7 @@ namespace Hollowmere.Sim
       {
         if (m.Type.Behaviour == "wisp") Afflict(foe, AfflictionKind.Chill, .25f, 2.5f, m);
         else if (m.Type.Behaviour == "web") Afflict(foe, AfflictionKind.Chill, .45f, 3, m);
+        else if (m.Type.Behaviour == "tracker") Afflict(foe, AfflictionKind.Rot, DamageOf(m) * .25f, 4, m); // bites bleed
         else if (m.Type.Behaviour == "arson" && foe is Building b && !b.Ruin) { b.BurnFor = Math.Max(b.BurnFor, 6); b.BurnedBy = m; }
       }
       if (u.Range <= 40) { Hit(foe, damage, u); return; }
@@ -128,7 +131,7 @@ namespace Hollowmere.Sim
         damage *= 1 - (h.Subclass?.DamageCut ?? 0);
         if (h.Form == BeastForm.Bear) damage *= .7f;
         if (h.Retreating && h.Class.Range <= 40 && h.Class.Key != "thief") damage *= .65f; // melee heroes keep their guard up while falling back
-        if (h.Foe == null && h.FearFor <= 0 && !h.Retreating && attacker != null && !attacker.Dead) { if (WantsToFlee(h, attacker)) RunFrom(h, attacker); else h.Foe = attacker; }
+        if (h.Foe == null && h.FearFor <= 0 && !h.Retreating && (attacker != null && !attacker.Dead || IsTower(source))) { if (WantsToFlee(h, source)) RunFrom(h, source); else h.Foe = source; }
         damage = Guarded(h, damage, source);
       }
       target.Hp -= damage;
@@ -145,7 +148,7 @@ namespace Hollowmere.Sim
       if (target is Monster m)
       {
         m.CalmFor = 0;
-        if (source is Unit u && !u.Dead) { m.HitBy = u; m.HitAt = Time; if (m.Foe == null && m.FleeFor <= 0) m.Foe = u; if (!(u is Monster)) CallHelp(m, u); }
+        if (source is Unit u && !u.Dead) { m.HitBy = u; m.HitAt = Time; if (m.Foe == null && m.FleeFor <= 0) m.Foe = u; if (!(u is Monster)) { CallHelp(m, u); if (m.Type.Behaviour == "duelist") RiderRemembers(m, u, damage); } }
       }
       if (target is Lair l && source is Unit raider && !raider.Dead)
         foreach (var guard in Monsters) if (guard.Home == l && !guard.Dead && !guard.Raiding && guard.Foe == null && guard.Distance(l) < 300) guard.Foe = raider;
@@ -154,8 +157,9 @@ namespace Hollowmere.Sim
 
     void CallHelp(Monster m, Unit attacker)
     {
+      if (m.Scouts != null) return;
       foreach (var o in Monsters)
-        if (o != m && !o.Dead && o.Foe == null && o.FleeFor <= 0 && o.Type.Family == m.Type.Family && o.Distance(m) < 120) o.Foe = attacker;
+        if (o != m && !o.Dead && o.Foe == null && o.FleeFor <= 0 && o.Scouts == null && o.Type.Family == m.Type.Family && o.Distance(m) < 120) o.Foe = attacker;
     }
 
     void Die(Entity dead, Entity source)
@@ -163,7 +167,7 @@ namespace Hollowmere.Sim
       if (dead.Dead) return;
       if (dead is Hero deathless && deathless.DeathlessUntil > Time) { deathless.Hp = 1; return; }
       var hero = Credited(source);
-      bool killedByMonster = source is Monster || source == null && !(dead is Monster || dead is Lair);
+      bool killedByMonster = source is Monster || source is Lair || source == null && !(dead is Monster || dead is Lair);
 
       if (dead is Building b && GrowsByItself(b))
       {
@@ -227,6 +231,7 @@ namespace Hollowmere.Sim
       var rot = m.Afflictions[(int)AfflictionKind.Rot];
       if (rot.Until > Time && Is(rot.Source as Hero, "Plaguebringer")) // the plague jumps to whoever stands near
         foreach (var o in Monsters) if (o != m && !o.Dead && o.Distance(m) < 90) Afflict(o, AfflictionKind.Rot, rot.Value, 5, rot.Source);
+      if (m.Type.Leader && IsGnarling(m)) ShakeGnarlings(m);
       if (hero != null) SignatureKill(hero, m);
       float scale = 1 + .25f * (m.Level - 1), xp = m.Type.Xp * scale;
       int gold = Math.Max(1, (int)MathF.Round(m.Type.Loot * scale * m.Strength * Rng.Range(.6f, 1.4f)));
@@ -237,6 +242,7 @@ namespace Hollowmere.Sim
         ShareXp(hero, m, xp);
         ShareGold(hero, m, gold);
         Float(m.X, m.Y - m.Radius - 4, "+" + gold + "g", "#ffe28a");
+        if (m.Type.Spoils) PaySpoils(m, hero);
       }
       else if (!(source is Monster))
       {
@@ -248,8 +254,8 @@ namespace Hollowmere.Sim
 
     void LairDied(Lair l, Hero hero, Entity source)
     {
-      float xp = l.Type.Town ? 60 : 220;
-      int spoils = (int)MathF.Round((l.MaxHp * .12f + l.Type.Threat * 40) * (1 + Time / 1800) * Rng.Range(.85f, 1.15f));
+      float xp = l.Type.Town || l.Type.Outbuilding ? 60 : 220;
+      int spoils = (int)MathF.Round((l.MaxHp * .12f + l.Threat * 40) * (1 + Time / 1800) * Rng.Range(.85f, 1.15f));
       if (hero != null)
       {
         var crew = Heroes.FindAll(h => h != hero && !h.Dead && !h.Inside && h.Distance(l) < 220);
@@ -265,11 +271,16 @@ namespace Hollowmere.Sim
         if (source is Hero || source is Pet) ShareEvenly(l, spoils);
       }
       PayBounties(l, hero);
+      if (IsVillage(l)) VillageFalls(l);
       foreach (var m in Monsters) if (m.Home == l) m.Home = null;
       Log(null, "The " + l.Name + " has been destroyed" + (hero != null ? " by " + hero.Name : "") + "!");
+      if (l.Type.Outbuilding) return;
       Toast(null, l.Name + " destroyed!");
-      if (!l.Type.Town && !Lairs.Exists(o => !o.Dead && !o.Type.Town)) EndGame(true);
+      if (!l.Type.Town && LairsLeft == 0) EndGame(true);
     }
+
+    /// <summary>How many lairs still have to fall. Sewer grates and the outbuildings of gnarling villages don't count.</summary>
+    public int LairsLeft => Lairs.FindAll(l => !l.Dead && !l.Type.Town && !l.Type.Outbuilding).Count;
 
     /// <summary>Heroes close enough to share a kill no living hero made, or else the nearest hero anywhere.</summary>
     List<Hero> Heirs(Entity dead)

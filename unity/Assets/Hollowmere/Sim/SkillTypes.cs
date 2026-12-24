@@ -81,6 +81,8 @@ namespace Hollowmere.Sim
     public float KnockBack, Slow, EffectLasts, Bleed, Expose, Daze, Fear;
     /// <summary>Extra damage to foes below 30% health.</summary>
     public float Finisher;
+
+    public Ability Copy() => (Ability)MemberwiseClone();
   }
 
   /// <summary>A lasting change the Deepcallers' god makes to a hero's body.</summary>

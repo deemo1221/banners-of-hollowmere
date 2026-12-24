@@ -49,7 +49,7 @@ namespace Hollowmere.Sim
     /// <summary>How far away it notices a raid on the town.</summary>
     public float Duty = 1;
     /// <summary>Chance per decision to go and do each thing.</summary>
-    public float Lair, Prey, Scout, Patrol, Lazy;
+    public float Lair, Prey, Scout, Patrol, Places, Lazy;
     /// <summary>Biggest prey it hunts, as a share of its own strength.</summary>
     public float PreyMax = 1;
     public float Help, Retreat, Wealth = 1, LikesHunts, LikesScouting;
@@ -96,6 +96,10 @@ namespace Hollowmere.Sim
     public float Hp, Attack, Range, Cooldown, Speed, Radius, Xp, Loot, Threat, Armor, MagicResist, Dodge, Regen, RegenInCombat, Heal, RiseChance, Leash, SpriteSize;
     public int EvolveLevel;
     public bool Magic, Leader;
+    /// <summary>Slaying it pays like destroying a lair.</summary>
+    public bool Spoils;
+
+    public MonsterType Copy() => (MonsterType)MemberwiseClone();
   }
 
   public readonly struct SpawnChance
@@ -111,7 +115,48 @@ namespace Hollowmere.Sim
     public float Hp, Threat, Radius, SpawnEvery, Armor, MagicResist, RingMin, RingMax, SpriteWidth;
     public int Cap;
     public bool Invulnerable, Town;
+    /// <summary>A hut, watchtower or totem of a gnarling village. It does not count as a lair to destroy.</summary>
+    public bool Outbuilding;
     public SpawnChance[] Monsters;
+  }
+
+  /// <summary>One size of gnarling village.</summary>
+  public sealed class VillageSize
+  {
+    /// <summary>Seat is the Warchief's own building, the one that has to fall.</summary>
+    public string Name, Seat;
+    public int Cap;
+    public float SpawnRate, Hp;
+    /// <summary>The outbuildings that go up when it reaches this size.</summary>
+    public string[] Adds;
+    public SpawnChance[] Monsters;
+  }
+
+  /// <summary>Somewhere in the wilds worth a visit.</summary>
+  public sealed class PlaceType
+  {
+    public string Key, Name, Description, Says;
+    /// <summary>Weight is how common it is. Hamlets are placed on their own.</summary>
+    public float Radius, Weight;
+  }
+
+  /// <summary>What a monster family's numbers are multiplied by in deep night.</summary>
+  public sealed class NightHabits
+  {
+    /// <summary>Notice is how far away it spots heroes. Spawns is how fast its lairs send out more.</summary>
+    public float Attack = 1, Speed = 1, Notice = 1, Spawns = 1;
+  }
+
+  /// <summary>A kind of monster that roams on its own instead of living in a lair.</summary>
+  public sealed class Wanderer
+  {
+    public string Monster;
+    public float Weight;
+    public int Fewest, Most;
+    /// <summary>The most that may be alive at once. 0 is no limit.</summary>
+    public int AtOnce;
+    /// <summary>Regions where it is more common.</summary>
+    public Dictionary<string, float> Favourite;
   }
 
   public sealed class Region

@@ -70,6 +70,7 @@ namespace Hollowmere.Sim
       if (!k.Seen(x, y)) return "That land is unexplored.";
       foreach (var b in Buildings) if (b.Distance(x, y) < b.Radius + r + 10) return "Too close to another building.";
       foreach (var l in Lairs) if (l.Distance(x, y) < l.Radius + r + (l.Type.Town ? 20 : 140)) return "Too close to a lair.";
+      foreach (var p in Places) if (k.Seen(p.X, p.Y) && p.Distance(x, y) < p.Radius + r + 20) return "Too close to a " + (p.Type.Key == "hamlet" ? "hamlet." : "place in the wilds.");
       if (!Buildings.Exists(b => b.Kingdom == k && b.Type.Key != "house" && b.Distance(x, y) < 440)) return "Build closer to your town.";
       if (k.Gold < CostOf(k, key)) return "Not enough gold.";
       return null;

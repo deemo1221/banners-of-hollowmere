@@ -135,7 +135,7 @@ namespace Hollowmere.Sim
       if ((k.RevealIn -= dt) <= 0)
       {
         k.RevealIn = .3f;
-        foreach (var h in Heroes) if (h.Kingdom == k && !h.Dead && !h.Inside) k.Reveal(h.X, h.Y, Math.Max(3, (int)MathF.Round(h.Class.Vision + h.Perks.Vision)), Time);
+        foreach (var h in Heroes) if (h.Kingdom == k && !h.Dead && !h.Inside) k.Reveal(h.X, h.Y, Math.Max(3, (int)MathF.Round((h.Class.Vision + h.Perks.Vision) * (1 - NightBlindness * Dark))), Time);
         foreach (var b in Buildings) if (b.Kingdom == k && !b.Dead) k.Reveal(b.X, b.Y, b == k.Keep ? 12 : b.Type.Key == "tower" ? 8 : 4, Time);
       }
       if ((k.MeasureIn -= dt) <= 0) { k.MeasureIn = .5f; MeasureDefence(k); }
@@ -192,6 +192,7 @@ namespace Hollowmere.Sim
       if (x < r + 20 || y < r + 20 || x > Map.Width - r - 20 || y > Map.Height - r - 20 || !k.Seen(x, y)) return false;
       foreach (var b in Buildings) if (!b.Dead && b.Distance(x, y) < b.Radius + r + 28) return false;
       foreach (var l in Lairs) if (l.Distance(x, y) < l.Radius + r + (l.Type.Town ? 20 : 140)) return false;
+      foreach (var p in Places) if (p.Distance(x, y) < p.Radius + r + 20) return false;
       return true;
     }
 

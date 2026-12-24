@@ -84,7 +84,7 @@ public class WorldTests
   public void AGameStartsWithATownAndEightLairs(string region)
   {
     var w = NewGame(region);
-    Assert.Equal(8, w.Lairs.Count);
+    Assert.Equal(8, w.LairsLeft);
     Assert.Equal(6, w.Buildings.Count(b => b.Type.Key == "house"));
     Assert.Equal(1000, Realm(w).Gold);
     Assert.Equal(3, w.Lairs.Count(l => l.CalmUntil > 0));
@@ -304,7 +304,7 @@ public class WorldTests
         }
         Assert.True(k.Gold >= 0);
         if (i % 60 == 59 || w.Over)
-          output.WriteLine($"{region} {seed} {w.Time / 60:0} min: gold {k.Gold}, banked {k.Banked}, keep {k.KeepTier} hp {k.Keep.HpShare:P0}, buildings {w.Buildings.Count}, heroes {w.Heroes.Count} (top level {w.Heroes.Select(h => h.Level).DefaultIfEmpty().Max()}, {k.HeroesFallen} fell, {k.Roll.Sum(h => h.Kills)} kills, gear {w.Heroes.Sum(h => (h.Weapon?.Tier ?? 0) + (h.Armor?.Tier ?? 0) + (h.Shield?.Tier ?? 0) + h.Rings.Sum(r => r.Tier))}, tonics {w.Heroes.Sum(h => h.Pack.Values.Sum())}), monsters {w.Monsters.Count}, lairs {w.Lairs.Count(l => !l.Type.Town)}, over {w.Over} {w.Won}, {w.Time / clock.Elapsed.TotalSeconds:0}x speed");
+          output.WriteLine($"{region} {seed} {w.Time / 60:0} min: gold {k.Gold}, banked {k.Banked}, keep {k.KeepTier} hp {k.Keep.HpShare:P0}, buildings {w.Buildings.Count}, heroes {w.Heroes.Count} (top level {w.Heroes.Select(h => h.Level).DefaultIfEmpty().Max()}, {k.HeroesFallen} fell, {k.Roll.Sum(h => h.Kills)} kills, gear {w.Heroes.Sum(h => (h.Weapon?.Tier ?? 0) + (h.Armor?.Tier ?? 0) + (h.Shield?.Tier ?? 0) + h.Rings.Sum(r => r.Tier))}, tonics {w.Heroes.Sum(h => h.Pack.Values.Sum())}), monsters {w.Monsters.Count}, lairs {w.LairsLeft}, over {w.Over} {w.Won}, {w.Time / clock.Elapsed.TotalSeconds:0}x speed");
       }
       Assert.True(k.HeroesHired > 3);
       Assert.True(k.Roll.Sum(h => h.Kills) > 10);

@@ -72,7 +72,13 @@ namespace Hollowmere.Game
       return armed && Has(name + "A") ? name + "A" : name;
     }
 
-    /// <summary>Gnarling camps look bigger the more goblins live there.</summary>
-    public static string LairName(string type, int size = 1) => "l_" + type + (type == "warren" ? Mathf.Clamp(size, 1, 5).ToString() : "");
+    /// <summary>A gnarling village's main building has a picture for each size.</summary>
+    public static string LairName(string type, int size) => "l_" + type + (type == "warren" ? size.ToString() : "");
+
+    public static string PlaceName(Place p, float time)
+    {
+      string name = "place_" + p.Type.Key;
+      return p.Used ? name + "_used" : p.Held ? name + "_held" : p.ReadyAt > time ? name + "_rest" : name;
+    }
   }
 }

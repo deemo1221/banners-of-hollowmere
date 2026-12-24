@@ -2,6 +2,18 @@
 
 All notable changes to Banners of Hollowmere, newest first. Each entry matches a published build.
 
+## Unity 0.5.0 — Goblin villages, the wilds, day and night
+The browser game is unchanged at 0.96.0.
+- **Goblin villages** grow through five sizes and raise huts, watchtowers and war totems. Destroy the Warchief's seat and the rest is abandoned.
+- **Warbands and the War Leader.** Villages march on the town behind their Warchief, and fall apart if he dies. A Warchief who wins enough battles becomes the War Leader, who gathers an army from every village.
+- **Places in the wilds:** hamlets to free for a reward, old ruins, wayside shrines, sunken libraries and barrow hoards with guardians. Heroes visit them on their own.
+- **Wandering monsters:** bands on every map, plus the Fetchling, Ossuary Crawler, Oathless Rider, Dirgehounds and Cairnback. Goblins and other monsters fight each other.
+- **Day and night** in three-minute days. Some monsters are bolder in the dark, goblins are drowsy, heroes see less far, and lights glow around buildings and heroes.
+- **Readable fights.** Damage numbers in the same spot are added up, and text no longer covers other text.
+- **More in the panels.** Villages, their outbuildings and places explain themselves, and monsters say what they are up to. Places show on the small map.
+- **Harder,** as in the browser game, because of the villages. The README has the numbers.
+- **Tests:** 66 in all. New ones cover villages, warbands, the War Leader, wanderers, places, and day and night.
+
 ## Unity 0.4.0 — Friendships, parties, loyalty and taverns
 The browser game is unchanged at 0.96.0.
 - **Friends and rivals.** Heroes form opinions of each other that change as they talk, fight, heal, flee and steal bounties. Friends help each other and hunt together. Bitter enemies brawl, and very rarely fight to the death.

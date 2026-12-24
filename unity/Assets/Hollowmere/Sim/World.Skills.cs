@@ -82,6 +82,7 @@ namespace Hollowmere.Sim
         foreach (var t in Townsfolk) if (!t.Dead) list.Add(t);
         foreach (var p in Pets) if (!p.Dead) list.Add(p);
         foreach (var b in Buildings) if (!b.Dead && !b.Ruin) list.Add(b);
+        if (u.Foe is Monster rival && !rival.Dead) list.Add(rival);
         return list;
       }
       foreach (var m in Monsters) if (!m.Dead) list.Add(m);
@@ -93,7 +94,7 @@ namespace Hollowmere.Sim
     List<Unit> FriendsOf(Unit u)
     {
       var list = new List<Unit>();
-      if (u is Monster) { foreach (var m in Monsters) if (!m.Dead) list.Add(m); return list; }
+      if (u is Monster) { foreach (var m in Monsters) if (!m.Dead && !AreFeuding((Monster)u, m)) list.Add(m); return list; }
       foreach (var h in Heroes) if (!h.Dead && !h.Inside && h.Kingdom == u.Kingdom) list.Add(h);
       foreach (var p in Pets) if (!p.Dead && p.Kingdom == u.Kingdom) list.Add(p);
       return list;
@@ -256,8 +257,8 @@ namespace Hollowmere.Sim
       float Lasts(float usual) => a.EffectLasts > 0 ? a.EffectLasts : usual;
     }
 
-    /// <summary>A scared monster runs for its lair. One without a lair only loses its foe.</summary>
-    static void Scare(Monster m, float seconds) { m.Foe = null; m.Goal = null; if (m.Home != null) m.FleeFor = seconds; }
+    /// <summary>A scared monster runs for its lair or its band's ground. One with neither only loses its foe.</summary>
+    static void Scare(Monster m, float seconds) { m.Foe = null; m.Goal = null; if (Refuge(m) != null) m.FleeFor = seconds; }
 
     /// <summary>Moves a unit straight away from a spot.</summary>
     static void Push(Unit u, float fromX, float fromY, float distance)
