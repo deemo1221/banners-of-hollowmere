@@ -1039,7 +1039,9 @@ The Heroes' Graveyard lists every fallen hero with their class, level, the day t
 
 ## Unity version (PC)
 
-`unity/` holds the Unity version of the game, for PC only. The browser game stays the main one. You build a town, hire heroes, post bounties and destroy every lair on any of the four maps, alone or with up to three friends, and you can save and load solo games. Unity 0.2.0 added shops and items, 0.3.0 skills, class signatures and god powers, 0.4.0 friendships, parties, loyalty and taverns, 0.5.0 goblin villages, places and wanderers in the wilds, and day and night, 0.6.0 saved games, the Heroes' Graveyard, decorations and villagers, 0.7.0 [multiplayer](#multiplayer), 0.7.1 painted pictures for the Guild Hall, Statue, Tavern, decorations and places in the wilds, and 0.7.2 painted townsfolk, trees, shots, items and god powers, with [animations](#animations) for everything on the map.
+`unity/` holds the Unity version of the game, for PC only. The browser game stays the main one. You build a town, hire heroes, post bounties and destroy every lair on any of the four maps, alone or with up to three friends, and you can save and load solo games. Unity 0.2.0 added shops and items, 0.3.0 skills, class signatures and god powers, 0.4.0 friendships, parties, loyalty and taverns, 0.5.0 goblin villages, places and wanderers in the wilds, and day and night, 0.6.0 saved games, the Heroes' Graveyard, decorations and villagers, 0.7.0 [multiplayer](#multiplayer), 0.7.1 painted pictures for the Guild Hall, Statue, Tavern, decorations and places in the wilds, 0.7.2 painted townsfolk, trees, shots, items and god powers, with [animations](#animations) for everything on the map, and 0.7.3 a [screen that looks like the browser version's](#the-screen), with levels beside the health bars.
+
+![A town in the Unity version, with the title strip, the framed map, the side panel and the toolbar. Drawn by the game's own code, but outside Unity](models/unity-browser-look.png)
 
 ### Opening it
 
@@ -1058,23 +1060,37 @@ The Heroes' Graveyard lists every fallen hero with their class, level, the day t
 
 The autosave is written every two minutes of game time, when you leave a match and when you close the game. It is deleted when that match is won or lost. Your own three slots stay. Saves hold the whole game, down to the dice, so a loaded game goes on exactly as it would have. They are kept in `%USERPROFILE%\AppData\LocalLow\DefaultCompany\Banners of Hollowmere\saves`, one small file each. The menu says so if a save is damaged or can't be read. The browser game has no saves.
 
+### The screen
+
+Since 0.7.3 the Unity version is laid out and coloured like the browser version on a computer, with the same two typefaces (Cinzel for titles, Alegreya Sans for the rest).
+
+- **Title strip:** treasury, heroes, lairs left, day and time, with a sun or moon, then pause, the three speeds, sound, volume and the menu.
+- **Map:** in a frame, with + and − buttons to zoom. What you select has a gold ring under it.
+- **Side panel:** the small map, then details of what you selected, then the town's log. Halls, the Guild Hall and heroes have tabs, and long pages scroll with the mouse wheel. With nothing selected it shows your realm.
+- **Toolbar:** buildings on the first row, with a picture and price. The arrows switch between Keep tiers 1, 2 and 3. Bounties and god powers are on the second row. Point at anything to read what it does.
+- **Levels** stand to the left of the health bar, gold for heroes and orange for monsters. They show from level 2 on, even at full health when the bar itself is hidden, and disappear when you zoom far out.
+- **Choosing a faith** opens a card in the middle of the screen, and a solo game waits while you read it.
+
+Text and lines are drawn at your screen's own resolution, so they stay sharp on any window size. The phone layout of the browser version is left out, because this version is for PC only.
+
 ### Controls
 
 | Input | What it does |
 |---|---|
 | Left click | Select a building, hero, monster, lair or place in the wilds, or use the chosen tool |
 | Left drag, WASD or arrow keys | Move the view |
-| Mouse wheel | Zoom towards the pointer |
-| Building bar at the bottom | Pick a building, then click the map. Hold Shift to place several |
+| Mouse wheel | Zoom towards the pointer. Over the side panel, scroll it |
+| + and −, or the buttons on the map | Zoom |
+| Buildings in the toolbar | Pick a building, then click the map. Hold Shift to place several |
 | B | Bounty tool: pick 50, 100, 200 or 400 gold, then click a monster, a lair, any land to scout or, as rivals, another player's hero or building |
-| God powers list above the small map | Pick a power, then click the map (or a hero or monster, if the power needs one). The circle shows its true reach |
+| God powers in the toolbar | Pick a power, then click the map (or a hero or monster, if the power needs one). The circle shows its true reach |
 | Right click | Cancel the chosen tool |
 | Esc | Cancel the chosen tool, or open the pause menu |
 | Space, 1, 2, 3 | Pause, and game speed (online only for the host) |
 | Home | Back to the Keep |
 | Click on the small map | Jump there |
 
-Click the Crown Keep and press **Heroes** to see all your heroes. The list sorts by level (strongest first) or by class. Clicking a hero opens their details and moves the view to them. As in the browser game, their personality stays hidden, so you work it out from how they behave.
+Click the Crown Keep and press **Heroes** to see all your heroes. The list sorts by level (strongest first) or by class. Clicking a hero opens their details and moves the view to them. **Follow** in a hero's details keeps the view on them until you move it yourself. As in the browser game, their personality stays hidden, so you work it out from how they behave.
 
 Click a Marketplace, Blacksmith or Magic Store to run it. Its panel lists everything it can sell, with a button to research each item, a button to upgrade the shop's tier, and the progress of both. A hero's panel shows their attack, what they wear and what they carry, and their stats include what their gear adds.
 
@@ -1082,7 +1098,7 @@ A hero's panel also shows their class signature and every skill and mutation the
 
 It also names the heroes they feel strongest about, in words from Close friend to Bitter enemy, and their party. While a hero with a party is selected, blue circles on the map mark the rest of the party and a tag marks its leader. Click a Guild Hall to see every party, what it is doing and each member's health, and click a member to go to them. Loyalty stays hidden, like personality.
 
-Click a temple to raise its level and see its three god powers. Every power you can cast is also in a list above the small map, with its price or the seconds until it is ready.
+Click a temple to raise its level and see its three god powers. Every power you can cast is also in the toolbar, with its price or the seconds until it is ready.
 
 Click a goblin village, one of its huts, watchtowers or totems, or a place in the wilds to read what it does and how it stands. A monster's panel says what it is up to, such as marching in a warband or following a hero's scent. The top bar shows the day and whether it is day, dusk, night or dawn.
 
@@ -1251,7 +1267,7 @@ Give your public address only to people you trust, and turn the rule off when yo
 
 - `Assets/Hollowmere/Sim`: the rules, in plain C# that does not use Unity. `World` is split by subject (`World.Heroes.cs`, `World.Monsters.cs` and so on), and each class's behaviour is a row of numbers in `Habits`.
 - `Assets/Hollowmere/Net`: hosting and joining, also without Unity. `World.Realms.cs` in `Sim` holds the rules for several kingdoms on one map.
-- `Assets/Hollowmere/Game`: the map, interface, menus and sound. The ground and sounds are made in code. `Art` picks the picture for everything, `MapView` draws and moves the map, `LivelySpots` lists where smoke, flames, sparkles and mist go in each picture, `MovingParts` moves flags, eyes and sails, `Gait` says how each creature walks, `PowerPicture` says how each god power moves, and `Motes` draws the specks.
+- `Assets/Hollowmere/Game`: the map, interface, menus and sound. `Look` holds the colours, typefaces, buttons and panels. `Hud` handles input and what is drawn over the map, `Hud.Frame.cs` the title strip, toolbar and side panel, and `Hud.Details.cs` the pages in the side panel. The ground and sounds are made in code. `Art` picks the picture for everything, `MapView` draws and moves the map, `LivelySpots` lists where smoke, flames, sparkles and mist go in each picture, `MovingParts` moves flags, eyes and sails, `Gait` says how each creature walks, `PowerPicture` says how each god power moves, and `Motes` draws the specks.
 - `Assets/Hollowmere/Editor`: sets up the project and makes the Windows build.
 - `Tests`: tests for the rules, run without Unity with `dotnet test unity/Tests` (needs the .NET 8 SDK). They cover building, hiring, prices, tax, bounties, refused commands, shops, gear, skills, signatures, every god power, friendships, brawls, parties, loyalty, taverns, robbery, villages, warbands, the War Leader, wanderers, places, day and night, graveyards, decorations, villagers, saving and loading, winning, losing and repeatable games, and play three games of up to 35 minutes on each map. They also play allied and rival matches, and whole online games between copies on one PC: full lobbies, a slow and uneven line, a cut line and coming back, a PC that drifts apart, a wrong version and nonsense messages.
 - `tools/unity/export-data.mjs` copies the browser game's tables into `GameData.g.cs`, and `tools/unity/export-sprites.py` (needs Pillow and numpy) copies its pictures and removes the green rim that grass left around buildings and lairs. `tools/unity/cut-sheets.py` (needs Pillow, numpy and scipy) cuts everything that was painted for the Unity version, 137 pictures, out of the sheets in `art/painted/sheets`. To replace one, change its sheet and run that script and the next one. `tools/unity/cut-moving-parts.py` cuts flags, eyes, suns, moons and floating rocks out of the finished pictures, so they can move, and writes `MovingParts.g.cs`. After changing `index.html`, run all four again, in this order, because the second one empties the picture folder: `node tools/unity/export-data.mjs && python3 tools/unity/export-sprites.py && python3 tools/unity/cut-sheets.py && python3 tools/unity/cut-moving-parts.py`.

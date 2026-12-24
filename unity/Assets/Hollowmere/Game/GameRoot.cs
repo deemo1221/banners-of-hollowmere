@@ -70,6 +70,8 @@ namespace Hollowmere.Game
       if (Online == null) autosaveAt = session.World.Time + AutosaveEvery;
       Map.Show(Session.World, Session.World.KingdomOf(Session.LocalPlayer));
       hud.Reset();
+      Look.Measure();
+      Map.PlaceAt(hud.MapPlace());
       speed = 1;
       paused = false;
       Current = GameScreen.Playing;
@@ -190,6 +192,8 @@ namespace Hollowmere.Game
         else Map.Show(e);
       }
       Session.World.Events.Clear();
+      Look.Measure();
+      Map.PlaceAt(hud.MapPlace());
       if (!MenuOpen) hud.MoveCamera(Time.unscaledDeltaTime);
       Map.Draw(stopped ? 0 : dt);
     }
@@ -208,7 +212,7 @@ namespace Hollowmere.Game
     void OnGUI()
     {
       IgnoreHeldEscape();
-      Look.Begin();
+      Look.Measure();
       if (Current == GameScreen.Playing)
       {
         hud.Draw(!MenuOpen);

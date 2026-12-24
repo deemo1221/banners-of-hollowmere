@@ -35,7 +35,10 @@ namespace Hollowmere.Game
     readonly Night night = new Night();
 
     readonly Camera camera;
-    readonly Sprite softDot, circle;
+    readonly Sprite softDot, circle, ring;
+    public static readonly Color ChosenGold = Look.Hex("#ffe28a"), PartyBlue = Look.Hex("#4f86b8");
+    /// <summary>What the player has selected. A ring lies around it, and around the rest of its party.</summary>
+    public Entity Chosen;
     readonly Dictionary<int, Figure> figures = new Dictionary<int, Figure>();
     readonly List<int> gone = new List<int>();
     /// <summary>Pictures of bolts, bones and circles. They are used again every frame instead of being made anew.</summary>
@@ -86,6 +89,7 @@ namespace Hollowmere.Game
       drawMote = (x, y, size, color) => Stamp(softDot, x, y, size, AirOrder + 1, color);
       softDot = Art.Middle(Scenery.Dot(32, 1));
       circle = Art.Middle(Scenery.Circle(256, .03f));
+      ring = Art.Middle(Scenery.Circle(256, .022f));
     }
 
     static Vector3 At(float x, float y) => new Vector3(x / Art.PixelsPerUnit, -y / Art.PixelsPerUnit, 0);
@@ -182,7 +186,7 @@ namespace Hollowmere.Game
       night.End();
       foreach (var o in made) Object.Destroy(o);
       made.Clear(); figures.Clear(); spares.Clear(); blasts.Clear(); sights.Clear(); falling.Clear(); flying.Clear(); motes.Clear(); puffs.Clear(); trees.Clear(); Floaters.Clear();
-      root = null; World = null; Kingdom = null; GroundTexture = FogTexture = null;
+      Chosen = null; root = null; World = null; Kingdom = null; GroundTexture = FogTexture = null;
       camera.backgroundColor = Look.Background;
     }
 
@@ -190,9 +194,18 @@ namespace Hollowmere.Game
 
     public float Zoom => camera.orthographicSize;
     public Vector2 Center => new Vector2(camera.transform.position.x * Art.PixelsPerUnit, -camera.transform.position.y * Art.PixelsPerUnit);
+    /// <summary>The part of the screen the map is drawn in, in pixels from the top left. The interface takes the rest.</summary>
+    Rect place = new Rect(0, 0, Screen.width, Screen.height);
+
+    public void PlaceAt(Rect pixels)
+    {
+      place = pixels;
+      camera.rect = new Rect(pixels.x / Screen.width, 1 - pixels.yMax / Screen.height, pixels.width / Screen.width, pixels.height / Screen.height);
+    }
+
     /// <summary>Map pixels per screen pixel.</summary>
-    float Ratio => camera.orthographicSize * 2 * Art.PixelsPerUnit / Screen.height;
-    public Vector2 ViewSize => new Vector2(Screen.width * Ratio, Screen.height * Ratio);
+    float Ratio => camera.orthographicSize * 2 * Art.PixelsPerUnit / place.height;
+    public Vector2 ViewSize => place.size * Ratio;
 
     public void LookAt(float x, float y) => camera.transform.position = new Vector3(Mathf.Clamp(x, 0, Sim.Map.Width) / Art.PixelsPerUnit, -Mathf.Clamp(y, 0, Sim.Map.Height) / Art.PixelsPerUnit, -10);
 
@@ -207,8 +220,8 @@ namespace Hollowmere.Game
       LookAt(Center.x + before.x - after.x, Center.y + before.y - after.y);
     }
 
-    public Vector2 ToMap(Vector2 pointer) => Center + new Vector2(pointer.x - Screen.width / 2f, pointer.y - Screen.height / 2f) * Ratio;
-    public Vector2 ToScreen(float x, float y) => (new Vector2(x, y) - Center) / Ratio + new Vector2(Screen.width / 2f, Screen.height / 2f);
+    public Vector2 ToMap(Vector2 pointer) => Center + (pointer - place.center) * Ratio;
+    public Vector2 ToScreen(float x, float y) => (new Vector2(x, y) - Center) / Ratio + place.center;
 
     /// <summary>How loud something is from where the player is looking: 1 in view, fading to 0 far away.</summary>
     public float Loudness(GameEvent e)
@@ -297,6 +310,7 @@ namespace Hollowmere.Game
       FellTrees();
       SwayTrees();
       sparesUsed = 0;
+      DrawRings();
       foreach (var c in World.Corpses) if (Visible(c.X, c.Y)) Stamp(Art.Centered(Art.RemainsName(c.Type)), c.X, c.Y, Mathf.Clamp(c.Type.Radius * 2.4f, 20, 48), OrderOf(c.Y) - 20, new Color(1, 1, 1, Mathf.Clamp01(Mathf.Min((c.Until - World.Time) / 5, (Sim.World.CorpseLasts - c.Until + World.Time) * 2 - .5f))));
       foreach (var g in Kingdom.Unburied) if (Visible(g.X, g.Y)) Stamp(Art.Centered(Art.HeadstoneName(g)), g.X, g.Y, 24, OrderOf(g.Y), Color.white);
       foreach (var b in World.Buildings) if (Visible(b)) DrawBuilding(b, dt);
@@ -600,6 +614,15 @@ namespace Hollowmere.Game
       if (u.StunnedUntil > World.Time) return new Color(.7f, .7f, .6f);
       if (u.Suffers(AfflictionKind.Chill, World.Time) > 0) return new Color(.65f, .85f, 1);
       return u.Suffers(AfflictionKind.Rot, World.Time) > 0 ? new Color(.7f, 1, .6f) : Color.white;
+    }
+
+    void DrawRings()
+    {
+      if (Chosen == null || Chosen.Dead || Chosen is Unit u && u.Inside) return;
+      if (Chosen is Hero h && h.Party != null) foreach (var o in h.Party.Members) if (o != h && !o.Inside && Visible(o)) Ring(o, PartyBlue);
+      Ring(Chosen, ChosenGold);
+
+      void Ring(Entity e, Color c) => Stamp(ring, e.X, e.Y + (e is Unit ? 6 : e.Radius * .25f), (e is Unit ? e.Radius + 9 : e.Radius * 1.15f + 8) * 2, MarkOrder, c, .6f);
     }
 
     /// <summary>Shows a picture for this frame only, at a width in map pixels, turned by an angle in degrees.</summary>

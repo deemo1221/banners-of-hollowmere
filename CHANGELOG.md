@@ -2,6 +2,19 @@
 
 All notable changes to Banners of Hollowmere, newest first. Each entry matches a published build.
 
+## Unity 0.7.3 — A screen that looks like the browser version's, and levels on the map
+The browser game is unchanged by this, and so are the rules, so 0.7.2 saves still load and online games still work between the two.
+- **The whole screen is rebuilt after the browser version:** a title strip on top, the map in a frame, a side panel with the small map, details and the town's log, and a toolbar with two rows. Colours, buttons, panels, health bars and speech bubbles match too.
+- **Levels** show beside the health bars, gold for heroes and orange for monsters, from level 2 on.
+- **Same typefaces** as the browser version: Cinzel and Alegreya Sans, both under the SIL Open Font License, which is included beside them.
+- **Side panel:** tabs for halls, the Guild Hall and heroes, and pages that scroll.
+- **Toolbar:** buildings have pictures and are sorted by Keep tier. God powers moved here from the list above the small map.
+- **New controls:** + and − keys and buttons zoom, **Follow** keeps the view on a hero, and the sound volume is in the title strip.
+- **Choosing a faith** is a card in the middle of the screen. A solo game waits while it is open.
+- **A gold ring** marks what you selected.
+- **Main menu, pause, settings, saves, map selection and multiplayer** have the same new look. The map selection shows a picture, description and rules for each region, as in the browser version.
+- **Sharper text:** letters and lines are drawn at the screen's own resolution.
+
 ## Unity 0.7.2 — Painted characters, scenery, items and god powers, all animated
 The browser game is unchanged by this, and so are the rules.
 - **95 new painted pictures** and 12 repainted villagers. New are the tax collector, the Goblin War Leader, four trees for each map, monster remains, headstones, bounty banners, ten kinds of shots, all 27 items and all 27 god powers.

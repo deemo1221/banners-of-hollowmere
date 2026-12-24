@@ -66,6 +66,8 @@ namespace Hollowmere.Game
       return Finish(p, size, size);
     }
 
+    public static Texture2D Picture(Color32[] pixels, int w, int h) => Finish(pixels, w, h);
+
     static Texture2D Finish(Color32[] pixels, int w, int h)
     {
       var t = new Texture2D(w, h, TextureFormat.RGBA32, false) { filterMode = FilterMode.Bilinear, wrapMode = TextureWrapMode.Clamp };
