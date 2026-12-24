@@ -2,7 +2,7 @@
 
 Design notes only, written against version 0.93.0 on December 23, 2026 and revised on December 24. **None of this is in the game**, and every number is an untested starting point.
 
-Every one of the 26 subclasses gets a new twist on its class ability, and 75 of the 81 subclass passives are replaced or reworked into effects you can see in a fight. The flat damage and health bonuses that now define most subclasses shrink to make room. Nothing here is in the game yet.
+Twelve of the 13 classes keep their class ability, and each of their subclasses gives it a new twist. The Pallid Mask becomes a new class design, the Player. Across all 26 subclasses, 75 of the 81 subclass passives are replaced or reworked into effects you can see in a fight. The flat damage and health bonuses that now define most subclasses shrink to make room. Nothing here is in the game yet.
 
 Three rules shape every change:
 
@@ -10,7 +10,7 @@ Three rules shape every change:
 - **Passives that do something.** A new passive has a trigger and a visible result. Six passives stay as they are because they already build on the class ability.
 - **No new controls.** Everything fires on its own, since you never command heroes.
 
-The active skills stay as they are, except for two on the Abyssal Maw, which becomes a support.
+The active skills stay as they are, except for two on the Abyssal Maw, which becomes a support, and all of the Pallid Mask’s.
 
 ## Subclass roles, today and proposed
 
@@ -22,7 +22,7 @@ Today 20 of the 26 subclasses are mainly “more damage” or “harder to kill�
 | Stonewarden | **Mountainheart:** tank → grows a stone shell by guarding others | **Quakefist:** damage → disrupts crowds and breaks lairs |
 | Deepcaller | **Leviathan Spawn:** tank → grows, grabs and drags | **Abyssal Maw:** damage → support who mutates the whole party |
 | Thief | **Assassin:** damage → ambusher who slips in and out | **Shadowshot:** damage → trickster who hits hardest from far away |
-| Pallid Mask | **Masked Duelist:** damage → leaps from kill to kill | **Tattered Saint:** tank → executions that heal the party |
+| Pallid Mask | **Masked Duelist, now Tragedian:** damage → repeats the damage your heroes deal to a crowd | **Tattered Saint, now Cassilda’s Voice:** tank → holds a crowd still while its song heals |
 | Sun Friar | **Dawnkeeper:** healer → shields, cleansing and daylight | **Battle Friar:** damage → walking bonfire that heals others |
 | Hexwright | **Stormcaller:** damage → lightning that jumps between foes | **Runeward:** tank → bursts that shield and silence |
 | Pathfinder | **Deadeye:** damage → lone hunter who ramps up on one big target | **Thornwarden:** tank → trapper who slows groups |
@@ -34,7 +34,7 @@ Today 20 of the 26 subclasses are mainly “more damage” or “harder to kill�
 
 ## Melee classes
 
-The six melee classes change the most. All numbers are starting points for testing.
+The six classes that fight in melee today change the most. All numbers are starting points for testing.
 
 ### Sellsword
 
@@ -112,17 +112,42 @@ All five of the Abyssal Maw’s active skills deal damage today, so two change t
 
 **Execution today:** a hit that leaves a monster below 12% health kills it, and the Pallid Mask attacks faster for 3 seconds.
 
-- **Masked Duelist twist, Next Mask:** after an execution it dashes to the nearest monster within 120 px and strikes it at once. Base bonus: damage +50% → +25%, attacks 15% → 10% faster.
-- **Tattered Saint twist, Merciful End:** its executions heal every hero within 140 px for 8% of their health instead of speeding it up. Base bonus: health +40% → +30%, damage taken −20% → −10%.
+The Pallid Mask is the one class replaced as a whole. It becomes **the Player**, an actor who performs *The King in Yellow* in the middle of a battle. Monsters stop to watch the first act, and the second act destroys them. It does little damage itself, but makes everything your other heroes do to a crowd count again.
 
-| Subclass | Level | Replaces | New passive | What it does |
-| --- | --- | --- | --- | --- |
-| Masked Duelist | 10 | Feint (reworked) | Feint | It always dodges the first hit from each new foe and strikes back for 100% damage |
-| Masked Duelist | 15 | Perfect Form | Measured Cuts | Each hit in a row on the same foe raises the health at which it can execute that foe by 1 point, up to 8 |
-| Masked Duelist | 20 | Grand Duelist | Masquerade | After an execution it wears the victim’s face. Monsters of that family don’t target it for 3 s, once every 10 s |
-| Tattered Saint | 10 | Holy Tatters | Shared Grace | Any hero’s hit can execute a monster within 90 px of the Saint, at half the Saint’s threshold |
-| Tattered Saint | 15 | Faded Grace | Kept Prayers | Each execution stores a prayer, up to 3. A hero within 160 px who drops below 25% health uses one to heal 20% |
-| Tattered Saint | 20 | Pallid Sainthood | The King Watches | Its executions frighten monsters within 90 px for 2 s, once every 6 s. Leaders are immune |
+**New class ability, The Two Acts** (every 16 s):
+
+1. **Act I, 5 seconds:** up to 6 monsters within 110 px stop and watch. Hitting them doesn’t break the trance. The Player can’t move or attack while it performs.
+2. **Act II:** each monster in the audience takes 35% of the damage heroes dealt it during Act I a second time, all at once.
+
+Leaders are slowed instead of held. A monster that has seen the play can’t be held again for 20 seconds. Stunning or killing the Player ends the show with no Act II.
+
+**Stats:** its key stats become CHA and INT. It has light armor, low health and medium range instead of fighting in melee.
+
+**How it behaves:**
+
+- It looks for fights with at least 3 monsters and 2 other heroes. It waits about 130 px back until the monsters bunch up, then walks in and starts.
+- It never abandons a performance, even if finishing Act I kills it.
+- It likes lair bounties once two heroes are already going, and ignores scouting bounties.
+- When idle it rehearses in the Tavern, where it can find heroes to follow.
+- Two Players never perform to the same crowd.
+
+**Subclasses:**
+
+- **Cassilda’s Voice (CHA), support, replaces the Tattered Saint:** Act I becomes a song. While it lasts, heroes within 110 px heal 2% of their health per second and can’t be frightened.
+- **Tragedian (INT), burst damage, replaces the Masked Duelist:** Act II repeats 60% of the damage instead of 35%, but Act I holds only 4 monsters for 4 seconds.
+
+| Class or subclass | Level | New skill | What it does |
+| --- | --- | --- | --- |
+| Player | 1 | Innocent Opening | Monsters don’t target the Player until it attacks or performs |
+| Player | 5 | Cue | Pulls one monster from up to 180 px away into the audience |
+| Cassilda’s Voice | 10 | Lost Carcosa | Heroes heal for 10% of the damage they deal to the audience |
+| Cassilda’s Voice | 15 | My Voice Is Dead | Falling below 30% health silences the song and stuns monsters within 120 px for 2 s, once every 30 s |
+| Cassilda’s Voice | 20 | Unsung | The first hero who would die during Act I stays at 1 health until the act ends |
+| Tragedian | 10 | Stage Blood | The audience bleeds for 4 s after Act II |
+| Tragedian | 15 | Curtain Call | Each monster killed by Act II brings the next show 2 s closer |
+| Tragedian | 20 | The King Takes the Stage | Monsters that survive Act II flee for 3 s |
+
+All of the Pallid Mask’s current skills go, because they are built for a duelist. The game picks from three skills at each level, so two more per level still need writing. The Court of the Pallid King, its god powers and the yellow robes stay. The three ideas not chosen are in [the Pallid Mask concepts](https://claude.ai/artifact/PwZhaffo2Zw7BoaEqFFJDR).
 
 ### Sun Friar
 
@@ -264,12 +289,12 @@ Grovekeeper and Gravebinder already have distinct subclasses, so they keep more 
 
 The melee classes should come first, because that is where the sameness is worst. A sensible order:
 
-1. **Trial of four:** Bulwark, Quakefist, Abyssal Maw and Tattered Saint. They cover four different new roles, and the Abyssal Maw can use the game’s existing temporary mutations.
-2. **The other eight melee subclasses.**
+1. **Trial of four:** Bulwark, Quakefist, Abyssal Maw and Battle Friar. They cover four different new roles, and the Abyssal Maw can use the game’s existing temporary mutations.
+2. **The other six melee subclasses, then the Player as a project of its own.**
 3. **Hexwright and Gravebinder,** whose twists also rein in the two strongest damage classes.
 4. **The remaining ten ranged subclasses.**
 
-Three new building blocks carry most of the ideas: shields that absorb a set amount of damage, areas on the ground that slow, heal or trap, and effects that trigger when a hero is hit. The stag, Death Knight, Great Alpha, decoy and stone shell need new art or a recolor of existing art.
+Three new building blocks carry most of the ideas: shields that absorb a set amount of damage, areas on the ground that slow, heal or trap, and effects that trigger when a hero is hit. The stag, Death Knight, Great Alpha, decoy and stone shell need new art or a recolor of existing art. So do the Player’s two subclasses.
 
 ### Balance risks
 
@@ -277,9 +302,10 @@ None of these numbers has been tested. Each step needs simulated games before it
 
 - **Tanks may become too fragile.** Bulwark, Mountainheart and Leviathan Spawn lose flat toughness and must earn it back through their new effects.
 - **Hexwright could drop too far.** Losing splash marks removes most of its group damage, which is the point, but the size of the drop needs measuring.
-- **Chain effects need their limits.** Perfect Cut, Next Mask, Spreading Madness and Patient Zero can all feed themselves, so their cooldowns and caps matter.
+- **Chain effects need their limits.** Perfect Cut, Curtain Call, Spreading Madness and Patient Zero can all feed themselves, so their cooldowns and caps matter.
 - **Lair damage changes the length of a game.** Lairbreaker and Carrier are the first subclass passives aimed at lairs, and destroying lairs is how you win.
 - **The Deadeye could grow too strong.** It keeps the party’s 20% bonus and can double its own damage on top, so long fights against one big monster need testing.
+- **The Player is nearly useless alone.** It needs other heroes hitting its audience, so it should be tested in small towns as well as large ones.
 
 ### Open choices
 
