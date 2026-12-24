@@ -166,14 +166,14 @@ Grovekeeper and Gravebinder already have distinct subclasses, so they keep more 
 
 **Hunter’s Mark today:** its current target takes 20% more damage from every hero.
 
-- **Deadeye twist, Kill Order:** its mark no longer helps other heroes. Instead, the Deadeye alone deals 30% more damage to its marked target, plus 10 points for each hit in a row, up to 100% more. When the target dies, its next target starts with half the bonus it had built up, and never less than 30%. Base bonus: damage +50% → +30%, range stays +40.
+- **Deadeye twist, Kill Order:** other heroes still deal 20% more damage to its marked target. The Deadeye itself deals 30% more, plus 10 points for each hit in a row, up to 100% more. When the target dies, its next target starts with half the bonus it had built up, and never less than 30%. Base bonus: damage +50% → +30%, range stays +40.
 - **Thornwarden twist, Briar Mark:** its second arrow marks a second monster, and marked monsters move 20% slower. Base bonus: health +35% → +25%, and it still fires two arrows.
 
 | Subclass | Level | Replaces | New passive | What it does |
 | --- | --- | --- | --- | --- |
 | Deadeye | 10 | Steady Breath | Held Breath | After 2 s without moving, its next arrow passes through every monster in its path. Then it must settle again |
 | Deadeye | 15 | Sniper | First Blood | Its first arrow at a monster nobody has hurt yet deals 250% damage |
-| Deadeye | 20 | Eagle Spirit | Bounty Hunter | Its mark bonus grows twice as fast on a monster with a bounty, and it finds monster bounties 50% more tempting |
+| Deadeye | 20 | Eagle Spirit | Bounty Hunter | Its own mark bonus grows twice as fast on a monster with a bounty, and it finds monster bounties 50% more tempting |
 | Thornwarden | 10 | Bramble Hide | Briar Patch | When a monster gets within 60 px it drops thorns that root everything within 40 px for 1.5 s. Once every 10 s |
 | Thornwarden | 15 | Wild Spirit | Trailblazer | Heroes within 150 px travel 15% faster outside fights and can’t be slowed |
 | Thornwarden | 20 | Warden of the Wood | Living Thicket | When a marked monster dies, thorns burst from it. Monsters within 70 px are marked and slowed by 40% for 3 s |
@@ -279,7 +279,7 @@ None of these numbers has been tested. Each step needs simulated games before it
 - **Hexwright could drop too far.** Losing splash marks removes most of its group damage, which is the point, but the size of the drop needs measuring.
 - **Chain effects need their limits.** Perfect Cut, Next Mask, Spreading Madness and Patient Zero can all feed themselves, so their cooldowns and caps matter.
 - **Lair damage changes the length of a game.** Lairbreaker and Carrier are the first subclass passives aimed at lairs, and destroying lairs is how you win.
-- **The Deadeye takes its mark away from the party.** Other heroes lose the 20% bonus on its target, so its own damage has to make up for that.
+- **The Deadeye could grow too strong.** It keeps the party’s 20% bonus and can double its own damage on top, so long fights against one big monster need testing.
 
 ### Open choices
 
