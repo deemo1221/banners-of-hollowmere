@@ -101,7 +101,7 @@ All 38 monster kinds, each shown idle and mid-attack. Large monsters are drawn a
 
 ## Buildings
 
-The Keep and the three shops at tiers 1 to 3, every guild, the Guild Hall, the Watchtower with and without archers, the Bastion Tower, the Statue of the Crown, the Shrine of Renewal, the Tavern, a house, the six town decorations (Town Well, Market Stalls, Vegetable Garden, Notice Board, Windmill and Bakery) and every faith temple.
+The Keep and the three shops at tiers 1 to 3, every guild, the Guild Hall, the Watchtower with and without archers, the Statue of the Crown, the Shrine of Renewal, the Tavern, a house, the six town decorations (Town Well, Market Stalls, Vegetable Garden, Notice Board, Windmill and Bakery) and every faith temple.
 
 ![Buildings](models/buildings.png)
 
