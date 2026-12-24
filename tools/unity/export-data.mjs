@@ -63,7 +63,7 @@ const hero = (k, h) => {
 const monster = (k, m) => make('MonsterType', [['Key', str(k)], ['Name', str(m.n)], ['Family', str(m.fam)], ['Behaviour', str(m.ai)], ['Hp', num(m.hp)], ['Attack', num(m.atk)], ['Range', num(m.rng)], ['Cooldown', num(m.cd)],
   ['Speed', num(m.spd)], ['Radius', num(m.r)], ['Xp', num(m.xp)], ['Loot', num(m.loot)], ['Threat', num(m.thr)], ['Armor', n0(m.ar)], ['MagicResist', n0(m.mr)], ['Magic', m.magic ? 'true' : undefined],
   ['Dodge', n0(m.dodge)], ['Regen', n0(m.regen)], ['RegenInCombat', num(m.soft && m.soft.inC != null ? m.soft.inC : 0)], ['Heal', n0(m.heal)], ['Leader', m.aura ? 'true' : undefined], ['RiseChance', n0(m.rise)],
-  ['Spoils', m.spoils ? 'true' : undefined], ['EvolvesTo', m.evo && str(m.evo)], ['EvolveLevel', n0(m.elv)], ['Leash', num(LEASH[m.ai] || 400)], ['Sprite', str(m.spr || k)], ['SpriteSize', num(MSZ[k] || 3)]]);
+  ['Spoils', m.spoils ? 'true' : undefined], ['EvolvesTo', m.evo && str(m.evo)], ['EvolveLevel', n0(m.elv)], ['Leash', num(LEASH[m.ai] || 400)], ['Sprite', str(k)], ['SpriteSize', num(MSZ[k] || 3)]]);
 const spawn = m => `new[] { ${m.map(([k, w]) => `new SpawnChance(${str(k)}, ${num(w)})`).join(', ')} }`;
 const lair = (k, l) => make('LairType', [['Key', str(k)], ['Name', str(l.n)], ['Hp', num(l.hp)], ['Threat', num(l.thr)], ['Radius', num(l.r)], ['Cap', num(l.cap)], ['SpawnEvery', num(l.every)], ['Armor', n0(l.ar)], ['MagicResist', n0(l.mr)],
   ['Invulnerable', l.inv ? 'true' : undefined], ['Town', l.town ? 'true' : undefined], ['Outbuilding', l.sat ? 'true' : undefined], ['RingMin', n0(LRANGE[k] && LRANGE[k][0])], ['RingMax', n0(LRANGE[k] && LRANGE[k][1])], ['SpriteWidth', num(LW[k] || 3)], ['Monsters', spawn(l.m)]]);
@@ -73,8 +73,7 @@ const night = (k, f) => make('NightHabits', [['Attack', num(f.atk || 1), '1'], [
 const wanderer = o => make('Wanderer', [['Monster', str(o.k)], ['Weight', num(o.w)], ['Fewest', num(o.n[0])], ['Most', num(o.n[1])], ['AtOnce', n0(o.max)],
   ['Favourite', `new Dictionary<string, float> { ${Object.entries(WILD_FAV).filter(([, f]) => f[o.k]).map(([r, f]) => `[${str(r)}] = ${num(f[o.k])}`).join(', ')} }`]]);
 const region = l => make('Region', [['Key', str(l.k)], ['Name', str(l.n)], ['Description', str(l.d)], ['Power', num(l.pow)], ['Lairs', strs(l.lairs)], ['FarLairs', strs(LAIR_FAR[l.k])],
-  ['Ground', str(l.g.base)], ['Blotches', strs(l.g.blot)], ['Sand', l.g.sand && strs(l.g.sand)], ['Specks', strs(l.g.speck)], ['Fog', `new[] { ${l.g.fog.join(', ')} }`], ['Tree', str(l.g.tree)], ['TreeCount', num(l.g.treeN)],
-  ['Leaves', l.g.leaf && strs(l.g.leaf.flat())]]);
+  ['Ground', str(l.g.base)], ['Blotches', strs(l.g.blot)], ['Sand', l.g.sand && strs(l.g.sand)], ['Specks', strs(l.g.speck)], ['Fog', `new[] { ${l.g.fog.join(', ')} }`], ['TreeCount', num(l.g.treeN)]]);
 const PF = { flee: 'Flee', ret: 'Retreat', hunt: 'Hunt', aggro: 'Aggro', duty: 'Duty', roam: 'Roam', slow: 'Slow', greed: 'Greed', shop: 'Shopping', pots: 'PotionsCarried', pot: 'PotionCare', bm: 'LikesHunts', bs: 'LikesScouting' };
 const persona = (k, p) => make('Personality', [['Key', str(k)], ...Object.entries(PF).map(([a, b]) => [b, p[a] === undefined ? undefined : num(p[a])]), ['Pack', p.pack ? 'true' : undefined], ['ThiefWeight', num(THIEF_PERS[k] ?? 1)],
   ['Loyalty', n0(PERS_LOYAL[k])], ['Party', num(PJOIN[k] || 1), '1'], ['GetsOn', PREL[k] && `new Dictionary<string, int> { ${Object.entries(PREL[k]).map(([o, v]) => `[${str(o === '_' ? '' : o)}] = ${v}`).join(', ')} }`]]);

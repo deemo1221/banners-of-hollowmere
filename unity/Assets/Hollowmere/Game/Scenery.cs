@@ -3,12 +3,11 @@ using UnityEngine;
 
 namespace Hollowmere.Game
 {
-  /// <summary>Paints the ground and trees of a region.</summary>
+  /// <summary>Paints the ground of a region, and the soft shapes for shadows, smoke and rings.</summary>
   public static class Scenery
   {
     /// <summary>Map pixels per ground pixel.</summary>
     const int Grain = 3;
-    static readonly string[] PineNeedles = { "#2f4f3f", "#3a5f4c", "#46705a", "#7f9c93", "#c9d8dc" };
 
     public static Texture2D Ground(Region region, int seed)
     {
@@ -41,47 +40,7 @@ namespace Hollowmere.Game
       return Finish(pixels, w, h);
     }
 
-    /// <summary>A tree of the region's kind: "oak", "pine" or "dead".</summary>
-    public static Texture2D Tree(Region region, int seed)
-    {
-      const int w = 72, h = 96;
-      var random = new System.Random(seed);
-      var leaves = Colors(region.Leaves ?? PineNeedles);
-      var p = new Color32[w * h];
-      Color32 trunk = Look.Hex(region.Tree == "dead" ? "#2a201c" : "#5a4028");
-      Disc(p, w, w / 2, 6, 22, 6, new Color32(0, 0, 0, 70));
-      Limb(p, w, w / 2, 6, w / 2 + random.Next(-3, 4), region.Tree == "dead" ? 62 : 44, region.Tree == "dead" ? 4 : 5, trunk);
-      if (region.Tree == "pine")
-      {
-        for (int layer = 0; layer < 5; layer++)
-        {
-          int bottom = 20 + layer * 13, half = 27 - layer * 5;
-          for (int y = 0; y < 24; y++)
-          {
-            int reach = half * (24 - y) / 24;
-            for (int x = -reach; x <= reach; x++) Set(p, w, w / 2 + x, bottom + y, Tint(leaves[layer % leaves.Length], (x < 0 ? 12 : -10) + random.Next(-7, 8)));
-          }
-        }
-      }
-      else if (region.Tree == "dead")
-      {
-        for (int i = 0; i < 8; i++)
-        {
-          int from = 26 + i * 5, side = i % 2 == 0 ? 1 : -1;
-          Limb(p, w, w / 2, from, w / 2 + side * random.Next(12, 28), from + random.Next(10, 24), 2, Tint(trunk, 14));
-        }
-      }
-      else
-        for (int i = 0; i < 26; i++)
-        {
-          float a = (float)random.NextDouble() * Mathf.PI * 2, d = (float)random.NextDouble() * 19;
-          int cx = w / 2 + (int)(Mathf.Cos(a) * d * 1.1f), cy = 60 + (int)(Mathf.Sin(a) * d);
-          Disc(p, w, cx, cy, 12, 11, Tint(leaves[random.Next(leaves.Length)], (cy - 60) / 2 - (cx - w / 2) / 3));
-        }
-      return Finish(p, w, h);
-    }
-
-    /// <summary>A soft white disc for shadows, smoke, bolts and rings.</summary>
+    /// <summary>A soft white disc for shadows and smoke.</summary>
     public static Texture2D Dot(int size, float softness)
     {
       var p = new Color32[size * size];
@@ -105,33 +64,6 @@ namespace Hollowmere.Game
           p[y * size + x] = new Color32(255, 255, 255, (byte)(255 * Mathf.Clamp01(1.3f * (1 - off))));
         }
       return Finish(p, size, size);
-    }
-
-    /// <summary>What is left of a monster.</summary>
-    public static Texture2D Bones()
-    {
-      const int w = 24, h = 14;
-      var p = new Color32[w * h];
-      Color32 bone = Look.Hex("#d8ceb4"), shade = Look.Hex("#8f8468");
-      Limb(p, w, 3, 3, 20, 7, 2, shade);
-      Limb(p, w, 3, 8, 20, 3, 2, bone);
-      Disc(p, w, 11, 8, 4, 4, bone);
-      Set(p, w, 9, 8, shade); Set(p, w, 13, 8, shade);
-      return Finish(p, w, h);
-    }
-
-    /// <summary>Marks where a hero fell until there is a graveyard.</summary>
-    public static Texture2D Headstone()
-    {
-      const int w = 16, h = 20;
-      var p = new Color32[w * h];
-      Color32 stone = Look.Hex("#a7a49a"), dark = Look.Hex("#7c796f");
-      Disc(p, w, 8, 3, 7, 2, new Color32(0, 0, 0, 80));
-      Disc(p, w, 8, 13, 5, 5, stone);
-      for (int y = 3; y < 13; y++) for (int x = 3; x < 14; x++) Set(p, w, x, y, x > 11 ? dark : stone);
-      for (int y = 7; y < 15; y++) Set(p, w, 8, y, dark);
-      for (int x = 6; x < 11; x++) Set(p, w, x, 12, dark);
-      return Finish(p, w, h);
     }
 
     static Texture2D Finish(Color32[] pixels, int w, int h)
@@ -159,27 +91,7 @@ namespace Hollowmere.Game
 
     static float Edge(float v, float from, float to) { v = Mathf.Clamp01((v - from) / (to - from)); return v * v * (3 - 2 * v); }
     static byte Lift(int v, int by) => (byte)Mathf.Clamp(v + by, 0, 255);
-    static Color32 Tint(Color32 c, int by) => new Color32(Lift(c.r, by), Lift(c.g, by), Lift(c.b, by), c.a);
     static Color32 Blend(Color32 a, Color32 b, float t) => t <= 0 ? a : new Color32((byte)(a.r + (b.r - a.r) * t), (byte)(a.g + (b.g - a.g) * t), (byte)(a.b + (b.b - a.b) * t), 255);
-
-    static void Set(Color32[] p, int w, int x, int y, Color32 c) { if (x >= 0 && x < w && y >= 0 && y * w + x < p.Length) p[y * w + x] = c; }
-
-    static void Disc(Color32[] p, int w, int cx, int cy, int rx, int ry, Color32 c)
-    {
-      for (int y = -ry; y <= ry; y++)
-        for (int x = -rx; x <= rx; x++)
-          if (x * x * ry * ry + y * y * rx * rx <= rx * rx * ry * ry) Set(p, w, cx + x, cy + y, c);
-    }
-
-    static void Limb(Color32[] p, int w, int x0, int y0, int x1, int y1, int thick, Color32 c)
-    {
-      int steps = Mathf.Max(1, Mathf.Max(Mathf.Abs(x1 - x0), Mathf.Abs(y1 - y0)));
-      for (int i = 0; i <= steps; i++)
-      {
-        int r = Mathf.Max(1, thick - thick * i / (steps + 1) / 2);
-        Disc(p, w, x0 + (x1 - x0) * i / steps, y0 + (y1 - y0) * i / steps, r, r, c);
-      }
-    }
 
     /// <summary>Smooth random bumps between 0 and 1, about one every "cell" pixels.</summary>
     sealed class Field

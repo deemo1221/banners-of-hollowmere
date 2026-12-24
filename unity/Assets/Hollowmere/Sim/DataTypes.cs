@@ -170,10 +170,10 @@ namespace Hollowmere.Sim
 
   public sealed class Region
   {
-    public string Key, Name, Description, Ground, Tree;
+    public string Key, Name, Description, Ground;
     public float Power;
     public int TreeCount;
-    public string[] Lairs, FarLairs, Blotches, Sand, Specks, Leaves;
+    public string[] Lairs, FarLairs, Blotches, Sand, Specks;
     public int[] Fog;
   }
 }

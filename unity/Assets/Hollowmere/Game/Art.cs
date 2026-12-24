@@ -11,7 +11,7 @@ namespace Hollowmere.Game
     public const float PixelsPerUnit = 32;
 
     static readonly Dictionary<string, Texture2D> textures = new Dictionary<string, Texture2D>();
-    static readonly Dictionary<string, Sprite> sprites = new Dictionary<string, Sprite>();
+    static readonly Dictionary<string, Sprite> sprites = new Dictionary<string, Sprite>(), centered = new Dictionary<string, Sprite>();
 
     public static Texture2D Texture(string name)
     {
@@ -29,7 +29,17 @@ namespace Hollowmere.Game
       return sprites[name] = t == null ? null : Standing(t);
     }
 
-    public static Sprite Standing(Texture2D t) => UnityEngine.Sprite.Create(t, new Rect(0, 0, t.width, t.height), new Vector2(.5f, 0), PixelsPerUnit, 0, SpriteMeshType.FullRect);
+    /// <summary>A sprite that is placed by its middle and is one unit wide, or null if there is no such picture.</summary>
+    public static Sprite Centered(string name)
+    {
+      if (centered.TryGetValue(name, out var s) && s != null) return s;
+      var t = Texture(name);
+      return centered[name] = t == null ? null : Middle(t);
+    }
+
+    public static Sprite Middle(Texture2D t) => UnityEngine.Sprite.Create(t, new Rect(0, 0, t.width, t.height), new Vector2(.5f, .5f), t.width, 0, SpriteMeshType.FullRect);
+
+    static Sprite Standing(Texture2D t) => UnityEngine.Sprite.Create(t, new Rect(0, 0, t.width, t.height), new Vector2(.5f, 0), PixelsPerUnit, 0, SpriteMeshType.FullRect);
 
     public static string HeroName(Hero h, bool swinging)
     {
@@ -62,7 +72,66 @@ namespace Hollowmere.Game
     public static string MonsterName(MonsterType t, bool swinging) => swinging && Has("m_" + t.Sprite + "_atk") ? "m_" + t.Sprite + "_atk" : "m_" + t.Sprite;
 
     const int VillagerLooks = 12;
-    public static string TownsmanName(Townsman t, bool swinging) => t.Role == TownRole.Villager ? "t_villager" + t.Id % VillagerLooks : (t.Role == TownRole.Guard ? "t_guard" : "t_worker") + (swinging ? "_atk" : "");
+    public static string TownsmanName(Townsman t, bool swinging)
+    {
+      if (t.Role == TownRole.Villager) return "t_villager" + t.Id % VillagerLooks;
+      if (t.Role == TownRole.Collector) return "t_collector";
+      return (t.Role == TownRole.Guard ? "t_guard" : "t_worker") + (swinging ? "_atk" : "");
+    }
+
+    const int TreeLooks = 4;
+    public static string TreeName(Region region, int look) => "tree_" + region.Key + look % TreeLooks;
+
+    /// <summary>What is left of a monster.</summary>
+    public static string RemainsName(MonsterType t)
+    {
+      switch (t.Family)
+      {
+        case "gnar": return "r_goblin";
+        case "spider": return "r_spider";
+        case "bone": case "ossuary": case "rider": return "r_bones";
+        case "wraith": case "fetch": return "r_cloth";
+        case "frost": return "r_ice";
+        case "imp": return "r_ember";
+        case "hulk": case "colossus": return "r_mud";
+        default: return "r_beast";
+      }
+    }
+
+    const int VeteranLevel = 10;
+    /// <summary>Marks where a hero fell until there is a graveyard.</summary>
+    public static string HeadstoneName(Grave g) => g.Level >= VeteranLevel ? "s_grave_veteran" : "s_grave";
+
+    public static string BountyName(Bounty b) => b.Target == null ? "s_bounty_scout" : "s_bounty";
+    public static string ItemName(ItemType i) => "i_" + i.Key;
+    /// <summary>The picture a god power leaves on the ground. Not every power has one.</summary>
+    public static string PowerName(string power) => "fx_" + power;
+
+    /// <summary>What an attack from afar looks like in the air. All of these pictures point to the right.</summary>
+    public static string ShotName(Projectile p)
+    {
+      if (p.Source is Hero h) return p.Magic ? "shot_magic" : h.Class.Key == "thief" ? "shot_bolt" : "shot_arrow";
+      if (p.Source is Lair) return "shot_crude";
+      if (!(p.Source is Monster m)) return p.Magic ? "shot_magic" : "shot_arrow";
+      if (m.Type.Key == "slinger") return "shot_stone";
+      switch (m.Type.Family)
+      {
+        case "wraith": return "shot_ash";
+        case "frost": return "shot_ice";
+        case "imp": return "shot_fire";
+        case "spider": case "ossuary": return "shot_web";
+        default: return p.Magic ? "shot_hex" : "shot_crude";
+      }
+    }
+
+    static readonly Dictionary<string, Color> magic = new Dictionary<string, Color>
+    {
+      ["hex"] = Look.Hex("#e08aff"), ["tide"] = Look.Hex("#8ad0ff"), ["star"] = Look.Hex("#bcd0ff"), ["stone"] = Look.Hex("#e8c890"), ["grove"] = Look.Hex("#a8ec80"), ["grave"] = Look.Hex("#9cf0c0"),
+      ["deep"] = Look.Hex("#6cdccc"), ["void"] = Look.Hex("#b488ff"), ["pallid"] = Look.Hex("#ff9c9c"), ["friar"] = Look.Hex("#ffdc70"),
+    };
+
+    /// <summary>The magic of each class has its own colour. Other shots are painted in theirs.</summary>
+    public static Color ShotColor(Projectile p) => p.Magic && p.Source is Hero h && magic.TryGetValue(h.Class.Key, out var c) ? c : Color.white;
 
     public static string BuildingName(string type, int tier = 1, string faith = null, bool armed = false)
     {

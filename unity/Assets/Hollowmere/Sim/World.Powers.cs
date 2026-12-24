@@ -85,7 +85,7 @@ namespace Hollowmere.Sim
 
     void Land(PowerType power, Kingdom k, float x, float y, Unit target = null)
     {
-      Burst(x, y, power.Radius, power.Color);
+      Burst(x, y, power.Radius, power.Color, power.Key);
       var monsters = MonstersIn(x, y, power.Radius);
       var heroes = HeroesIn(k, x, y, power.Radius);
       switch (power.Key)
