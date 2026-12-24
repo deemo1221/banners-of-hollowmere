@@ -8,6 +8,8 @@ The browser game is unchanged by this, and so are the rules.
 - **God powers** show their picture on the ground, for as long as they last or for about two and a half seconds.
 - **Items** have pictures in the shop panels and the hero panel. Pointing at one in the hero panel tells what it does.
 - **Everything moves.** The windmill turns, chimneys smoke, fires flicker, trees bend in the wind, and characters breathe, step, wind up, flinch and topple over. Shots leave trails and sparks, buildings bounce into place and sink when destroyed, and every god power has its own movement.
+- **The older art moves the same way.** Flags wave, eyes blink, suns and moons float, torches and campfires burn, and mist creeps over graves and bogs. Every kind of monster and pet has its own gait, from galloping hounds to hopping imps, and some shed embers, ice, ash or slime. Skills and spells on heroes got sparks to match the god powers.
+- `tools/unity/cut-moving-parts.py` cuts the parts that move out of the pictures.
 - **Trees, bones and headstones** are no longer made in code. `export-models.mjs` is gone, because the villagers are painted now.
 
 ## Unity 0.7.1 — Painted buildings and places

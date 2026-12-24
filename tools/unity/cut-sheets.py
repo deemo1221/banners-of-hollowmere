@@ -333,8 +333,8 @@ def main():
                 picture = Image.new("RGBA", (half * 2, bottom - top))
                 picture.paste(Image.fromarray(pixels, "RGBA").crop((middle - half, top, middle + half, bottom)))
                 if name == "b_mill":
-                    picture, sails = split_mill(picture)
-                    save("b_mill_sails", sails)
+                    for part, pixels in zip(("still", "sails"), split_mill(picture)):
+                        save("b_mill_" + part, pixels)
                 save(name, picture)
         for name, box in LOOSE.get(sheet_name, {}).items():
             picture = piece(box, name, 8 * name.startswith("shot_"))

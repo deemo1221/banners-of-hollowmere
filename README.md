@@ -1185,17 +1185,21 @@ The Guild Hall, Statue of the Crown, Tavern, all six decorations and the five pl
 
 ### Animations
 
-Since 0.7.2 everything on the map moves. The game moves the painted pictures itself, so there are no frames to draw, and a new picture is animated too. Everything stops when the game is paused.
+Since 0.7.2 everything on the map moves. The game moves the pictures itself, so there are no frames to draw, and old and new art move in the same way. Everything stops when the game is paused.
 
-- **Buildings:** the windmill turns, chimneys smoke, forges, ovens and torches flicker and throw sparks, and magic buildings and temples glitter. Building sites raise dust, a finished building bounces into place, and one that is hit trembles. Destroyed buildings and lairs sink down in a cloud of dust. Lamplight flickers at night.
-- **Characters** breathe while they stand, sway and give a little with each step, wind up before a blow, flinch when hit, reel when stunned and topple over when slain. Wraiths and wisps float. Casters throw sparks in the colour of their magic.
-- **Scenery:** gusts of wind cross the map and bend the trees. Flames, sparkles and smoke rise from places in the wilds and from some lairs.
+- **Buildings:** the windmill turns, flags wave over the Keep, guilds and goblin villages, the eyes over the Forgotten Ones' buildings blink, and suns, moons and stars float. Chimneys smoke, forges, ovens, candles and torches flicker and throw sparks, and magic buildings and temples glitter. Building sites raise dust, a finished building bounces into place, and one that is hit trembles. Destroyed buildings and lairs sink down in a cloud of dust. Lamplight flickers at night.
+- **Characters** breathe while they stand, wind up before a blow, flinch when hit, reel when stunned and topple over when slain. Casters throw sparks in the colour of their magic.
+- **Every creature moves in its own way.** People walk, wolves, hounds, riders and shapeshifted heroes gallop, rats and spiders scuttle, trolls, hulks and the War Leader stomp and raise dust, imps hop, skeletons rattle, slimes ooze, and wraiths and wisps float. Imps shed embers, frost monsters ice, wraiths ash and hulks slime.
+- **Spells and skills** throw sparks as far as they reach. A hero under a spell stands in a pulsing circle with rising sparks, and frost and rot can be seen on whoever suffers them.
+- **Scenery:** gusts of wind cross the map and bend the trees. Flames, sparkles and smoke rise from places in the wilds and from lairs, and mist creeps over graveyards, bogs and sewers.
 - **Shots** flare or quiver in flight. Magic leaves a trail, and everything that lands throws sparks.
 - **God powers** each move in their own way: whirlpools and rifts turn on the ground, roots, stones and tentacles grow out of it, and the Tremor and Falling Star shake. Motes in the power's colours rise, fall, burst out or are drawn in.
 
 Each character is one picture (heroes and monsters have a second one for their attack), so arms and legs don't move on their own.
 
 ![The windmill turning, chimneys smoking, trees in the wind, people walking and four god powers. Made from the game's pictures and movements, not recorded in the game](models/unity-animations.gif)
+
+![Older art, moving in the same way: flags, a blinking eye, fires, mist, and monsters that each move differently. Also made outside the game](models/unity-animations-older-art.gif)
 
 **Villagers**, up to five at a time, leave their houses, stroll around town and then bring 10 gold to a guild, shop, temple, tower or tavern, where it waits for a tax collector. They run from monsters.
 
@@ -1247,10 +1251,10 @@ Give your public address only to people you trust, and turn the rule off when yo
 
 - `Assets/Hollowmere/Sim`: the rules, in plain C# that does not use Unity. `World` is split by subject (`World.Heroes.cs`, `World.Monsters.cs` and so on), and each class's behaviour is a row of numbers in `Habits`.
 - `Assets/Hollowmere/Net`: hosting and joining, also without Unity. `World.Realms.cs` in `Sim` holds the rules for several kingdoms on one map.
-- `Assets/Hollowmere/Game`: the map, interface, menus and sound. The ground and sounds are made in code. `Art` picks the picture for everything, `MapView` draws and moves the map, `LivelySpots` lists where smoke, flames and sparkles go in each picture, `PowerPicture` says how each god power moves, and `Motes` draws the specks.
+- `Assets/Hollowmere/Game`: the map, interface, menus and sound. The ground and sounds are made in code. `Art` picks the picture for everything, `MapView` draws and moves the map, `LivelySpots` lists where smoke, flames, sparkles and mist go in each picture, `MovingParts` moves flags, eyes and sails, `Gait` says how each creature walks, `PowerPicture` says how each god power moves, and `Motes` draws the specks.
 - `Assets/Hollowmere/Editor`: sets up the project and makes the Windows build.
 - `Tests`: tests for the rules, run without Unity with `dotnet test unity/Tests` (needs the .NET 8 SDK). They cover building, hiring, prices, tax, bounties, refused commands, shops, gear, skills, signatures, every god power, friendships, brawls, parties, loyalty, taverns, robbery, villages, warbands, the War Leader, wanderers, places, day and night, graveyards, decorations, villagers, saving and loading, winning, losing and repeatable games, and play three games of up to 35 minutes on each map. They also play allied and rival matches, and whole online games between copies on one PC: full lobbies, a slow and uneven line, a cut line and coming back, a PC that drifts apart, a wrong version and nonsense messages.
-- `tools/unity/export-data.mjs` copies the browser game's tables into `GameData.g.cs`, and `tools/unity/export-sprites.py` (needs Pillow and numpy) copies its pictures and removes the green rim that grass left around buildings and lairs. `tools/unity/cut-sheets.py` (needs Pillow, numpy and scipy) cuts everything that was painted for the Unity version, 136 pictures, out of the sheets in `art/painted/sheets`. To replace one, change its sheet and run that script. After changing `index.html`, run all three again, in this order, because the second one empties the picture folder: `node tools/unity/export-data.mjs && python3 tools/unity/export-sprites.py && python3 tools/unity/cut-sheets.py`.
+- `tools/unity/export-data.mjs` copies the browser game's tables into `GameData.g.cs`, and `tools/unity/export-sprites.py` (needs Pillow and numpy) copies its pictures and removes the green rim that grass left around buildings and lairs. `tools/unity/cut-sheets.py` (needs Pillow, numpy and scipy) cuts everything that was painted for the Unity version, 137 pictures, out of the sheets in `art/painted/sheets`. To replace one, change its sheet and run that script and the next one. `tools/unity/cut-moving-parts.py` cuts flags, eyes, suns, moons and floating rocks out of the finished pictures, so they can move, and writes `MovingParts.g.cs`. After changing `index.html`, run all four again, in this order, because the second one empties the picture folder: `node tools/unity/export-data.mjs && python3 tools/unity/export-sprites.py && python3 tools/unity/cut-sheets.py && python3 tools/unity/cut-moving-parts.py`.
 
 ## About this repository
 

@@ -3,9 +3,9 @@ using UnityEngine;
 
 namespace Hollowmere.Game
 {
-  public enum SpotKind { Smoke, Fire, Sparkle }
+  public enum SpotKind { Smoke, Fire, Sparkle, Mist }
 
-  /// <summary>A part of a building's picture that moves: a chimney, a flame or something magic.</summary>
+  /// <summary>A part of a building's picture that moves: a chimney, a flame, something magic or creeping mist.</summary>
   public readonly struct LivelySpot
   {
     public readonly SpotKind Kind;
@@ -19,7 +19,7 @@ namespace Hollowmere.Game
   public static class LivelySpots
   {
     static readonly LivelySpot[] None = { };
-    static readonly Color Purple = Look.Hex("#c48aff"), Gold = Look.Hex("#ffe08a"), Silver = Look.Hex("#d8ecff"), Green = Look.Hex("#8affb0"), Blue = Look.Hex("#80e4ff"), Paper = Look.Hex("#fff2d0");
+    static readonly Color Purple = Look.Hex("#c48aff"), Gold = Look.Hex("#ffe08a"), Silver = Look.Hex("#d8ecff"), Green = Look.Hex("#8affb0"), Blue = Look.Hex("#80e4ff"), Paper = Look.Hex("#fff2d0"), Bone = Look.Hex("#d4dcd8"), Sewer = Look.Hex("#a8c070"), Bog = Look.Hex("#b8d060");
 
     static readonly Dictionary<string, LivelySpot[]> spots = new Dictionary<string, LivelySpot[]>
     {
@@ -39,6 +39,39 @@ namespace Hollowmere.Game
       ["place_ruin"] = new[] { Sparkle(.66f, .7f, Gold), Sparkle(.68f, .35f, Gold) }, ["place_library"] = new[] { Sparkle(.6f, .4f, Paper), Fire(.355f, .73f) }, ["place_hoard"] = new[] { Sparkle(.6f, .72f, Gold) },
       ["place_shrine"] = new[] { Sparkle(.49f, .37f, Blue), Fire(.29f, .54f), Fire(.72f, .55f), Fire(.64f, .64f) },
       ["l_cairn"] = new[] { Smoke(.51f, .24f), Fire(.67f, .7f), Fire(.33f, .73f) }, ["l_rift"] = new[] { Smoke(.55f, .3f), Fire(.5f, .58f), Fire(.65f, .6f) }, ["l_spire"] = new[] { Sparkle(.5f, .3f, Silver), Sparkle(.4f, .7f, Silver) },
+      ["b_keep_old"] = new[] { Sparkle(0.47f, 0.1f, Purple) },
+      ["b_keep_star"] = new[] { Sparkle(0.46f, 0.08f, Gold) },
+      ["b_market1"] = new[] { Sparkle(0.45f, 0.55f, Gold) },
+      ["b_market2"] = new[] { Sparkle(0.5f, 0.7f, Gold) },
+      ["b_market3"] = new[] { Sparkle(0.33f, 0.45f, Gold) },
+      ["b_market_old"] = new[] { Sparkle(0.19f, 0.72f, Purple), Sparkle(0.77f, 0.72f, Purple) },
+      ["b_market_star"] = new[] { Fire(0.07f, 0.44f), Fire(0.93f, 0.45f), Fire(0.58f, 0.65f) },
+      ["b_towerA"] = new[] { Fire(0.165f, 0.11f), Fire(0.65f, 0.1f), Fire(0.18f, 0.59f), Fire(0.35f, 0.63f) },
+      ["b_tower_old"] = new[] { Sparkle(0.59f, 0.6f, Purple) },
+      ["b_tower_star"] = new[] { Sparkle(0.37f, 0.06f, Gold) },
+      ["b_statue"] = new[] { Fire(0.32f, 0.51f), Fire(0.725f, 0.51f), Fire(0.215f, 0.71f), Fire(0.86f, 0.7f) },
+      ["b_statue_star"] = new[] { Sparkle(0.49f, 0.14f, Gold) },
+      ["b_hall_old"] = new[] { Sparkle(0.27f, 0.42f, Purple) },
+      ["b_guildhall_old"] = new[] { Sparkle(0.675f, 0.42f, Purple) },
+      ["b_spire_old"] = new[] { Sparkle(0.36f, 0.5f, Purple) },
+      ["b_spire_star"] = new[] { Fire(0.31f, 0.5f), Fire(0.48f, 0.5f) },
+      ["b_shrine_earth"] = new[] { Sparkle(0.4f, 0.4f, Gold) },
+      ["b_shrine_old"] = new[] { Sparkle(0.44f, 0.37f, Purple) },
+      ["b_shrine_star"] = new[] { Sparkle(0.45f, 0.46f, Blue), Sparkle(0.42f, 0.16f, Gold) },
+      ["b_magic_earth"] = new[] { Fire(0.075f, 0.57f) },
+      ["b_pallid"] = new[] { Mist(0.5f, 0.95f, Bone) },
+      ["l_den"] = new[] { Fire(0.52f, 0.6f) },
+      ["l_ghut"] = new[] { Smoke(.57f, .24f), Fire(0.77f, 0.82f) },
+      ["l_grate"] = new[] { Mist(0.5f, 0.5f, Sewer) },
+      ["l_grave"] = new[] { Mist(0.5f, 0.75f, Bone), Mist(0.3f, 0.85f, Bone) },
+      ["l_hgrave"] = new[] { Mist(0.5f, 0.6f, Bone) },
+      ["l_mire"] = new[] { Mist(0.45f, 0.55f, Sewer), Sparkle(0.4f, 0.6f, Bog) },
+      ["l_nest"] = new[] { Mist(0.5f, 0.6f, Bone) },
+      ["l_gtower"] = new[] { Fire(0.08f, 0.65f) },
+      ["l_warren1"] = new[] { Fire(0.285f, 0.72f) },
+      ["l_warren2"] = new[] { Fire(0.53f, 0.85f) },
+      ["l_warren4"] = new[] { Fire(0.36f, 0.7f), Fire(0.64f, 0.7f) },
+      ["l_warren5"] = new[] { Fire(0.33f, 0.78f), Fire(0.665f, 0.77f), Fire(0.4f, 0.84f), Fire(0.595f, 0.84f) },
       ["l_gtotem"] = new[] { Fire(.69f, .8f) }, ["l_warren3"] = new[] { Fire(.37f, .77f), Fire(.63f, .77f) },
     };
 
@@ -46,6 +79,7 @@ namespace Hollowmere.Game
 
     static LivelySpot Smoke(float x, float y) => new LivelySpot(SpotKind.Smoke, x, y, Color.white);
     static LivelySpot Fire(float x, float y) => new LivelySpot(SpotKind.Fire, x, y, Color.white);
+    static LivelySpot Mist(float x, float y, Color color) => new LivelySpot(SpotKind.Mist, x, y, color);
     static LivelySpot Sparkle(float x, float y, Color color) => new LivelySpot(SpotKind.Sparkle, x, y, color);
   }
 }

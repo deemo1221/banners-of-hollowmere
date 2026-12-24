@@ -11,7 +11,7 @@ namespace Hollowmere.Game
     public const float PixelsPerUnit = 32;
 
     static readonly Dictionary<string, Texture2D> textures = new Dictionary<string, Texture2D>();
-    static readonly Dictionary<string, Sprite> sprites = new Dictionary<string, Sprite>(), centered = new Dictionary<string, Sprite>();
+    static readonly Dictionary<string, Sprite> sprites = new Dictionary<string, Sprite>(), centered = new Dictionary<string, Sprite>(), partSprites = new Dictionary<string, Sprite>();
 
     public static Texture2D Texture(string name)
     {
@@ -35,6 +35,14 @@ namespace Hollowmere.Game
       if (centered.TryGetValue(name, out var s) && s != null) return s;
       var t = Texture(name);
       return centered[name] = t == null ? null : Middle(t);
+    }
+
+    /// <summary>A moving part of a building, placed by the point it is held by and at the same scale as the building.</summary>
+    public static Sprite Part(MovingPart p)
+    {
+      if (partSprites.TryGetValue(p.Picture, out var s) && s != null) return s;
+      var t = Texture(p.Picture);
+      return partSprites[p.Picture] = t == null ? null : UnityEngine.Sprite.Create(t, new Rect(0, 0, t.width, t.height), new Vector2(p.Hold.x, 1 - p.Hold.y), PixelsPerUnit, 0, SpriteMeshType.FullRect);
     }
 
     public static Sprite Middle(Texture2D t) => UnityEngine.Sprite.Create(t, new Rect(0, 0, t.width, t.height), new Vector2(.5f, .5f), t.width, 0, SpriteMeshType.FullRect);
@@ -134,6 +142,24 @@ namespace Hollowmere.Game
       if (!trails.TryGetValue(ShotName(p), out c)) return false;
       c *= ShotColor(p);
       return true;
+    }
+
+    /// <summary>What some creatures shed wherever they go, and how many specks a second. None for most.</summary>
+    public static float Shed(Unit u, out Color c)
+    {
+      c = Color.white;
+      if (u is Pet pet) { c = Look.Hex("#90c860"); return pet.Type.Key == "treant" ? .8f : 0; }
+      if (!(u is Monster m)) return 0;
+      switch (m.Type.Family)
+      {
+        case "imp": c = Look.Hex("#ff9a40"); return m.Type.Key == "fiend" ? 5 : 2.5f;
+        case "wraith": c = Look.Hex("#b0a8a0"); return 3;
+        case "frost": c = Look.Hex("#d0f0ff"); return m.Type.Behaviour == "wisp" ? 4 : 1.5f;
+        case "hulk": c = Look.Hex("#8ca050"); return 1.2f;
+        case "fetch": c = Look.Hex("#c0a0ff"); return 1.5f;
+      }
+      if (m.Type.Key == "slime" || m.Type.Key == "plague") { c = Look.Hex("#a0d050"); return 1; }
+      return 0;
     }
 
     static readonly Dictionary<string, Color> magic = new Dictionary<string, Color>

@@ -33,6 +33,9 @@ namespace Hollowmere.Game
 
     public void Twinkle(float x, float y, float spread, Color color) => Add(x + Random.Range(-spread, spread), y + Random.Range(-spread, spread), 0, Random.Range(-9f, -3f), 1.1f, 4.5f, 2, color);
 
+    /// <summary>Slow, low and wide.</summary>
+    public void Mist(float x, float y, float spread, Color color) => Add(x + Random.Range(-spread, spread), y + Random.Range(-spread, spread) * .3f, Random.Range(-5f, 5f), Random.Range(-2.5f, 0), 3.2f, 22, 38, Look.Alpha(color, .15f));
+
     public void Dust(float x, float y, float spread) => Add(x + Random.Range(-spread, spread), y, Random.Range(-10f, 10f), Random.Range(-10f, -3f), .8f, 5, 13, new Color(.8f, .72f, .58f, .4f));
 
     /// <summary>Sparks flying apart from one spot.</summary>
