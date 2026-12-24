@@ -41,16 +41,24 @@ namespace Hollowmere.Sim
       Region = setup.Region == null ? Rng.Pick(GameData.Regions) : Array.Find(GameData.Regions, r => r.Key == setup.Region);
       if (Region == null) throw new ArgumentException("There is no region called " + setup.Region + ".");
 
-      var kingdom = new Kingdom(1);
-      Kingdoms.Add(kingdom);
-      kingdom.Keep = AddBuilding(kingdom, "keep", Map.Width / 2, Map.Height / 2, true);
-      PlaceLairs();
+      for (int i = 0; i < setup.Players; i++)
+      {
+        var kingdom = new Kingdom(i + 1) { Name = setup.NameOf(i) };
+        var spot = KeepSpot(i, setup.Players);
+        Kingdoms.Add(kingdom);
+        kingdom.Keep = AddBuilding(kingdom, "keep", spot.X, spot.Y, true);
+      }
+      if (setup.Mode == MatchMode.Allied) foreach (var a in Kingdoms) foreach (var b in Kingdoms) if (a != b) a.Allies.Add(b);
+      if (Kingdoms.Count == 1) PlaceLairs(); else PlaceLairsForAll();
       ScatterPlaces();
-      kingdom.Reveal(kingdom.Keep.X, kingdom.Keep.Y, 12, 0);
-      for (int i = 0; i < StartHouses; i++) SpawnHouse(kingdom);
-      kingdom.HousesAdded = 0;
-      foreach (var item in GameData.Items.Values) if (item.ResearchCost == 0) kingdom.Researched.Add(item.Key);
-      Log(kingdom, "The banners rise over Hollowmere, in " + Region.Name + ".");
+      foreach (var kingdom in Kingdoms)
+      {
+        kingdom.Reveal(kingdom.Keep.X, kingdom.Keep.Y, 12, 0);
+        for (int i = 0; i < StartHouses; i++) SpawnHouse(kingdom);
+        kingdom.HousesAdded = 0;
+        foreach (var item in GameData.Items.Values) if (item.ResearchCost == 0) kingdom.Researched.Add(item.Key);
+        Log(kingdom, "The banners rise over Hollowmere, in " + Region.Name + ".");
+      }
     }
 
     public Kingdom KingdomOf(int player) => Kingdoms[player];
@@ -133,7 +141,7 @@ namespace Hollowmere.Sim
           float shrink = Math.Max(.4f, 1 - tries / 400 * .08f);
           float angle = loose ? Rng.Range(0, MathF.PI * 2) : turn + order[i] * slice + Rng.Range(-.42f, .42f) * slice;
           float d = Rng.Range(min, max) * shrink;
-          float x = Map.Width / 2 + MathF.Cos(angle) * d, y = Map.Height / 2 + MathF.Sin(angle) * d * (far ? .72f : 1);
+          float x = Map.Width / 2 + Maths.Cos(angle) * d, y = Map.Height / 2 + Maths.Sin(angle) * d * (far ? .72f : 1);
           if (x < 150 || y < 150 || x > Map.Width - 150 || y > Map.Height - 150) continue;
           float gap = (loose ? 420 : 520) * shrink;
           if (Lairs.Exists(l => l.Distance(x, y) < gap)) continue;
@@ -193,7 +201,7 @@ namespace Hollowmere.Sim
           if (dx > 50) break;
           float min = (a.Radius + b.Radius) * 1.2f + 2, d = MathF.Sqrt(dx * dx + dy * dy);
           if (d >= min) continue;
-          if (d < .01f) { float angle = a.Id * 2.399f; dx = MathF.Cos(angle); dy = MathF.Sin(angle); d = 1; }
+          if (d < .01f) { float angle = a.Id * 2.399f; dx = Maths.Cos(angle); dy = Maths.Sin(angle); d = 1; }
           float push = (min - d) * strength, wa = Give(a), wb = Give(b), total = wa + wb;
           a.X = Map.ClampX(a.X - dx / d * push * wa / total, 10); a.Y = Map.ClampY(a.Y - dy / d * push * wa / total, 10);
           b.X = Map.ClampX(b.X + dx / d * push * wb / total, 10); b.Y = Map.ClampY(b.Y + dy / d * push * wb / total, 10);
@@ -216,9 +224,9 @@ namespace Hollowmere.Sim
     void Puff(float x, float y) => Events.Add(new GameEvent { Kind = EventKind.Puff, X = x, Y = y });
     /// <summary>A ring of colour that spreads out to a radius.</summary>
     void Burst(float x, float y, float radius, string color) => Events.Add(new GameEvent { Kind = EventKind.Burst, X = x, Y = y, Radius = radius, Color = color });
-    void Sound(string name, float x, float y) => Events.Add(new GameEvent { Kind = EventKind.Sound, X = x, Y = y, Text = name });
+    void Sound(string name, float x, float y, Kingdom k = null) => Events.Add(new GameEvent { Kind = EventKind.Sound, X = x, Y = y, Text = name, For = k });
     void Log(Kingdom k, string text) => Events.Add(new GameEvent { Kind = EventKind.Log, Text = text, For = k });
     void Toast(Kingdom k, string text) => Events.Add(new GameEvent { Kind = EventKind.Toast, Text = text, For = k });
-    void Announce(string log, string toast) { Log(null, log); Toast(null, toast); Sound("horn", 0, 0); }
+    void Announce(Kingdom k, string log, string toast) { Log(k, log); Toast(k, toast); Sound("horn", 0, 0, k); }
   }
 }

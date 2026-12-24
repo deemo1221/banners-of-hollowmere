@@ -34,6 +34,7 @@ namespace Hollowmere.Sim
         case CommandKind.UpgradeShop: UpgradeShop(k, Own(k, c.Target)); break;
         case CommandKind.UpgradeTemple: UpgradeTemple(k, Own(k, c.Target)); break;
         case CommandKind.CastPower: CastPower(k, Own(k, c.Target), c.Key, c.X, c.Y); break;
+        case CommandKind.Resign: if (Kingdoms.Count > 1) Fall(k); break;
         case CommandKind.SetCollectorLimit: k.CollectorLimit = Math.Min(600, Math.Max(50, c.Amount)); break;
       }
     }
@@ -112,7 +113,7 @@ namespace Hollowmere.Sim
       if (c.Target != 0)
       {
         target = Find(c.Target);
-        if (!(target is Monster || target is Lair) || target.Dead) return;
+        if (target == null || target.Dead || !(target is Monster || target is Lair || RivalTarget(k, target))) return;
         if (target is Lair l && l.Type.Invulnerable) { Toast(k, "The " + l.Name + " cannot be destroyed. Post bounties on the monsters it spawns instead."); return; }
       }
       else if (!(c.X >= 0 && c.Y >= 0 && c.X <= Map.Width && c.Y <= Map.Height)) return;
@@ -157,7 +158,7 @@ namespace Hollowmere.Sim
       if (k.Faith != null || k.KeepTier < 2 || faith == null || !GameData.Faiths.TryGetValue(faith, out var f)) return;
       k.Faith = faith;
       Log(k, "Hollowmere now follows " + f.Name + ".");
-      Sound("level", 0, 0);
+      Sound("level", 0, 0, k);
     }
 
     void Demolish(Kingdom k, Building b)

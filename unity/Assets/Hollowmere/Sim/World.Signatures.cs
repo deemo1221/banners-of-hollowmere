@@ -247,7 +247,7 @@ namespace Hollowmere.Sim
       h.SummonIn = 20;
       string kind = !Is(h, "Packcaller") ? "wolf" : PetsOf(h, "treant") < 1 + h.Level / 15 && Rng.Chance(.4f) ? "treant" : "direwolf";
       float a = Rng.Range(0, MathF.PI * 2);
-      AddPet(h, kind, h.X + MathF.Cos(a) * 18, h.Y + MathF.Sin(a) * 12);
+      AddPet(h, kind, h.X + Maths.Cos(a) * 18, h.Y + Maths.Sin(a) * 12);
       if (Rng.Chance(.5f)) Say(h, Rng.Chance(.5f) ? "Come, friend of the wood!" : "The forest answers.");
     }
 
@@ -276,14 +276,14 @@ namespace Hollowmere.Sim
       Rot(p, dt);
       if (p.Dead) return;
       Entity anchor = owner.Inside && owner.Home != null && !owner.Home.Dead ? (Entity)owner.Home : owner;
-      if (p.Foe != null && (p.Foe.Dead || p.Foe.Distance(anchor) > 260)) p.Foe = null;
+      if (p.Foe != null && (p.Foe.Dead || p.Foe is Unit gone && gone.Inside || p.Foe is Building b && b.Ruin || p.Foe.Distance(anchor) > 260)) p.Foe = null;
       if (p.ThinkIn <= 0)
       {
         p.ThinkIn = Rng.Range(.4f, .7f);
-        if (p.Foe == null) p.Foe = !owner.Inside && owner.Foe is Monster prey && !prey.Dead ? prey : Nearest(Monsters, anchor, 150, m => p.Kingdom.Seen(m.X, m.Y));
+        if (p.Foe == null) p.Foe = !owner.Inside && owner.Foe != null && (owner.Foe is Monster || Hostile(p.Kingdom, owner.Foe)) && !owner.Foe.Dead ? owner.Foe : OrRival(Nearest(Monsters, anchor, 150, m => p.Kingdom.Seen(m.X, m.Y)), p.Kingdom, anchor, 150);
       }
       if (p.Foe != null) { Fight(p, p.Foe, p.Speed, dt); return; }
-      float a = p.Id * 1.7f, reach = anchor == owner ? 26 : anchor.Radius + 16, x = anchor.X + MathF.Cos(a) * reach, y = anchor.Y + MathF.Sin(a) * reach * .6f;
+      float a = p.Id * 1.7f, reach = anchor == owner ? 26 : anchor.Radius + 16, x = anchor.X + Maths.Cos(a) * reach, y = anchor.Y + Maths.Sin(a) * reach * .6f;
       if (p.Distance(x, y) > 10) Step(p, x, y, p.Speed, dt);
     }
 
@@ -291,7 +291,7 @@ namespace Hollowmere.Sim
     void ChangeShape(Hero h, float dt)
     {
       bool wild = Is(h, "Wildshaper");
-      bool close = Nearest(Monsters, h, wild ? 110 : 80) != null;
+      bool close = Nearest(Monsters, h, wild ? 110 : 80) != null || Hostile(h.Kingdom, h.Foe) && h.Distance(h.Foe) < 80 + h.Foe.Radius;
       h.FormIn -= dt;
       if (close && h.HpShare > .25f)
       {

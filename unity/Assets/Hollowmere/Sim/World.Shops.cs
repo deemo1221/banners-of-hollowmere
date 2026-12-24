@@ -186,11 +186,12 @@ namespace Hollowmere.Sim
         o.FoeHp += weight * m.Hp;
       }
       if (h.Foe is Lair) o.FoeHp += h.Foe.Hp;
+      if (h.Foe is Unit rival && Hostile(h.Kingdom, rival)) { o.FoeHp += rival.Hp; o.Incoming += DamageOf(rival) / rival.AttackEvery * (1 - armor); }
       if (h.SizedUp != h.Foe)
       {
         // one gut read per fight. Clever heroes are off by less
         h.SizedUp = h.Foe;
-        h.GutError = MathF.Exp((Rng.Value() + Rng.Value() + Rng.Value() - 1.5f) * 2 * Clamp(.55f - Bonus(h, "int") * .06f, .12f, .8f));
+        h.GutError = Maths.Exp((Rng.Value() + Rng.Value() + Rng.Value() - 1.5f) * 2 * Clamp(.55f - Bonus(h, "int") * .06f, .12f, .8f));
       }
       o.Outgoing = Math.Max(1, DamageOf(h) / h.AttackEvery) * (1 + .6f * Allies(h, 140));
       o.Error = h.GutError;

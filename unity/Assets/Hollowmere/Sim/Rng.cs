@@ -2,10 +2,12 @@ using System.Collections.Generic;
 
 namespace Hollowmere.Sim
 {
-  /// <summary>The game's own random numbers. The same seed and the same commands always play out the same way, which tests and later multiplayer rely on.</summary>
+  /// <summary>The game's own random numbers. The same seed and the same commands always play out the same way, which tests and online play rely on.</summary>
   public sealed class Rng
   {
     uint state;
+    /// <summary>For comparing two games.</summary>
+    public uint State => state;
 
     Rng() { }
 

@@ -91,6 +91,14 @@ namespace Hollowmere.Game
       night.Begin(NewPicture("Night", null, NightOrder));
     }
 
+    /// <summary>Goes on with another copy of the same match, looking at the same spot.</summary>
+    public void CarryOn(World world, Kingdom kingdom)
+    {
+      World = world;
+      Kingdom = kingdom;
+      treesCheckedFor = 0;
+    }
+
     /// <summary>A picture that covers the whole map.</summary>
     void Sheet(Texture2D t, int order)
     {
@@ -123,7 +131,7 @@ namespace Hollowmere.Game
       for (int i = 0; i < World.Region.TreeCount; i++)
       {
         float x = 20 + (float)random.NextDouble() * (Sim.Map.Width - 40), y = 20 + (float)random.NextDouble() * (Sim.Map.Height - 40);
-        if (Kingdom.Keep.Distance(x, y) < 260 || World.Lairs.Exists(l => l.Distance(x, y) < l.Radius + 60) || World.Places.Exists(p => p.Distance(x, y) < p.Radius * 1.3f + 20)) continue;
+        if (World.Kingdoms.Exists(k => k.Keep.Distance(x, y) < 260) || World.Lairs.Exists(l => l.Distance(x, y) < l.Radius + 60) || World.Places.Exists(p => p.Distance(x, y) < p.Radius * 1.3f + 20)) continue;
         var r = NewPicture("Tree", kinds[random.Next(kinds.Length)], OrderOf(y));
         r.transform.localPosition = At(x, y);
         float size = .5f + (float)random.NextDouble() * .4f;
@@ -195,8 +203,10 @@ namespace Hollowmere.Game
 
     // ---------- what is where ----------
 
-    public bool Visible(float x, float y) => Kingdom.Seen(x, y) && World.Time - Kingdom.LastSeen[Sim.Map.Tile(x, y)] < ForgetAfter;
-    public bool Visible(Entity e) => e.Kingdom == Kingdom || (e is Lair || e is Place ? Kingdom.Seen(e.X, e.Y) : Visible(e.X, e.Y));
+    /// <summary>A player who is out of the game may watch all of it.</summary>
+    bool Watching => Kingdom.Lost && !World.Over;
+    public bool Visible(float x, float y) => Watching || Kingdom.Seen(x, y) && World.Time - Kingdom.LastSeen[Sim.Map.Tile(x, y)] < ForgetAfter;
+    public bool Visible(Entity e) => e.Kingdom == Kingdom || Watching || (e is Lair || e is Place || e is Building ? Kingdom.Seen(e.X, e.Y) : Visible(e.X, e.Y));
 
     /// <summary>The thing at a spot on the map, or null. A filter narrows it to what is wanted.</summary>
     public Entity Find(Vector2 at, System.Predicate<Entity> wanted = null)
@@ -261,12 +271,12 @@ namespace Hollowmere.Game
       sparesUsed = 0;
       foreach (var c in World.Corpses) if (Visible(c.X, c.Y)) Stamp(bones, c.X, c.Y, 15, OrderOf(c.Y) - 20, new Color(1, 1, 1, Mathf.Clamp01((c.Until - World.Time) / 5)));
       foreach (var g in Kingdom.Unburied) if (Visible(g.X, g.Y)) Stamp(headstone, g.X, g.Y, 13, OrderOf(g.Y), Color.white);
-      foreach (var b in World.Buildings) DrawBuilding(b);
+      foreach (var b in World.Buildings) if (Visible(b)) DrawBuilding(b);
       foreach (var p in World.Places) if (Visible(p)) DrawPlace(p);
       foreach (var l in World.Lairs) if (Visible(l)) DrawLair(l);
-      foreach (var h in World.Heroes) if (!h.Inside) DrawHero(h);
-      foreach (var p in World.Pets) if (Visible(p)) DrawUnit(p, Art.PetName(p), p.Type.SpriteSize, 7);
-      foreach (var t in World.Townsfolk) if (!t.Inside) DrawUnit(t, Art.TownsmanName(t, Swinging(t)), t.Role == TownRole.Guard ? GuardSize : t.Role == TownRole.Villager ? VillagerSize : WorkerSize, 6);
+      foreach (var h in World.Heroes) if (!h.Inside && Visible(h)) DrawHero(h);
+      foreach (var p in World.Pets) if (Visible(p)) { Flag(p); DrawUnit(p, Art.PetName(p), p.Type.SpriteSize, 7); }
+      foreach (var t in World.Townsfolk) if (!t.Inside && Visible(t)) DrawUnit(t, Art.TownsmanName(t, Swinging(t)), t.Role == TownRole.Guard ? GuardSize : t.Role == TownRole.Villager ? VillagerSize : WorkerSize, 6);
       foreach (var m in World.Monsters) if (Visible(m)) DrawMonster(m);
       foreach (var pair in figures) if (pair.Value.Seen != frame) gone.Add(pair.Key);
       foreach (int id in gone) { Object.Destroy(figures[id].Body.gameObject); figures.Remove(id); }
@@ -274,7 +284,7 @@ namespace Hollowmere.Game
       DrawBolts();
       DrawPowers();
       DrawBlasts(dt);
-      night.Draw(World, Center, ViewSize);
+      night.Draw(World, Center, ViewSize, Visible);
       for (int i = sparesUsed; i < spares.Count; i++) spares[i].enabled = false;
       for (int i = puffs.Count - 1; i >= 0; i--)
       {
@@ -350,8 +360,17 @@ namespace Hollowmere.Game
       if (p.Type.Key == "shrine" && p.ReadyAt <= World.Time) Stamp(softDot, p.X, p.Y - 24, 34, OrderOf(p.Y + p.Radius * .4f) + 1, new Color(.56f, .88f, 1, .3f + .15f * Mathf.Sin(World.Time * 3)));
     }
 
+    /// <summary>What each player's realm is coloured in, in player order.</summary>
+    static readonly Color[] PlayerColors = { Look.Hex("#58a6e8"), Look.Hex("#e0604c"), Look.Hex("#6cc06a"), Look.Hex("#c08af0"), Look.Hex("#e8a040"), Look.Hex("#50c8c0"), Look.Hex("#e880b8"), Look.Hex("#b8b8a0") };
+    public static Color ColorOf(int player) => PlayerColors[player % PlayerColors.Length];
+    public static Color ColorOf(Kingdom k) => ColorOf(k.Id - 1);
+
+    /// <summary>With several players, a spot of their colour at the feet shows who someone fights for.</summary>
+    void Flag(Unit u) { if (World.Kingdoms.Count > 1) Stamp(softDot, u.X, u.Y + 6, u.Radius * 2 + 20, MarkOrder - 1, Look.Alpha(ColorOf(u.Kingdom), .75f), .5f); }
+
     void DrawHero(Hero h)
     {
+      Flag(h);
       if (h.DeathlessUntil > World.Time) Mark(h, new Color(.78f, 1, .82f, .9f));
       else if (h.BloodUntil > World.Time) Mark(h, new Color(.85f, .25f, .3f, .9f));
       else if (h.ShieldUntil > World.Time) Mark(h, new Color(.85f, .76f, .58f, .9f));
@@ -460,7 +479,7 @@ namespace Hollowmere.Game
         for (int column = 0; column < Sim.Map.Columns; column++)
         {
           int tile = row * Sim.Map.Columns + column, at = (Sim.Map.Rows - 1 - row) * Sim.Map.Columns + column;
-          int want = Kingdom.Explored[tile] == 0 ? 255 : World.Time - Kingdom.LastSeen[tile] < ForgetAfter ? 0 : 120;
+          int want = Watching ? 0 : Kingdom.Explored[tile] == 0 ? 255 : World.Time - Kingdom.LastSeen[tile] < ForgetAfter ? 0 : 120;
           fog[at].a = (byte)(fog[at].a < want ? Mathf.Min(want, fog[at].a + step) : Mathf.Max(want, fog[at].a - step));
         }
       FogTexture.SetPixels32(fog);

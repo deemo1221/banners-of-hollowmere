@@ -275,11 +275,11 @@ public class WorldTests
 
   [Theory]
   [InlineData(MatchMode.Allied)] [InlineData(MatchMode.Rivals)]
-  public void MultiplayerIsNotOfferedYet(MatchMode mode)
+  public void OnlineGamesHaveTwoToFourPlayers(MatchMode mode)
   {
-    Assert.Throws<NotSupportedException>(() => new World(new MatchSetup { Mode = mode, Players = MatchSetup.MaxPlayers }));
     Assert.Throws<ArgumentException>(() => new World(new MatchSetup { Mode = mode, Players = MatchSetup.MaxPlayers + 1 }));
     Assert.Throws<ArgumentException>(() => new World(new MatchSetup { Mode = mode, Players = 1 }));
+    Assert.Throws<ArgumentException>(() => new World(new MatchSetup { Players = 2 }));
   }
 
   /// <summary>Plays whole games and prints how they went. It fails if the rules break or nothing happens.</summary>

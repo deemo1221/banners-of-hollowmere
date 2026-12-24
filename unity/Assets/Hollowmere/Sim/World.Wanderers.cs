@@ -79,7 +79,7 @@ namespace Hollowmere.Sim
       var m = Hatch("cairnback", start.X, start.Y, 0, Region.Power, 1);
       m.Band = new Band { X = start.X, Y = start.Y };
       m.Trek = trek;
-      Announce("The ground shudders: a Cairnback is walking the wilds. Slaying it pays spoils like a lair.", "A Cairnback walks the wilds!");
+      Announce(null, "The ground shudders: a Cairnback is walking the wilds. Slaying it pays spoils like a lair.", "A Cairnback walks the wilds!");
     }
 
     /// <summary>Half a circle around the middle of the map, well outside every town.</summary>
@@ -92,7 +92,7 @@ namespace Hollowmere.Sim
       for (int i = 0; i <= 12; i++)
       {
         float a = angle + turn * i * MathF.PI / 12;
-        trek.Points.Add(new Point(Map.ClampX(Map.Width / 2 + MathF.Cos(a) * reach, 80), Map.ClampY(Map.Height / 2 + MathF.Sin(a) * reach * .85f, 80)));
+        trek.Points.Add(new Point(Map.ClampX(Map.Width / 2 + Maths.Cos(a) * reach, 80), Map.ClampY(Map.Height / 2 + Maths.Sin(a) * reach * .85f, 80)));
       }
       return trek;
     }
@@ -226,8 +226,8 @@ namespace Hollowmere.Sim
       // waits at the edge of a fight for someone to fall
       var fighter = Nearest(Heroes, m, 700, h => !h.Inside && h.Foe is Monster && !NearBuilding(h.X, h.Y, 450));
       if (fighter == null) { Wander(m); return; }
-      float a = MathF.Atan2(m.Y - fighter.Y, m.X - fighter.X);
-      Settle(m, new Point(Map.ClampX(fighter.X + MathF.Cos(a) * 160, 40), Map.ClampY(fighter.Y + MathF.Sin(a) * 160, 40)));
+      float a = Maths.Atan2(m.Y - fighter.Y, m.X - fighter.X);
+      Settle(m, new Point(Map.ClampX(fighter.X + Maths.Cos(a) * 160, 40), Map.ClampY(fighter.Y + Maths.Sin(a) * 160, 40)));
     }
 
     /// <summary>A meal takes two seconds. It heals the crawler and gives it a level.</summary>
@@ -248,7 +248,7 @@ namespace Hollowmere.Sim
 
     // ---------- the Oathless Rider ----------
 
-    static float Hurt(Duel d, Unit by, float now) => by != null && d.HurtBy.TryGetValue(by, out var h) ? h.damage * MathF.Pow(.5f, (now - h.at) / 8) : 0;
+    static float Hurt(Duel d, Unit by, float now) => by != null && d.HurtBy.TryGetValue(by, out var h) ? h.damage * Maths.Pow(.5f, (now - h.at) / 8) : 0;
 
     void RiderRemembers(Monster m, Unit attacker, float damage)
     {

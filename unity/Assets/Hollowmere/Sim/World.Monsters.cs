@@ -51,7 +51,7 @@ namespace Hollowmere.Sim
     Monster Hatch(string kind, float x, float y, float distance, float strength, int atLevel)
     {
       float a = Rng.Range(0, MathF.PI * 2);
-      var m = new Monster { Id = nextId++, Type = GameData.Monsters[kind], Strength = (1 + Time / 1200) * strength, X = Map.ClampX(x + MathF.Cos(a) * distance, 20), Y = Map.ClampY(y + MathF.Sin(a) * distance, 20), Level = atLevel };
+      var m = new Monster { Id = nextId++, Type = GameData.Monsters[kind], Strength = (1 + Time / 1200) * strength, X = Map.ClampX(x + Maths.Cos(a) * distance, 20), Y = Map.ClampY(y + Maths.Sin(a) * distance, 20), Level = atLevel };
       for (int level = 1; level <= m.Level; level++) LearnAt(m, level);
       Refresh(m);
       m.Hp = m.MaxHp;
@@ -110,13 +110,14 @@ namespace Hollowmere.Sim
       }
       if (IsVillage(l)) UpdateVillage(l, dt);
       if (l.CalmUntil > Time) { l.EventIn = Math.Max(l.EventIn, 5); return; }
-      if (l.CalmUntil > 0 && !farLairsWoke) { farLairsWoke = true; Announce("Ten minutes in: the far lairs stir and will now raid your town too.", "The far lairs stir!"); }
+      if (l.CalmUntil > 0 && !farLairsWoke) { farLairsWoke = true; Announce(null, "Ten minutes in: the far lairs stir and will now raid your town too.", "The far lairs stir!"); }
       if ((l.EventIn -= dt) <= 0) LairEvent(l, home);
     }
 
     /// <summary>What each kind of lair does when its timer runs out.</summary>
     void LairEvent(Lair l, List<Monster> home)
     {
+      var under = NearestRealm(l.X, l.Y); // who the lair threatens
       string where = Kingdoms.Exists(k => k.Seen(l.X, l.Y)) ? "the " + l.Name : "a hidden lair";
       switch (l.Type.Key)
       {
@@ -130,41 +131,41 @@ namespace Hollowmere.Sim
           var house = Nearest(Buildings, l, 1e9f, b => b.Type.Key == "house" && !b.Ruin);
           if (hungry == null || house == null) return;
           hungry.Hunting = house;
-          Announce("A hungry " + hungry.Name + " lumbers out of " + where + " toward your houses.", "A hungry " + hungry.Name + " is coming for your houses!");
+          Announce(house.Kingdom, "A hungry " + hungry.Name + " lumbers out of " + where + " toward your houses.", "A hungry " + hungry.Name + " is coming for your houses!");
           return;
         case "cairn":
         case "spire":
           l.EventIn = Rng.Range(120, 160) / Difficulty;
           if (home.Count == 0) return;
           foreach (var m in home) m.HauntFor = 35;
-          if (l.Type.Key == "cairn") Announce("An ash storm howls out of " + where + ". Its wraiths are hunting your heroes.", "Ash storm! Wraiths are hunting your heroes!");
-          else Announce("A blizzard howls out of " + where + ". Its wisps are hunting your heroes.", "Blizzard! Rime wisps are hunting your heroes!");
+          if (l.Type.Key == "cairn") Announce(under, "An ash storm howls out of " + where + ". Its wraiths are hunting your heroes.", "Ash storm! Wraiths are hunting your heroes!");
+          else Announce(under, "A blizzard howls out of " + where + ". Its wisps are hunting your heroes.", "Blizzard! Rime wisps are hunting your heroes!");
           return;
         case "rift":
           if (home.Count < 3) { l.EventIn = 5; return; }
           l.EventIn = Rng.Range(150, 190) / Difficulty;
           if (Time > 360 && !home.Exists(m => m.Type.Leader)) Become(home[0], GameData.Monsters["fiend"]);
           foreach (var m in home) Raid(m);
-          Announce("The ground erupts: " + home.Count + " imps pour out toward your town!", "An Ember Rift erupts! Imps pour toward Hollowmere!");
+          Announce(under, "The ground erupts: " + home.Count + " imps pour out toward your town!", "An Ember Rift erupts! Imps pour toward Hollowmere!");
           return;
         case "nest":
           l.EventIn = Rng.Range(150, 190) / Difficulty;
           if (home.Count == 0) return;
           if (Time > 400 && !home.Exists(m => m.Type.Leader)) Become(home[0], GameData.Monsters["mother"]);
           for (int i = 0; i < home.Count; i += 2) home[i].HauntFor = 30;
-          Announce("A spider hunting party creeps out of " + where + " after your heroes.", "Spiders are hunting your heroes!");
+          Announce(under, "A spider hunting party creeps out of " + where + " after your heroes.", "Spiders are hunting your heroes!");
           return;
         case "grate":
           if (home.Count < l.Type.Cap) { l.EventIn = 5; return; }
           l.EventIn = Rng.Range(40, 60);
           foreach (var m in home) Raid(m);
-          Log(null, "Rats boil out of a sewer grate!");
+          Log(under, "Rats boil out of a sewer grate!");
           return;
         case "hgrave":
           l.EventIn = Rng.Range(220, 280) / Difficulty;
           int risen = Math.Min(3, 1 + (int)(Time / 900));
           for (int i = 0; i < risen; i++) Raid(SpawnMonster(l));
-          Announce("The dead rise from the " + l.Name + ": " + risen + " march on your town.", "The dead are rising!");
+          Announce(under, "The dead rise from the " + l.Name + ": " + risen + " march on your town.", "The dead are rising!");
           return;
       }
     }
@@ -414,7 +415,7 @@ namespace Hollowmere.Sim
       if (GathersAroundChief(m)) return;
       if (m.Goal != null && m.Distance(m.Goal.Value) >= 8) return;
       float a = Rng.Range(0, MathF.PI * 2), d = m.Roams ? KeepsHome(m) ? Rng.Range(80, HomeGroundReach) : Rng.Range(150, 950) : town ? Rng.Range(20, 90) : homebody ? Rng.Range(10, 110) : Rng.Range(30, 200);
-      float x = Map.ClampX(m.Home.X + MathF.Cos(a) * d, 40), y = Map.ClampY(m.Home.Y + MathF.Sin(a) * d, 40);
+      float x = Map.ClampX(m.Home.X + Maths.Cos(a) * d, 40), y = Map.ClampY(m.Home.Y + Maths.Sin(a) * d, 40);
       if (m.Roams && NearBuilding(x, y, 420)) return; // roamers keep clear of the town
       m.Goal = new Point(x, y);
     }

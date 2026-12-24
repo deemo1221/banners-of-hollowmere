@@ -19,11 +19,11 @@ namespace Hollowmere.Sim
 
     void ScatterPlaces()
     {
-      var keep = Kingdoms[0].Keep;
-      int hamlets = Rng.Chance(.5f) ? 3 : 4, others = 12 + Rng.Below(5);
+      int more = Kingdoms.Count - 1, hamlets = (Rng.Chance(.5f) ? 3 : 4) + more, others = 12 + Rng.Below(5) + 3 * more;
       for (int tries = 0; tries < 800 && Places.Count < hamlets; tries++)
       {
-        float a = Rng.Range(0, MathF.PI * 2), d = Rng.Range(900, 1700), x = keep.X + MathF.Cos(a) * d, y = keep.Y + MathF.Sin(a) * d * .8f;
+        var keep = Kingdoms[Places.Count % Kingdoms.Count].Keep;
+        float a = Rng.Range(0, MathF.PI * 2), d = Rng.Range(900, 1700), x = keep.X + Maths.Cos(a) * d, y = keep.Y + Maths.Sin(a) * d * .8f;
         if (!PlaceFits(x, y, HamletGap)) continue;
         var hamlet = AddPlace("hamlet", x, y);
         hamlet.Held = true;
@@ -34,7 +34,7 @@ namespace Hollowmere.Sim
       for (int tries = 0; tries < 3000 && Places.Count < hamlets + others; tries++)
       {
         float x = Rng.Range(140, Map.Width - 140), y = Rng.Range(140, Map.Height - 140);
-        if (keep.Distance(x, y) < PlaceFromKeep || !PlaceFits(x, y, PlaceGap)) continue;
+        if (!PlaceFits(x, y, PlaceGap)) continue;
         float roll = Rng.Range(0, total);
         string key = null;
         foreach (var t in GameData.Places.Values) if (t.Weight > 0) { key = t.Key; if ((roll -= t.Weight) <= 0) break; }
@@ -43,7 +43,7 @@ namespace Hollowmere.Sim
     }
 
     bool PlaceFits(float x, float y, float gap) =>
-      x > 140 && y > 140 && x < Map.Width - 140 && y < Map.Height - 140 && !Lairs.Exists(l => l.Distance(x, y) < l.Radius + PlaceFromLair) && !Places.Exists(p => p.Distance(x, y) < p.Radius + gap);
+      !Kingdoms.Exists(k => k.Keep.Distance(x, y) < PlaceFromKeep) && x > 140 && y > 140 && x < Map.Width - 140 && y < Map.Height - 140 && !Lairs.Exists(l => l.Distance(x, y) < l.Radius + PlaceFromLair) && !Places.Exists(p => p.Distance(x, y) < p.Radius + gap);
 
     Place AddPlace(string key, float x, float y)
     {
@@ -222,7 +222,7 @@ namespace Hollowmere.Sim
       var keep = Rng.Pick(Kingdoms).Keep;
       for (int i = 0; i < 60; i++)
       {
-        float a = Rng.Range(0, MathF.PI * 2), d = Rng.Range(800, 1600), x = keep.X + MathF.Cos(a) * d, y = keep.Y + MathF.Sin(a) * d;
+        float a = Rng.Range(0, MathF.PI * 2), d = Rng.Range(800, 1600), x = keep.X + Maths.Cos(a) * d, y = keep.Y + Maths.Sin(a) * d;
         if (x < 80 || y < 80 || x > Map.Width - 80 || y > Map.Height - 80) continue;
         if (Lairs.Exists(l => !l.Dead && l.Distance(x, y) < l.Radius + 320) || Buildings.Exists(b => !b.Dead && b.Distance(x, y) < 650) || Heroes.Exists(h => !h.Dead && h.Distance(x, y) < 260)) continue;
         return new Point(x, y);
@@ -287,7 +287,7 @@ namespace Hollowmere.Sim
       {
         if (m.Goal != null && m.Distance(m.Goal.Value) >= 10) return;
         float a = Rng.Range(0, MathF.PI * 2), d = Rng.Range(25, 110);
-        m.Goal = new Point(band.Place.X + MathF.Cos(a) * d, band.Place.Y + MathF.Sin(a) * d * .8f);
+        m.Goal = new Point(band.Place.X + Maths.Cos(a) * d, band.Place.Y + Maths.Sin(a) * d * .8f);
         return;
       }
       var leader = Monsters.Find(o => !o.Dead && o.Band == band);
@@ -297,7 +297,7 @@ namespace Hollowmere.Sim
       if (m.Goal != null && m.Distance(m.Goal.Value) > 10) return;
       for (int i = 0; i < 10; i++)
       {
-        float a = Rng.Range(0, MathF.PI * 2), d = Rng.Range(150, 400), x = Map.ClampX(m.X + MathF.Cos(a) * d, 60), y = Map.ClampY(m.Y + MathF.Sin(a) * d, 60);
+        float a = Rng.Range(0, MathF.PI * 2), d = Rng.Range(150, 400), x = Map.ClampX(m.X + Maths.Cos(a) * d, 60), y = Map.ClampY(m.Y + Maths.Sin(a) * d, 60);
         if (Buildings.Exists(b => !b.Dead && b.Distance(x, y) < 600) || Lairs.Exists(l => !l.Dead && l.Distance(x, y) < l.Radius + 200)) continue;
         if (!IsBigBeast(m) && Monsters.Exists(o => !o.Dead && o.Band != band && IsBigBeast(o) && o.Distance(x, y) < BeastAvoid)) continue;
         if (!IsGnarling(m) && VillageNear(x, y, VillageAvoid) != null) continue;
@@ -312,8 +312,8 @@ namespace Hollowmere.Sim
 
     static Point AwayFrom(Monster m, Entity e, float distance)
     {
-      float a = MathF.Atan2(m.Y - e.Y, m.X - e.X);
-      return new Point(Map.ClampX(m.X + MathF.Cos(a) * distance, 60), Map.ClampY(m.Y + MathF.Sin(a) * distance, 60));
+      float a = Maths.Atan2(m.Y - e.Y, m.X - e.X);
+      return new Point(Map.ClampX(m.X + Maths.Cos(a) * distance, 60), Map.ClampY(m.Y + Maths.Sin(a) * distance, 60));
     }
 
     /// <summary>A gnarling village or one of its outbuildings within reach.</summary>

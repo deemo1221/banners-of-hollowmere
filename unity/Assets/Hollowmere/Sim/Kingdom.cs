@@ -3,11 +3,13 @@ using System.Collections.Generic;
 
 namespace Hollowmere.Sim
 {
-  /// <summary>One realm: its gold, Keep, faith and what it has explored. A game has one today. Everything a realm owns points back here,
-  /// so more players can each get a kingdom of their own.</summary>
+  /// <summary>One realm: its gold, Keep, faith and what it has explored. Every player has one of their own, and everything a realm owns points back here.</summary>
   public sealed class Kingdom
   {
     public int Id;
+    public string Name = "Hollowmere";
+    /// <summary>Kingdoms that see whatever this one sees.</summary>
+    public readonly List<Kingdom> Allies = new List<Kingdom>();
     public int Gold = 1000, Banked, KeepTier = 1, CollectorLimit = 150, HousesAdded, HeroesHired, HeroesFallen;
     public string Faith;
     public Building Keep;
@@ -46,6 +48,12 @@ namespace Hollowmere.Sim
     public bool Seen(float x, float y) => Explored[Map.Tile(x, y)] == 1;
 
     public void Reveal(float x, float y, int tiles, float now)
+    {
+      Uncover(x, y, tiles, now);
+      foreach (var ally in Allies) ally.Uncover(x, y, tiles, now);
+    }
+
+    void Uncover(float x, float y, int tiles, float now)
     {
       int cx = (int)(x / Map.TileSize), cy = (int)(y / Map.TileSize);
       for (int j = -tiles; j <= tiles; j++)

@@ -1,9 +1,10 @@
+using Hollowmere.Net;
 using Hollowmere.Sim;
 using UnityEngine;
 
 namespace Hollowmere.Game
 {
-  public enum GameScreen { MainMenu, MapSelection, Playing }
+  public enum GameScreen { MainMenu, MapSelection, Online, Playing }
 
   /// <summary>Starts the game and moves between the main menu, the map selection screen and a match. It builds everything it needs in code, so any scene works.</summary>
   public sealed class GameRoot : MonoBehaviour
@@ -11,8 +12,14 @@ namespace Hollowmere.Game
     public GameScreen Current { get; private set; } = GameScreen.MainMenu;
     public IGameSession Session { get; private set; }
     public bool MenuOpen { get; private set; }
-    public bool Paused;
-    public int Speed = 1;
+    /// <summary>The online game this PC is in, from the lobby on, or null.</summary>
+    public IOnlineGame Online { get; private set; }
+    bool paused;
+    int speed = 1;
+    public bool Paused => Online != null ? Online.Paused : paused;
+    public int Speed => Online != null ? Online.Speed : speed;
+    /// <summary>Online, only the host decides about time.</summary>
+    public bool ControlsTime => Online == null || Online.IsHost;
     public Sounds Sounds { get; private set; }
     public MapView Map { get; private set; }
 
@@ -49,7 +56,7 @@ namespace Hollowmere.Game
 
     public void ShowMapSelection() { Leave(); Current = GameScreen.MapSelection; }
 
-    /// <summary>Starts a solo match. A null region means a random one. Online play will start here too, with another kind of session.</summary>
+    /// <summary>Starts a solo match. A null region means a random one.</summary>
     public void StartMatch(string region)
     {
       Leave();
@@ -60,12 +67,49 @@ namespace Hollowmere.Game
     void Open(IGameSession session)
     {
       Session = session;
-      autosaveAt = session.World.Time + AutosaveEvery;
+      if (Online == null) autosaveAt = session.World.Time + AutosaveEvery;
       Map.Show(Session.World, Session.World.KingdomOf(Session.LocalPlayer));
       hud.Reset();
-      Speed = 1;
-      Paused = false;
+      speed = 1;
+      paused = false;
       Current = GameScreen.Playing;
+    }
+
+    public void SetTime(bool paused, int speed)
+    {
+      if (Online != null) { Online.SetTime(paused, speed); return; }
+      this.paused = paused;
+      this.speed = speed;
+    }
+
+    // ---------- online games ----------
+
+    public void ShowOnline() { Leave(); Current = GameScreen.Online; }
+
+    /// <summary>Goes into the lobby of a game, as its host or as a guest.</summary>
+    public void Enter(IOnlineGame game)
+    {
+      LeaveOnline();
+      Online = game;
+      Application.runInBackground = true; // the others must not have to wait when this window is not in front
+    }
+
+    public void LeaveOnline()
+    {
+      if (Online == null) return;
+      Online.Close();
+      Online = null;
+      Application.runInBackground = false;
+    }
+
+    /// <summary>Reads what the others have sent. The match opens when the host starts it, and a match that had to be put right goes on with another copy of the world.</summary>
+    void FollowOnline()
+    {
+      Online.Poll();
+      if (Online.World == null) return;
+      if (Session == null) Open(Online);
+      foreach (string line in Online.Notices) hud.Note(new GameEvent { Kind = EventKind.Log, Text = line });
+      Online.Notices.Clear();
     }
 
     // ---------- saved games ----------
@@ -84,19 +128,25 @@ namespace Hollowmere.Game
       if (world == null) return problem;
       if (slot == Saves.Auto) EndMatch(); else Leave();
       Open(new LocalSession(world));
-      Paused = true;
+      paused = true;
       return null;
     }
 
     void Autosave()
     {
-      if (Session == null || Session.World.Over) return;
+      if (Session == null || Online != null || Session.World.Over) return;
       autosaveAt = Session.World.Time + AutosaveEvery;
       string problem = Save(Saves.Auto);
       if (problem != null) Debug.LogWarning(problem);
     }
 
-    void OnApplicationQuit() => Autosave();
+    void OnApplicationQuit()
+    {
+      Autosave();
+      if (Online == null) return;
+      LeaveOnline();
+      System.Threading.Thread.Sleep(150); // time for the goodbye to go out
+    }
 
     /// <summary>Ends the match but keeps it as the autosave, unless it is over.</summary>
     void Leave() { Autosave(); EndMatch(); }
@@ -105,6 +155,7 @@ namespace Hollowmere.Game
     {
       MenuOpen = false;
       Session = null;
+      LeaveOnline();
       Map.Clear();
     }
 
@@ -122,22 +173,25 @@ namespace Hollowmere.Game
 
     void Update()
     {
+      if (Online != null) FollowOnline();
       if (Session == null) return;
       float dt = Time.deltaTime;
+      bool stopped = Paused || MenuOpen && Online == null; // an online game goes on behind the menu
       bool wasOver = Session.World.Over;
-      if (!MenuOpen && !Paused) Session.Advance(dt * Speed);
-      if (Session.World.Over && !wasOver) Saves.ForgetAutosave();
-      if (Session.World.Time >= autosaveAt) Autosave();
+      if (Online != null) Online.Advance(dt); else if (!stopped) Session.Advance(dt * speed);
+      if (Session.World != Map.World) Map.CarryOn(Session.World, Session.World.KingdomOf(Session.LocalPlayer));
+      if (Session.World.Over && !wasOver && Online == null) Saves.ForgetAutosave();
+      if (Online == null && Session.World.Time >= autosaveAt) Autosave();
       foreach (var e in Session.World.Events)
       {
-        if (e.For != null && e.For != Map.Kingdom) continue;
+        if (e.For != null && e.For.Id != Map.Kingdom.Id) continue;
         if (e.Kind == EventKind.Sound) Sounds.Play(e.Text, Map.Loudness(e));
         else if (e.Kind == EventKind.Log || e.Kind == EventKind.Toast) hud.Note(e);
         else Map.Show(e);
       }
       Session.World.Events.Clear();
       if (!MenuOpen) hud.MoveCamera(Time.unscaledDeltaTime);
-      Map.Draw(dt * (MenuOpen || Paused ? 0 : 1));
+      Map.Draw(stopped ? 0 : dt);
     }
 
     void OnApplicationFocus(bool focused) { if (!focused) { hud?.ReleaseKeys(); escapeHeld = false; } }
@@ -159,8 +213,9 @@ namespace Hollowmere.Game
       {
         hud.Draw(!MenuOpen);
         if (MenuOpen) menus.DrawPause();
-        else if (Session != null && Session.World.Over) menus.DrawEnd(Session.World, Map.Kingdom);
+        else if (Session != null) menus.DrawOutcome(Session.World, Map.Kingdom);
       }
+      else if (Current == GameScreen.Online) menus.DrawOnline();
       else if (Current == GameScreen.MapSelection) menus.DrawMapSelection();
       else menus.DrawMain();
     }

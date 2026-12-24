@@ -186,7 +186,7 @@ namespace Hollowmere.Sim
       {
         l.Warband = new Warband { Leader = chief };
         March(l, home);
-        Announce("A gnarling warband of " + home.Count + " marches out of " + where + "!", "A gnarling warband marches on Hollowmere!");
+        Announce(null, "A gnarling warband of " + home.Count + " marches out of " + where + "!", "A gnarling warband marches on Hollowmere!");
       }
       else if (l.WeighIn <= 0)
       {
@@ -363,14 +363,14 @@ namespace Hollowmere.Sim
         var prey = Monsters.FindAll(o => !o.Dead && o.Band != null && !IsGnarling(o) && !IsBigBeast(o) && o.Distance(l) < 1500);
         party.Prey = prey.Count > 0 ? Rng.Pick(prey) : null;
         float a = Rng.Range(0, MathF.PI * 2), d = Rng.Range(500, 1200);
-        party.Next = party.Prey != null ? new Point(party.Prey.X, party.Prey.Y) : new Point(Map.ClampX(l.X + MathF.Cos(a) * d, 60), Map.ClampY(l.Y + MathF.Sin(a) * d, 60));
+        party.Next = party.Prey != null ? new Point(party.Prey.X, party.Prey.Y) : new Point(Map.ClampX(l.X + Maths.Cos(a) * d, 60), Map.ClampY(l.Y + Maths.Sin(a) * d, 60));
       }
       m.Goal = party.Next;
     }
 
     /// <summary>Walks beside a leader, at its own spot so a group does not pile up.</summary>
     static void Trail(Monster m, Monster leader, float across, float down) =>
-      m.Goal = new Point(leader.X + MathF.Cos(m.Id * 2.399f) * across, leader.Y + MathF.Sin(m.Id * 2.399f) * down);
+      m.Goal = new Point(leader.X + Maths.Cos(m.Id * 2.399f) * across, leader.Y + Maths.Sin(m.Id * 2.399f) * down);
 
     // ---------- how gnarlings fight ----------
 
@@ -420,7 +420,7 @@ namespace Hollowmere.Sim
       var chief = Monsters.Find(o => AtLair(o, m.Home) && o.Type.Leader);
       if (chief == null) return false;
       float a = m.Id * 2.399f, d = 45 + m.Id % 5 * 16;
-      m.Goal = chief == m ? (Point?)null : new Point(chief.X + MathF.Cos(a) * d, chief.Y + MathF.Sin(a) * d * .8f);
+      m.Goal = chief == m ? (Point?)null : new Point(chief.X + Maths.Cos(a) * d, chief.Y + Maths.Sin(a) * d * .8f);
       return true;
     }
 
@@ -456,7 +456,7 @@ namespace Hollowmere.Sim
       {
         w.Tour = new Tour();
         w.Warband = new Warband { Leader = w };
-        Announce("A Goblin War Leader has risen! He will march to every goblin village and gather one great army.", "A Goblin War Leader has risen!");
+        Announce(null, "A Goblin War Leader has risen! He will march to every goblin village and gather one great army.", "A Goblin War Leader has risen!");
       }
       var tour = w.Tour;
       if (w.Home == null || w.Home.Dead) w.Home = Nearest(Lairs, w, 1e9f, IsVillage);
@@ -496,7 +496,7 @@ namespace Hollowmere.Sim
         w.Home.Warband = w.Warband;
         March(w.Home, army);
         foreach (var l in Lairs) if (IsVillage(l) && l != w.Home) StartLull(l, true);
-        Announce("The Goblin War Leader marches on Hollowmere with an army of " + army.Count + "!", "The Goblin War Leader marches with his army!");
+        Announce(null, "The Goblin War Leader marches on Hollowmere with an army of " + army.Count + "!", "The Goblin War Leader marches with his army!");
         return;
       }
       tour.Phase = TourPhase.Resting;
@@ -507,10 +507,10 @@ namespace Hollowmere.Sim
     void WarLeaderMoves(Monster w)
     {
       var stop = w.Tour?.Phase == TourPhase.Visiting && w.Tour.Stops != null && w.Tour.Stops.Count > 0 ? w.Tour.Stops[0] : null;
-      if (stop != null) { w.Goal = new Point(stop.X + MathF.Cos(w.Id) * (stop.Radius + 30), stop.Y + MathF.Sin(w.Id) * (stop.Radius + 30) * .7f); return; }
+      if (stop != null) { w.Goal = new Point(stop.X + Maths.Cos(w.Id) * (stop.Radius + 30), stop.Y + Maths.Sin(w.Id) * (stop.Radius + 30) * .7f); return; }
       if (w.Goal != null && w.Distance(w.Goal.Value) >= 10 || w.Home == null) return;
       float a = Rng.Range(0, MathF.PI * 2);
-      w.Goal = new Point(w.Home.X + MathF.Cos(a) * Rng.Range(60, 140), w.Home.Y + MathF.Sin(a) * Rng.Range(60, 140));
+      w.Goal = new Point(w.Home.X + Maths.Cos(a) * Rng.Range(60, 140), w.Home.Y + Maths.Sin(a) * Rng.Range(60, 140));
     }
   }
 }

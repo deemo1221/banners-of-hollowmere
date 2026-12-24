@@ -29,6 +29,7 @@ namespace Hollowmere.Game
     MapView Map => game.Map;
     World World => game.Session.World;
     Kingdom Kingdom => Map.Kingdom;
+    bool Several => World.Kingdoms.Count > 1;
 
     public void Reset()
     {
@@ -70,7 +71,7 @@ namespace Hollowmere.Game
     public void Draw(bool live)
     {
       if (game.Session == null) return;
-      live &= !World.Over;
+      live &= !World.Over && game.Online?.Ended == null;
       if (!live) ReleaseKeys();
       GUI.enabled = live;
       var e = Event.current;
@@ -109,7 +110,7 @@ namespace Hollowmere.Game
           if (placing != null || casting != null || bountyTool) CancelTool(); else game.OpenMenu();
           e.Use();
           return true;
-        case KeyCode.Space: game.Paused = !game.Paused; break;
+        case KeyCode.Space: TogglePause(); break;
         case KeyCode.Alpha1: SetSpeed(1); break;
         case KeyCode.Alpha2: SetSpeed(2); break;
         case KeyCode.Alpha3: SetSpeed(3); break;
@@ -119,7 +120,8 @@ namespace Hollowmere.Game
       return false;
     }
 
-    void SetSpeed(int speed) { game.Speed = speed; game.Paused = false; }
+    void SetSpeed(int speed) { if (game.ControlsTime) game.SetTime(false, speed); }
+    void TogglePause() { if (game.ControlsTime) game.SetTime(!game.Paused, game.Speed); }
     void CancelTool() { placing = null; casting = null; bountyTool = false; }
     void ToggleBounty() { bool on = !bountyTool; CancelTool(); bountyTool = on; }
 
@@ -160,7 +162,7 @@ namespace Hollowmere.Game
       if (casting != null) { Cast(at); return; }
       var found = Map.Find(at);
       if (!bountyTool) { selected = found?.Id ?? 0; rosterOpen = fromRoster = false; return; }
-      bool target = found is Monster || found is Lair;
+      bool target = found is Monster || found is Lair || World.RivalTarget(Kingdom, found);
       Send(CommandKind.PostBounty, target: target ? found.Id : 0, x: at.x, y: at.y, amount: reward);
       if (!keepTool) bountyTool = false;
     }
@@ -177,7 +179,7 @@ namespace Hollowmere.Game
     }
 
     /// <summary>The hero or monster a power would hit, for powers that need one.</summary>
-    Entity CastTarget(Vector2 at) => casting.Target == PowerTarget.Ground ? null : Map.Find(at, e => casting.Target == PowerTarget.Hero ? e is Hero && e.Kingdom == Kingdom : e is Monster);
+    Entity CastTarget(Vector2 at) => casting.Target == PowerTarget.Ground ? null : Map.Find(at, e => casting.Target == PowerTarget.Hero ? e is Hero && World.Friendly(e.Kingdom, Kingdom) : e is Monster);
 
     // ---------- on top of the map ----------
 
@@ -190,28 +192,33 @@ namespace Hollowmere.Game
     {
       foreach (var b in World.Buildings)
       {
+        if (!Map.Visible(b)) continue;
         if (!b.Done || b.Order != null) MapBar(b.X, b.Y - b.Radius * 1.5f, 44, b.Done ? b.Order.Progress : b.Progress, Look.Gold);
         if (b.Done && b.HpShare < .99f) MapBar(b.X, b.Y - b.Radius * 1.5f - 7, 44, b.HpShare, Look.Green);
       }
       foreach (var l in World.Lairs) if (Map.Visible(l) && l.HpShare < .99f) MapBar(l.X, l.Y - l.Radius * 2, 50, l.HpShare, Look.Red);
-      foreach (var h in World.Heroes) if (!h.Inside && (h.HpShare < .99f || h.Id == selected)) MapBar(h.X, h.Y - 28, 24, h.HpShare, Look.Green);
+      foreach (var h in World.Heroes) if (!h.Inside && Map.Visible(h) && (h.HpShare < .99f || h.Id == selected)) MapBar(h.X, h.Y - 28, 24, h.HpShare, Look.Green);
       foreach (var p in World.Pets) if (p.HpShare < .99f && Map.Visible(p)) MapBar(p.X, p.Y - 24, 18, p.HpShare, Look.Green);
-      foreach (var t in World.Townsfolk) if (t.HpShare < .99f) MapBar(t.X, t.Y - 24, 20, t.HpShare, Look.Green);
+      foreach (var t in World.Townsfolk) if (t.HpShare < .99f && Map.Visible(t)) MapBar(t.X, t.Y - 24, 20, t.HpShare, Look.Green);
       foreach (var m in World.Monsters) if (m.HpShare < .99f && Map.Visible(m)) MapBar(m.X, m.Y - m.Radius * 2 - 12, 24, m.HpShare, Look.Red);
 
+      if (Several)
+        foreach (var k in World.Kingdoms) if (!k.Lost && Map.Visible(k.Keep)) Tag(k.Keep.X, k.Keep.Y + k.Keep.Radius * .5f + 20, k.Name, 14, Color.black, MapView.ColorOf(k));
+
       var chosen = World.Find(selected);
+      if (chosen != null && !Map.Visible(chosen)) chosen = null;
       if (chosen != null) Ring(chosen.X, chosen.Y, chosen.Radius + 8, Look.Gold);
       if (chosen is Hero one && one.Party != null)
         foreach (var h in one.Party.Members)
         {
-          if (h.Inside) continue;
+          if (h.Inside || !Map.Visible(h)) continue;
           if (h != one) Ring(h.X, h.Y, h.Radius + 6, PartyBlue);
           if (h == one.Party.Leader) Tag(h.X, h.Y + 18, "leader", 12, Color.white, Look.Alpha(PartyBlue, .8f));
         }
 
       floaterSpots.Clear();
       foreach (var h in World.Heroes)
-        if (!h.Inside && h.ThoughtFor > 0 && Map.Zoom < 16) floaterSpots.Add(Tag(h.X, h.Y - 40, h.Thought, 13, Look.Ink, new Color(.1f, .08f, .06f, .75f * Mathf.Clamp01(h.ThoughtFor))));
+        if (!h.Inside && h.ThoughtFor > 0 && Map.Zoom < 16 && Map.Visible(h)) floaterSpots.Add(Tag(h.X, h.Y - 40, h.Thought, 13, Look.Ink, new Color(.1f, .08f, .06f, .75f * Mathf.Clamp01(h.ThoughtFor))));
       foreach (var b in World.Bounties)
         if (b.Kingdom == Kingdom) Tag(b.AtX, b.AtY - (b.Target != null ? b.Target.Radius * 2 + 24 : 20), b.Reward + "g" + (b.Target == null ? " scout" : ""), 15, Color.black, Look.Gold);
       DrawFloaters();
@@ -304,7 +311,7 @@ namespace Hollowmere.Game
       var bar = Panel(new Rect(0, 0, Look.Width, TopHeight));
       float x = 16;
       Figure("Gold", Kingdom.Gold.ToString(), Look.Gold, 130);
-      Figure("Heroes", World.Heroes.Count.ToString(), Look.Ink, 110);
+      Figure("Heroes", World.Heroes.FindAll(h => h.Kingdom == Kingdom).Count.ToString(), Look.Ink, 110);
       Figure("Day", World.Day + ", " + World.Phase.ToString().ToLowerInvariant() + "  (" + Clock(World.Time) + ")", World.Phase == DayPhase.Night ? NightBlue : Look.Ink, 190);
       bool attacked = Kingdom.Attack > 0;
       bool weak = Kingdom.Defence < Kingdom.DefenceWanted;
@@ -313,8 +320,8 @@ namespace Hollowmere.Game
 
       float right = Look.Width - 96;
       if (Look.Button(new Rect(right, 7, 84, 32), "Menu")) game.OpenMenu();
-      for (int s = 3; s >= 1; s--) if (Look.Button(new Rect(right -= 48, 7, 42, 32), s + "x", !game.Paused && game.Speed == s)) SetSpeed(s);
-      if (Look.Button(new Rect(right -= 78, 7, 72, 32), game.Paused ? "Paused" : "Pause", game.Paused)) game.Paused = !game.Paused;
+      for (int s = 3; s >= 1; s--) if (Look.Button(new Rect(right -= 48, 7, 42, 32), s + "x", !game.Paused && game.Speed == s, game.ControlsTime)) SetSpeed(s);
+      if (Look.Button(new Rect(right -= 78, 7, 72, 32), game.Paused ? "Paused" : "Pause", game.Paused, game.ControlsTime)) TogglePause();
 
       void Figure(string name, string value, Color c, float width)
       {
@@ -330,19 +337,42 @@ namespace Hollowmere.Game
     {
       if (Event.current.type != EventType.Repaint) return;
       float y = TopHeight + 12;
+      if (Several) y = DrawPlayers(y);
       for (int i = 0; i < log.Count; i++) y = ShadowLine(y, log[i], Look.Alpha(Look.Ink, .7f + .3f * (i + 1) / log.Count));
-      if (Time.unscaledTime < toastUntil && toast != "")
+      string shout = WaitingFor() ?? (Time.unscaledTime < toastUntil ? toast : "");
+      if (shout != "")
       {
         // between the message log and the side panel, wrapping if it has to
         const float left = 430;
         float right = Look.Width - SideWidth - 24;
         var style = Look.Style(20, TextAnchor.MiddleCenter, true);
-        var content = new GUIContent(toast);
+        var content = new GUIContent(shout);
         float width = Mathf.Min(right - left, style.CalcSize(content).x + 40), height = style.CalcHeight(content, width - 30) + 16;
         var r = new Rect(Mathf.Clamp((Look.Width - width) / 2, left, right - width), TopHeight + 24, width, height);
         Look.Panel(r);
-        Look.Text(new Rect(r.x + 15, r.y, r.width - 30, r.height), toast, 20, Look.Gold, TextAnchor.MiddleCenter, true);
+        Look.Text(new Rect(r.x + 15, r.y, r.width - 30, r.height), shout, 20, Look.Gold, TextAnchor.MiddleCenter, true);
       }
+    }
+
+    /// <summary>Why an online game stands still, or null.</summary>
+    string WaitingFor()
+    {
+      if (game.Online == null || World.Over) return null;
+      if (game.Online.Waiting != null) return "Waiting for " + game.Online.Waiting + "...";
+      return game.Paused && !game.ControlsTime ? World.Kingdoms[0].Name + " has paused the game." : null;
+    }
+
+    /// <summary>Everyone in the match, in the colour of their realm.</summary>
+    float DrawPlayers(float y)
+    {
+      foreach (var k in World.Kingdoms)
+      {
+        Look.Fill(new Rect(6, y - 2, 220, 21), Look.Alpha(Look.Background, .72f));
+        Look.Fill(new Rect(12, y + 4, 9, 9), Look.Alpha(MapView.ColorOf(k), k.Lost ? .4f : 1));
+        Look.Text(new Rect(28, y - 1, 196, 19), k.Name + (k == Kingdom ? " (you)" : "") + (k.Lost ? ", fallen" : ""), 14, k.Lost ? Look.Dim : Look.Ink, TextAnchor.MiddleLeft, true, true);
+        y += 21;
+      }
+      return y + 6;
     }
 
     static float ShadowLine(float y, string text, Color c)
@@ -367,6 +397,7 @@ namespace Hollowmere.Game
 
     void DrawBuildBar()
     {
+      if (Kingdom.Lost) return;
       // temples of other faiths are left out, and all of them until the Keep can take a faith
       var shown = Buildable.FindAll(t => t.Faith == null || t.Faith == Kingdom.Faith);
       // buttons shrink when there are many, so the bar never covers the small map
@@ -423,18 +454,19 @@ namespace Hollowmere.Game
       if (e.type != EventType.Repaint) return;
       GUI.DrawTexture(r, Map.GroundTexture);
       GUI.DrawTexture(r, Map.FogTexture);
-      foreach (var b in World.Buildings) Dot(b.X, b.Y, b.Type.Key == "keep" ? 7 : 3, b.HurtAt > World.Time - 3 ? Look.Red : Look.Ink);
+      foreach (var b in World.Buildings) if (Map.Visible(b)) Dot(b.X, b.Y, b.Type.Key == "keep" ? 7 : 3, Several ? MapView.ColorOf(b.Kingdom) : b.HurtAt > World.Time - 3 ? Look.Red : Look.Ink);
       foreach (var p in World.Places) if (Map.Visible(p)) Dot(p.X, p.Y, 4, PlaceColor(p));
       foreach (var l in World.Lairs) if (!l.Type.Town && Map.Visible(l)) Dot(l.X, l.Y, l.Type.Outbuilding ? 3 : 6, Look.Red);
       foreach (var m in World.Monsters) if (Map.Visible(m)) Dot(m.X, m.Y, 2, new Color(1, .5f, .4f));
-      foreach (var p in World.Pets) Dot(p.X, p.Y, 2, new Color(.5f, .85f, 1));
-      foreach (var h in World.Heroes) Dot(h.X, h.Y, 3, new Color(.5f, .85f, 1));
-      foreach (var b in World.Bounties) Dot(b.AtX, b.AtY, 4, Look.Gold);
+      foreach (var p in World.Pets) if (Map.Visible(p)) Dot(p.X, p.Y, 2, Side(p));
+      foreach (var h in World.Heroes) if (Map.Visible(h)) Dot(h.X, h.Y, 3, Side(h));
+      foreach (var b in World.Bounties) if (b.Kingdom == Kingdom) Dot(b.AtX, b.AtY, 4, Look.Gold);
       Vector2 view = Map.ViewSize, middle = Map.Center;
       float x0 = X(middle.x - view.x / 2), x1 = X(middle.x + view.x / 2), y0 = Y(middle.y - view.y / 2), y1 = Y(middle.y + view.y / 2);
       Look.Fill(new Rect(x0, y0, x1 - x0, 1), Color.white); Look.Fill(new Rect(x0, y1, x1 - x0, 1), Color.white);
       Look.Fill(new Rect(x0, y0, 1, y1 - y0), Color.white); Look.Fill(new Rect(x1, y0, 1, y1 - y0), Color.white);
 
+      Color Side(Unit u) => Several ? MapView.ColorOf(u.Kingdom) : new Color(.5f, .85f, 1);
       float X(float mapX) => r.x + Mathf.Clamp01(mapX / Sim.Map.Width) * r.width;
       float Y(float mapY) => r.y + Mathf.Clamp01(mapY / Sim.Map.Height) * r.height;
       void Dot(float mapX, float mapY, float size, Color c) => Look.Fill(new Rect(X(mapX) - size / 2, Y(mapY) - size / 2, size, size), c);
@@ -486,6 +518,7 @@ namespace Hollowmere.Game
       side = Panel(new Rect(Look.Width - SideWidth - 12, TopHeight + 12, SideWidth, Mathf.Max(80, line - side.y + 10)));
       line = side.y + 12;
       Title(e.Name);
+      if (e.Kingdom != null && e.Kingdom != Kingdom) Write((World.Friendly(e.Kingdom, Kingdom) ? "Serves your ally " : "Serves your rival ") + e.Kingdom.Name + ".");
       switch (e)
       {
         case Building b: BuildingDetails(b); break;
@@ -500,7 +533,7 @@ namespace Hollowmere.Game
           if (Action("Show its owner")) { selected = pet.Owner.Id; Map.LookAt(pet.Owner.X, pet.Owner.Y); }
           break;
         case Townsman t:
-          Write(t.Role == TownRole.Villager ? VillagerDoing(t) : t.Role == TownRole.Peasant ? "Peasant. Builds, repairs and upgrades." : t.Role == TownRole.Guard ? t.Post != null ? "Watchtower guard." : "Town guard." : "Tax collector. Carrying " + t.Carrying + " of " + Kingdom.CollectorLimit + " gold before heading home.");
+          Write(t.Role == TownRole.Villager ? VillagerDoing(t) : t.Role == TownRole.Peasant ? "Peasant. Builds, repairs and upgrades." : t.Role == TownRole.Guard ? t.Post != null ? "Watchtower guard." : "Town guard." : "Tax collector. Carrying " + t.Carrying + " of " + t.Kingdom.CollectorLimit + " gold before heading home.");
           Health(t);
           break;
       }
@@ -542,9 +575,16 @@ namespace Hollowmere.Game
     {
       Health(b);
       if (b.Ruin) { Write("In ruins. Peasants will rebuild it."); return; }
-      if (!b.Done) { Meter("Building " + Mathf.FloorToInt(b.Progress * 100) + "%", b.Progress, Look.Gold); Write(b.Type.Description, true); return; }
+      if (!b.Done) { Meter("Building " + Mathf.FloorToInt(b.Progress * 100) + "%", b.Progress, Look.Gold); Write(b.Type.Description, true); if (World.RivalTarget(Kingdom, b)) BountyAction(b); return; }
       if (b.Order != null) Meter((b.Order.Kind == WorkKind.Archers ? "Posting archers " : b.Order.Kind == WorkKind.Temple ? "Raising the temple " : "Upgrading ") + Mathf.FloorToInt(b.Order.Progress * 100) + "%", b.Order.Progress, Look.Gold);
       Write(b.Type.Description, true);
+      if (b.Kingdom != Kingdom)
+      {
+        if (b == b.Kingdom.Keep) Pair("Tier", b.Kingdom.KeepTier + " of 3");
+        if (b.Armed) Write("Archers are on watch.");
+        if (World.RivalTarget(Kingdom, b)) BountyAction(b);
+        return;
+      }
       if (b == Kingdom.Keep) { KeepDetails(b); return; }
       if (b.Type.Decoration) return;
       Pair("Waiting for the collector", Mathf.FloorToInt(b.Coffer) + " gold");
@@ -735,7 +775,7 @@ namespace Hollowmere.Game
       Write("Level " + h.Level + " " + h.Title); // personalities stay hidden: players work them out
       Health(h);
       Meter("XP " + Mathf.FloorToInt(h.Xp) + " / " + Mathf.RoundToInt(Sim.World.XpNeeded(h)), h.Xp / Sim.World.XpNeeded(h), Look.Hex("#6b7fc0"));
-      Write(Doing(h));
+      if (World.Friendly(h.Kingdom, Kingdom)) Write(Doing(h));
       Pair("Gold", Mathf.FloorToInt(h.Gold).ToString());
       Pair("Kills / Attack", h.Kills + " / " + Mathf.RoundToInt(Sim.World.AttackOf(h)));
       Pair("Strength / Dexterity", Stats("str", "dex"));
@@ -749,6 +789,7 @@ namespace Hollowmere.Game
       foreach (var i in GameData.Items.Values)
         if (h.Pack.TryGetValue(i.Key, out int n) && n > 0) pack.Add(i.Name + (n > 1 ? " x" + n : ""));
       if (pack.Count > 0) Write("Carries: " + string.Join(", ", pack));
+      if (World.Hostile(Kingdom, h)) { SignatureRow(h); SkillRows(h); BountyAction(h); return; }
       if (h.Party != null) Write("Party: " + h.Party.Title + ", " + (h.Party.Leader == h ? "as its leader" : "led by " + h.Party.Leader.Name) + " (" + h.Party.Members.Count + " of " + Sim.World.PartySize + ")");
       BondRows(h);
       SignatureRow(h);
@@ -814,13 +855,13 @@ namespace Hollowmere.Game
       BountyAction(m);
     }
 
-    static string Doing(Monster m)
+    string Doing(Monster m)
     {
-      if (m.Warband != null && m.Raiding) return m.Warband.Leader == m ? "Leading a warband to your town!" : "Marching in a warband!";
+      if (m.Warband != null && m.Raiding) return m.Warband.Leader == m ? Several ? "Leading a warband to a town!" : "Leading a warband to your town!" : "Marching in a warband!";
       if (m.Warband != null) return m.Warband.Leader == m ? "Gathering an army." : "Joining the War Leader's army.";
       if (m.LeavesAt > 0) return "Leaderless: weakened, and about to slip away.";
-      if (m.Raiding) return "Raiding your town!";
-      if (m.Hunting != null) return "Coming for your houses!";
+      if (m.Raiding) return Several ? "Raiding a town!" : "Raiding your town!";
+      if (m.Hunting != null) return Several ? "Coming for the houses!" : "Coming for your houses!";
       if (m.Tour != null) return "Going from village to village to gather an army.";
       if (m.Scouts != null) return "Scouting around its village.";
       if (m.Shape != null) return "Wearing the shape of " + m.Shape.Name + ".";
@@ -839,7 +880,7 @@ namespace Hollowmere.Game
       Pair("Monsters living here", home.ToString());
       if (l.Type.Key == "hgrave") { GraveyardDetails(l); return; }
       if (l.Type.Invulnerable) { Write("It cannot be destroyed. Rats and worse climb out as the town grows.", true); return; }
-      Write("Destroy every lair to win.", true);
+      Write(World.Rivalry ? "It troubles every town near it. Heroes earn gold and experience here." : "Destroy every lair to win.", true);
       BountyAction(l);
     }
 
@@ -881,6 +922,7 @@ namespace Hollowmere.Game
 
     void BountyAction(Entity target)
     {
+      if (Kingdom.Lost) return;
       var bounty = World.Bounties.Find(b => b.Target == target && b.Kingdom == Kingdom && !b.Done);
       if (bounty != null)
       {

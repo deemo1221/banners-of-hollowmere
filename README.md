@@ -1039,7 +1039,7 @@ The Heroes' Graveyard lists every fallen hero with their class, level, the day t
 
 ## Unity version (PC)
 
-`unity/` holds the start of a Unity version of the game, for PC only. The browser game stays the complete one. It is a first playable build: you build a town, hire heroes, post bounties and destroy every lair on any of the four maps, and you can save and load. Online play is still missing (see below). Unity 0.2.0 added shops and items, 0.3.0 skills, class signatures and god powers, 0.4.0 friendships, parties, loyalty and taverns, 0.5.0 goblin villages, places and wanderers in the wilds, and day and night, and 0.6.0 adds saved games, the Heroes' Graveyard, decorations and villagers.
+`unity/` holds the Unity version of the game, for PC only. The browser game stays the main one. You build a town, hire heroes, post bounties and destroy every lair on any of the four maps, alone or with up to three friends, and you can save and load solo games. Unity 0.2.0 added shops and items, 0.3.0 skills, class signatures and god powers, 0.4.0 friendships, parties, loyalty and taverns, 0.5.0 goblin villages, places and wanderers in the wilds, and day and night, 0.6.0 saved games, the Heroes' Graveyard, decorations and villagers, and 0.7.0 adds [multiplayer](#multiplayer).
 
 ### Opening it
 
@@ -1050,8 +1050,8 @@ The Heroes' Graveyard lists every fallen hero with their class, level, the day t
 
 ### Menus
 
-- **Main menu:** Play (opens the map selection screen), Load game (once there is a save), Settings and Quit.
-- **Pause menu (Esc):** Resume, Save game, Load game, Settings, Restart and Quit. The game stands still while it is open. Restart goes back to the map selection screen, and Quit closes the game.
+- **Main menu:** Play (opens the map selection screen), [Multiplayer](#multiplayer), Load game (once there is a save), Settings and Quit.
+- **Pause menu (Esc):** Resume, Save game, Load game, Settings, Restart and Quit. The game stands still while it is open. Restart goes back to the map selection screen, and Quit closes the game. In an online game it has Resume, Settings, Leave the game and Quit, and the game goes on behind it.
 - **Settings:** sound only for now, with a volume slider and an on/off switch. Both are remembered.
 - **Map selection:** the four regions, or a random one.
 - **Save game and Load game:** three slots and an autosave. Each shows when it was saved, the map, the day and clock, your heroes and the lairs left. Saving over a used slot asks for a second click. A loaded game starts paused.
@@ -1066,11 +1066,11 @@ The autosave is written every two minutes of game time, when you leave a match a
 | Left drag, WASD or arrow keys | Move the view |
 | Mouse wheel | Zoom towards the pointer |
 | Building bar at the bottom | Pick a building, then click the map. Hold Shift to place several |
-| B | Bounty tool: pick 50, 100, 200 or 400 gold, then click a monster, a lair or any land to scout |
+| B | Bounty tool: pick 50, 100, 200 or 400 gold, then click a monster, a lair, any land to scout or, as rivals, another player's hero or building |
 | God powers list above the small map | Pick a power, then click the map (or a hero or monster, if the power needs one). The circle shows its true reach |
 | Right click | Cancel the chosen tool |
 | Esc | Cancel the chosen tool, or open the pause menu |
-| Space, 1, 2, 3 | Pause, and game speed |
+| Space, 1, 2, 3 | Pause, and game speed (online only for the host) |
 | Home | Back to the Keep |
 | Click on the small map | Jump there |
 
@@ -1096,9 +1096,7 @@ There are no touch controls and no phone layout.
 
 ### What is in it
 
-The numbers for buildings, classes, monsters, lairs and regions are the browser game's, copied from 0.96.0. In the game so far: the four regions with their eight lairs, fog, Keep tiers 1 to 3, faiths, all 13 classes with their guilds and temples, subclasses, ability scores, personalities, Watchtowers with archers, the Shrine of Renewal, houses that grow and get rebuilt, sewer grates, peasants, guards and tax collectors, bounties, the 0.96.0 class habits and bounty decisions, shops and items, skills, class signatures with their summoned beasts and skeletons, god powers, friendships and brawls, parties and the Guild Hall, loyalty and the Statue of the Crown, taverns, thieves robbing the town, monster behaviours, levels and evolving, goblin villages with their warbands and the War Leader, wandering bands and rare wanderers, places in the wilds, day and night, the Heroes' Graveyard, decorations and villagers, saved games, lair raids, the shared kill rewards, sound, and the win and lose screens.
-
-**Not in it yet:** online play.
+The numbers for buildings, classes, monsters, lairs and regions are the browser game's, copied from 0.96.0. In the game so far: the four regions with their eight lairs, fog, Keep tiers 1 to 3, faiths, all 13 classes with their guilds and temples, subclasses, ability scores, personalities, Watchtowers with archers, the Shrine of Renewal, houses that grow and get rebuilt, sewer grates, peasants, guards and tax collectors, bounties, the 0.96.0 class habits and bounty decisions, shops and items, skills, class signatures with their summoned beasts and skeletons, god powers, friendships and brawls, parties and the Guild Hall, loyalty and the Statue of the Crown, taverns, thieves robbing the town, monster behaviours, levels and evolving, goblin villages with their warbands and the War Leader, wandering bands and rare wanderers, places in the wilds, day and night, the Heroes' Graveyard, decorations and villagers, saved games, multiplayer, lair raids, the shared kill rewards, sound, and the win and lose screens.
 
 **Shops and items** follow the browser game:
 
@@ -1173,26 +1171,55 @@ Bands of monsters wander between them, along with rare ones: the **Fetchling** c
 
 **The two temporary balance changes of 0.1.0 and 0.2.0 are gone.** Heroes no longer get extra damage in place of skills, and Gloomweald monsters are back at their full 1.25 power.
 
-**Balance.** Villages and warbands make the game much harder than 0.4.0 was, and 0.6.0 is about as hard as 0.5.0. A simple test player that doesn't plan ahead wins 5 of 12 games in the Emberscar, 1 of 12 in Hollowmere Vale, 1 of 12 in the Frostfang Reach and none of 12 in the Gloomweald. In 0.4.0 it won 18 of 24 in Hollowmere Vale. This matches the browser game: an even simpler player that plays both versions loses every game in both, after about the same time. Expect to have to break the goblin villages early.
+**Balance.** Villages and warbands make the game much harder than 0.4.0 was, and 0.6.0 is about as hard as 0.5.0. 0.7.0 changes nothing for solo games. A simple test player that doesn't plan ahead wins 5 of 12 games in the Emberscar, 1 of 12 in Hollowmere Vale, 1 of 12 in the Frostfang Reach and none of 12 in the Gloomweald. In 0.4.0 it won 18 of 24 in Hollowmere Vale. This matches the browser game: an even simpler player that plays both versions loses every game in both, after about the same time. Expect to have to break the goblin villages early.
 
 ### Multiplayer
 
-There is no online play yet, and nothing in the menus offers it. The rules are built so it can be added:
+2 to 4 players, each with a kingdom of their own on the same map. One player hosts on their PC and the others join it by its address. There are no accounts, no servers and no costs, and nothing goes through anyone else's computer. Everyone needs the same version of the game.
 
-- Every player action is a small `Command` that the rules check before they carry it out, so it can be sent to another computer.
-- The rules run in fixed steps of 1/30 s with their own seeded dice. The same seed and commands play out the same game on the same machine.
-- Everything a realm owns belongs to a `Kingdom`, and every player gets a kingdom of their own. Players never share one.
-- The host picks how the game is won. **Allied:** all players win together by destroying every lair. **Rivals:** you win by destroying the other players' Keeps. Both modes have a name in the rules (`MatchMode`), and starting one is refused until it is built.
-- A whole game can be written to a small file and read back exactly, which could later bring a player who lost the connection up to date.
-- A match holds up to 4 players (`MatchSetup.MaxPlayers`). The design leaves room for 8, so that number can be raised later.
-- The screen only talks to an `IGameSession`. Today that is `LocalSession`, the game on your own PC. An online session would take its place.
+**Two ways to win,** chosen by the host in the lobby:
+
+- **Allied:** you win together by destroying every lair. Allies share what they see, their heroes help and heal each other, and god powers that help a hero work on allied heroes too. If one Keep falls, that realm is gone but the others can still win. If all of them fall, you lose.
+- **Rivals:** the last Crown Keep standing wins. Heroes, guards, armed towers and summoned beasts fight rivals they notice, and heroes only fight when they like their chances. To attack a town, post bounties on a rival's hero, tower, guild, shop, temple or Keep. A hero who beats a rival hero takes half their purse, and pulling down a building pays the gold waiting in it. God powers can't hurt other players. Lairs still raid everyone, and destroying them pays, but it doesn't end the game.
+
+A bigger game has more lairs. Every player has a colour, used on the small map, under the feet of heroes and summoned beasts, and on the name below each Keep. The list of players is at the top left. Click something that belongs to another player to see whose it is.
+
+**Playing on the same network**
+
+1. The host picks **Multiplayer** in the main menu, types a name and presses **Host a game**. Windows may ask whether the game may use the network. Press **Allow** (see below if you missed it).
+2. The lobby shows the host's address, such as `192.168.1.20`. If the PC is on several networks, each address has the network's name beside it. Give the others the one for the network you share. The others pick **Multiplayer**, type a name and that address, and press **Join a game**.
+3. The host chooses how you win and the map, and presses **Start the game**.
+
+**Playing over the internet**
+
+The host's router blocks connections from outside until it is told where to send them. Only the host has to do this, once:
+
+1. Open the router's settings page in a browser. The address and password are often on a sticker on the router, and the address is usually `192.168.0.1` or `192.168.1.1`.
+2. Find **Port forwarding** (sometimes "Virtual server", or under "NAT" or "Advanced").
+3. Add a rule: protocol **TCP**, outside and inside port **7777**, sent to the address the lobby shows. Save it.
+4. Look up your public address by searching the web for "what is my IP" and give it to the players you want to invite. They type that instead of the `192.168` one.
+
+Give your public address only to people you trust, and turn the rule off when you no longer play. The PC's address on your own network can change after a restart, and then the rule has to point to the new one. Some internet providers share one public address between many homes, and then forwarding can't work. In that case use a program that puts your PCs on one private network, such as Radmin VPN. With one of those nobody has to touch a router: the others join with the address it gives the host, which the lobby also lists.
+
+**If nobody can join,** Windows is probably blocking the game on the host's PC. It does so until you press Allow, and when the question is closed or cancelled. Open **Windows Security > Firewall & network protection > Allow an app through firewall**, press **Change settings**, find Banners of Hollowmere and tick **Private** and **Public**. Windows marks many home networks and Radmin VPN as public, so Private alone may not be enough.
+
+**During a match**
+
+- Only the host can pause or change the speed. The Esc menu doesn't stop an online game, and there is no saving or loading.
+- If someone's PC or connection can't keep up, everyone waits for them, and the screen says for whom.
+- **Lost the connection?** Join again with the same address and the same name to carry on. An ally's town looks after itself until then. A rival has 90 seconds before their realm falls.
+- Leaving on purpose makes a rival lose at once. An ally's town stays. If the host leaves, the game ends for everyone.
+- Once your Keep has fallen you can stay and watch the whole map.
+
+**How it works.** Every PC plays the same game from the same dice, and only the players' commands travel. The host collects them, puts them into numbered turns of a tenth of a second and sends those to everyone. Every three seconds of game time the PCs compare a fingerprint of their game. If one has drifted apart, the host sends the whole game (the same data as a save) and everyone carries on from that. The same is done for a player who comes back. Anything from the network is checked and limited in size before it is used, and a player can only give commands to their own kingdom. The connection is not encrypted, but it carries nothing except the names you type and the game itself. The limit of 4 players is one number (`MatchSetup.MaxPlayers`), and the design leaves room for 8.
 
 ### How the project is laid out
 
 - `Assets/Hollowmere/Sim`: the rules, in plain C# that does not use Unity. `World` is split by subject (`World.Heroes.cs`, `World.Monsters.cs` and so on), and each class's behaviour is a row of numbers in `Habits`.
+- `Assets/Hollowmere/Net`: hosting and joining, also without Unity. `World.Realms.cs` in `Sim` holds the rules for several kingdoms on one map.
 - `Assets/Hollowmere/Game`: the map, interface, menus and sound. The ground, trees and sounds are made in code.
 - `Assets/Hollowmere/Editor`: sets up the project and makes the Windows build.
-- `Tests`: tests for the rules, run without Unity with `dotnet test unity/Tests` (needs the .NET 8 SDK). They cover building, hiring, prices, tax, bounties, refused commands, shops, gear, skills, signatures, every god power, friendships, brawls, parties, loyalty, taverns, robbery, villages, warbands, the War Leader, wanderers, places, day and night, graveyards, decorations, villagers, saving and loading, winning, losing and repeatable games, and play three games of up to 35 minutes on each map.
+- `Tests`: tests for the rules, run without Unity with `dotnet test unity/Tests` (needs the .NET 8 SDK). They cover building, hiring, prices, tax, bounties, refused commands, shops, gear, skills, signatures, every god power, friendships, brawls, parties, loyalty, taverns, robbery, villages, warbands, the War Leader, wanderers, places, day and night, graveyards, decorations, villagers, saving and loading, winning, losing and repeatable games, and play three games of up to 35 minutes on each map. They also play allied and rival matches, and whole online games between copies on one PC: full lobbies, a slow and uneven line, a cut line and coming back, a PC that drifts apart, a wrong version and nonsense messages.
 - `tools/unity/export-data.mjs` copies the browser game's tables into `GameData.g.cs`, and `tools/unity/export-sprites.py` (needs Pillow and numpy) copies its pictures and removes the green rim that grass left around buildings and lairs. `tools/unity/export-models.mjs` (needs Playwright with Chromium) takes pictures of the Guild Hall, Statue, Tavern, decorations, villagers and the places in the wilds, which the browser game draws in code. Run all three again, in this order, after changing them in `index.html`: `node tools/unity/export-data.mjs && python3 tools/unity/export-sprites.py && node tools/unity/export-models.mjs`.
 
 ## About this repository

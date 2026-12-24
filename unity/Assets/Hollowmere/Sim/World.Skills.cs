@@ -87,6 +87,7 @@ namespace Hollowmere.Sim
       }
       foreach (var m in Monsters) if (!m.Dead) list.Add(m);
       foreach (var l in Lairs) if (!l.Dead && !l.Type.Invulnerable) list.Add(l);
+      if (Rivalry) { list.AddRange(RivalFighters(u.Kingdom)); if (u.Foe is Building b && !b.Dead) list.Add(b); }
       return list;
     }
 
@@ -95,8 +96,8 @@ namespace Hollowmere.Sim
     {
       var list = new List<Unit>();
       if (u is Monster) { foreach (var m in Monsters) if (!m.Dead && !AreFeuding((Monster)u, m)) list.Add(m); return list; }
-      foreach (var h in Heroes) if (!h.Dead && !h.Inside && h.Kingdom == u.Kingdom) list.Add(h);
-      foreach (var p in Pets) if (!p.Dead && p.Kingdom == u.Kingdom) list.Add(p);
+      foreach (var h in Heroes) if (!h.Dead && !h.Inside && Friendly(h.Kingdom, u.Kingdom)) list.Add(h);
+      foreach (var p in Pets) if (!p.Dead && Friendly(p.Kingdom, u.Kingdom)) list.Add(p);
       return list;
     }
 
@@ -143,7 +144,9 @@ namespace Hollowmere.Sim
           if (!InReach(u, foe, 40)) return false;
           Burst(foe.X, foe.Y, a.Radius, color);
           float power = AfflictionPower(u), damage = DamageOf(u);
-          foreach (var m in Monsters)
+          var cursed = new List<Unit>(Monsters);
+          if (Rivalry && u.Kingdom != null) cursed.AddRange(RivalFighters(u.Kingdom));
+          foreach (var m in cursed)
           {
             if (m.Dead || m.Distance(foe) > a.Radius + m.Radius) continue;
             if (a.Rot > 0) Afflict(m, AfflictionKind.Rot, damage * a.Rot * power, a.Lasts, u);

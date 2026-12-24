@@ -35,7 +35,7 @@ namespace Hollowmere.Sim
         float liked = 0;
         foreach (var o in p.Members) if (o != m) liked += Feeling(o, m);
         liked /= Math.Max(1, p.Members.Count - 1);
-        total += weights[i] = MathF.Pow(1.18f, Bonus(m, "cha")) * Clamp(1 + liked / 100, .25f, 2) * (m.Personality.Key == "glory" ? 1.3f : 1) * (m == p.Leader ? 5 : 1);
+        total += weights[i] = Maths.Pow(1.18f, Bonus(m, "cha")) * Clamp(1 + liked / 100, .25f, 2) * (m.Personality.Key == "glory" ? 1.3f : 1) * (m == p.Leader ? 5 : 1);
       }
       float roll = Rng.Range(0, total);
       for (int i = 0; i < weights.Length; i++) if ((roll -= weights[i]) <= 0) return p.Members[i];
@@ -193,7 +193,7 @@ namespace Hollowmere.Sim
       if (Follows(h)) { FollowLeader(h, p, notice); return true; }
       if (p.Leader != h || p.State != PartyState.Gathering || h.Foe != null || !(GuildHall(h.Kingdom) is Building hall)) return false;
       if (h.Distance(hall) > hall.Radius + 50) Go(h, hall.X, hall.Y + hall.Radius + 20, GoalKind.Party, hall); else h.Goal = null;
-      var threat = Nearest(Monsters, h, notice, m => h.Kingdom.Seen(m.X, m.Y));
+      var threat = CloseThreat(h, notice);
       if (threat != null && !WantsToFlee(h, threat)) h.Foe = threat;
       return true;
     }
@@ -210,7 +210,7 @@ namespace Hollowmere.Sim
       }
       if (leader.Foe != null && !leader.Foe.Dead && h.Distance(leader.Foe) < 480) { h.Foe = leader.Foe; return; }
       if (h.Foe != null && !h.Foe.Dead) return;
-      var threat = Nearest(Monsters, h, notice, m => h.Kingdom.Seen(m.X, m.Y)); // a fight the leader did not pick: they judge it alone
+      var threat = CloseThreat(h, notice); // a fight the leader did not pick: they judge it alone
       if (threat != null)
       {
         if (WantsToFlee(h, threat)) RunFrom(h, threat); else h.Foe = threat;

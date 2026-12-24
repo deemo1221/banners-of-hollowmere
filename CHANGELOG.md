@@ -2,6 +2,17 @@
 
 All notable changes to Banners of Hollowmere, newest first. Each entry matches a published build.
 
+## Unity 0.7.0 — Multiplayer
+The browser game is unchanged at 0.96.0.
+- **Play online with 2 to 4 players**, each with a kingdom of their own. One hosts, the others join by the host's address. No accounts and no servers. The README explains the router setting needed for games over the internet.
+- **Allied:** win together by destroying every lair. Allies share what they see and their heroes help each other.
+- **Rivals:** the last Crown Keep standing wins. Heroes, guards and towers fight rivals they notice, and bounties on rival heroes and buildings send your heroes to attack.
+- **Lobby** with the players, both modes, the four maps and the address to share.
+- **Lost connections:** join again under the same name to carry on. A PC that drifts apart from the others is put right by itself.
+- **Player colours** on the small map, at the feet of heroes and on the name below each Keep, and a list of who is playing.
+- **Solo games** play as before. Saves from 0.6.0 still load.
+- **Tests:** 112 in all. New ones cover both modes and whole online games, also over bad connections.
+
 ## Unity 0.6.0 — Saved games, the Heroes' Graveyard and decorations
 The browser game is unchanged at 0.96.0.
 - **Save and load** from the pause menu, in three slots, and load from the main menu. Saving over a used slot asks first, and a loaded game starts paused.

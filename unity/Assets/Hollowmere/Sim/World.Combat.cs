@@ -20,7 +20,7 @@ namespace Hollowmere.Sim
         bool led = Monsters.Exists(o => o != m && !o.Dead && o.Type.Leader && o.Type.Family == m.Type.Family && o.Distance(m) < 160);
         damage = m.Type.Attack * m.Strength * (1 + .04f * (m.Level - 1)) * (led ? 1.25f : 1) * m.Perks.Attack * InTheDark(NightOf(m).Attack);
         if (m.ShockedUntil > Time) damage *= 1 - ShockCut;
-        if (m.Duel != null) damage *= MathF.Pow(1.1f, Math.Min(3, m.Duel.Anger));
+        if (m.Duel != null) damage *= Maths.Pow(1.1f, Math.Min(3, m.Duel.Anger));
       }
       else if (u is Pet p) damage = p.Attack;
       else damage = GuardAttack(u.Kingdom);
@@ -67,7 +67,7 @@ namespace Hollowmere.Sim
       if (u.Perks.Crit > 0 && Rng.Chance(u.Perks.Crit)) { damage *= 2; Float(u.X, u.Y - 30, "Critical!", "#ffe28a"); }
       if (u is Hero h)
       {
-        if (foe is Monster || foe is Lair) GainXp(h, .5f);
+        if (foe is Monster || foe is Lair || Hostile(h.Kingdom, foe)) GainXp(h, .5f);
         if (h.Class.Key == "thief") damage *= ThiefDamage(h, foe);
         else if (h.Class.Key == "star" && foe is Monster && ++h.Attacks % 5 == 0) Starfall(h, foe);
       }
@@ -104,6 +104,7 @@ namespace Hollowmere.Sim
       if (p.Splash <= 0) return;
       Puff(p.Target.X, p.Target.Y);
       foreach (var m in Monsters) if (m != p.Target && !m.Dead && m.Distance(p.Target) < p.Splash) Hit(m, p.Damage * .5f, p.Source);
+      if (Rivalry && p.Source.Kingdom != null) foreach (var o in RivalFighters(p.Source.Kingdom)) if (o != p.Target && o.Distance(p.Target) < p.Splash) Hit(o, p.Damage * .5f, p.Source);
     }
 
     /// <summary>Credit names the hero who gets the kill when the damage itself has no attacker.</summary>
@@ -131,7 +132,7 @@ namespace Hollowmere.Sim
         damage *= 1 - (h.Subclass?.DamageCut ?? 0);
         if (h.Form == BeastForm.Bear) damage *= .7f;
         if (h.Retreating && h.Class.Range <= 40 && h.Class.Key != "thief") damage *= .65f; // melee heroes keep their guard up while falling back
-        if (h.Foe == null && h.FearFor <= 0 && !h.Retreating && (attacker != null && !attacker.Dead || IsTower(source))) { if (WantsToFlee(h, source)) RunFrom(h, source); else h.Foe = source; }
+        if (h.Foe == null && h.FearFor <= 0 && !h.Retreating && (attacker != null && !attacker.Dead || IsTower(source) || Hostile(h.Kingdom, source) && !source.Dead)) { if (WantsToFlee(h, source)) RunFrom(h, source); else h.Foe = source; }
         damage = Guarded(h, damage, source);
       }
       target.Hp -= damage;
@@ -150,6 +151,7 @@ namespace Hollowmere.Sim
         m.CalmFor = 0;
         if (source is Unit u && !u.Dead) { m.HitBy = u; m.HitAt = Time; if (m.Foe == null && m.FleeFor <= 0) m.Foe = u; if (!(u is Monster)) { CallHelp(m, u); if (m.Type.Behaviour == "duelist") RiderRemembers(m, u, damage); } }
       }
+      if (target is Townsman struckGuard && struckGuard.Role == TownRole.Guard && struckGuard.Foe == null && Hostile(target.Kingdom, source)) struckGuard.Foe = source;
       if (target is Lair l && source is Unit raider && !raider.Dead)
         foreach (var guard in Monsters) if (guard.Home == l && !guard.Dead && !guard.Raiding && guard.Foe == null && guard.Distance(l) < 300) guard.Foe = raider;
       if (target.Hp <= 0) Die(target, source ?? credit);
@@ -172,6 +174,7 @@ namespace Hollowmere.Sim
       if (dead is Building b && GrowsByItself(b))
       {
         if (MonsterPaidFor(dead, source) is Monster paid) MonsterXp(paid, 20);
+        RivalSpoils(b, hero);
         b.Ruin = true; b.Done = false; b.Progress = 0; b.Hp = 1; b.Coffer = 0; b.BurnFor = 0;
         Puff(b.X, b.Y);
         Log(b.Kingdom, (b.Type.Key == "house" ? "A house was destroyed" : "The " + b.Name + " was wrecked") + ". Peasants will need to rebuild it.");
@@ -198,6 +201,7 @@ namespace Hollowmere.Sim
       Sound(dead is Building || dead is Lair ? "collapse" : dead is Hero ? "herodie" : "die", dead.X, dead.Y);
       if (killedByMonster && MonsterPaidFor(dead, source) is Monster killer) MonsterXp(killer, KillXp(dead));
 
+      RivalSpoils(dead, hero);
       switch (dead)
       {
         case Monster m: MonsterDied(m, hero, source); break;
@@ -208,6 +212,7 @@ namespace Hollowmere.Sim
           Bury(h, source);
           Log(h.Kingdom, h.Name + " the " + h.Class.Name + " has fallen.");
           Toast(h.Kingdom, h.Name + " has fallen");
+          if (Rivalry) PayBounties(h, hero);
           break;
         case Townsman villager when villager.Role == TownRole.Villager:
           Log(villager.Kingdom, villager.Name + " was killed in the street, and " + villager.Carrying + " gold was lost.");
@@ -221,7 +226,9 @@ namespace Hollowmere.Sim
           Log(fallen.Kingdom, "The " + fallen.Name + " was destroyed.");
           Toast(fallen.Kingdom, "The " + fallen.Name + " was destroyed!");
           foreach (var h in Heroes) if (h.Home == fallen) h.Home = fallen.Kingdom.Keep;
-          if (fallen == fallen.Kingdom.Keep) { fallen.Kingdom.Lost = true; if (Kingdoms.TrueForAll(k => k.Lost)) EndGame(false); }
+          if (Rivalry) PayBounties(fallen, hero);
+          if (fallen != fallen.Kingdom.Keep) break;
+          if (Kingdoms.Count > 1) Fall(fallen.Kingdom); else { fallen.Kingdom.Lost = true; EndGame(false); }
           break;
       }
     }
@@ -280,7 +287,7 @@ namespace Hollowmere.Sim
       Log(null, "The " + l.Name + " has been destroyed" + (hero != null ? " by " + hero.Name : "") + "!");
       if (l.Type.Outbuilding) return;
       Toast(null, l.Name + " destroyed!");
-      if (!l.Type.Town && LairsLeft == 0) EndGame(true);
+      if (!l.Type.Town && LairsLeft == 0 && !Rivalry) EndGame(true);
     }
 
     /// <summary>How many lairs still have to fall. Sewer grates and the outbuildings of gnarling villages don't count.</summary>
