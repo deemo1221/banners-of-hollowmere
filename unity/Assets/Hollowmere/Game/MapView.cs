@@ -509,8 +509,8 @@ namespace Hollowmere.Game
       Flag(h);
       if (h.DeathlessUntil > World.Time) Mark(h, new Color(.78f, 1, .82f, .9f));
       else if (h.BloodUntil > World.Time) Mark(h, new Color(.85f, .25f, .3f, .9f));
-      else if (h.ShieldUntil > World.Time) Mark(h, new Color(.85f, .76f, .58f, .9f));
-      else if (h.BuffUntil > World.Time) Mark(h, new Color(.7f, .75f, 1, .8f));
+      else if (h.Feels(EffectKind.Shield, World.Time) > 0) Mark(h, new Color(.85f, .76f, .58f, .9f));
+      else if (h.Feels(EffectKind.Fury, World.Time) > 0 || h.Feels(EffectKind.Guard, World.Time) > 0) Mark(h, new Color(.7f, .75f, 1, .8f));
       DrawUnit(h, Art.HeroName(h, Swinging(h)), Art.HeroSize(h), 8);
     }
 
@@ -526,7 +526,7 @@ namespace Hollowmere.Game
 
     void DrawMonster(Monster m)
     {
-      if (m.MarkedUntil > World.Time) Mark(m, new Color(1, .85f, .35f, .9f));
+      if (m.Feels(EffectKind.Mark, World.Time) > 0) Mark(m, new Color(1, .85f, .35f, .9f));
       string name = Art.MonsterName(m.Type, Swinging(m));
       var sprite = Art.Sprite(name);
       float w = sprite == null ? 1 : sprite.rect.width, h = sprite == null ? 1 : sprite.rect.height;
@@ -570,8 +570,8 @@ namespace Hollowmere.Game
     /// <summary>Frost and rot can be seen on whoever suffers them.</summary>
     void ShowAilments(Unit u, Figure f)
     {
-      if (u.Suffers(AfflictionKind.Chill, World.Time) > 0) for (int n = Motes.Due(4, passed); n > 0; n--) motes.Twinkle(f.X, f.Y - u.Radius, u.Radius, new Color(.8f, .95f, 1, .9f));
-      if (u.Suffers(AfflictionKind.Rot, World.Time) > 0) for (int n = Motes.Due(4, passed); n > 0; n--) motes.Twinkle(f.X, f.Y - u.Radius, u.Radius, new Color(.6f, .9f, .35f, .8f));
+      if (u.Feels(EffectKind.Chill, World.Time) > 0) for (int n = Motes.Due(4, passed); n > 0; n--) motes.Twinkle(f.X, f.Y - u.Radius, u.Radius, new Color(.8f, .95f, 1, .9f));
+      if (u.Feels(EffectKind.Rot, World.Time) > 0) for (int n = Motes.Due(4, passed); n > 0; n--) motes.Twinkle(f.X, f.Y - u.Radius, u.Radius, new Color(.6f, .9f, .35f, .8f));
     }
 
     /// <summary>What happens to the picture of something that is no longer drawn: the slain topple over, buildings come down, the rest just goes.</summary>
@@ -612,8 +612,8 @@ namespace Hollowmere.Game
     {
       if (u is Monster m && m.MadUntil > World.Time) return new Color(1, .5f, 1);
       if (u.StunnedUntil > World.Time) return new Color(.7f, .7f, .6f);
-      if (u.Suffers(AfflictionKind.Chill, World.Time) > 0) return new Color(.65f, .85f, 1);
-      return u.Suffers(AfflictionKind.Rot, World.Time) > 0 ? new Color(.7f, 1, .6f) : Color.white;
+      if (u.Feels(EffectKind.Chill, World.Time) > 0) return new Color(.65f, .85f, 1);
+      return u.Feels(EffectKind.Rot, World.Time) > 0 ? new Color(.7f, 1, .6f) : Color.white;
     }
 
     void DrawRings()

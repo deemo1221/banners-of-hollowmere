@@ -104,7 +104,7 @@ namespace Hollowmere.Sim
       if (m.Distance(trek.Points[trek.Next]) < 30 && ++trek.Next == trek.Points.Count)
       {
         var next = PlanTrek(trek.EndAngle, Rng.Chance(.7f) ? trek.Turn : -trek.Turn);
-        next.Next = 1; next.SlamIn = trek.SlamIn; next.Shelled = trek.Shelled;
+        next.Next = 1; next.SlamIn = trek.SlamIn; next.Shelled = trek.Shelled; next.ShellUntil = trek.ShellUntil;
         trek = m.Trek = next;
       }
       m.Goal = trek.Points[trek.Next];
@@ -118,10 +118,11 @@ namespace Hollowmere.Sim
       if (!trek.Shelled && m.HpShare < .5f)
       {
         trek.Shelled = true;
-        m.ShieldUntil = Time + 5; m.ShieldCut = .8f;
+        trek.ShellUntil = Time + 5;
+        Affect(m, EffectKind.Shield, .8f, 5, m);
         Float(m.X, m.Y - m.Radius - 20, "Withdraws into its shell!", "#d8d2c4");
       }
-      if (trek.Shelled && m.ShieldUntil > Time) return;
+      if (trek.ShellUntil > Time) return;
       trek.SlamIn -= dt;
       if (m.Foe != null && trek.SlamIn <= 0)
       {
@@ -132,7 +133,7 @@ namespace Hollowmere.Sim
           m.LastAttack = Time;
           Burst(m.X, m.Y, m.Radius + 60, "#c8b890");
           Float(m.X, m.Y - m.Radius - 20, "Ground Slam!", "#ffb27a");
-          foreach (var o in near) { Hit(o, DamageOf(m) * .8f, m); if (!o.Dead) Stun(o, 1.5f); }
+          foreach (var o in near) if (Hit(o, DamageOf(m) * .8f, m) && !o.Dead) Stun(o, 1.5f);
         }
       }
       if (m.Foe != null && InReach(m, m.Foe, 0) && m.Cooldown <= 0) { m.Cooldown = m.AttackEvery; Attack(m, m.Foe); }
@@ -143,7 +144,7 @@ namespace Hollowmere.Sim
     void PaySpoils(Monster m, Hero hero)
     {
       int spoils = (int)MathF.Round((m.Type.Hp * .12f + m.Type.Threat * 25) * (1 + Time / 1800) * Rng.Range(.85f, 1.15f));
-      var crew = Heroes.FindAll(h => h != hero && !h.Dead && !h.Inside && h.Distance(m) < 220);
+      var crew = CrewOf(hero, m, 220);
       int share = (int)MathF.Round(spoils * .5f / (crew.Count + 1));
       Earn(hero, spoils - share * crew.Count);
       foreach (var h in crew) { Earn(h, share); GainXp(h, m.Type.Xp * .5f); }
@@ -266,7 +267,7 @@ namespace Hollowmere.Sim
         m.Foe = null;
         if (m.HpShare < .8f && Time < d.RecoverUntil)
         {
-          var from = d.Mark ?? d.Nemesis;
+          Unit from = d.Mark ?? d.Nemesis ?? m.HitBy;
           if (from != null && !from.Dead) m.Goal = AwayFrom(m, from, 200);
           return;
         }
@@ -345,7 +346,7 @@ namespace Hollowmere.Sim
       Float(m.X, m.Y - m.Radius - 18, "Stand aside!", "#ff9a7a");
       foreach (var h in near)
       {
-        Hit(h, DamageOf(m) * .5f, m);
+        if (!Hit(h, DamageOf(m) * .5f, m)) continue;
         Push(h, m.X, m.Y, 60);
         if (h.Foe == m) h.Foe = null;
       }
@@ -444,7 +445,7 @@ namespace Hollowmere.Sim
       int answered = 0;
       foreach (var o in Monsters)
       {
-        if (o.Dead || o.Band == null || o.Band == m.Band || o.Foe != null || o.Type.Behaviour == "colossus" || o.Type.Behaviour == "scav" || o.Distance(m) > 500) continue;
+        if (o.Dead || o.Band == null || o.Band == m.Band || o.Foe != null || !MayFight(o) || o.Type.Behaviour == "colossus" || o.Type.Behaviour == "scav" || o.Distance(m) > 500) continue;
         o.Band.X = prey.X; o.Band.Y = prey.Y;
         o.Foe = prey;
         answered++;

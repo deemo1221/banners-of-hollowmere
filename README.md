@@ -251,6 +251,8 @@ Every temple can cast three spells from its god. You pay gold for each cast, and
 | Spire of the Outer Dark | **Whispers** (220 gold, every 45 s): Whispers from the Outer Dark drive up to five monsters in the area mad, and they turn on each other. | **Unmaking** (500 gold, every 80 s): Click a monster: the void unmakes half of whatever health it has left. | **Star-Eater** (900 gold, every 130 s): Opens a hungry rift for 7 seconds that drags monsters toward its heart and devours them. |
 | Court of the Pallid King | **Royal Decree** (200 gold, every 45 s): The Pallid King commands courage: heroes in the area stop running and fight 20% harder for 10 seconds. | **King's Bargain** (550 gold, every 90 s): Click a hero: the King grants them a whole level of experience at once. | **Masque of Blood** (900 gold, every 130 s): Heroes in the area join the King's masque: for 20 seconds they heal 50% of the damage they deal. |
 
+Monsters under a **Grave Whisper** run for their lair or their band's ground. If heroes, guards or minions are close to that spot, or the monster is home already, it runs away from them instead, so it neither charges the heroes nor stands still to be hit.
+
 ![A temple's panel, with its level and three spells](models/screenshot-temple-panel.png)
 
 ## Heroes
@@ -329,7 +331,7 @@ The hero panel describes each signature in one short sentence.
 | **Sun Friar** | **Radiance:** burns nearby undead and wraiths while it heals the most hurt hero nearby | **Dawnkeeper** (WIS) heals everyone nearby at once. **Battle Friar** (STR) swings a heavy mace and is far tougher. |
 | **Tidecaller** | **Tides:** its hits heal allies at high tide and slow foes at low tide | **Stormtide** (INT) has bigger waves and wider splash. **Moonwell** (WIS) heals everyone nearby at once. |
 | **Starseer** | **Starfall:** every few attacks it calls down a falling star on the crowd. The longest range of any hero | **Astromancer** (INT) has more range, meteors and the Big Bang. **Starward** (WIS) is tougher and shields its allies. |
-| **Stonewarden** | **Guardian:** takes some of the damage meant for nearby heroes onto itself | **Mountainheart** (CON) is nearly unbreakable. **Quakefist** (STR) has earth-shaking blows. |
+| **Stonewarden** | **Guardian:** takes some of the damage meant for nearby heroes onto itself, as long as it has 30% of its health or more itself | **Mountainheart** (CON) is nearly unbreakable. **Quakefist** (STR) has earth-shaking blows. |
 | **Grovekeeper** | **Shapeshifting:** turns into a bear when monsters close in, calls spirit wolves and heals | **Packcaller** (WIS) keeps +2 beasts: dire wolves and treants. **Wildshaper** (STR) fights as a panther when healthy and a dire bear when hurt. |
 | **Gravebinder** | **Necromancy:** raises skeletons from corpses and curses foes with afflictions | **Bonecaller** (CHA) keeps +2 minions and raises archers and bone knights. **Plaguebringer** (INT) has stronger afflictions, and its rot spreads on death. |
 | **Deepcaller** | **Mutation:** grows permanent mutations (fins, shells, tentacles and more) on itself and nearby allies, each with a buff or a new skill | **Leviathan Spawn** (CON) is huge and holds one extra mutation. **Abyssal Maw** (STR) tears foes apart, and its mutations are 25% stronger. |
@@ -389,7 +391,7 @@ Each cell lists the three skills a hero can get at that level.
 
 ### Minions
 
-Grovekeepers and Gravebinders keep minions that last until their summoner dies. Minions follow their summoner, fight its foe and wait outside its guild while it rests. Their kills count for the summoner.
+Grovekeepers and Gravebinders keep minions that last until their summoner dies. Minions follow their summoner, fight its foe and wait outside its guild while it rests. Their kills count for the summoner. A Dawnkeeper's **Resurrection** is kept for heroes and never spent on a minion.
 
 | Summoner | Limit | How it gets minions | Minions |
 |---|---|---|---|
@@ -720,8 +722,9 @@ There are three shops, each with 3 tiers. To put an item on sale, the shop must 
 ## Combat
 
 - **Armor** reduces physical damage and **magic resist** reduces magic damage, each by its percentage, up to 85%.
-- **Dodge** avoids a hit entirely, **critical hits** deal double damage and **life steal** heals the attacker.
+- **Dodge** avoids a hit entirely, along with whatever the hit would have done besides damage: stuns, knockback, bleeding, chill and so on. **Critical hits** deal double damage and **life steal** heals the attacker.
 - Many skills carry an extra effect: slow, bleed, weaken, expose, knockback, drag, daze, terrify, drain, chain, execute, shields or haste. These work on heroes and monsters alike.
+- **Several effects at once.** Every blessing, battle cry, shield, mark, curse and stun keeps its own strength and its own time. When two of the same kind overlap, the stronger one counts, and a weaker one that lasts longer takes over when it ends. So a Sanctuary doesn't end a Constellation, and small wounds don't keep a strong rot going. Attack boosts and damage cuts are counted apart.
 - Ranged attackers fire projectiles, and splash attacks hit everything nearby.
 - Units push gently apart, so a crowd spreads around its target instead of stacking into one pile.
 
@@ -1112,7 +1115,7 @@ There are no touch controls and no phone layout.
 
 ### What is in it
 
-The numbers for buildings, classes, monsters, lairs and regions are the browser game's, copied from 0.96.1. In the game so far: the four regions with their eight lairs, fog, Keep tiers 1 to 3, faiths, all 13 classes with their guilds and temples, subclasses, ability scores, personalities, Watchtowers with archers, the Shrine of Renewal, houses that grow and get rebuilt, sewer grates, peasants, guards and tax collectors, bounties, the 0.96.0 class habits and bounty decisions, shops and items, skills, class signatures with their summoned beasts and skeletons, god powers, friendships and brawls, parties and the Guild Hall, loyalty and the Statue of the Crown, taverns, thieves robbing the town, monster behaviours, levels and evolving, goblin villages with their warbands and the War Leader, wandering bands and rare wanderers, places in the wilds, day and night, the Heroes' Graveyard, decorations and villagers, saved games, multiplayer, lair raids, the shared kill rewards, sound, and the win and lose screens.
+The numbers for buildings, classes, monsters, lairs and regions are the browser game's, copied from 0.96.1 and still the same in 0.96.2. In the game so far: the four regions with their eight lairs, fog, Keep tiers 1 to 3, faiths, all 13 classes with their guilds and temples, subclasses, ability scores, personalities, Watchtowers with archers, the Shrine of Renewal, houses that grow and get rebuilt, sewer grates, peasants, guards and tax collectors, bounties, the 0.96.0 class habits and bounty decisions, shops and items, skills, class signatures with their summoned beasts and skeletons, god powers, friendships and brawls, parties and the Guild Hall, loyalty and the Statue of the Crown, taverns, thieves robbing the town, monster behaviours, levels and evolving, goblin villages with their warbands and the War Leader, wandering bands and rare wanderers, places in the wilds, day and night, the Heroes' Graveyard, decorations and villagers, saved games, multiplayer, lair raids, the shared kill rewards, sound, and the win and lose screens.
 
 **Shops and items** follow the browser game:
 
@@ -1123,17 +1126,17 @@ The numbers for buildings, classes, monsters, lairs and regions are the browser 
 - In a fight, a hero drinks a potion only when it thinks that turns a loss into a win. Clever heroes judge this better. Rations are eaten between fights, knives and fire flasks are thrown, a Bravery Draught is drunk instead of fleeing, and an Elixir of Life brings its owner back once.
 - Weapons and armor of tier 2 and 3 change how a hero looks, until they reach level 10 and take a subclass. Shops look better with each tier.
 
-**Skills** are learned at levels 1, 5, 10, 15 and 20. A hero gets one at random from its class's list, and from level 10 on from its subclass's. Monsters learn theirs at levels 1, 3, 5 and 7. There are 468 in all, copied with the browser game's numbers and descriptions. Some are always on. The rest are used by themselves: hard strikes, blasts, volleys, curses, shields, heals, taunts, battle cries and leaps. They can leave rot (hurts over time), wither (weaker attacks), frailty (takes more damage) or chill (slower).
+**Skills** are learned at levels 1, 5, 10, 15 and 20. A hero gets one at random from its class's list, and from level 10 on from its subclass's. Monsters learn theirs at levels 1, 3, 5 and 7. There are 468 in all, copied with the browser game's numbers and descriptions. Some are always on. The rest are used by themselves: hard strikes, blasts, volleys, curses, shields, heals, taunts, battle cries and leaps. They can leave rot (hurts over time), wither (weaker attacks), frailty (takes more damage) or chill (slower). When several of one kind overlap, the strongest counts, and a weaker one that lasts longer takes over when it ends. The same goes for shields, marks and boosts from skills and god powers. An attack that misses does nothing else either, and Resurrection is kept for heroes.
 
 **Class signatures** make each class play its own way:
 
-- **Sellsword** builds momentum with kills. **Hexwright** piles up hexes until they burst. **Pathfinder** marks prey so every hero hurts it more. **Tidecaller** heals at high tide and slows at low tide. **Starseer** calls down falling stars. **Stonewarden** takes part of the damage meant for others. **Sun Friar** burns the undead nearby. **Voidseer** drives monsters mad. **Pallid Mask** finishes off badly wounded monsters.
+- **Sellsword** builds momentum with kills. **Hexwright** piles up hexes until they burst. **Pathfinder** marks prey so every hero hurts it more. **Tidecaller** heals at high tide and slows at low tide. **Starseer** calls down falling stars. **Stonewarden** takes part of the damage meant for others, as long as it has 30% of its health or more. **Sun Friar** burns the undead nearby. **Voidseer** drives monsters mad. **Pallid Mask** finishes off badly wounded monsters.
 - **Thief** knifes what is close, backstabs monsters busy with someone else, shoots the rest with a crossbow and pockets extra loot.
 - **Grovekeeper** turns into a bear (a Wildshaper into a panther or a dire bear) and calls spirit wolves (a Packcaller dire wolves and treants).
 - **Gravebinder** raises skeletons from the bones monsters leave behind, and stronger ones as a Bonecaller.
 - **Deepcaller** mutates itself and its allies for good. Mutated heroes look the part.
 
-**God powers** come from temples. Each temple has three, one for each temple level, 27 in all. A temple starts at level 1. Levels 2 and 3 are bought in its panel, are built by peasants and need the Keep at the same tier. Casting costs gold, and each power needs time to be ready again. Powers grow stronger as the game goes on, like the monsters. A power that helps a hero also makes them more loyal.
+**God powers** come from temples. Each temple has three, one for each temple level, 27 in all. A temple starts at level 1. Levels 2 and 3 are bought in its panel, are built by peasants and need the Keep at the same tier. Casting costs gold, and each power needs time to be ready again. Powers grow stronger as the game goes on, like the monsters. Monsters frightened by Grave Whisper run home, or away from the heroes when those are in the way or already there. A power that helps a hero also makes them more loyal.
 
 **Friends and rivals.** Every hero has an opinion of every other, which starts with a first impression and changes with what happens:
 
@@ -1225,12 +1228,12 @@ Each character is one picture (heroes and monsters have a second one for their a
 
 ### Multiplayer
 
-2 to 4 players, each with a kingdom of their own on the same map. One player hosts on their PC and the others join it by its address. There are no accounts, no servers and no costs, and nothing goes through anyone else's computer. Everyone needs the same version of the game.
+2 to 4 players, each with a kingdom of their own on the same map. One player hosts on their PC and the others join it by its address. There are no accounts, no servers and no costs, and nothing goes through anyone else's computer. Everyone needs the same version of the game. Unity 0.7.4 changed the rules, so it can't play online with 0.7.3 or older.
 
 **Two ways to win,** chosen by the host in the lobby:
 
 - **Allied:** you win together by destroying every lair. Allies share what they see, their heroes help and heal each other, and god powers that help a hero work on allied heroes too. If one Keep falls, that realm is gone but the others can still win. If all of them fall, you lose.
-- **Rivals:** the last Crown Keep standing wins. Heroes, guards, armed towers and summoned beasts fight rivals they notice, and heroes only fight when they like their chances. To attack a town, post bounties on a rival's hero, tower, guild, shop, temple or Keep. A hero who beats a rival hero takes half their purse, and pulling down a building pays the gold waiting in it. God powers can't hurt other players. Lairs still raid everyone, and destroying them pays, but it doesn't end the game.
+- **Rivals:** the last Crown Keep standing wins. Heroes, guards, armed towers and summoned beasts fight rivals they notice, and heroes only fight when they like their chances. To attack a town, post bounties on a rival's hero, tower, guild, shop, temple or Keep. A hero who beats a rival hero takes half their purse, and pulling down a building pays the gold waiting in it. God powers can't hurt other players. Lairs still raid everyone, and destroying them pays, but it doesn't end the game. Experience and gold for a kill go only to heroes of the kingdom that made it, also when a god power, guard or tower did.
 
 A bigger game has more lairs. Every player has a colour, used on the small map, under the feet of heroes and summoned beasts, and on the name below each Keep. The list of players is at the top left. Click something that belongs to another player to see whose it is.
 
@@ -1269,7 +1272,7 @@ Give your public address only to people you trust, and turn the rule off when yo
 - `Assets/Hollowmere/Net`: hosting and joining, also without Unity. `World.Realms.cs` in `Sim` holds the rules for several kingdoms on one map.
 - `Assets/Hollowmere/Game`: the map, interface, menus and sound. `Look` holds the colours, typefaces, buttons and panels. `Hud` handles input and what is drawn over the map, `Hud.Frame.cs` the title strip, toolbar and side panel, and `Hud.Details.cs` the pages in the side panel. The ground and sounds are made in code. `Art` picks the picture for everything, `MapView` draws and moves the map, `LivelySpots` lists where smoke, flames, sparkles and mist go in each picture, `MovingParts` moves flags, eyes and sails, `Gait` says how each creature walks, `PowerPicture` says how each god power moves, and `Motes` draws the specks.
 - `Assets/Hollowmere/Editor`: sets up the project and makes the Windows build.
-- `Tests`: tests for the rules, run without Unity with `dotnet test unity/Tests` (needs the .NET 8 SDK). They cover building, hiring, prices, tax, bounties, refused commands, shops, gear, skills, signatures, every god power, friendships, brawls, parties, loyalty, taverns, robbery, villages, warbands, the War Leader, wanderers, places, day and night, graveyards, decorations, villagers, saving and loading, winning, losing and repeatable games, and play three games of up to 35 minutes on each map. They also play allied and rival matches, and whole online games between copies on one PC: full lobbies, a slow and uneven line, a cut line and coming back, a PC that drifts apart, a wrong version and nonsense messages.
+- `Tests`: tests for the rules, run without Unity with `dotnet test unity/Tests` (needs the .NET 8 SDK). They cover building, hiring, prices, tax, bounties, refused commands, shops, gear, skills, signatures, every god power, friendships, brawls, parties, loyalty, taverns, robbery, villages, warbands, the War Leader, wanderers, places, day and night, graveyards, decorations, villagers, saving and loading, winning, losing, repeatable games, and what happens when skills, god powers, heroes and monsters meet (`InteractionTests.cs`), and play three games of up to 35 minutes on each map. They also play allied and rival matches, and whole online games between copies on one PC: full lobbies, a slow and uneven line, a cut line and coming back, a PC that drifts apart, a wrong version and nonsense messages.
 - `tools/unity/export-data.mjs` copies the browser game's tables into `GameData.g.cs`, and `tools/unity/export-sprites.py` (needs Pillow and numpy) copies its pictures and removes the green rim that grass left around buildings and lairs. `tools/unity/cut-sheets.py` (needs Pillow, numpy and scipy) cuts everything that was painted for the Unity version, 137 pictures, out of the sheets in `art/painted/sheets`. To replace one, change its sheet and run that script and the next one. `tools/unity/cut-moving-parts.py` cuts flags, eyes, suns, moons and floating rocks out of the finished pictures, so they can move, and writes `MovingParts.g.cs`. After changing `index.html`, run all four again, in this order, because the second one empties the picture folder: `node tools/unity/export-data.mjs && python3 tools/unity/export-sprites.py && python3 tools/unity/cut-sheets.py && python3 tools/unity/cut-moving-parts.py`.
 
 ## About this repository
@@ -1300,6 +1303,7 @@ Give your public address only to people you trust, and turn the rule off when yo
   - `hero-skills.test.mjs`: heroes can learn every skill in the class and subclass pools, and a level 20 hero has five skills.
   - `every-kill-pays.test.mjs`: every kill pays someone: god powers, guards and towers with no hero near, heroes who fell before their kill, minions (their bounties too), feuds, lairs, and every kind of kill on the monster side.
   - `hex-burst.test.mjs`: monsters killed by a hex burst pay the Hexwright gold, kills and bounties, and their experience is split with nearby heroes like any other kill. The burst's damage is the same as before.
+  - `interactions.test.mjs`: skills, god powers, heroes and monsters working on each other. Overlapping shields, boosts, marks, rot and stuns keep their own strength and time, a miss does nothing but miss, Grave Whisper drives hounds, Riders, Cairnbacks and monsters at their lair away from heroes, Resurrection skips minions, and a Stonewarden below 30% health doesn't guard others.
   - `kill-gold.test.mjs`: a monster's gold is split with heroes within 200 px, every coin is paid, and the killer always gets at least half and more than any helper.
   - `warchief-death.test.mjs`: when a Warchief or War Leader dies, his goblins deal 30% less damage for 15 s and leave one at a time over 20 s; a band routed for another reason still runs at once.
   - `war-leader.test.mjs`: a Warchief at level 7 stays a Warchief and one that reaches level 8 through kills becomes the Goblin War Leader; one given level 8 by hatching, as a big village does, does not.

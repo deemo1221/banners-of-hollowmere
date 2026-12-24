@@ -2,6 +2,21 @@
 
 All notable changes to Banners of Hollowmere, newest first. Each entry matches a published build.
 
+## Unity 0.7.4 and 0.96.2 — Skills, god powers and monsters work together
+Eleven fixes. Unless it says otherwise, they are in both versions. Unity 0.7.3 saves still load, but everyone in an online game needs 0.7.4.
+- **Blessings and shields no longer replace each other.** A Sun Friar's Sanctuary used to end a Constellation (+60% damage for 20 s), and Stone Wall cut a god's Stoneskin from 10 s to 5. Now each keeps its own strength and time, the strongest of a kind counts, and the next one takes over when it ends.
+- **Rot and marks end when they should.** Weak hits kept the strongest rot going forever: one Black Death from a Plaguebringer rotted for as long as he kept hitting. In Unity the same happened to the marks of Starsight and Drowning Dream.
+- **Drowning Dream lasts its full time** (browser). A Pathfinder's mark lowered its 60% extra damage to 20%, and a short stun woke sleepers early.
+- **Grave Whisper scares monsters away from heroes.** Dirgehounds ran at the hero, Oathless Riders and Cairnbacks hardly moved, and monsters already at their lair stood still and took free hits. Now they run from the heroes when there is no safe home to run to. Skills that frighten work the same way.
+- **A miss is a miss.** A dodged attack no longer stuns, knocks back, chills or bleeds. The chill of wisps and Web Spinners comes when the shot lands, not when it is fired.
+- **Resurrection is no longer spent on a summoned skeleton** or any other minion.
+- **Stonewardens stop taking damage for others below 30% health,** so they no longer die for an ally while falling back.
+- **Cairn Ward no longer freezes a Cairnback** for 4 s (Unity). Only withdrawing into its shell stops it.
+- **The Oathless Rider really rides off to recover** (Unity). Every hit used to turn it around to fight.
+- **In Rivals, only your own side is paid for your kills** (Unity). Enemy heroes nearby got a share of the experience and gold, and even experience for your god powers' kills.
+- **Tests:** `interactions.test.mjs` for the browser version and `InteractionTests.cs` for Unity cover all of these.
+- README and GAME_CONTEXT.md updated.
+
 ## Unity 0.7.3 — A screen that looks like the browser version's, and levels on the map
 The browser game is unchanged by this, and so are the rules, so 0.7.2 saves still load and online games still work between the two.
 - **The whole screen is rebuilt after the browser version:** a title strip on top, the map in a frame, a side panel with the small map, details and the town's log, and a toolbar with two rows. Colours, buttons, panels, health bars and speech bubbles match too.

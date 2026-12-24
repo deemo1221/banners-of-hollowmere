@@ -214,7 +214,8 @@ namespace Hollowmere.Sim
       {
         var refuge = Refuge(m);
         m.FleeFor = refuge == null ? 0 : m.FleeFor - dt;
-        if (refuge != null) Step(m, refuge.Value.X, refuge.Value.Y, m.Speed, dt);
+        if (refuge != null) RunAway(m, refuge.Value, dt);
+        if (m.FleeFor <= 0) m.Frightened = m.Cornered = false;
         return;
       }
       if (m.ThinkIn <= 0) { m.ThinkIn = Rng.Range(.4f, .8f); Think(m); }
@@ -257,6 +258,22 @@ namespace Hollowmere.Sim
     /// <summary>Where a frightened monster runs: its lair, or its band's ground.</summary>
     static Point? Refuge(Monster m) => m.Home != null ? new Point(m.Home.X, m.Home.Y) : m.Band != null ? new Point(m.Band.X, m.Band.Y) : (Point?)null;
 
+    /// <summary>
+    /// Runs for its refuge, unless that would take it to its enemies: a hunting band's ground is wherever its prey stands, and heroes may be storming its lair.
+    /// Then it runs from the nearest of them. A frightened monster does that too when it is home already and foes are near.
+    /// </summary>
+    void RunAway(Monster m, Point refuge, float dt)
+    {
+      var threat = Closer(m, Closer(m, Nearest(Heroes, m, 250, h => !h.Inside), Nearest(Pets, m, 250)), Nearest(Townsfolk, m, 250, t => t.Role == TownRole.Guard));
+      if (threat != null && (m.Frightened || m.Home == null))
+      {
+        float home = m.Home?.Radius ?? 0;
+        if (threat.Distance(refuge) < home + 120 || m.Frightened && m.Distance(refuge) < home + 40) m.Cornered = true;
+        if (m.Cornered) refuge = AwayFrom(m, threat, 200);
+      }
+      Step(m, refuge.X, refuge.Y, m.Speed, dt);
+    }
+
     // ---------- losing heart ----------
 
     /// <summary>Below this morale a monster falls back. Behaviours without a number never do: undead and trolls fight to the end.</summary>
@@ -295,7 +312,7 @@ namespace Hollowmere.Sim
     {
       float nerve = Nerve(m.Type);
       if (nerve == 0 || Refuge(m) == null || m.Scouts != null || m.Warband != null || m.Type == WarLeaderType || m.SteadyUntil > Time || Mad(m, Time) || m.Raiding && m.Type.Family == "gnar" || Morale(m) >= nerve) return false;
-      Scare(m, m.Type.Behaviour == "ambush" ? 6 : Rng.Range(3, 6));
+      Flee(m, m.Type.Behaviour == "ambush" ? 6 : Rng.Range(3, 6));
       m.SteadyUntil = Time + m.FleeFor + 6;
       m.Hunting = null;
       if (m.Type.Leader || Rng.Chance(.25f)) Float(m.X, m.Y - m.Radius - 12, "Falls back!", "#d8d2c4");
@@ -380,7 +397,7 @@ namespace Hollowmere.Sim
       if (ai == "arson") target = (Entity)NearestPerson(m, 60) ?? Nearest(Buildings, m, notice * 1.6f, b => b.Standing && b.BurnFor <= 0);
       else if (ai == "relentless") target = (Entity)NearestPerson(m, 60) ?? Nearest(Buildings, m, notice * 1.4f, b => !b.Ruin);
       else if (ai == "kite") target = WeakestHero(m, notice * 1.3f);
-      else if (ai == "web") target = Nearest(Heroes, m, notice * 1.3f, h => Fair(m, h) && h.Suffers(AfflictionKind.Chill, Time) <= 0);
+      else if (ai == "web") target = Nearest(Heroes, m, notice * 1.3f, h => Fair(m, h) && h.Feels(EffectKind.Chill, Time) <= 0);
       target = target ?? (Entity)NearestPerson(m, notice) ?? Nearest(Buildings, m, m.Raiding || town ? 230 : 110, b => !b.Ruin);
       bool homebody = (ai == "ambush" || ai == "troll") && !m.Roams && !m.Raiding && m.Home != null;
       if (target != null && homebody && target.Distance(m.Home) > (ai == "troll" ? 380 : 280)) target = null;

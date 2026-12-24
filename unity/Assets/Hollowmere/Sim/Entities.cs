@@ -40,21 +40,28 @@ namespace Hollowmere.Sim
     public readonly List<LearnedSkill> Skills = new List<LearnedSkill>();
     /// <summary>Everything its skills, mutations and gear add up to.</summary>
     public Perks Perks = new Perks();
-    /// <summary>One for each AfflictionKind.</summary>
-    public readonly Affliction[] Afflictions = new Affliction[4];
-    public float HasteUntil, ShieldUntil, ShieldCut, BuffUntil, BuffAttack, BuffCut;
-    /// <summary>Heroes deal it this much more damage.</summary>
-    public float MarkedUntil, MarkedBy;
-    public float RotOwed;
+    /// <summary>Everything that works on it for a while. Of several of one kind only the strongest counts, and the next takes over when it ends.</summary>
+    public readonly List<Effect> Effects = new List<Effect>();
+    public float HasteUntil, RotOwed;
 
-    /// <summary>How strongly it suffers from something right now, 0 when it does not.</summary>
-    public float Suffers(AfflictionKind kind, float now) => Afflictions[(int)kind].Until > now ? Afflictions[(int)kind].Value : 0;
+    /// <summary>The effect of this kind that counts right now. Its value is 0 when there is none.</summary>
+    public Effect Strongest(EffectKind kind, float now)
+    {
+      var best = new Effect { Kind = kind };
+      foreach (var e in Effects) if (e.Kind == kind && e.Until > now && e.Value > best.Value) best = e;
+      return best;
+    }
+
+    public float Feels(EffectKind kind, float now) => Strongest(kind, now).Value;
   }
 
-  /// <summary>Rot hurts over time, wither weakens attacks, frailty raises damage taken, and chill slows.</summary>
-  public enum AfflictionKind { Rot, Wither, Frailty, Chill }
+  /// <summary>
+  /// Afflictions: rot hurts over time, wither weakens attacks, frailty raises damage taken, and chill slows.
+  /// Then there are marks, which raise the damage heroes deal it, fury, which strengthens attacks, and guard and shield, which each cut damage taken.
+  /// </summary>
+  public enum EffectKind { Rot, Wither, Frailty, Chill, Mark, Fury, Guard, Shield }
 
-  public struct Affliction { public float Value, Until; public Entity Source; }
+  public struct Effect { public EffectKind Kind; public float Value, Until; public Entity Source; }
 
   public sealed class LearnedSkill { public Skill Skill; public float Cooldown; }
 
@@ -204,6 +211,8 @@ namespace Hollowmere.Sim
     /// <summary>Hexes piled on it. The third one bursts.</summary>
     public int Hexes;
     public bool Raiding, Risen, Roams, RoleChosen;
+    /// <summary>It flees out of fear, not to regroup. And it has nowhere to run to, so it just runs from whoever is near.</summary>
+    public bool Frightened, Cornered;
     public Building Hunting;
     public Entity Ignoring;
     public Unit HitBy;
@@ -295,7 +304,7 @@ namespace Hollowmere.Sim
   {
     public readonly List<Point> Points = new List<Point>();
     public int Next, Turn;
-    public float EndAngle, SlamIn = 3;
+    public float EndAngle, SlamIn = 3, ShellUntil;
     public bool Shelled;
   }
 

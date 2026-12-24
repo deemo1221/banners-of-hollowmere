@@ -171,7 +171,7 @@ namespace Hollowmere.Sim
 
     void Step(Unit u, float x, float y, float speed, float dt)
     {
-      speed *= 1 - u.Suffers(AfflictionKind.Chill, Time);
+      speed *= 1 - u.Feels(EffectKind.Chill, Time);
       if (Dark > 0 && u is Monster m) speed *= InTheDark(NightOf(m).Speed);
       float dx = x - u.X, dy = y - u.Y, d = MathF.Sqrt(dx * dx + dy * dy);
       if (d < 1) return;

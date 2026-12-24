@@ -133,7 +133,7 @@ namespace Hollowmere.Sim
           {
             if (m.Dead || !IsGnarling(m) || m.Distance(o) >= 130) continue;
             m.Hp = Math.Min(m.MaxHp, m.Hp + m.MaxHp * .02f);
-            if (m.BuffUntil < Time + .5f) { m.BuffUntil = Time + 1.2f; m.BuffAttack = .15f; m.BuffCut = 0; }
+            Affect(m, EffectKind.Fury, .15f, 1.2f);
           }
           return;
       }

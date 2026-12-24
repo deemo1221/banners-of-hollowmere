@@ -631,7 +631,7 @@ namespace Hollowmere.Sim
       h.Cooldown -= dt; h.ThinkIn -= dt; h.ThoughtFor -= dt; h.Flash -= dt;
       if (h.Inside)
       {
-        Array.Clear(h.Afflictions, 0, h.Afflictions.Length);
+        Cure(h);
         if (h.Tavern != null) { Drink(h, dt); return; }
         h.Hp = Math.Min(h.MaxHp, h.Hp + h.MaxHp * RestHeal * dt);
         if (h.Hp < h.MaxHp) return;
