@@ -111,7 +111,7 @@ public class SaveTests
       var h = w.Heroes[0];
       h.Inside = false; h.DeathlessUntil = 0; h.Hp = 0; h.Pack.Clear();
       // rot finishes it off
-      h.Afflictions[(int)AfflictionKind.Rot] = new Affliction { Value = 50, Until = w.Time + 9, Source = null };
+      h.Effects.Add(new Effect { Kind = EffectKind.Rot, Value = 50, Until = w.Time + 9, Source = null });
       Run(w, 20, () => !w.Heroes.Contains(h));
       Assert.DoesNotContain(h, w.Heroes);
     }

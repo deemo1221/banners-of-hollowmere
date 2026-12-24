@@ -699,7 +699,7 @@ function wantsFlee(h,m){const hg=m.kind!=='mon'?0:Math.max(homeGround(m),m.raid|
   sc=d*smart(h)*.9+hurt*.7-brave(h)+pz(h,'flee',0)-hg*HOLD.brave*(h.pers==='dutiful'?1.5:h.pers==='craven'?.5:1)-BTY_LURE_FLEE*bLure(h,h.bounty&&h.bounty.target===m?h.bounty:null);
  if(hg&&h.holdT>S.t&&sc<HOLD.breakAt)return false;
  const run=sc>.15&&Math.random()<Math.min(.9,sc);if(hg&&!run)h.holdT=S.t+HOLD.hold;return run}
-function startFear(h,m){if(h.bag&&h.bag.draught>0){h.bag.draught--;h.buffT=10;h.buffAtk=.2;h.foe=m;say(h,'Liquid courage! I stand!');floatT(h.x,h.y-30,'Bravery Draught','#ffe28a');return}for(const o of S.her)if(o!==h&&!o.dead&&o.foe===m&&dist(o,h)<180)relAdd(o,h,pz(o,'pack',0)||o.pers==='dutiful'?-7:-4);h.fear={x:m.x,y:m.y,t:R(4,7)};h.foe=null;h.goal=null;if(h.bounty)btyShun(h,h.bounty,BTY_SCARED);h.bounty=null;h.follow=null;say(h,pick(m.thr/power(h)>1.3?['That thing will kill me!','Not worth dying for!','Run!']:['I would rather not, thank you.','Better safe than sorry.','I know when to leave.']))}
+function startFear(h,m){if(h.bag&&h.bag.draught>0){h.bag.draught--;layEff(h,'fury',.2,10,h);h.foe=m;say(h,'Liquid courage! I stand!');floatT(h.x,h.y-30,'Bravery Draught','#ffe28a');return}for(const o of S.her)if(o!==h&&!o.dead&&o.foe===m&&dist(o,h)<180)relAdd(o,h,pz(o,'pack',0)||o.pers==='dutiful'?-7:-4);h.fear={x:m.x,y:m.y,t:R(4,7)};h.foe=null;h.goal=null;if(h.bounty)btyShun(h,h.bounty,BTY_SCARED);h.bounty=null;h.follow=null;say(h,pick(m.thr/power(h)>1.3?['That thing will kill me!','Not worth dying for!','Run!']:['I would rather not, thank you.','Better safe than sorry.','I know when to leave.']))}
 /* ---------- relationships: every hero keeps a score from -100 to 100 for each other hero it has met ----------
    Scores are one-sided (A can like B while B can't stand A). They start from a first impression (personality fit, guildmates,
    the other hero's CHA) and then move with what happens: fighting side by side, being saved or healed, being abandoned
@@ -892,7 +892,7 @@ const seen=(x,y)=>S.ex[tileI(x,y)]===1;
 function reveal(x,y,rt){const tx=Math.floor(x/T),ty=Math.floor(y/T);for(let j=-rt;j<=rt;j++)for(let i=-rt;i<=rt;i++){if(i*i+j*j>rt*rt)continue;const a=tx+i,b=ty+j;if(a<0||b<0||a>=MW||b>=MH)continue;const k=b*MW+a;S.lit[k]=S.t;S.ex[k]=1;if(fogD.data[k*4+3]){fogD.data[k*4+3]=0;fogDirty=true}}}
 function nearest(list,e,maxd,pred){let best=null,bd=maxd;for(const o of list){if(o.dead||o===e)continue;const d=Math.hypot(o.x-e.x,o.y-e.y)-(o.r||0);if(d<bd&&(!pred||pred(o))){bd=d;best=o}}return best}
 const power=h=>h.lvl*Math.max(.5,1+(bon(h,h.C.prim)+bon(h,'con'))*.025)*(1+(h.eq?eqScore(h):0)*.05)*(h.sub?1.3:1);
-const atkOf=e=>baseAtk(e)*(e.mom?1+.06*e.mom:1)*(e.aff&&e.aff.wither?1-e.aff.wither.v:1)*(e.form?(e.form==='cat'?1.5:1.3)+(e.P?e.P.formp:0):1)*(e.P?e.P.atk:1)*(e.buffT>0?1+(e.buffAtk||0):1)*(e.shockT>S.t?1-GN_SHOCK:1);
+const atkOf=e=>baseAtk(e)*(e.mom?1+.06*e.mom:1)*(1-effv(e,'wither'))*(e.form?(e.form==='cat'?1.5:1.3)+(e.P?e.P.formp:0):1)*(e.P?e.P.atk:1)*(1+effv(e,'fury'))*(e.shockT>S.t?1-GN_SHOCK:1);
 /* 0.95.0: monsters gain health and damage at the hero rate (8% and 4% a level), so a fight between equals is about as hard at any
    level. Threat grows with the square root of health x damage, its real strength. Evolving still brings the new type's own base stats.
    soft:{inC} (the Mire Titan) sets two regen rates. In combat (it has a foe, is falling back, or was hit in the last 5 s) all its
@@ -903,7 +903,7 @@ const MON_HP_LVL=.08,MON_ATK_LVL=.04;
 const monHpK=m=>1+MON_HP_LVL*((m.lvl||1)-1),monAtkK=m=>1+MON_ATK_LVL*((m.lvl||1)-1),monThrK=m=>Math.sqrt(monHpK(m)*monAtkK(m));
 const monRegK=m=>{const s=m.T&&m.T.soft;return s&&s.inC!=null&&monInC(m)?s.inC:1};
 const baseAtk=e=>e.kind==='guard'?6*(1+.2*(S.keepTier-1)):e.kind==='hero'?e.C.atk*Math.max(.5,1+bon(e,e.C.prim)*.05)*(1+.04*(e.lvl-1))*(e.sub&&e.sub.atk||1)+(e.P&&e.P.atkF||0):e.kind==='bld'?8:e.T.atk*e.mult*(S.nightK?nf(e,'atk'):1)*monAtkK(e)*(S.mon.some(o=>o!==e&&!o.dead&&o.T.aura&&o.T.fam===e.T.fam&&dist(o,e)<160)?1.25:1);
-function step(e,tx,ty,spd,dt){if(e.kind!=='mon'&&e.aff&&e.aff.chill)spd*=1-e.aff.chill.v;if(e.kind==='mon'&&S.nightK)spd*=nf(e,'spd');const dx=tx-e.x,dy=ty-e.y,d=Math.hypot(dx,dy);if(d<1)return;const m=Math.min(d,spd*dt);e.x=clamp(e.x+dx/d*m,10,WW-10);e.y=clamp(e.y+dy/d*m,10,WH-10);e.face=dx<0?-1:1;e.walk+=dt}
+function step(e,tx,ty,spd,dt){if(e.kind!=='mon')spd*=1-effv(e,'chill');if(e.kind==='mon'&&S.nightK)spd*=nf(e,'spd');const dx=tx-e.x,dy=ty-e.y,d=Math.hypot(dx,dy);if(d<1)return;const m=Math.min(d,spd*dt);e.x=clamp(e.x+dx/d*m,10,WW-10);e.y=clamp(e.y+dy/d*m,10,WH-10);e.face=dx<0?-1:1;e.walk+=dt}
 
 /* ---------- town growth ---------- */
 /* houses fill a loose street grid around the Keep: lots are 62 x 54 px, filled roughly from the centre outward,
@@ -1007,24 +1007,28 @@ function bury(h,src){const cause=!src?'Died of their wounds':src.T?`Slain by ${/
 /* ---------- combat ---------- */
 /* 0.88.3: heroes learn by doing: each swing, shot or spell at a monster or lair gives a little XP (a sewer rat kill gives 4) */
 const ATK_XP=.5;
-function attack(e,f){e.atkAt=S.t;if(e.kind==='hero'&&(f.kind==='mon'||f.kind==='lair'))gainXp(e,ATK_XP);if(e.kind==='mon'){const ai=e.T.ai;if(ai==='wisp')afflict(f,'chill',.25,2.5,e);else if(ai==='web')afflict(f,'chill',.45,3,e);else if(ai==='arson'&&f.kind==='bld'&&!f.ruin){f.burnT=Math.max(f.burnT||0,6);f.burnBy=e}else if(ai==='tracker')rider(e,f,{bleed:.25,sd:4})}if(e.cls==='star'&&f.kind==='mon'){e.starN=(e.starN||0)+1;if(e.starN>=5){e.starN=0;starFall(e,f)}}{const dd=dist(e,f)||1;e.atkDx=(f.x-e.x)/dd;e.atkDy=(f.y-e.y)/dd}let dmg=atkOf(e)*R(.85,1.15);if(e.lungeB){dmg*=1.6;e.lungeB=0}if(e.P&&e.P.crit&&Math.random()<e.P.crit){dmg*=2;if(seen(e.x,e.y))floatT(e.x,e.y-30,'Critical!','#ffe28a')}
+/* what a monster's plain attack does besides its damage, once it lands (0.96.2: before, a dodged one did it too) */
+function sting(e,f){if(!e||e.kind!=='mon')return;const ai=e.T.ai;if(ai==='wisp')afflict(f,'chill',.25,2.5,e);else if(ai==='web')afflict(f,'chill',.45,3,e);else if(ai==='tracker')rider(e,f,{bleed:.25,sd:4})}
+function attack(e,f){e.atkAt=S.t;if(e.kind==='mon'&&e.T.ai==='arson'&&f.kind==='bld'&&!f.ruin){f.burnT=Math.max(f.burnT||0,6);f.burnBy=e}if(e.kind==='hero'&&(f.kind==='mon'||f.kind==='lair'))gainXp(e,ATK_XP);if(e.cls==='star'&&f.kind==='mon'){e.starN=(e.starN||0)+1;if(e.starN>=5){e.starN=0;starFall(e,f)}}{const dd=dist(e,f)||1;e.atkDx=(f.x-e.x)/dd;e.atkDy=(f.y-e.y)/dd}let dmg=atkOf(e)*R(.85,1.15);if(e.lungeB){dmg*=1.6;e.lungeB=0}if(e.P&&e.P.crit&&Math.random()<e.P.crit){dmg*=2;if(seen(e.x,e.y))floatT(e.x,e.y-30,'Critical!','#ffe28a')}
  if(e.cls==='thief'){const u=e.sub||{};if(e.mode==='bow')dmg*=u.batk||1;else{dmg*=u.katk||1;if(f.kind==='mon'&&(f.foe!==e||e.nextStab)){dmg*=(1.6+sp(e,'stab'))*(e.nextStab?2:1);e.nextStab=false;if(seen(f.x,f.y))floatT(f.x,f.y-f.r-12,'Backstab!','#e8e0ff')}}}
  if(e.rng>40){sfxAt(isMagic(e)?'cast':'bow',e.x,e.y);const sp=e.C&&e.C.splash?e.C.splash*(e.sub&&e.sub.splash||1):0;S.proj.push({x:e.x,y:e.y-8,t:f,dmg,src:e,sp:e.cls==='hex'?260:e.C&&e.C.proj?300:360,k:e.cls==='hex'?'hex':e.C&&e.C.proj?e.C.proj:e.kind==='mon'?(e.T.fam==='wraith'?'ash':'stone'):'arrow',splash:sp});
   if(e.sub&&e.sub.multi){const f2=nearest(S.mon,f,120);if(f2)S.proj.push({x:e.x,y:e.y-8,t:f2,dmg,src:e,sp:360,k:'arrow'})}}
- else hit(f,dmg,e)}
+ else if(hit(f,dmg,e))sting(e,f)}
 /* armor cuts physical damage, magic resistance cuts magic damage */
 const isMagic=e=>!!(e&&((e.kind==='hero'&&e.C.magic)||(e.kind==='mon'&&e.T.magic)));
 function resist(f){if(f.kind==='pet')return{ar:f.ar,mr:f.mr};if(f.kind==='guard')return{ar:.2+.05*S.keepTier,mr:.05};const P=f.P||{ar:0,mr:0};if(f.kind==='hero')return{ar:Math.min(.85,f.C.ar+P.ar),mr:Math.min(.85,f.C.mr+P.mr)};if(f.kind==='mon')return{ar:Math.min(.85,(f.T.ar||0)+P.ar),mr:Math.min(.85,(f.T.mr||0)+P.mr)};if(f.kind==='lair')return{ar:f.T.ar||0,mr:f.T.mr||0};if(f.kind==='bld')return f.type==='keep'?{ar:.5,mr:.35}:{ar:.3,mr:.2};return{ar:0,mr:0}}
 const pct=v=>Math.round(v*100)+'%';
 function weakTo(f){const r=resist(f);return r.ar-r.mr>.15?'Weak to magic: Hexwrights and Friars do well.':r.mr-r.ar>.15?'Weak to weapons: Sellswords and Pathfinders do well.':'No clear weakness.'}
-/* `by`: who gets the kill when the damage itself has no source (a hex burst, 0.93.1) */
-function hit(f,dmg,src,by){if(f.dead||f.ruin||(f.T&&f.T.inv))return;if(f.kind==='lair'&&src&&!src.dead&&src.kind!=='mon'&&isUnit(src))lairCall(f,src);const dg=(f.kind==='mon'&&f.T.dodge||0)+(f.P?f.P.dodge:0);if(dg&&Math.random()<dg){floatT(f.x,f.y-f.r-8,'miss','#cbbbe8');return}if(src&&src.kind==='mon'&&!src.dead)monXp(src,dmg*(f.kind==='bld'?.06:.35));const mg=isMagic(src),rs=resist(f);dmg*=1-(mg?rs.mr:rs.ar);if(f.kind==='hero'&&f.sub&&f.sub.dr)dmg*=1-f.sub.dr;if(f.kind==='hero'&&f.st==='flee'&&MELEE_GUARD[f.cls])dmg*=1-TANK_GUARD;if(f.buffT>0&&f.buffDr)dmg*=1-f.buffDr;if(f.shT>0)dmg*=1-f.shDr;if(f.aff&&f.aff.frail)dmg*=1+f.aff.frail.v;if(f.markT>0&&src&&(src.kind==='hero'||src.kind==='pet'))dmg*=1+f.markV;if(f.form==='bear')dmg*=.7;
- if(f.kind==='hero'&&f.cls!=='stone'){const w=S.her.find(o=>o.cls==='stone'&&o!==f&&!o.dead&&!o.inside&&dist(o,f)<90);if(w){const sh=dmg*Math.min(.6,(w.bastT>0?.6:.25)+sp(w,'guard'));dmg-=sh;w.hp-=sh*(w.shT>0?1-w.shDr:1);if(w.hp<=0)die(w,src)}}
+/* `by`: who gets the kill when the damage itself has no source (a hex burst, 0.93.1). 0.96.2: returns false when it missed or could not hurt the target */
+function hit(f,dmg,src,by){if(f.dead||f.ruin||(f.T&&f.T.inv))return false;if(f.kind==='lair'&&src&&!src.dead&&src.kind!=='mon'&&isUnit(src))lairCall(f,src);const dg=(f.kind==='mon'&&f.T.dodge||0)+(f.P?f.P.dodge:0);if(dg&&Math.random()<dg){floatT(f.x,f.y-f.r-8,'miss','#cbbbe8');return false}if(src&&src.kind==='mon'&&!src.dead)monXp(src,dmg*(f.kind==='bld'?.06:.35));const mg=isMagic(src),rs=resist(f);dmg*=1-(mg?rs.mr:rs.ar);if(f.kind==='hero'&&f.sub&&f.sub.dr)dmg*=1-f.sub.dr;if(f.kind==='hero'&&f.st==='flee'&&MELEE_GUARD[f.cls])dmg*=1-TANK_GUARD;dmg*=(1-effv(f,'guard'))*(1-effv(f,'shield'))*(1+effv(f,'frail'));if(src&&(src.kind==='hero'||src.kind==='pet'))dmg*=1+effv(f,'mark');if(f.form==='bear')dmg*=.7;
+ if(f.kind==='hero'&&f.cls!=='stone'){const w=S.her.find(o=>o.cls==='stone'&&o!==f&&!o.dead&&!o.inside&&o.hp>=o.maxhp*WARDEN_GUARDS&&dist(o,f)<90);if(w){const sh=dmg*Math.min(.6,(w.bastT>0?.6:.25)+sp(w,'guard'));dmg-=sh;w.hp-=sh*(1-effv(w,'shield'));if(w.hp<=0)die(w,src)}}
  f.hp-=dmg;if(src&&src.kind==='hero'&&!src.dead)sigHit(src,f,dmg);if(src&&src.kind==='hero'&&src.cls==='grave'&&!src.dead)graveHit(src,f,dmg);if(f.kind==='bld'){sfxAt('thud',f.x,f.y);if(src&&src.kind==='mon')sfx('alarm')}else sfxAt(mg?'zap':resist(f).ar>.3?'clang':'hit',f.x,f.y);if(src&&src.P&&src.P.ls&&!src.dead)src.hp=Math.min(src.maxhp,src.hp+dmg*src.P.ls);if(src&&src.lsT>S.t&&!src.dead)src.hp=Math.min(src.maxhp,src.hp+dmg*.5);f.flash=.12;floatT(f.x+R(-4,4),f.y-(f.r||10)-8,Math.round(dmg),f.kind==='hero'||f.kind==='bld'?'#ff8f7a':mg?'#d7b8ff':'#fff');
  if(f.kind==='mon'){f.calm=0;if(src&&!src.dead&&src.kind!=='bld'){f.hitBy=src;f.hitAt=S.t;if(!f.foe&&engageOK(f,src))f.foe=src;if(src.kind!=='mon'&&isUnit(src)){if(f.T.ai==='duelist')thrAdd(f,src,dmg);callHelp(f)}}}
  if(f.kind==='hero'&&f.brawl&&src&&src.kind==='mon')endBrawl(f,f.brawl.o,null,'mon');
  if(f.kind==='hero'&&!f.foe&&!f.fear&&src&&(src.kind==='mon'||isGTow(src))&&f.st!=='flee'){if(wantsFlee(f,src))startFear(f,src);else f.foe=src}
- if(f.hp<=0)die(f,src||by)}
+ if(f.hp<=0)die(f,src||by);return true}
+/* 0.96.2: below this share of its health a Stonewarden no longer takes damage for others */
+const WARDEN_GUARDS=.3;
 function payB(t,src){for(const b of S.bty.filter(b=>b.target===t)){if(src&&src.kind==='hero'){earn(src,b.reward);floatT(src.x,src.y-28,'+'+b.reward+' bounty','#e8b94a');logMsg(`<b>${esc(src.name)}</b> claimed a ${b.reward} gold bounty.`)}else{S.gold+=b.reward;logMsg(`Bounty of ${b.reward} returned to the treasury.`)}}S.bty=S.bty.filter(b=>b.target!==t)}
 /* 0.88.5: a monster's kill XP is shared between the killer and every hero fighting within 200 px of it.
    The total stays the monster's XP; the killer's share counts 1.5 times a helper's as a small bonus for landing the blow */
@@ -1055,14 +1059,14 @@ function die(f,src){if(f.dead)return;if(f.kind==='mon'&&f.T.aura&&isGob(f))gnSho
  if(f.kind==='bld'&&(f.type==='house'||f.type==='tavern'||f.T.deco)){{const m=monHeir(f,src);if(m)monXp(m,killXpOf(f))}f.ruin=true;f.done=false;f.prog=0;f.hp=1;f.coffer=0;f.flash=0;S.fx.push({k:'puff',x:f.x,y:f.y,t:.6,r:f.r});logMsg(f.type==='house'?'A house was destroyed. Peasants will need to rebuild it.':`The ${f.T.n} was wrecked. Peasants will need to rebuild it.`);for(const m of S.mon)if(m.foe===f||m.hunt===f){m.foe=null;m.hunt=null}if(S.sel===f)infoKey='';return}
  if(f.kind==='hero'&&f.bag&&f.bag.elixir>0){f.bag.elixir--;f.hp=f.maxhp*.5;f.foe=null;floatT(f.x,f.y-30,'Elixir of Life!','#ffe28a');say(f,'Not today!');return}
  if(f.kind==='mon'&&f.T.rise&&!f.risen&&Math.random()<f.T.rise){f.risen=true;f.hp=f.maxhp*.5;f.foe=null;f.flee=1.5;floatT(f.x,f.y-f.r-10,'Reassembles!','#e6e0cf');return}
- if((f.kind==='hero'||f.kind==='mon')&&seen(f.x,f.y))S.fx.push({k:'corpse',e:Object.assign({},f,{hp:1,maxhp:1,flash:0,shT:0,buffT:0,stun:0,lvl:1,atkAt:-9,born:-9}),t:.9,d:.9});
+ if((f.kind==='hero'||f.kind==='mon')&&seen(f.x,f.y))S.fx.push({k:'corpse',e:Object.assign({},f,{hp:1,maxhp:1,flash:0,eff:null,stun:0,lvl:1,atkAt:-9,born:-9}),t:.9,d:.9});
  if(f.kind==='hero')sfx('herodie');else sfxAt(f.kind==='bld'||f.kind==='lair'?'collapse':'die',f.x,f.y);
  /* the monster side gets the kill if a monster or goblin tower made it, or if a townsman, hero or building died with no killer at all. A hero who kills another in a feud gets the experience instead */
  const wild=f.kind==='mon'||f.kind==='lair',mk=src?src.kind==='mon'||src.kind==='lair':!wild;
  if(mk){const m=monHeir(f,src);if(m)monXp(m,killXpOf(f))}else if(f.kind==='hero'&&src.kind==='hero'&&!src.dead)gainXp(src,killXpOf(f));f.dead=true;S.fx.push({k:'puff',x:f.x,y:f.y,t:.6,r:f.r});
  const hero=src&&src.kind==='hero'&&!src.dead?src:src&&src.kind==='pet'&&src.owner&&!src.owner.dead?src.owner:null,fell=!hero&&src&&(src.kind==='hero'||src.kind==='pet');if(hero&&f.kind==='mon')sigKill(hero,f);
- if(f.kind==='mon'&&f.T.ai==='wisp'){S.fx.push({k:'ring',x:f.x,y:f.y,r:60,t:.6,c:'#bfe6ff'});for(const h of S.her)if(!h.dead&&!h.inside&&dist(h,f)<60){afflict(h,'chill',.4,3,f);hit(h,atkOf(f)*.6,f)}}
- if(f.kind==='mon'){(S.corpses||(S.corpses=[])).push({x:f.x,y:f.y,T:f.T,t:30,id:f.id});const rt=f.aff&&f.aff.rot;if(rt&&rt.src&&rt.src.sub&&rt.src.sub.n==='Plaguebringer')for(const o of S.mon)if(o!==f&&!o.dead&&dist(o,f)<90)afflict(o,'rot',rt.v,5,rt.src);if(hero){relOnKill(hero,f);const lv=1+.25*(f.lvl-1);shareKillXp(hero,f,f.T.xp*lv);const gd=Math.max(1,Math.round(f.T.loot*lv*f.mult*R(.6,1.4)));shareKillGold(hero,f,gd);if(seen(f.x,f.y))floatT(f.x,f.y-f.r-4,'+'+gd+'g','#ffe28a');hero.kills++;if(f.T.spoils)wanderSpoils(f,hero)}else if(!mk){const lv=1+.25*(f.lvl-1);shareKillXp(null,f,f.T.xp*lv);if(fell)shareEven(f,Math.max(1,Math.round(f.T.loot*lv*f.mult*R(.6,1.4))))}payB(f,hero)}
+ if(f.kind==='mon'&&f.T.ai==='wisp'){S.fx.push({k:'ring',x:f.x,y:f.y,r:60,t:.6,c:'#bfe6ff'});for(const h of S.her)if(!h.dead&&!h.inside&&dist(h,f)<60){if(hit(h,atkOf(f)*.6,f))afflict(h,'chill',.4,3,f)}}
+ if(f.kind==='mon'){(S.corpses||(S.corpses=[])).push({x:f.x,y:f.y,T:f.T,t:30,id:f.id});const rt=eff(f,'rot');if(rt&&rt.src&&rt.src.sub&&rt.src.sub.n==='Plaguebringer')for(const o of S.mon)if(o!==f&&!o.dead&&dist(o,f)<90)afflict(o,'rot',rt.v,5,rt.src);if(hero){relOnKill(hero,f);const lv=1+.25*(f.lvl-1);shareKillXp(hero,f,f.T.xp*lv);const gd=Math.max(1,Math.round(f.T.loot*lv*f.mult*R(.6,1.4)));shareKillGold(hero,f,gd);if(seen(f.x,f.y))floatT(f.x,f.y-f.r-4,'+'+gd+'g','#ffe28a');hero.kills++;if(f.T.spoils)wanderSpoils(f,hero)}else if(!mk){const lv=1+.25*(f.lvl-1);shareKillXp(null,f,f.T.xp*lv);if(fell)shareEven(f,Math.max(1,Math.round(f.T.loot*lv*f.mult*R(.6,1.4))))}payB(f,hero)}
  else if(f.kind==='lair'){if(hero){const tot=lairLoot(f),xp=f.T.town||f.T.sat?60:220,crew=S.her.filter(h=>!h.dead&&!h.inside&&h!==hero&&dist(h,f)<220),share=Math.round(tot*.5/(crew.length+1));gainXp(hero,xp);earn(hero,tot-share*crew.length);for(const h of crew){earn(h,share);gainXp(h,xp*.5);relAdd(h,hero,4);relAdd(hero,h,4)}if(seen(f.x,f.y))floatT(f.x,f.y-f.r-10,'+'+tot+'g spoils','#ffe28a')}else if(!mk){shareKillXp(null,f,f.T.town||f.T.sat?60:220);if(fell)shareEven(f,lairLoot(f))}payB(f,hero);logMsg(`The <b>${f.name||f.T.n}</b> has been destroyed${hero?' by '+esc(hero.name):''}!`);if(!f.T.sat)toast((f.name||f.T.n)+' destroyed!');if(f.out)for(const o of f.out)if(!o.dead){o.dead=true;S.fx.push({k:'puff',x:o.x,y:o.y,t:.8,r:o.r})}if(f.out&&f.out.length)logMsg('With the Warchief\'s seat fallen, the goblins abandon their huts, towers and totems.');
   S.mon.forEach(m=>{if(m.home===f)m.home=null});
   if(!f.T.town&&!f.T.sat&&!S.lairs.some(l=>!l.dead&&!l.T.town&&!l.T.sat))endGame(true)}
@@ -1239,7 +1243,7 @@ function tavEnter(h,b){if(!b||b.dead||b.ruin||dist(h,b)>b.r+30)return;h.inside=t
 function tavTick(h,dt){const d=h.drink,b=d.b;h.hp=Math.min(h.maxhp,h.hp+h.maxhp*TAV_HEAL*dt/d.T);d.t-=dt;if(d.t>0&&!b.dead&&!b.ruin)return;
  const spend=Math.min(h.gold,Math.round(R(.25,.5)*h.gold+R(4,10)));h.gold-=spend;h.drank=(h.drank||0)+spend;const cut=Math.round(spend*TAV_CUT);b.coffer=(b.coffer||0)+cut;b.taken=(b.taken||0)+cut;b.spent=(b.spent||0)+spend;
  h.inside=false;h.drink=null;h.st='';say(h,pick(['Ahh. Back to work.','Worth every coin.','Where did my purse go?','Hic.']));if(seen(h.x,h.y))floatT(h.x,h.y-30,'-'+spend+' gold','#e8b94a')}
-function upHero(h,dt){if(h.tmut&&h.tmut.length)tmutTick(h,dt);h.cd-=dt;h.think-=dt;h.thT-=dt;h.flash-=dt;if(h.aff&&!h.inside){affTick(h,dt);if(h.dead)return}if(h.inside&&h.aff)h.aff=null;
+function upHero(h,dt){if(h.tmut&&h.tmut.length)tmutTick(h,dt);h.cd-=dt;h.think-=dt;h.thT-=dt;h.flash-=dt;if(h.eff){if(h.inside)cure(h);else{affTick(h,dt);if(h.dead)return}}
  if(!h.inside&&tick(h,dt))return;
  if(h.inside&&h.drink){tavTick(h,dt);return}
  if(h.inside){h.hp=Math.min(h.maxhp,h.hp+h.maxhp*REST_HEAL*dt);if(h.hp>=h.maxhp){h.inside=false;h.st='';say(h,'Patched up. Back out there.')}return}
@@ -1339,7 +1343,7 @@ function useItems(h,dt){const b=h.bag,f=h.foe;
     if(potDecide(h,J,heal,1,IT[id].n)){b[id]--;h.hp+=heal;floatT(h.x,h.y-24,IT[id].n,'#8fd06a');sfxAt('chime',h.x,h.y);say(h,pick(["I can't win this as I am. Bottoms up.",'With this I can turn it around.']));h.potT=2;break}
     if(odds(h,J)>=1)break}}
   else if(J.inc>0&&!(h.hasteT>0)&&b.haste&&potDecide(h,J,0,1/.65,'Haste Potion')){b.haste--;h.hasteT=15;floatT(h.x,h.y-36,'Haste!','#9fd4ff');say(h,'Too slow to win like this. Haste!');h.potT=2}
-  else if(!(h.buffT>0)&&b.brew&&(f.kind==='lair'?J.ehp/J.out>8:J.inc>0&&potDecide(h,J,0,1.5,"Giant's Brew"))){b.brew--;h.buffT=15;h.buffAtk=.5;floatT(h.x,h.y-36,"Giant's Brew",'#ffe28a');say(h,"I need more strength for this one.");h.potT=2}}
+  else if(!eff(h,'fury')&&!eff(h,'guard')&&b.brew&&(f.kind==='lair'?J.ehp/J.out>8:J.inc>0&&potDecide(h,J,0,1.5,"Giant's Brew"))){b.brew--;layEff(h,'fury',.5,15,h);floatT(h.x,h.y-36,"Giant's Brew",'#ffe28a');say(h,"I need more strength for this one.");h.potT=2}}
  if(!f&&b.ration&&h.hp<h.maxhp*.7){b.ration--;h.hp=Math.min(h.maxhp,h.hp+h.maxhp*.25);floatT(h.x,h.y-24,'Rations','#8fd06a')}
  if(f&&reach(h,f,30)&&Math.random()<dt*.6){
   if(b.knives&&f.kind!=='bld'){b.knives--;hit(f,atkOf(h)*3,h);floatT(h.x,h.y-30,'Throwing Knives','#9fd4ff')}
@@ -1376,13 +1380,20 @@ function finishUpg(b){const o=b.upg;b.upg=null;if(b===S.sel)infoKey='';sfxAt('do
 function upKeepTier(){const nt=S.keepTier+1,k=keep();if(nt>3||!k)return;if(k.upg){toast('Peasants are already upgrading the Keep.');return}if(S.gold<KEEPUP[nt]){toast('Not enough gold to upgrade the Keep.');return}S.gold-=KEEPUP[nt];orderUpg(k,{k:'keep',nt,n:`Crown Keep tier ${nt}`,work:nt===2?80:120})}
 /* ---------- afflictions (Gravebinder): rot deals damage over time, wither weakens attacks, frailty raises damage taken, grave chill slows ---------- */
 const AFFC={rot:'#7aff5a',wither:'#b070ff',frail:'#ff6a8a',chill:'#9fdcff'},AFFN={rot:'Rot',wither:'Wither',frail:'Frailty',chill:'Grave Chill'};
-function afflict(m,k,v,t,src){if(!m||m.dead||!(m.kind==='mon'||m.kind==='hero'||m.kind==='pet'))return;m.aff=m.aff||{};const o=m.aff[k];m.aff[k]={v:Math.max(v,o?o.v:0),t:Math.max(t,o?o.t:0),src}}
-const affv=(e,k)=>e.aff&&e.aff[k]?e.aff[k].v:0;
-function affTick(m,dt){const A=m.aff;if(!A)return;for(const k in A){const o=A[k];o.t-=dt;if(k==='rot'){m.rotAcc=(m.rotAcc||0)+o.v*dt;if(m.rotAcc>=1){const d=Math.floor(m.rotAcc);m.rotAcc-=d;m.hp-=d;m.calm=0;if(Math.random()<.25&&seen(m.x,m.y))floatT(m.x+R(-4,4),m.y-m.r-6,d,'#7aff5a');if(m.hp<=0){die(m,o.src);return}}}if(o.t<=0)delete A[k]}}
+/* 0.96.2: everything that works on a unit for a while: the afflictions, marks (heroes deal it more damage), fury (stronger attacks), and guard and
+   shield (each cuts damage taken). Each effect keeps its own strength and end, so a weak one neither cuts a strong one short nor drags it out.
+   Of several of one kind only the strongest counts, and the next takes over when it ends. One both weaker and shorter than another is dropped */
+function layEff(e,k,v,t,src){if(!(v>0))return;const u=S.t+t,L=(e.eff||[]).filter(o=>o.u>S.t&&!(o.k===k&&o.v<=v&&o.u<=u));if(!L.some(o=>o.k===k&&o.v>=v&&o.u>=u))L.push({k,v,u,src});e.eff=L}
+function eff(e,k){let b=null;if(e.eff)for(const o of e.eff)if(o.k===k&&o.u>S.t&&(!b||o.v>b.v))b=o;return b}
+function effv(e,k){const o=eff(e,k);return o?o.v:0}
+function cure(e){if(e.eff)e.eff=e.eff.filter(o=>!AFFC[o.k])}
+function afflict(m,k,v,t,src){if(m&&!m.dead&&(m.kind==='mon'||m.kind==='hero'||m.kind==='pet'))layEff(m,k,v,t,src)}
+function affTick(m,dt){const o=eff(m,'rot');if(!o)return;m.rotAcc=(m.rotAcc||0)+o.v*dt;if(m.rotAcc<1)return;
+ const d=Math.floor(m.rotAcc);m.rotAcc-=d;m.hp-=d;m.calm=0;if(Math.random()<.25&&seen(m.x,m.y))floatT(m.x+R(-4,4),m.y-m.r-6,d,'#7aff5a');if(m.hp<=0)die(m,o.src)}
 /* every Gravebinder hit rots its target; Plaguebringers also weaken, expose and chill */
 function graveHit(src,f,dmg){if(f.kind!=='mon')return;const pl=src.sub&&src.sub.n==='Plaguebringer',pw=1+(src.P?src.P.affp:0)+(pl?.3:0);
  afflict(f,'rot',dmg*(pl?.4:.25)*pw,pl?6:4,src);if(Math.random()<(pl?.5:.25))afflict(f,'wither',Math.min(.6,.2*pw),4,src);if(pl&&Math.random()<.35)afflict(f,'frail',Math.min(.6,.2*pw),4,src);if(pl&&Math.random()<.35)afflict(f,'chill',Math.min(.6,.25*pw),4,src)}
-function drawAff(m){const A=m.aff;if(!A)return;let i=0;for(const k in A){const a=S.t*2+i*1.6+m.id;g.globalAlpha=.75;circ(m.x+Math.cos(a)*(m.r+3),m.y-m.r*.6+Math.sin(a*1.3)*3,1.7,AFFC[k]);if(k==='rot'){const q=(S.t*1.5+i)%1;g.globalAlpha=.5*(1-q);circ(m.x+Math.sin(m.id+q*4)*m.r*.6,m.y-m.r-q*10,1.4+q*2,'#7aff5a')}i++}g.globalAlpha=1}
+function drawAff(m){let i=0;for(const k in AFFC){if(!eff(m,k))continue;const a=S.t*2+i*1.6+m.id;g.globalAlpha=.75;circ(m.x+Math.cos(a)*(m.r+3),m.y-m.r*.6+Math.sin(a*1.3)*3,1.7,AFFC[k]);if(k==='rot'){const q=(S.t*1.5+i)%1;g.globalAlpha=.5*(1-q);circ(m.x+Math.sin(m.id+q*4)*m.r*.6,m.y-m.r-q*10,1.4+q*2,'#7aff5a')}i++}g.globalAlpha=1}
 const sp=(e,k)=>e.P?e.P[k]||0:0;
 function hexBlast(src,f){f.hexN=0;const d=atkOf(src)*(1.2+sp(src,'hexd'));for(const o of S.mon)if(!o.dead&&dist(o,f)<45+o.r)hit(o,d,null,src);S.fx.push({k:'ring',x:f.x,y:f.y,r:50,t:.5,c:'#b080ff'});S.fx.push({k:'boom',x:f.x,y:f.y,t:.35});if(seen(f.x,f.y))floatT(f.x,f.y-f.r-14,'Hex!','#d7b8ff')}
 function starFall(src,f){const d=atkOf(src)*(2+sp(src,'star'));for(const o of S.mon)if(!o.dead&&dist(o,f)<70+o.r)hit(o,d,src);S.fx.push({k:'ring',x:f.x,y:f.y,r:70,t:.6,c:'#ffffff'});S.fx.push({k:'puff',x:f.x,y:f.y,t:.7,r:20});if(seen(f.x,f.y))floatT(f.x,f.y-f.r-16,'Starfall!','#ffffff');sfxAt('boom',f.x,f.y)}
@@ -1436,7 +1447,7 @@ function thiefTick(h,dt){if(h.swT>0)h.swT-=dt;if(h.vanT>0)h.vanT-=dt;const f=h.f
 function sigTick(h,dt){if(h.bastT>0)h.bastT-=dt;if(h.inside)return;if(h.cls==='thief')thiefTick(h,dt);h.sigT=(h.sigT||0)-dt;const c=h.cls;
  if(c==='sword'){if(h.foe)h.momCalm=0;else{h.momCalm=(h.momCalm||0)+dt;if(h.momCalm>8&&h.mom){h.mom=0}}}
  if(h.sigT>0)return;h.sigT=1;
- if(c==='path'&&h.foe&&h.foe.kind==='mon'&&!h.foe.dead){h.foe.markT=6;h.foe.markV=.2+sp(h,'mark')}
+ if(c==='path'&&h.foe&&h.foe.kind==='mon'&&!h.foe.dead){layEff(h.foe,'mark',.2+sp(h,'mark'),6,h)}
  else if(c==='friar'){const d=atkOf(h)*.6*(1+sp(h,'rad'));for(const m of S.mon)if(!m.dead&&(m.T.fam==='bone'||m.T.fam==='wraith')&&dist(m,h)<90){hit(m,d,h);S.fx.push({k:'heal',x:h.x,y:h.y-12,x2:m.x,y2:m.y,t:.4,c:'#ffd36a'})}}
  else if(c==='tide'){const hi=tideHigh(h);if(h.tideW!==hi){h.tideW=hi;if(h.foe&&seen(h.x,h.y))floatT(h.x,h.y-30,hi?'High tide':'Low tide','#9fdcff')}}
  else if(c==='deep')mutTick(h)}
@@ -1686,7 +1697,7 @@ Object.assign(SUBSK,{"Bonecaller":[[["Bone Wall",Ac('shield',22,{w:.5,dr:.5,d:5}
 /* signature mechanics: every class has one, and its skill pool builds on it */
 Object.assign(SUBSK,{"Assassin":[[["Garrote",Ac('strike',8,{m:1.6,daze:1.5})],["Killer Instinct",Pa({crit:.15})],["Twin Fangs",Ac('strike',5,{m:2,bleed:.3})]],[["Death Mark",Ac('strike',12,{m:2,expose:.3})],["Cold Blood",Pa({stab:.5,atk:1.1})],["Throat Slit",Ac('strike',14,{m:3,exec:1})]],[["Thousand Cuts",Ac('cleave',16,{r:50,m:2,bleed:.4})],["Perfect Kill",Pa({crit:.2,cd:.85})],["Assassinate",Ac('strike',24,{m:7,exec:1})]]],
  "Shadowshot":[[["Steady Aim",Pa({crit:.12})],["Barbed Bolt",Ac('strike',7,{m:1.8,bleed:.3})],["Tumble",Ac('blink',10,{})]],[["Repeating Crossbow",Ac('volley',12,{n:5,m:1})],["Eagle Eye",Pa({rng:30,vis:2})],["Crippling Shot",Ac('strike',10,{m:1.6,slow:.5,sd:3})]],[["Hail of Bolts",Ac('volley',20,{n:10,m:1.3,expose:.15})],["Deadshot",Pa({atk:1.3,crit:.15})],["Ballista Bolt",Ac('strike',22,{m:6,kb:40})]]]});
-const SIG={"thief": ["Backstab", "Strikes hardest at monsters busy fighting someone else and pockets extra loot from every kill."], "sword": ["Momentum", "Each kill makes it hit harder and faster until the fight ends."], "hex": ["Hex stacks", "Hexes pile up on a target until they burst in a blast of magic."], "path": ["Hunter's Mark", "Marks its target so every hero deals it more damage."], "friar": ["Radiance", "Burns nearby undead and wraiths while it heals."], "tide": ["Tides", "Its hits heal allies at high tide and slow foes at low tide."], "star": ["Starfall", "Every few attacks it calls down a falling star on the crowd."], "stone": ["Guardian", "Takes some of the damage meant for nearby heroes onto itself."], "deep": ["Mutation", "Grows permanent mutations on itself and nearby allies that grant new powers."], "void": ["Madness", "Its hits can drive monsters mad so they attack each other."], "pallid": ["Execution", "Instantly kills badly wounded monsters and gains speed from each one."], "grove": ["Shapeshifting", "Turns into a bear when monsters close in and keeps a pack of spirit wolves."], "grave": ["Necromancy", "Raises skeletons from corpses and curses foes with afflictions."]};
+const SIG={"thief": ["Backstab", "Strikes hardest at monsters busy fighting someone else and pockets extra loot from every kill."], "sword": ["Momentum", "Each kill makes it hit harder and faster until the fight ends."], "hex": ["Hex stacks", "Hexes pile up on a target until they burst in a blast of magic."], "path": ["Hunter's Mark", "Marks its target so every hero deals it more damage."], "friar": ["Radiance", "Burns nearby undead and wraiths while it heals."], "tide": ["Tides", "Its hits heal allies at high tide and slow foes at low tide."], "star": ["Starfall", "Every few attacks it calls down a falling star on the crowd."], "stone": ["Guardian", "Takes some of the damage meant for nearby heroes onto itself, as long as it has 30% of its health or more."], "deep": ["Mutation", "Grows permanent mutations on itself and nearby allies that grant new powers."], "void": ["Madness", "Its hits can drive monsters mad so they attack each other."], "pallid": ["Execution", "Instantly kills badly wounded monsters and gains speed from each one."], "grove": ["Shapeshifting", "Turns into a bear when monsters close in and keeps a pack of spirit wolves."], "grave": ["Necromancy", "Raises skeletons from corpses and curses foes with afflictions."]};
 const SKFX={'Frost Breath':['frost','#bfe6ff',1.3],'Ice Shards':['fan','#dff4ff'],'Avalanche':['shock','#e8f0f8',1.3],'Shatter':['smite','#9fd8ff'],'Blizzard':['frost','#ffffff',1.6],'Ice Tomb':['shield','#bfe6ff'],
  'Fire Spit':['fan','#ff8a3a'],'Kindle':['banner','#ff9a3a'],'Firebomb':['burst','#ff6a1a'],'Blink Fire':['blink','#ff8a3a'],'Eruption':['burst','#ff5a1a',1.6],'Hellfire Pact':['roar','#ff4a1a'],
  'Web Shot':['vines','#e8e8e0'],'Pounce':['bite','#2a2228'],'Venom Spray':['cloud','#9adf4a'],'Brood Call':['roar','#8a6a8a'],'Cocoon':['vines','#f0f0e8',1.3],'Neurotoxin':['bite','#7adf4a',1.4],'Cleave':['slash','#ffb070',1.6],'Second Wind':['heal','#9fe07a'],'Taunting Roar':['roar','#ff6a4a'],
@@ -1740,36 +1751,37 @@ function drawSk(f){const p=1-f.t/f.d,c=f.c,sc=f.sc,A=Math.max(0,Math.min(1,f.t/f
  g.globalAlpha=1}
 /* skill riders: extra effects on whatever a strike, cleave or volley hits */
 const isUnit=o=>o&&(o.kind==='hero'||o.kind==='mon'||o.kind==='pet'||o.kind==='guard'||o.kind==='peas'||o.kind==='walk'||o.kind==='col');
-function rider(e,o,a){if(!o)return;const pw=1+(e.P?e.P.affp:0);
- if(isUnit(o)&&!o.dead&&!(o.T&&o.T.inv)){
+/* 0.96.2: an attack that missed (ok false) does nothing to its target and drains nothing, but still shields the attacker's allies */
+function rider(e,o,a,ok=true){if(!o)return;const pw=1+(e.P?e.P.affp:0);
+ if(ok&&isUnit(o)&&!o.dead&&!(o.T&&o.T.inv)){
   if(a.kb){const dx=o.x-e.x,dy=o.y-e.y,d=Math.hypot(dx,dy)||1;o.x=clamp(o.x+dx/d*a.kb,10,WW-10);o.y=clamp(o.y+dy/d*a.kb,10,WH-10)}
   if(a.pull){const dx=e.x-o.x,dy=e.y-o.y,d=Math.hypot(dx,dy)||1,m=Math.max(0,d-(e.r||8)-(o.r||8)-4)*a.pull;o.x+=dx/d*m;o.y+=dy/d*m}
   if(a.slow)afflict(o,'chill',Math.min(.6,a.slow),a.sd||4,e);if(a.bleed)afflict(o,'rot',atkOf(e)*a.bleed*pw,a.sd||5,e);if(a.weak)afflict(o,'wither',Math.min(.6,a.weak),a.sd||5,e);if(a.expose)afflict(o,'frail',Math.min(.6,a.expose),a.sd||5,e);
   if(a.daze)o.cd=Math.max(o.cd||0,0)+a.daze;
-  if(a.fear){if(o.kind==='mon'&&!o.T.aura){o.flee=a.fear;o.foe=null}else if(o.kind==='hero'&&!o.fear&&brave(o)<1){o.fear={x:e.x,y:e.y,t:a.fear};o.foe=null}}}
- if(a.drain&&!e.dead){const v=atkOf(e)*(a.m||1)*a.drain;e.hp=Math.min(e.maxhp,e.hp+v)}
- if(a.shAlly)for(const f of friendsOf(e))if(!f.dead&&dist(f,e)<120){f.shT=Math.max(f.shT||0,a.shAlly);f.shDr=Math.max(f.shDr||0,.3)}}
-function chainHit(e,f,a,base){const done=[f];let last=f;for(let i=0;i<a.chain;i++){const nx=foesOf(e).filter(o=>!o.dead&&isUnit(o)&&!done.includes(o)&&dist(o,last)<100).sort((p,q)=>dist(p,last)-dist(q,last))[0];if(!nx)break;S.fx.push({k:'heal',x:last.x,y:last.y-8,x2:nx.x,y2:nx.y-8,t:.35,c:e.kind==='hero'?'#c9e8ff':'#ff8a5a'});hit(nx,base*.7,e);rider(e,nx,a);done.push(nx);last=nx}}
-function skCast(e,a){if(a.cdr)for(const s of e.sk||[])if(s.d.a&&s.d.a!==a)s.cd=Math.max(0,s.cd-a.cdr);if(a.haste){e.hasteT=a.haste}}
+  if(a.fear){if(o.kind==='mon'&&!o.T.aura)fright(o,a.fear);else if(o.kind==='hero'&&!o.fear&&brave(o)<1){o.fear={x:e.x,y:e.y,t:a.fear};o.foe=null}}}
+ if(ok&&a.drain&&!e.dead){const v=atkOf(e)*(a.m||1)*a.drain;e.hp=Math.min(e.maxhp,e.hp+v)}
+ if(a.shAlly)for(const f of friendsOf(e))if(!f.dead&&dist(f,e)<120)layEff(f,'shield',.3,a.shAlly,e)}
+function chainHit(e,f,a,base){const done=[f];let last=f;for(let i=0;i<a.chain;i++){const nx=foesOf(e).filter(o=>!o.dead&&isUnit(o)&&!done.includes(o)&&dist(o,last)<100).sort((p,q)=>dist(p,last)-dist(q,last))[0];if(!nx)break;S.fx.push({k:'heal',x:last.x,y:last.y-8,x2:nx.x,y2:nx.y-8,t:.35,c:e.kind==='hero'?'#c9e8ff':'#ff8a5a'});rider(e,nx,a,hit(nx,base*.7,e));done.push(nx);last=nx}}
+function skCast(e,a){if(a.cdr)for(const s of e.sk||[])if(s.d.a&&s.d.a!==a)s.cd=Math.max(0,s.cd-a.cdr);if(a.haste)e.hasteT=Math.max(e.hasteT||0,a.haste)}
 function trySkill(e,a){const f=e.foe,dm=atkOf(e),col=e.kind==='hero'?(isMagic(e)?'#c9a2ff':'#9fd4ff'):'#ff8a5a';
  switch(a.t){
- case'strike':{if(!reach(e,f))return false;const em=a.exec&&f.hp<f.maxhp*.3?1+a.exec:1;hit(f,dm*a.m*em,e);if(a.st&&stunable(f))f.stun=a.st;rider(e,f,a);
+ case'strike':{if(!reach(e,f))return false;const em=a.exec&&f.hp<f.maxhp*.3?1+a.exec:1;const ok=hit(f,dm*a.m*em,e);if(ok&&a.st)spStun(f,a.st);rider(e,f,a,ok);
   if(a.chain)chainHit(e,f,a,dm*a.m);
   skCast(e,a);return true}
- case'cleave':{if(!reach(e,f,a.at==='foe'?40:a.r))return false;const c=a.at==='foe'?{x:f.x,y:f.y}:{x:e.x,y:e.y};for(const o of foesOf(e)){if(o.dead||dist(o,c)>a.r+(o.r||0))continue;if(a.m)hit(o,dm*a.m*(a.exec&&o.hp<o.maxhp*.3?1+a.exec:1),e);if(a.st&&stunable(o))o.stun=a.st;rider(e,o,a)}skCast(e,a);
+ case'cleave':{if(!reach(e,f,a.at==='foe'?40:a.r))return false;const c=a.at==='foe'?{x:f.x,y:f.y}:{x:e.x,y:e.y};for(const o of foesOf(e)){if(o.dead||dist(o,c)>a.r+(o.r||0))continue;const ok=a.m?hit(o,dm*a.m*(a.exec&&o.hp<o.maxhp*.3?1+a.exec:1),e):true;if(ok&&a.st)spStun(o,a.st);rider(e,o,a,ok)}skCast(e,a);
   if(a.heal)for(const o of friendsOf(e))if(!o.dead&&dist(o,e)<a.r)o.hp=Math.min(o.maxhp,o.hp+a.heal);return true}
  case'curse':{if(!reach(e,f,a.at==='foe'?40:a.r))return false;const c=a.at==='foe'?{x:f.x,y:f.y}:{x:e.x,y:e.y},pw=1+(e.P?e.P.affp:0)+(e.sub&&e.sub.n==='Plaguebringer'?.3:0);for(const o of S.mon){if(o.dead||dist(o,c)>a.r+o.r)continue;if(a.rot)afflict(o,'rot',dm*a.rot*pw,a.d,e);if(a.wither)afflict(o,'wither',Math.min(.6,a.wither*pw),a.d,e);if(a.frail)afflict(o,'frail',Math.min(.6,a.frail*pw),a.d,e);if(a.chill)afflict(o,'chill',Math.min(.6,a.chill*pw),a.d,e)}return true}
  case'volley':{if(!reach(e,f,60))return false;const ts=foesOf(e).filter(o=>!o.dead&&o.kind!=='bld'&&dist(o,e)<e.rng+90).sort((p,q)=>dist(p,e)-dist(q,e)).slice(0,a.n);if(!ts.length)return false;skCast(e,a);for(const o of ts)S.proj.push({rid:a,x:e.x,y:e.y-8,t:o,dmg:dm*a.m,src:e,sp:380,k:isMagic(e)?(e.kind==='mon'?'ash':'hex'):e.kind==='mon'?'stone':'arrow'});return true}
  case'selfheal':if(e.hp>e.maxhp*a.w)return false;e.hp=Math.min(e.maxhp,e.hp+e.maxhp*a.f);floatT(e.x,e.y-20,'+'+Math.round(e.maxhp*a.f),'#8fd06a');return true;
- case'shield':if(e.hp>e.maxhp*a.w)return false;e.shT=a.d;e.shDr=a.dr;return true;
- case'buff':{if(!f)return false;for(const o of friendsOf(e))if(!o.dead&&dist(o,e)<a.r){o.buffT=a.d;o.buffAtk=a.atk||0;o.buffDr=a.dr||0}return true}
+ case'shield':if(e.hp>e.maxhp*a.w)return false;layEff(e,'shield',a.dr,a.d,e);return true;
+ case'buff':{if(!f)return false;for(const o of friendsOf(e))if(!o.dead&&dist(o,e)<a.r){layEff(o,'fury',a.atk||0,a.d,e);layEff(o,'guard',a.dr||0,a.d,e)}return true}
  case'gheal':{const hurt=friendsOf(e).filter(o=>!o.dead&&dist(o,e)<a.r&&o.hp<o.maxhp*.75);if(!hurt.length)return false;const amt=Math.round(a.a*(e.P?e.P.heal:1)*(1+.06*((e.lvl||1)-1)));
   for(const o of hurt){o.hp=Math.min(o.maxhp,o.hp+amt);floatT(o.x,o.y-22,'+'+amt,'#8fd06a')}return true}
- case'save':{const o=friendsOf(e).find(o=>!o.dead&&dist(o,e)<220&&o.hp<o.maxhp*.25);if(!o)return false;o.hp=o.maxhp;floatT(o.x,o.y-26,'Saved!','#ffe28a');return true}
- case'taunt':if(!f)return false;for(const m of S.mon)if(!m.dead&&dist(m,e)<a.r&&!(m.flee>0))m.foe=e;return true; /* 0.90.2: a monster that is falling back doesn't hear it */
+ case'save':{const o=friendsOf(e).find(o=>!o.dead&&o.kind!=='pet'&&dist(o,e)<220&&o.hp<o.maxhp*.25);if(!o)return false;o.hp=o.maxhp;floatT(o.x,o.y-26,'Saved!','#ffe28a');return true}
+ case'taunt':if(!f)return false;for(const m of S.mon)if(!m.dead&&dist(m,e)<a.r&&!(m.flee>0)&&!m.recov)m.foe=e;return true; /* 0.90.2: a monster that is falling back doesn't hear it */
  case'blink':{const th=foesOf(e).find(o=>!o.dead&&o.kind!=='bld'&&o.kind!=='lair'&&dist(o,e)<45);if(!th)return false;const dx=e.x-th.x,dy=e.y-th.y,d=Math.hypot(dx,dy)||1;e.x=clamp(e.x+dx/d*110,20,WW-20);e.y=clamp(e.y+dy/d*110,20,WH-20);return true}}
  return false}
-function tick(e,dt){if(e.buffT>0)e.buffT-=dt;if(e.hasteT>0)e.hasteT-=dt;if(e.shT>0)e.shT-=dt;if(e.P&&e.P.regen&&e.hp<e.maxhp)e.hp=Math.min(e.maxhp,e.hp+e.maxhp*e.P.regen*(e.kind==='mon'?monRegK(e):1)*dt);if(e.stun>0){e.stun-=dt;return true}return false}
+function tick(e,dt){if(e.hasteT>0)e.hasteT-=dt;if(e.P&&e.P.regen&&e.hp<e.maxhp)e.hp=Math.min(e.maxhp,e.hp+e.maxhp*e.P.regen*(e.kind==='mon'?monRegK(e):1)*dt);if(e.stun>0){e.stun-=dt;return true}return false}
 /* ---------- monsters, lairs, buildings ---------- */
 /* 0.89.0: closest enemy first. Almost every monster goes for the nearest hero, guard, pet or townsfolk (pets and townsfolk
    count from a little closer in, as before). Ash Wraiths still hunt the weakest hero, spiders the most isolated one (Spinners the nearest not yet webbed); imps and undead still go for buildings
@@ -1785,8 +1797,8 @@ function monTarget(m,ag){const ai=m.T.ai;
   /* melee imps hold off defenders who come near a Flamecaller, so the caller can keep burning */
   if(m.rng<=40){let best=null,bd=ag;for(const c of S.mon){if(c===m||c.dead||c.T.ai!=='arson'||c.rng<=40||dist(c,m)>ag)continue;const d0=closestFoe(c,120);if(d0){const d=dist(d0,m);if(d<bd){bd=d;best=d0}}}if(best)return best}
   const b=impBld(m,ag*1.6);if(b)return b}
- if(ai==='stalker'){let best=null,bs=-1e9;for(const h of S.her){if(h.dead||h.inside||h.vanT>0||(m.ignore===h&&m.ignT>0))continue;const d=dist(h,m);if(d>ag*1.5)continue;const pals=S.her.filter(o=>o!==h&&!o.dead&&!o.inside&&dist(o,h)<120).length,sc=-pals*120-d*.5+(h.aff&&h.aff.chill?200:0);if(sc>bs){bs=sc;best=h}}if(best)return best}
- if(ai==='web'){let best=null,lo=1e9;for(const h of S.her){if(h.dead||h.inside||h.vanT>0||(m.ignore===h&&m.ignT>0))continue;const d=dist(h,m);if(d<ag*1.3&&!(h.aff&&h.aff.chill)&&d<lo){lo=d;best=h}}if(best)return best}
+ if(ai==='stalker'){let best=null,bs=-1e9;for(const h of S.her){if(h.dead||h.inside||h.vanT>0||(m.ignore===h&&m.ignT>0))continue;const d=dist(h,m);if(d>ag*1.5)continue;const pals=S.her.filter(o=>o!==h&&!o.dead&&!o.inside&&dist(o,h)<120).length,sc=-pals*120-d*.5+(eff(h,'chill')?200:0);if(sc>bs){bs=sc;best=h}}if(best)return best}
+ if(ai==='web'){let best=null,lo=1e9;for(const h of S.her){if(h.dead||h.inside||h.vanT>0||(m.ignore===h&&m.ignT>0))continue;const d=dist(h,m);if(d<ag*1.3&&!eff(h,'chill')&&d<lo){lo=d;best=h}}if(best)return best}
  if(ai==='kite'){let best=null,lo=1e9;for(const h of S.her){if(h.dead||h.inside||h.vanT>0||(m.ignore===h&&m.ignT>0))continue;const d=dist(h,m);if(d<ag*1.3&&h.hp<lo){lo=h.hp;best=h}}if(best)return best}
  if(ai==='relentless'){const near=closestFoe(m,60,1);if(near)return near;const b=nearest(S.bld,m,ag*1.4,b=>!b.ruin);if(b)return b}
  return closestFoe(m,ag)||nearest(S.bld,m,m.raid||m.town?230:110,b=>!b.ruin)}
@@ -1935,7 +1947,16 @@ function monThink(m){if(m.foe&&m.foe.vanT>0)m.foe=null;if(m.mad>0){if(!m.foe||m.
   if(chief&&gobThreat(H)){if(chief===m){m.goal=null;return}const k=m.id*2.399,rr=45+(m.id%5)*16;m.goal={x:chief.x+Math.cos(k)*rr,y:chief.y+Math.sin(k)*rr*.8};return}
   if(m.role==='roam'){if(!m.goal||Math.hypot(m.goal.x-m.x,m.goal.y-m.y)<8)m.goal=roamSpot(m);return}}
  if(!m.goal||Math.hypot(m.goal.x-m.x,m.goal.y-m.y)<8){const a=R(0,6.283),rr=m.town?R(20,90):ai==='ambush'||ai==='troll'?R(10,110):R(30,200);m.goal={x:m.home.x+Math.cos(a)*rr,y:m.home.y+Math.sin(a)*rr}}}
-function upMon(m,dt){const T=m.T;affTick(m,dt);if(m.dead)return;if(m.markT>0)m.markT-=dt;if(m.mad>0){m.mad-=dt;if(m.mad<=0)m.foe=null}m.cd-=dt*(T.ai==='troll'&&m.hp<m.maxhp*.5?1.4:1);m.think-=dt;m.flash-=dt;if(m.chT>0)m.chT-=dt;if(m.chargeT>0)m.chargeT-=dt;if(m.blinkT>0)m.blinkT-=dt;m.calm=m.foe?0:m.calm+dt;if(tick(m,dt))return;
+/* 0.96.2: fear (Grave Whisper and frightening skills) drives a monster even from its own lair when there are foes about */
+function fright(m,t){m.flee=t;m.foe=null;m.goal=null;m.fleeTo=null;m.scared=1;m.cornered=0}
+/* a fleeing monster runs for home, unless that would take it to its enemies: a hunting band's ground is wherever its prey stands, and heroes may be
+   storming its lair. Then it runs from the nearest of them. A frightened one does that too when it is home already and foes are near */
+function runAway(m,to,dt){const wild=m.home&&m.home.wild;
+ if(!m.fleeTo&&(m.scared||wild)){let th=null,bd=250;for(const L of [S.her,S.town])for(const o of L){if(o.dead||o.inside||!(o.kind==='hero'||o.kind==='pet'||o.kind==='guard'))continue;const d=dist(o,m);if(d<bd){bd=d;th=o}}
+  if(th){const r=wild?0:to.r||0;if(dist(th,to)<r+120||m.scared&&dist(m,to)<r+40)m.cornered=1;
+   if(m.cornered){const a=Math.atan2(m.y-th.y,m.x-th.x);to={x:clamp(m.x+Math.cos(a)*200,60,WW-60),y:clamp(m.y+Math.sin(a)*200,60,WH-60)}}}}
+ step(m,to.x,to.y,m.T.spd,dt)}
+function upMon(m,dt){const T=m.T;affTick(m,dt);if(m.dead)return;if(m.mad>0){m.mad-=dt;if(m.mad<=0)m.foe=null}m.cd-=dt*(T.ai==='troll'&&m.hp<m.maxhp*.5?1.4:1);m.think-=dt;m.flash-=dt;if(m.chT>0)m.chT-=dt;if(m.chargeT>0)m.chargeT-=dt;if(m.blinkT>0)m.blinkT-=dt;m.calm=m.foe?0:m.calm+dt;if(tick(m,dt))return;
  if(m.haunt>0)m.haunt-=dt;if(m.foe&&(m.foe.dead||m.foe.ruin||m.foe.inside||dist(m,m.foe)>(m.haunt>0?850:380)))m.foe=null;
  /* leash: a monster that has chased too far from where the chase began gives up, walks back, and ignores that foe for a few seconds.
     The distance depends on the kind of monster and is rolled per monster (x0.65-1.35). Raiders, hunters and haunting spirits never give up. */
@@ -1953,14 +1974,14 @@ function upMon(m,dt){const T=m.T;affTick(m,dt);if(m.dead)return;if(m.markT>0)m.m
  if(hulkLurk(m))return;
  if(m.think<=0){m.think=R(.4,.8);monThink(m)}
  if(T.ai==='scav'){if(!m.foe&&m.meal&&dist(m,m.meal)<m.r+10){scavEat(m,dt);return}m.eatT=0}
- if(!(m.flee>0))m.fleeTo=null;
- if(m.flee>0){m.flee-=dt;const h=m.fleeTo||(m.home&&!m.home.dead?m.home:null);if(h)step(m,h.x,h.y,T.spd,dt);else m.flee=0;return}
- const spd=m.spd*(m.aff&&m.aff.chill?1-m.aff.chill.v:1);useSkills(m,dt);
+ if(!(m.flee>0)){m.fleeTo=null;m.scared=m.cornered=0}
+ if(m.flee>0){m.flee-=dt;const h=m.fleeTo||(m.home&&!m.home.dead?m.home:null);if(h)runAway(m,h,dt);else m.flee=0;return}
+ const spd=m.spd*(1-effv(m,'chill'));useSkills(m,dt);
  if(T.ai==='colossus'){colTick(m,dt,spd);return}if(T.ai==='duelist')riderTick(m,dt);
  if(m.foe&&T.ai==='troll'){const f=m.foe,d=dist(m,f);if(!(m.chT>0)&&d>60&&d<200){m.chT=10;m.chargeT=1.4;if(seen(m.x,m.y))floatT(m.x,m.y-m.r-14,'Charge!','#bfe6ff')}
-  if(m.chargeT>0){if(d<m.r+(f.r||8)+10){m.chargeT=0;hit(f,atkOf(m)*1.2,m);if(stunable(f))f.stun=Math.max(f.stun||0,.8);rider(m,f,{kb:30});S.fx.push({k:'ring',x:f.x,y:f.y,r:18,t:.5,c:'#e8f0f8'});m.cd=m.cdMax;return}step(m,f.x,f.y,spd*2.3,dt);return}}
+  if(m.chargeT>0){if(d<m.r+(f.r||8)+10){m.chargeT=0;if(hit(f,atkOf(m)*1.2,m)){spStun(f,.8);rider(m,f,{kb:30})}S.fx.push({k:'ring',x:f.x,y:f.y,r:18,t:.5,c:'#e8f0f8'});m.cd=m.cdMax;return}step(m,f.x,f.y,spd*2.3,dt);return}}
  if(m.foe&&T.ai==='wisp'){const f=m.foe;if(f.kind==='hero'&&f.rng<40&&dist(m,f)<45&&!(m.blinkT>0)){m.blinkT=6;const dx=m.x-f.x,dy=m.y-f.y,d=Math.hypot(dx,dy)||1;S.fx.push({k:'puff',x:m.x,y:m.y,t:.5,r:m.r});const mate=nearest(S.mon,m,260,o=>o.T.ai==='wisp'&&dist(o,f)>110);if(mate){m.x=clamp(mate.x+R(-16,16),20,WW-20);m.y=clamp(mate.y+R(-12,12),20,WH-20)}else{m.x=clamp(m.x+dx/d*90,20,WW-20);m.y=clamp(m.y+dy/d*90,20,WH-20)}S.fx.push({k:'ring',x:m.x,y:m.y,r:14,t:.5,c:'#bfe6ff'})}}
- if(m.foe&&T.ai==='stalker'&&m.foe.aff&&m.foe.aff.chill&&dist(m,m.foe)>m.rng+12){step(m,m.foe.x,m.foe.y,spd*1.5,dt);return}
+ if(m.foe&&T.ai==='stalker'&&eff(m.foe,'chill')&&dist(m,m.foe)>m.rng+12){step(m,m.foe.x,m.foe.y,spd*1.5,dt);return}
  if(m.foe&&m.lungeB&&!reach(m,m.foe)){step(m,m.foe.x,m.foe.y,spd*2.5,dt);return}
  /* 0.89.0: the Broodmother lets her brood go first: with 2 or more brood within 200 px she holds 110 px off until 2 of them are on her target */
  if(m.foe&&T.ai==='stalker'&&T.aura&&isUnit(m.foe)&&!(m.hitBy===m.foe&&S.t-m.hitAt<2)){const f=m.foe;let near=0,on=0;for(const o of S.mon){if(o===m||o.dead||o.T.fam!==T.fam||o.T.aura)continue;if(dist(o,m)<200)near++;if(o.foe===f&&reach(o,f,20))on++}
@@ -2122,10 +2143,10 @@ function colThink(m){if(m.foe&&(m.foe.dead||m.foe.kind==='bld'||dist(m,m.foe)>16
  const rt=m.route;let p=rt.pts[rt.i];if(dist(m,p)<30){rt.i++;if(rt.i>=rt.pts.length){m.route=colRoute(rt.a1,Math.random()<.7?rt.dir:-rt.dir);m.route.i=1}p=m.route.pts[m.route.i]}
  m.goal={x:p.x,y:p.y};m.home.x=m.x;m.home.y=m.y}
 function colTick(m,dt,spd){
- if(!m.shelled&&m.hp<m.maxhp*.5){m.shelled=1;m.shellT=5;m.shT=5;m.shDr=.8;if(seen(m.x,m.y)){floatT(m.x,m.y-m.r-20,'Withdraws into its shell!','#d8d2c4');sfxAt('shield',m.x,m.y)}}
+ if(!m.shelled&&m.hp<m.maxhp*.5){m.shelled=1;m.shellT=5;layEff(m,'shield',.8,5,m);if(seen(m.x,m.y)){floatT(m.x,m.y-m.r-20,'Withdraws into its shell!','#d8d2c4');sfxAt('shield',m.x,m.y)}}
  if(m.shellT>0){m.shellT-=dt;return}
  m.slamT=(m.slamT??3)-dt;
- if(m.foe&&m.slamT<=0){const near=foesOf(m).filter(o=>isUnit(o)&&!o.dead&&dist(o,m)<m.r+60);if(near.length){m.slamT=6;m.atkAt=S.t;for(const o of near){hit(o,atkOf(m)*.8,m);if(stunable(o))o.stun=Math.max(o.stun||0,1.5)}
+ if(m.foe&&m.slamT<=0){const near=foesOf(m).filter(o=>isUnit(o)&&!o.dead&&dist(o,m)<m.r+60);if(near.length){m.slamT=6;m.atkAt=S.t;for(const o of near)if(hit(o,atkOf(m)*.8,m))spStun(o,1.5);
   S.fx.push({k:'ring',x:m.x,y:m.y,r:m.r+60,t:.6,c:'#c8b890'});if(seen(m.x,m.y)){floatT(m.x,m.y-m.r-20,'Ground Slam!','#ffb27a');sfxAt('boom',m.x,m.y)}}}
  if(m.foe&&reach(m,m.foe)&&m.cd<=0){m.cd=m.cdMax;m.face=m.foe.x<m.x?-1:1;attack(m,m.foe)}
  for(const o of S.mon){if(o===m||o.dead)continue;const d=dist(o,m),min=m.r+o.r+6;if(d<min&&d>.1){o.x+=(o.x-m.x)/d*(min-d);o.y+=(o.y-m.y)/d*(min-d)}}
@@ -2174,7 +2195,7 @@ function riderThink(m){
  if(top){m.foe=top.o;return}
  if(m.foe&&!m.foe.dead&&dist(m,m.foe)<300)return;m.foe=null;wildThink(m)}
 function riderTick(m,dt){m.shoveT=(m.shoveT??4)-dt;if(m.shoveT>0||!m.foe)return;const near=S.her.filter(h=>h!==m.mark&&!h.dead&&!h.inside&&dist(h,m)<m.r+45);if(!near.length)return;m.shoveT=8;
- for(const h of near){hit(h,atkOf(m)*.5,m);rider(m,h,{kb:60});if(h.foe===m&&h!==m.mark)h.foe=null}S.fx.push({k:'ring',x:m.x,y:m.y,r:m.r+45,t:.5,c:'#ff9a7a'});if(seen(m.x,m.y))floatT(m.x,m.y-m.r-18,'Stand aside!','#ff9a7a')}
+ for(const h of near){if(!hit(h,atkOf(m)*.5,m))continue;rider(m,h,{kb:60});if(h.foe===m&&h!==m.mark)h.foe=null}S.fx.push({k:'ring',x:m.x,y:m.y,r:m.r+45,t:.5,c:'#ff9a7a'});if(seen(m.x,m.y))floatT(m.x,m.y-m.r-18,'Stand aside!','#ff9a7a')}
 function houndHowl(m,t){const P=m.home;if((P.howlT||-99)>S.t-20)return;P.howlT=S.t;let n=0;
  for(const o of S.mon){if(o.dead||!o.wild||o.home===P||o.foe||o.T.ai==='colossus'||o.T.ai==='scav'||dist(o,m)>500)continue;o.home.x=t.x;o.home.y=t.y;o.foe=t;n++}
  S.fx.push({k:'ring',x:m.x,y:m.y,r:60,t:.8,c:'#c8c8d8'});if(seen(m.x,m.y)){floatT(m.x,m.y-m.r-18,'Howl!','#c8c8d8');sfxAt('roar',m.x,m.y);if(n)logMsg(`A Dirgehound howls and ${n} other wandering monster${n>1?'s':''} answer${n>1?'':'s'} the call.`)}}
@@ -2251,7 +2272,7 @@ function drawWander(m,ap){const {x,y,r}=m,T=m.T,f=m.face||1,t=S.t,id=m.id,A0=g.g
 function satTick(l,dt){const P=l.par;if(!P||P.dead){l.dead=true;S.fx.push({k:'puff',x:l.x,y:l.y,t:.8,r:l.r});return}const sz=P.size||1;l.t1=(l.t1??R(0,3))-dt;
  if(l.type==='ghut'){{const k=gnLull(P)*dirSpawn(P);if(k!==1)l.t1+=dt*(1-k)}if(l.t1<=0){l.t1=R(40,60)/diff();const n=S.mon.filter(m=>m.home===P&&!m.dead&&!m.raid).length;if(n<(P.cap||8)+2*P.out.filter(o=>!o.dead&&o.type==='ghut').length){const m=spawnMon(P);m.x=l.x+R(-8,8);m.y=l.y+l.r+4}}}
  else if(l.type==='gtower'){if(l.t1<=0){const t=nearest(S.her,l,GTOW_RNG,h=>!h.inside&&!h.dead);if(t){l.t1=1.7;S.proj.push({x:l.x,y:l.y-26,t,dmg:8+3*sz,src:l,sp:340,k:'arrow'});sfxAt('bow',l.x,l.y)}else l.t1=.5}}
- else if(l.type==='gtotem'){if(l.t1<=0){l.t1=1;for(const m of S.mon)if(!m.dead&&m.T.fam==='gnar'&&dist(m,l)<130){m.hp=Math.min(m.maxhp,m.hp+m.maxhp*.02);if(!(m.buffT>.5)){m.buffT=1.2;m.buffAtk=.15}}}}}
+ else if(l.type==='gtotem'){if(l.t1<=0){l.t1=1;for(const m of S.mon)if(!m.dead&&m.T.fam==='gnar'&&dist(m,l)<130){m.hp=Math.min(m.maxhp,m.hp+m.maxhp*.02);layEff(m,'fury',.15,1.2,null);}}}}
 /* ---------- 0.91.0: the monster director ----------
    One place that (1) measures how strong the monsters are and how much of that strength is attacking the town, (2) decides when
    every attack and lair event starts, and (3) sets how fast monsters spawn. The lairs only look after themselves.
@@ -2439,7 +2460,7 @@ function upBld(b,dt){b.flash-=dt;if(b.burnT>0){b.burnT-=dt;if(b.done&&!b.ruin){b
  if(b.type==='shrine'){for(const o of [...S.her,...S.town,...S.cols])if(!o.dead&&!o.inside&&o.hp<o.maxhp&&dist(o,b)<150)o.hp=Math.min(o.maxhp,o.hp+o.maxhp*.03*dt)}
  if(b.type==='tower'&&b.armed){b.cd-=dt;if(b.cd<=0){const rng=b.type==='keep'?210:190,m=nearest(S.mon,b,rng)||nearest(S.lairs,b,rng*.6,l=>l.T.town&&!l.T.inv);if(m){b.cd=b.type==='keep'?1.4:1.1;S.proj.push({x:b.x,y:b.y-(b.type==='keep'?50:38),t:m,dmg:b.type==='keep'?10:9,src:b,sp:380,k:'bolt'})}}}}
 function upProj(p,dt){if(p.t.dead){p.dead=1;return}const ty=p.t.y-(p.t.kind==='bld'?10:4),dx=p.t.x-p.x,dy=ty-p.y,d=Math.hypot(dx,dy),mv=p.sp*dt;
- if(d<=mv+3){hit(p.t,p.dmg,p.src);if(p.rid&&p.src){rider(p.src,p.t,p.rid);if(p.rid.chain&&!p.src.dead)chainHit(p.src,p.t,p.rid,p.dmg)}if(p.splash){for(const m of S.mon)if(m!==p.t&&!m.dead&&dist(m,p.t)<p.splash)hit(m,p.dmg*.5,p.src);S.fx.push({k:'boom',x:p.t.x,y:p.t.y,t:.35})}p.dead=1}
+ if(d<=mv+3){const ok=hit(p.t,p.dmg,p.src);if(p.rid&&p.src){rider(p.src,p.t,p.rid,ok);if(p.rid.chain&&!p.src.dead)chainHit(p.src,p.t,p.rid,p.dmg)}else if(ok)sting(p.src,p.t);if(p.splash){for(const m of S.mon)if(m!==p.t&&!m.dead&&dist(m,p.t)<p.splash)hit(m,p.dmg*.5,p.src);S.fx.push({k:'boom',x:p.t.x,y:p.t.y,t:.35})}p.dead=1}
  else{p.x+=dx/d*mv;p.y+=dy/d*mv;p.a=Math.atan2(dy,dx)}}
 
 /* safety net: an error in one unit, building or the renderer must never stop the whole game. The faulty piece is reset
@@ -2504,8 +2525,7 @@ const herosIn=(x,y,r)=>S.her.filter(h=>!h.dead&&!h.inside&&Math.hypot(h.x-x,h.y-
 function spDmg(m,d){if(m.dead||m.T&&m.T.inv)return;d=Math.round(d);m.hp-=d;m.flash=.15;m.calm=0;if(seen(m.x,m.y))floatT(m.x+R(-4,4),m.y-(m.r||10)-8,d,'#ffe9a8');if(m.hp<=0)die(m,null)}
 function spHeal(h,f){loyAdd(h,SP_AID);const a=Math.round(h.maxhp*f);h.hp=Math.min(h.maxhp,h.hp+a);floatT(h.x,h.y-22,'+'+a,'#8fd06a')}
 function spStun(m,t){if(stunable(m))m.stun=Math.max(m.stun||0,t)}
-function spMark(m,v,t){const on=m.markT>0;m.markV=Math.max(on?m.markV||0:0,v);m.markT=Math.max(m.markT||0,t)}
-function spBuff(h,v,t){loyAdd(h,SP_AID);const on=h.buffT>0;h.buffAtk=Math.max(on?h.buffAtk||0:0,v);if(!on)h.buffDr=0;h.buffT=Math.max(h.buffT||0,t)}
+function spBuff(h,v,t){loyAdd(h,SP_AID);layEff(h,'fury',v,t,null)}
 function spZone(o){(S.zones=S.zones||[]).push(o)}
 function spFx(x,y,r,st,c,t=1.1){S.fx.push({k:'spell',x,y,r,st,c,t,d:t})}
 const SPELLS={
@@ -2525,28 +2545,28 @@ const SPELLS={
    fn(x,y,r){spZone({x,y,r,t:12,d:12,st:'tide',c:'#4aa8e8',tick:z=>{herosIn(z.x,z.y,z.r).forEach(h=>{h.hp=Math.min(h.maxhp,h.hp+h.maxhp*.05);loyAdd(h,SP_AID/6)});monsIn(z.x,z.y,z.r).forEach(m=>spDmg(m,40*spPow()))}})}}],
  observatory:[
   {n:'Starsight',lv:1,cost:150,cd:40,r:220,st:'star',c:'#c8d8ff',fog:1,d:'Reveals the area and marks every monster in it, so heroes deal them 25% more damage for 12 seconds.',
-   fn(x,y,r){reveal(x,y,11);monsIn(x,y,r).forEach(m=>spMark(m,.25,12))}},
+   fn(x,y,r){reveal(x,y,11);monsIn(x,y,r).forEach(m=>layEff(m,'mark',.25,12,null))}},
   {n:'Falling Star',lv:2,cost:480,cd:75,r:90,st:'meteor',c:'#ffffff',delay:1.2,d:'Calls down a star that lands a moment later, crushing and dazing monsters where it falls.',
    fn(x,y,r){monsIn(x,y,r).forEach(m=>{spDmg(m,260*spPow());spStun(m,1.5)})}},
   {n:'Constellation',lv:3,cost:900,cd:120,r:220,st:'stars',c:'#a8b8ff',d:'The stars align over the heroes in the area: they deal 60% more damage for 20 seconds.',
    fn(x,y,r){herosIn(x,y,r).forEach(h=>spBuff(h,.6,20))}}],
  earthhall:[
   {n:'Stoneskin',lv:1,cost:200,cd:45,r:130,st:'stone',c:'#c8b48c',d:'Heroes in the area grow a skin of stone and take 30% less damage for 10 seconds.',
-   fn(x,y,r){herosIn(x,y,r).forEach(h=>{loyAdd(h,SP_AID);h.shDr=Math.max(h.shT>0?h.shDr||0:0,.3);h.shT=Math.max(h.shT||0,10)})}},
+   fn(x,y,r){herosIn(x,y,r).forEach(h=>{loyAdd(h,SP_AID);layEff(h,'shield',.3,10,null)})}},
   {n:'Tremor',lv:2,cost:450,cd:75,r:140,st:'quake',c:'#a08a64',d:'The ground heaves: monsters in the area are knocked off their feet and hurt.',
    fn(x,y,r){monsIn(x,y,r).forEach(m=>{spStun(m,2.5);spDmg(m,60*spPow())})}},
   {n:"Mountain's Mend",lv:3,cost:850,cd:150,r:260,st:'stone',c:'#e0d0a8',d:'The earth itself rebuilds the town: every building in the area is fully repaired and ruins rise again.',
    fn(x,y,r){for(const b of S.bld){if(b.dead||Math.hypot(b.x-x,b.y-y)>r+b.r)continue;if(b.ruin){b.ruin=false;b.done=true;b.prog=1}b.hp=b.maxhp;S.fx.push({k:'puff',x:b.x,y:b.y,t:.6,r:b.r})}}}],
  grove:[
   {n:'Bloom',lv:1,cost:180,cd:45,r:130,st:'leaf',c:'#9fe07a',d:'Flowers burst open around the heroes in the area, healing 25% of their health and curing their afflictions.',
-   fn(x,y,r){herosIn(x,y,r).forEach(h=>{spHeal(h,.25);h.aff=null})}},
+   fn(x,y,r){herosIn(x,y,r).forEach(h=>{spHeal(h,.25);cure(h)})}},
   {n:'Grasping Roots',lv:2,cost:420,cd:75,r:130,st:'roots',c:'#6a9a3a',d:'Roots burst from the ground and hold every monster in the area in place for 4 seconds.',
    fn(x,y,r){monsIn(x,y,r).forEach(m=>spStun(m,4))}},
   {n:'Thornstorm',lv:3,cost:850,cd:120,r:130,st:'thorn',c:'#4f8a3a',d:'A whirl of thorns rages for 12 seconds, shredding and slowing every monster inside.',
    fn(x,y,r){spZone({x,y,r,t:12,d:12,st:'thorn',c:'#4f8a3a',tick:z=>monsIn(z.x,z.y,z.r).forEach(m=>{spDmg(m,45*spPow());afflict(m,'chill',.4,1.5,null)})})}}],
  ossuary:[
   {n:'Grave Whisper',lv:1,cost:200,cd:45,r:150,st:'skull',c:'#9a9aa8',d:'Voices of the dead whisper to the monsters in the area, and they flee home in terror.',
-   fn(x,y,r){monsIn(x,y,r).forEach(m=>{if(m.T.aura&&Math.random()<.5)return;m.flee=6;m.foe=null;m.goal=null})}},
+   fn(x,y,r){monsIn(x,y,r).forEach(m=>{if(!(m.T.aura&&Math.random()<.5))fright(m,6)})}},
   {n:'Soul Harvest',lv:2,cost:480,cd:80,r:130,st:'soul',c:'#5aff8a',d:'Reaps the souls in the area: badly wounded monsters die at once, the rest are drained.',
    fn(x,y,r){monsIn(x,y,r).forEach(m=>{if(m.hp<m.maxhp*.35)spDmg(m,m.hp+1);else spDmg(m,90*spPow())})}},
   {n:'Deathless',lv:3,cost:950,cd:150,r:200,st:'skull',c:'#c8ffd0',d:'Death turns away from the heroes in the area: for 12 seconds nothing can kill them.',
@@ -2557,7 +2577,7 @@ const SPELLS={
   {n:'Deep Hunger',lv:2,cost:480,cd:80,r:150,st:'tentacle',c:'#2a7a6a',d:'A great tentacle rises and seizes the strongest monster in the area, tearing away 40% of its health.',
    fn(x,y,r){const m=monsIn(x,y,r).sort((a,b)=>b.thr*b.hp-a.thr*a.hp)[0];if(!m)return;spFx(m.x,m.y,30,'tentacle','#2a7a6a',1.2);spDmg(m,m.maxhp*.4);spStun(m,3)}},
   {n:'Drowning Dream',lv:3,cost:900,cd:130,r:180,st:'dream',c:'#7ac8b8',d:'Monsters in the area sink into the Sleeper\'s dream: they sleep for 7 seconds and take 60% more damage from heroes for 10 seconds.',
-   fn(x,y,r){monsIn(x,y,r).forEach(m=>{spStun(m,7);spMark(m,.6,10);if(seen(m.x,m.y))floatT(m.x,m.y-m.r-10,'Zzz','#7ac8b8')})}}],
+   fn(x,y,r){monsIn(x,y,r).forEach(m=>{spStun(m,7);layEff(m,'mark',.6,10,null);if(seen(m.x,m.y))floatT(m.x,m.y-m.r-10,'Zzz','#7ac8b8')})}}],
  voidspire:[
   {n:'Whispers',lv:1,cost:220,cd:45,r:140,st:'void',c:'#b070ff',d:'Whispers from the Outer Dark drive up to five monsters in the area mad, and they turn on each other.',
    fn(x,y,r){monsIn(x,y,r).slice(0,5).forEach(m=>maddenM(m,6))}},
@@ -3395,7 +3415,7 @@ function heroAtkFx(h,ap){if(!ap)return;const {x,y}=h,f=h.face,p=Math.sin(ap*Math
   else{const sx=x+9*f,sy=y-20;g.globalAlpha=.45*p;circ(sx,sy,4+p*5,L.orb);g.globalAlpha=1;circ(sx,sy,1.6+p*1.6,'#ffffff');g.globalAlpha=.7*p;g.strokeStyle=L.orb;g.lineWidth=1.2;g.beginPath();g.ellipse(x,y+6,12*p+4,4*p+1.5,0,0,7);g.stroke();g.globalAlpha=1}}
  else if(h.cls==='sword'&&ap>.35&&ap<.65){const a=wAng(f,ap);g.globalAlpha=.7;for(let i=0;i<3;i++){const b=a+(i-1)*.3;circ(x+7*f+Math.cos(b)*19,y-3+Math.sin(b)*19,1.2,'#ffe9a0')}g.globalAlpha=1}}
 function drawHeroBody(h){const HS=spr(heroSprKey(h)),ap=h._ap||0,{x,y}=h,bob=Math.sin(h.walk*12)*1.4,f=h.face,fl=h.flash>0,W=fl?'#fff':null,skin='#f1c9a0';
- if(h.shT>0||h.buffT>0){g.globalAlpha=.35;circ(x,y-4,13,h.shT>0?'#e8e0a0':'#ffd36a');g.globalAlpha=1}
+ if(eff(h,'shield')||eff(h,'fury')||eff(h,'guard')){g.globalAlpha=.35;circ(x,y-4,13,eff(h,'shield')?'#e8e0a0':'#ffd36a');g.globalAlpha=1}
  if(h.stun>0){for(let i=0;i<3;i++){const a=S.t*6+i*2.1;circ(x+Math.cos(a)*7,y-24+Math.sin(a)*2,1.6,'#ffe28a')}}
  if(!HS&&!h.form&&h.eq)drawGear(h,true);if(!HS&&h.mut&&h.mut.length&&!h.form)drawMut(h,true);
  if(HS){const fm=!!h.form,k=heroSprKey(h);drawSpr(h,HS,{x,base:y+8,h:HS.naturalHeight*(fm?(h.form==='cat'?.36:k==='p_direbear'?.46:.4):.33),f,ap,mv:Math.abs(Math.sin(h.walk*12))>.05,atk:fm?null:spr(k.replace(/_(base|g0)$/,'_atk')),sw:fm?12:8,rig:fm?'quad':'bi'})}
@@ -3527,7 +3547,7 @@ function drawMut(h,back){const {x,y}=h,f=h.face,t=S.t,id=h.id,Q=MST[h.cls]||MST.
  case'ink':{for(const sd of [-1,1]){const ix=x+sd*5.5,iy=hem-2;circ(ix,iy,1.9,mat==='holy'?'#e8b94a':mat==='silk'?'#8a7a20':mat==='bark'?'#5a7a2a':d);circ(ix-.5,iy-.6,.6,hl)}if(Math.sin(t*3+id)>.7){g.globalAlpha=.5;circ(x+5.5,hem+1+((t*8)%3),.7,d);g.globalAlpha=1}break}}}}
 /* ---------- monsters: each kind has its own body, gear and idle motion ---------- */
 function drawMon(m){if(m.sub){g.strokeStyle='#a8b88a';g.lineWidth=1.2;for(let i=0;i<2;i++){const q=(S.t*.6+i*.5+m.id*.13)%1;g.globalAlpha=(1-q)*.7;g.beginPath();g.ellipse(m.x,m.y+m.r*.4,m.r*(.5+q),m.r*(.25+q*.5),0,0,7);g.stroke()}g.globalAlpha=1;return}const r=m.r,q=(S.t-(m.atkAt??-9))/.3,sw=q>=0&&q<1?Math.sin(q*Math.PI):0,ranged=m.rng>40,k=ranged?-1.5:5,dx=(m.atkDx||0)*sw*k,dy=(m.atkDy||0)*sw*k*.6,age=S.t-(m.born??-9),sp=age>=0&&age<.6?Math.max(.08,age/.6):1,br=m.foe?1:1+Math.sin(S.t*3+m.id)*.035,sq=m.flash>0?.88:1,fy=m.y+r*.7;
- g.save();g.translate(m.x+dx,fy+dy);g.scale(sp*(2-sq),sp*br*sq);g.translate(-m.x,-fy);if(sp<1)g.globalAlpha=sp;drawMonBody(m,q>=0&&q<1?q:0);g.restore();g.globalAlpha=1;if(m.aff)drawAff(m);if(m.markT>0){const yy=m.y-m.r*1.6-18;g.strokeStyle='#ff4a3a';g.lineWidth=1.2;g.beginPath();g.arc(m.x,yy,4,0,7);g.stroke();line('#ff4a3a',1.2,m.x-6,yy,m.x-2,yy);line('#ff4a3a',1.2,m.x+2,yy,m.x+6,yy);line('#ff4a3a',1.2,m.x,yy-6,m.x,yy-2)}if(m.mad>0){for(let i=0;i<3;i++){const a=S.t*5+i*2.1;circ(m.x+Math.cos(a)*7,m.y-m.r*1.6-10+Math.sin(a)*2,1.3,'#ff5aff')}}if(m.hexN){for(let i=0;i<m.hexN;i++){g.fillStyle='#c9a2ff';g.fillRect(m.x-5+i*4,m.y+m.r*.7+3,3,3)}}
+ g.save();g.translate(m.x+dx,fy+dy);g.scale(sp*(2-sq),sp*br*sq);g.translate(-m.x,-fy);if(sp<1)g.globalAlpha=sp;drawMonBody(m,q>=0&&q<1?q:0);g.restore();g.globalAlpha=1;if(m.eff)drawAff(m);if(eff(m,'mark')){const yy=m.y-m.r*1.6-18;g.strokeStyle='#ff4a3a';g.lineWidth=1.2;g.beginPath();g.arc(m.x,yy,4,0,7);g.stroke();line('#ff4a3a',1.2,m.x-6,yy,m.x-2,yy);line('#ff4a3a',1.2,m.x+2,yy,m.x+6,yy);line('#ff4a3a',1.2,m.x,yy-6,m.x,yy-2)}if(m.mad>0){for(let i=0;i<3;i++){const a=S.t*5+i*2.1;circ(m.x+Math.cos(a)*7,m.y-m.r*1.6-10+Math.sin(a)*2,1.3,'#ff5aff')}}if(m.hexN){for(let i=0;i<m.hexN;i++){g.fillStyle='#c9a2ff';g.fillRect(m.x-5+i*4,m.y+m.r*.7+3,3,3)}}
  if(m.lvl>1&&seen(m.x,m.y)){g.fillStyle='#ff9a7a';g.font='bold 9px sans-serif';g.textAlign='center';g.fillText(m.lvl,m.x-r-6,m.y-r-6)}
  if(m.hp<m.maxhp||S.sel===m)hpBar(m.x,m.y-r*(m.T.fam==='hulk'?1.5:1.6)-10,r*2+6,m.hp/m.maxhp,'#e0553e')}
 /* weapon held at (hx,hy): rests raised, chops down as the attack plays (ap 0..1) */

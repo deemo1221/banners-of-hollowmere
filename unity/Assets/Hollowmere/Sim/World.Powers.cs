@@ -91,23 +91,23 @@ namespace Hollowmere.Sim
       switch (power.Key)
       {
         case "dawnsmercy": foreach (var h in heroes) { Thank(h); Mend(h, h.MaxHp * .3f); } break;
-        case "blindingnoon": foreach (var m in monsters) { Stun(m, 3); if (Undead(m)) Smite(m, 120); } break;
-        case "solarlance": foreach (var m in monsters) Smite(m, Undead(m) ? 600 : 400); break;
+        case "blindingnoon": foreach (var m in monsters) { Stun(m, 3); if (Undead(m)) Smite(m, 120, k); } break;
+        case "solarlance": foreach (var m in monsters) Smite(m, Undead(m) ? 600 : 400, k); break;
 
         case "moonlitpath": k.Reveal(x, y, 13, Time); break;
         case "undertow":
-          foreach (var m in monsters) { m.X += (x - m.X) * .7f; m.Y += (y - m.Y) * .7f; Afflict(m, AfflictionKind.Chill, .5f, 6, null); }
+          foreach (var m in monsters) { m.X += (x - m.X) * .7f; m.Y += (y - m.Y) * .7f; Affect(m, EffectKind.Chill, .5f, 6, null); }
           break;
         case "hightide": Linger(12); break;
 
-        case "starsight": k.Reveal(x, y, 11, Time); foreach (var m in monsters) Mark(m, .25f, 12); break;
-        case "fallingstar": Sound("boom", x, y); foreach (var m in monsters) { Smite(m, 260); Stun(m, 1.5f); } break;
+        case "starsight": k.Reveal(x, y, 11, Time); foreach (var m in monsters) Affect(m, EffectKind.Mark, .25f, 12); break;
+        case "fallingstar": Sound("boom", x, y); foreach (var m in monsters) { Smite(m, 260, k); Stun(m, 1.5f); } break;
         case "constellation": foreach (var h in heroes) Inspire(h, .6f, 20); break;
 
         case "stoneskin":
-          foreach (var h in heroes) { Thank(h); h.ShieldCut = h.ShieldUntil > Time ? Math.Max(h.ShieldCut, .3f) : .3f; h.ShieldUntil = Math.Max(h.ShieldUntil, Time + 10); }
+          foreach (var h in heroes) { Thank(h); Affect(h, EffectKind.Shield, .3f, 10); }
           break;
-        case "tremor": foreach (var m in monsters) { Stun(m, 2.5f); Smite(m, 60); } break;
+        case "tremor": foreach (var m in monsters) { Stun(m, 2.5f); Smite(m, 60, k); } break;
         case "mountainsmend":
           foreach (var b in Buildings)
           {
@@ -118,27 +118,27 @@ namespace Hollowmere.Sim
           }
           break;
 
-        case "bloom": foreach (var h in heroes) { Thank(h); Mend(h, h.MaxHp * .25f); Array.Clear(h.Afflictions, 0, h.Afflictions.Length); } break;
+        case "bloom": foreach (var h in heroes) { Thank(h); Mend(h, h.MaxHp * .25f); Cure(h); } break;
         case "graspingroots": foreach (var m in monsters) Stun(m, 4); break;
         case "thornstorm": Linger(12); break;
 
-        case "gravewhisper": foreach (var m in monsters) if (!m.Type.Leader || Rng.Chance(.5f)) Scare(m, 6); break;
-        case "soulharvest": foreach (var m in monsters) if (m.HpShare < .35f) Hurt(m, m.Hp + 1); else Smite(m, 90); break;
+        case "gravewhisper": foreach (var m in monsters) if (!m.Type.Leader || Rng.Chance(.5f)) Frighten(m, 6); break;
+        case "soulharvest": foreach (var m in monsters) if (m.HpShare < .35f) Hurt(m, m.Hp + 1, k); else Smite(m, 90, k); break;
         case "deathless": foreach (var h in heroes) { Thank(h); h.DeathlessUntil = Time + 12; Float(h.X, h.Y - 30, "Deathless", power.Color); } break;
 
-        case "brinesurge": foreach (var m in monsters) { Push(m, x, y, 70); Smite(m, 30); } break;
+        case "brinesurge": foreach (var m in monsters) { Push(m, x, y, 70); Smite(m, 30, k); } break;
         case "deephunger":
           Monster strongest = null;
           foreach (var m in monsters) if (strongest == null || m.Threat * m.Hp > strongest.Threat * strongest.Hp) strongest = m;
           if (strongest == null) break;
           Burst(strongest.X, strongest.Y, 30, power.Color);
-          Hurt(strongest, strongest.MaxHp * .4f);
+          Hurt(strongest, strongest.MaxHp * .4f, k);
           Stun(strongest, 3);
           break;
-        case "drowningdream": foreach (var m in monsters) { Stun(m, 7); Mark(m, .6f, 10); Float(m.X, m.Y - m.Radius - 10, "Zzz", power.Color); } break;
+        case "drowningdream": foreach (var m in monsters) { Stun(m, 7); Affect(m, EffectKind.Mark, .6f, 10); Float(m.X, m.Y - m.Radius - 10, "Zzz", power.Color); } break;
 
         case "whispers": for (int i = 0; i < monsters.Count && i < 5; i++) Madden(monsters[i], 6); break;
-        case "unmaking": Hurt((Monster)target, target.Hp * .5f); break;
+        case "unmaking": Hurt((Monster)target, target.Hp * .5f, k); break;
         case "stareater": Linger(7); break;
 
         case "royaldecree": foreach (var h in heroes) { h.FearFor = 0; Inspire(h, .2f, 10); } break;
@@ -153,10 +153,7 @@ namespace Hollowmere.Sim
     void Inspire(Hero h, float attack, float seconds)
     {
       Thank(h);
-      bool on = h.BuffUntil > Time;
-      h.BuffAttack = on ? Math.Max(h.BuffAttack, attack) : attack;
-      if (!on) h.BuffCut = 0;
-      h.BuffUntil = Math.Max(h.BuffUntil, Time + seconds);
+      Affect(h, EffectKind.Fury, attack, seconds);
     }
 
     /// <summary>What a power does once a second while it lasts.</summary>
@@ -165,12 +162,12 @@ namespace Hollowmere.Sim
       foreach (var m in MonstersIn(p.X, p.Y, p.Type.Radius))
         switch (p.Type.Key)
         {
-          case "hightide": Smite(m, 40); break;
-          case "thornstorm": Afflict(m, AfflictionKind.Chill, .4f, 1.5f, null); Smite(m, 45); break;
+          case "hightide": Smite(m, 40, p.Kingdom); break;
+          case "thornstorm": Affect(m, EffectKind.Chill, .4f, 1.5f, null); Smite(m, 45, p.Kingdom); break;
           case "stareater":
             float pull = Math.Min(1, 40 / Math.Max(1, m.Distance(p.X, p.Y)));
             m.X += (p.X - m.X) * pull; m.Y += (p.Y - m.Y) * pull;
-            Smite(m, 55);
+            Smite(m, 55, p.Kingdom);
             break;
         }
       if (p.Type.Key == "hightide") foreach (var h in HeroesIn(p.Kingdom, p.X, p.Y, p.Type.Radius)) { Thank(h, 1 / 6f); h.Hp = Math.Min(h.MaxHp, h.Hp + h.MaxHp * .05f); }
@@ -187,17 +184,17 @@ namespace Hollowmere.Sim
       }
     }
 
-    void Smite(Monster m, float damage) => Hurt(m, damage * PowerStrength);
+    void Smite(Monster m, float damage, Kingdom by) => Hurt(m, damage * PowerStrength, by);
 
     /// <summary>Damage from a god: armor does not help, and no hero gets the kill.</summary>
-    void Hurt(Monster m, float damage)
+    void Hurt(Monster m, float damage, Kingdom by)
     {
       if (m.Dead) return;
       damage = MathF.Round(damage);
       m.Hp -= damage;
       m.Flash = .15f; m.CalmFor = 0; m.HitAt = Time;
       Float(m.X + Rng.Range(-4, 4), m.Y - m.Radius - 8, damage.ToString(), "#ffe9a8");
-      if (m.Hp <= 0) Die(m, null);
+      if (m.Hp <= 0) Die(m, null, by);
     }
   }
 }

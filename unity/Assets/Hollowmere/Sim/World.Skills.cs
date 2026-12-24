@@ -45,26 +45,32 @@ namespace Hollowmere.Sim
 
     // ---------- afflictions, stuns and marks ----------
 
-    /// <summary>Only heroes, monsters and summons can be afflicted. The stronger and longer of old and new counts.</summary>
-    void Afflict(Entity e, AfflictionKind kind, float value, float seconds, Entity source)
+    /// <summary>
+    /// Puts an effect on a hero, monster or summon. Each keeps its own strength and end, so a weak one neither cuts a strong one short nor drags it out.
+    /// One that is both weaker and shorter than another makes no difference and is dropped.
+    /// </summary>
+    void Affect(Entity e, EffectKind kind, float value, float seconds, Entity source = null)
     {
-      if (e.Dead || !(e is Hero || e is Monster || e is Pet)) return;
-      ref var a = ref ((Unit)e).Afflictions[(int)kind];
-      bool on = a.Until > Time;
-      a = new Affliction { Value = on ? Math.Max(a.Value, value) : value, Until = Math.Max(a.Until, Time + seconds), Source = source };
+      if (e.Dead || value <= 0 || !(e is Hero || e is Monster || e is Pet)) return;
+      var effects = ((Unit)e).Effects;
+      float until = Time + seconds;
+      effects.RemoveAll(o => o.Until <= Time || o.Kind == kind && o.Value <= value && o.Until <= until);
+      if (!effects.Exists(o => o.Kind == kind && o.Value >= value && o.Until >= until)) effects.Add(new Effect { Kind = kind, Value = value, Until = until, Source = source });
     }
+
+    static void Cure(Unit u) => u.Effects.RemoveAll(e => e.Kind <= EffectKind.Chill);
 
     void Rot(Unit u, float dt)
     {
-      float rot = u.Suffers(AfflictionKind.Rot, Time);
-      if (rot <= 0) return;
-      u.RotOwed += rot * dt;
+      var rot = u.Strongest(EffectKind.Rot, Time);
+      if (rot.Value <= 0) return;
+      u.RotOwed += rot.Value * dt;
       if (u.RotOwed < 1) return;
       float damage = MathF.Floor(u.RotOwed);
       u.RotOwed -= damage;
       u.Hp -= damage;
       if (Rng.Chance(.25f)) Float(u.X + Rng.Range(-4, 4), u.Y - u.Radius - 6, damage.ToString(), "#7aff5a");
-      if (u.Hp <= 0) Die(u, u.Afflictions[(int)AfflictionKind.Rot].Source);
+      if (u.Hp <= 0) Die(u, rot.Source);
     }
 
     void Stun(Entity e, float seconds) { if (e is Unit u && !(e is Pet)) u.StunnedUntil = Math.Max(u.StunnedUntil, Time + seconds); }
@@ -130,8 +136,7 @@ namespace Hollowmere.Sim
           if (!InReach(u, foe, 10)) return false;
           u.LastAttack = Time;
           Burst(foe.X, foe.Y, 18, color);
-          Hit(foe, DamageOf(u) * a.Power * Finishing(a, foe), u);
-          Extras(u, foe, a);
+          if (Hit(foe, DamageOf(u) * a.Power * Finishing(a, foe), u)) Extras(u, foe, a);
           return true;
 
         case AbilityKind.Area:
@@ -149,10 +154,10 @@ namespace Hollowmere.Sim
           foreach (var m in cursed)
           {
             if (m.Dead || m.Distance(foe) > a.Radius + m.Radius) continue;
-            if (a.Rot > 0) Afflict(m, AfflictionKind.Rot, damage * a.Rot * power, a.Lasts, u);
-            if (a.Wither > 0) Afflict(m, AfflictionKind.Wither, Math.Min(.6f, a.Wither * power), a.Lasts, u);
-            if (a.Frailty > 0) Afflict(m, AfflictionKind.Frailty, Math.Min(.6f, a.Frailty * power), a.Lasts, u);
-            if (a.Chill > 0) Afflict(m, AfflictionKind.Chill, Math.Min(.6f, a.Chill * power), a.Lasts, u);
+            if (a.Rot > 0) Affect(m, EffectKind.Rot, damage * a.Rot * power, a.Lasts, u);
+            if (a.Wither > 0) Affect(m, EffectKind.Wither, Math.Min(.6f, a.Wither * power), a.Lasts, u);
+            if (a.Frailty > 0) Affect(m, EffectKind.Frailty, Math.Min(.6f, a.Frailty * power), a.Lasts, u);
+            if (a.Chill > 0) Affect(m, EffectKind.Chill, Math.Min(.6f, a.Chill * power), a.Lasts, u);
           }
           return true;
         }
@@ -177,14 +182,14 @@ namespace Hollowmere.Sim
 
         case AbilityKind.Shield:
           if (u.HpShare > a.Below) return false;
-          u.ShieldUntil = Time + a.Lasts; u.ShieldCut = a.DamageCut;
+          Affect(u, EffectKind.Shield, a.DamageCut, a.Lasts, u);
           Burst(u.X, u.Y, 22, color);
           return true;
 
         case AbilityKind.Buff:
           if (foe == null) return false;
           Burst(u.X, u.Y, a.Radius, color);
-          foreach (var o in FriendsOf(u)) if (o.Distance(u) < a.Radius) { o.BuffUntil = Time + a.Lasts; o.BuffAttack = a.AttackUp; o.BuffCut = a.DamageCut; }
+          foreach (var o in FriendsOf(u)) if (o.Distance(u) < a.Radius) { Affect(o, EffectKind.Fury, a.AttackUp, a.Lasts, u); Affect(o, EffectKind.Guard, a.DamageCut, a.Lasts, u); }
           return true;
 
         case AbilityKind.HealGroup:
@@ -199,7 +204,7 @@ namespace Hollowmere.Sim
 
         case AbilityKind.Save:
         {
-          var falling = FriendsOf(u).Find(o => o.Distance(u) < 220 && o.HpShare < .25f);
+          var falling = FriendsOf(u).Find(o => !(o is Pet) && o.Distance(u) < 220 && o.HpShare < .25f); // too precious for a summon
           if (falling == null) return false;
           falling.Hp = falling.MaxHp;
           Burst(falling.X, falling.Y, 30, color);
@@ -210,7 +215,7 @@ namespace Hollowmere.Sim
         case AbilityKind.Taunt:
           if (foe == null) return false;
           Burst(u.X, u.Y, a.Radius, color);
-          foreach (var m in Monsters) if (!m.Dead && m.FleeFor <= 0 && m.Distance(u) < a.Radius) m.Foe = u;
+          foreach (var m in Monsters) if (!m.Dead && MayFight(m) && m.Distance(u) < a.Radius) m.Foe = u;
           return true;
 
         case AbilityKind.Leap:
@@ -233,8 +238,7 @@ namespace Hollowmere.Sim
         foreach (var o in FoesOf(user))
         {
           if (o.Distance(x, y) > area.Radius + o.Radius) continue;
-          if (damage > 0) Hit(o, damage * Finishing(area, o), user);
-          Extras(user, o, area);
+          if (damage <= 0 || Hit(o, damage * Finishing(area, o), user)) Extras(user, o, area);
         }
       }
     }
@@ -249,19 +253,22 @@ namespace Hollowmere.Sim
       if (foe.Dead || !(foe is Unit target)) return;
       if (a.Stun > 0) Stun(target, a.Stun);
       if (a.KnockBack > 0) Push(target, u.X, u.Y, a.KnockBack);
-      if (a.Slow > 0) Afflict(target, AfflictionKind.Chill, a.Slow, Lasts(4), u);
-      if (a.Bleed > 0) Afflict(target, AfflictionKind.Rot, DamageOf(u) * a.Bleed * (1 + u.Perks.Affliction), Lasts(5), u);
-      if (a.Expose > 0) Afflict(target, AfflictionKind.Frailty, a.Expose, Lasts(5), u);
+      if (a.Slow > 0) Affect(target, EffectKind.Chill, a.Slow, Lasts(4), u);
+      if (a.Bleed > 0) Affect(target, EffectKind.Rot, DamageOf(u) * a.Bleed * (1 + u.Perks.Affliction), Lasts(5), u);
+      if (a.Expose > 0) Affect(target, EffectKind.Frailty, a.Expose, Lasts(5), u);
       if (a.Daze > 0) target.Cooldown = Math.Max(target.Cooldown, 0) + a.Daze;
       if (a.Fear <= 0) return;
-      if (target is Monster m && !m.Type.Leader) Scare(m, a.Fear);
+      if (target is Monster m && !m.Type.Leader) Frighten(m, a.Fear);
       else if (target is Hero h && h.FearFor <= 0 && Nerve(h) < 1) { h.FearX = u.X; h.FearY = u.Y; h.FearFor = a.Fear; h.Foe = null; }
 
       float Lasts(float usual) => a.EffectLasts > 0 ? a.EffectLasts : usual;
     }
 
-    /// <summary>A scared monster runs for its lair or its band's ground. One with neither only loses its foe.</summary>
-    static void Scare(Monster m, float seconds) { m.Foe = null; m.Goal = null; if (Refuge(m) != null) m.FleeFor = seconds; }
+    /// <summary>It drops everything and runs for its lair or its band's ground. One with neither only loses its foe.</summary>
+    static void Flee(Monster m, float seconds) { m.Foe = null; m.Goal = null; if (Refuge(m) != null) m.FleeFor = seconds; }
+
+    /// <summary>Fear drives a monster even from its own lair when there are foes about.</summary>
+    static void Frighten(Monster m, float seconds) { Flee(m, seconds); m.Frightened = m.FleeFor > 0; m.Cornered = false; }
 
     /// <summary>Moves a unit straight away from a spot.</summary>
     static void Push(Unit u, float fromX, float fromY, float distance)

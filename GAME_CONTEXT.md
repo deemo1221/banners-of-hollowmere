@@ -1,6 +1,6 @@
 # Banners of Hollowmere: game context for AI models
 
-This is the reference that AI models read before they propose anything for the game, most often through the AI council dashboard (`dashboard/dashboard.html`). It describes every mechanic and concept that exists in the game as of **0.96.1**, how they fit together, and the design rules behind them.
+This is the reference that AI models read before they propose anything for the game, most often through the AI council dashboard (`dashboard/dashboard.html`). It describes every mechanic and concept that exists in the game as of **0.96.2**, how they fit together, and the design rules behind them.
 
 **What it's for:** proposals have to build on what is really in the game. If an idea needs a mechanic that isn't listed here, it is a **new mechanic**. Say so plainly, and the proposal has to add it. Never write code or design text that assumes it already exists.
 
@@ -167,7 +167,7 @@ At Keep tier 2 the game pauses and the player picks a faith. They can also pick 
 | Star Observatory | Starsight (reveal, mark: +25% damage taken, 12 s) | Falling Star (delayed crush and daze) | Constellation (heroes +60% damage, 20 s) |
 | Hall of the Mountain | Stoneskin (heroes −30% damage taken, 10 s) | Tremor (knockdown and damage) | Mountain's Mend (fully repair buildings, raise ruins) |
 | Sacred Grove | Bloom (heal 25%, cure afflictions) | Grasping Roots (hold 4 s) | Thornstorm (12 s shredding, slowing whirl) |
-| Ossuary of the Last Rite | Grave Whisper (monsters flee home) | Soul Harvest (kill the badly wounded, drain the rest) | Deathless (heroes can't die, 12 s) |
+| Ossuary of the Last Rite | Grave Whisper (monsters flee home, or away from heroes who are near that spot) | Soul Harvest (kill the badly wounded, drain the rest) | Deathless (heroes can't die, 12 s) |
 | Drowned Chapel | Brine Surge (hurl monsters away) | Deep Hunger (tear 40% from the strongest monster) | Drowning Dream (sleep 7 s, +60% damage taken, 10 s) |
 | Spire of the Outer Dark | Whispers (up to 5 monsters turn on each other) | Unmaking (one monster loses half its remaining health) | Star-Eater (7 s devouring rift) |
 | Court of the Pallid King | Royal Decree (heroes stop fleeing, +20% damage, 10 s) | King's Bargain (one hero gains a level) | Masque of Blood (heroes heal 50% of damage dealt, 20 s) |
@@ -226,7 +226,7 @@ These 13 classes are the whole roster. There are no other hero classes, no hybri
 | Sun Friar | **Radiance:** burns nearby undead and wraiths while it heals the most hurt hero nearby | Dawnkeeper (WIS), Battle Friar (STR) |
 | Tidecaller | **Tides:** hits heal allies at high tide and slow foes at low tide | Stormtide (INT), Moonwell (WIS) |
 | Starseer | **Starfall:** every few attacks a falling star hits the crowd. Longest range | Astromancer (INT), Starward (WIS) |
-| Stonewarden | **Guardian:** takes some damage meant for nearby heroes | Mountainheart (CON), Quakefist (STR) |
+| Stonewarden | **Guardian:** takes some damage meant for nearby heroes, while it has 30% health or more | Mountainheart (CON), Quakefist (STR) |
 | Grovekeeper | **Shapeshifting:** bear form when monsters close in, spirit wolves, heals | Packcaller (WIS), Wildshaper (STR) |
 | Gravebinder | **Necromancy:** raises skeletons from corpses, curses with afflictions | Bonecaller (CHA), Plaguebringer (INT) |
 | Deepcaller | **Mutation:** grows permanent mutations on itself and nearby allies | Leviathan Spawn (CON), Abyssal Maw (STR) |
@@ -360,8 +360,10 @@ These 27 items are the whole list (`IT`). The README lists their prices and effe
 ## Combat
 
 - **Armor** reduces physical damage and **magic resist** reduces magic damage, by their percentage, up to 85%. There are exactly two damage types: physical and magic.
-- **Dodge** avoids a hit, **critical hits** deal double damage, and **life steal** heals the attacker.
+- **Dodge** avoids a hit and every effect that comes with it, **critical hits** deal double damage, and **life steal** heals the attacker.
 - **Skill effects** (work on heroes and monsters alike): slow, bleed, weaken, expose, knockback, drag, daze, terrify, drain, chain, execute, shields, haste, stun. Gravebinders add **afflictions** (curses and rot) that Bloom cures.
+- **Overlapping effects:** boosts, damage cuts, shields, marks and afflictions each keep their own strength and end (`layEff`, `eff`). Of several of one kind the strongest counts and the next takes over when it ends. They don't add up. A new stun never shortens a longer one.
+- **Resurrection** (Dawnkeeper) never picks a minion.
 - Ranged attackers fire projectiles, and splash hits everything nearby.
 - Units push gently apart instead of stacking.
 - **Healing:** no unit regenerates by default. Heroes heal by resting, healers, potions, Shrine of Renewal, Wayside Shrines, the Tavern, god powers and some skills or rings. Bog Hulks regenerate.

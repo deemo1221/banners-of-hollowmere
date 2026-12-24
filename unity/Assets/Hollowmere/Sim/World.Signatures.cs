@@ -33,7 +33,7 @@ namespace Hollowmere.Sim
       switch (h.Class.Key)
       {
         case "path":
-          if (h.Foe is Monster prey && !prey.Dead) Mark(prey, .2f + h.Perks.Mark, 6);
+          if (h.Foe is Monster prey && !prey.Dead) Affect(prey, EffectKind.Mark, .2f + h.Perks.Mark, 6, h);
           break;
         case "friar":
           float light = DamageOf(h) * .6f * (1 + h.Perks.Radiance);
@@ -44,12 +44,6 @@ namespace Hollowmere.Sim
     }
 
     static bool Undead(Monster m) => m.Type.Family == "bone" || m.Type.Family == "wraith";
-
-    void Mark(Monster m, float value, float seconds)
-    {
-      m.MarkedBy = m.MarkedUntil > Time ? Math.Max(m.MarkedBy, value) : value;
-      m.MarkedUntil = Math.Max(m.MarkedUntil, Time + seconds);
-    }
 
     /// <summary>Tidecallers swing between high and low tide every 10 seconds, each at its own time.</summary>
     public bool HighTide(Hero h) => (int)((Time + h.Id * 3) / 10) % 2 == 0;
@@ -63,7 +57,7 @@ namespace Hollowmere.Sim
           if (++m.Hexes >= 3) BurstHexes(h, m);
           break;
         case "tide":
-          if (!HighTide(h)) { Afflict(m, AfflictionKind.Chill, Math.Min(.5f, .3f * (1 + h.Perks.Tide * .5f)), 2.5f, h); break; }
+          if (!HighTide(h)) { Affect(m, EffectKind.Chill, Math.Min(.5f, .3f * (1 + h.Perks.Tide * .5f)), 2.5f, h); break; }
           float heal = damage * .25f * (1 + h.Perks.Tide);
           foreach (var o in Heroes) if (!o.Dead && !o.Inside && o.Kingdom == h.Kingdom && o.Distance(h) < 80) o.Hp = Math.Min(o.MaxHp, o.Hp + heal);
           break;
@@ -79,10 +73,10 @@ namespace Hollowmere.Sim
         case "grave":
           bool plague = Is(h, "Plaguebringer");
           float power = AfflictionPower(h), weaker = Math.Min(.6f, .2f * power);
-          Afflict(m, AfflictionKind.Rot, damage * (plague ? .4f : .25f) * power, plague ? 6 : 4, h);
-          if (Rng.Chance(plague ? .5f : .25f)) Afflict(m, AfflictionKind.Wither, weaker, 4, h);
-          if (plague && Rng.Chance(.35f)) Afflict(m, AfflictionKind.Frailty, weaker, 4, h);
-          if (plague && Rng.Chance(.35f)) Afflict(m, AfflictionKind.Chill, Math.Min(.6f, .25f * power), 4, h);
+          Affect(m, EffectKind.Rot, damage * (plague ? .4f : .25f) * power, plague ? 6 : 4, h);
+          if (Rng.Chance(plague ? .5f : .25f)) Affect(m, EffectKind.Wither, weaker, 4, h);
+          if (plague && Rng.Chance(.35f)) Affect(m, EffectKind.Frailty, weaker, 4, h);
+          if (plague && Rng.Chance(.35f)) Affect(m, EffectKind.Chill, Math.Min(.6f, .25f * power), 4, h);
           break;
       }
     }
@@ -134,14 +128,17 @@ namespace Hollowmere.Sim
       Float(m.X, m.Y - m.Radius - 10, "Mad!", "#ff5aff");
     }
 
-    /// <summary>A Stonewarden close by takes part of the damage meant for another hero. Returns what is left.</summary>
+    /// <summary>Below this share of its health a Stonewarden no longer takes damage for others.</summary>
+    const float WardenGuards = .3f;
+
+    /// <summary>A Stonewarden close by takes part of the damage meant for another hero, unless badly hurt already. Returns what is left.</summary>
     float Guarded(Hero h, float damage, Entity source)
     {
       if (h.Class.Key == "stone") return damage;
-      var warden = Heroes.Find(o => o != h && o.Class.Key == "stone" && !o.Dead && !o.Inside && o.Kingdom == h.Kingdom && o.Distance(h) < 90);
+      var warden = Heroes.Find(o => o != h && o.Class.Key == "stone" && !o.Dead && !o.Inside && o.Kingdom == h.Kingdom && o.HpShare >= WardenGuards && o.Distance(h) < 90);
       if (warden == null) return damage;
       float share = damage * Math.Min(.6f, .25f + warden.Perks.Guard);
-      warden.Hp -= share * (warden.ShieldUntil > Time ? 1 - warden.ShieldCut : 1);
+      warden.Hp -= share * (1 - warden.Feels(EffectKind.Shield, Time));
       warden.Flash = .12f;
       if (warden.Hp <= 0) Die(warden, source);
       return damage - share;
