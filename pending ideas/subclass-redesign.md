@@ -1,6 +1,6 @@
 # Pending idea: hero subclass redesign
 
-Design notes only, written against version 0.93.0 on December 23, 2026. **None of this is in the game**, and every number is an untested starting point.
+Design notes only, written against version 0.93.0 on December 23, 2026 and revised on December 24. **None of this is in the game**, and every number is an untested starting point.
 
 Every one of the 26 subclasses gets a new twist on its class ability, and 75 of the 81 subclass passives are replaced or reworked into effects you can see in a fight. The flat damage and health bonuses that now define most subclasses shrink to make room. Nothing here is in the game yet.
 
@@ -10,7 +10,7 @@ Three rules shape every change:
 - **Passives that do something.** A new passive has a trigger and a visible result. Six passives stay as they are because they already build on the class ability.
 - **No new controls.** Everything fires on its own, since you never command heroes.
 
-The active skills stay as they are.
+The active skills stay as they are, except for two on the Abyssal Maw, which becomes a support.
 
 ## Subclass roles, today and proposed
 
@@ -19,13 +19,13 @@ Today 20 of the 26 subclasses are mainly “more damage” or “harder to kill�
 | Class | First subclass | Second subclass |
 | --- | --- | --- |
 | Sellsword | **Blademaster:** damage → duelist who builds up on one foe | **Bulwark:** tank → turns hits taken into a shockwave |
-| Stonewarden | **Mountainheart:** tank → holds a piece of ground | **Quakefist:** damage → disrupts crowds and breaks lairs |
-| Deepcaller | **Leviathan Spawn:** tank → grows, grabs and drags | **Abyssal Maw:** damage → eats monsters to mutate |
-| Thief | **Assassin:** damage → ambusher who slips in and out | **Shadowshot:** damage → trickster with decoys and pins |
+| Stonewarden | **Mountainheart:** tank → grows a stone shell by guarding others | **Quakefist:** damage → disrupts crowds and breaks lairs |
+| Deepcaller | **Leviathan Spawn:** tank → grows, grabs and drags | **Abyssal Maw:** damage → support who mutates the whole party |
+| Thief | **Assassin:** damage → ambusher who slips in and out | **Shadowshot:** damage → trickster who hits hardest from far away |
 | Pallid Mask | **Masked Duelist:** damage → leaps from kill to kill | **Tattered Saint:** tank → executions that heal the party |
 | Sun Friar | **Dawnkeeper:** healer → shields, cleansing and daylight | **Battle Friar:** damage → walking bonfire that heals others |
 | Hexwright | **Stormcaller:** damage → lightning that jumps between foes | **Runeward:** tank → bursts that shield and silence |
-| Pathfinder | **Deadeye:** damage → patient hunter of one big target | **Thornwarden:** tank → trapper who slows groups |
+| Pathfinder | **Deadeye:** damage → lone hunter who ramps up on one big target | **Thornwarden:** tank → trapper who slows groups |
 | Tidecaller | **Stormtide:** damage → pushes and pulls the crowd | **Moonwell:** healer → healing pools on the ground |
 | Starseer | **Astromancer:** damage → draws star patterns that explode | **Starward:** tank → drops shields on allies in danger |
 | Grovekeeper | **Packcaller:** beasts → one coordinated pack | **Wildshaper:** shapeshifter → every change of form is an attack |
@@ -56,13 +56,13 @@ The six melee classes change the most. All numbers are starting points for testi
 
 **Guardian today:** it takes 25% of the damage dealt to heroes within 90 px onto itself.
 
-- **Mountainheart twist, Rooted Bastion:** after 2 seconds of fighting on one spot it takes root. Guardian then reaches 140 px and takes 35%, until it moves. Base bonus: health +70% → +50%, damage taken −35% → −20%.
+- **Mountainheart twist, Bedrock Shell:** it enters each fight with a shell of stone that absorbs damage worth 10% of its health. Half of all the damage it takes for others through Guardian is added to the shell, up to 25% of its health. The shell crumbles 8 seconds after the fight ends. Base bonus: health +70% → +50%, damage taken −35% → −20%.
 - **Quakefist twist, Aftershock:** damage it takes through Guardian is stored in its fists. Every fourth hit slams the ground, striking foes within 60 px for 60% damage plus half of what it has stored. The store holds up to 3 times its attack damage. Base bonus: damage +50% → +20%.
 
 | Subclass | Level | Replaces | New passive | What it does |
 | --- | --- | --- | --- | --- |
-| Mountainheart | 10 | Deep Roots | Stone Debt | Half the damage it takes for others comes back as health over the next 6 s |
-| Mountainheart | 15 | Ore Veins | Cairn Stones | While rooted it raises a cairn every 10 s. Monsters within 50 px of a cairn move 30% slower. Each lasts 8 s |
+| Mountainheart | 10 | Deep Roots | Stone Splinters | When its shell is broken, shards hit foes within 70 px for 80% damage and slow them by 30% for 3 s |
+| Mountainheart | 15 | Ore Veins | Unmoved | While its shell holds, it can’t be stunned, slowed or knocked back |
 | Mountainheart | 20 | Mountain Form | Petrify | A killing blow turns it to stone instead. It can’t act or be hurt for 4 s, then wakes with 25% health. Once every 90 s |
 | Quakefist | 10 | Rock Knuckles | Cracked Ground | Each slam leaves broken ground for 5 s that slows monsters by 30% |
 | Quakefist | 15 | Momentum | Rolling Quake | Each monster hit by a slam cuts its skill cooldowns by 0.5 s, up to 2.5 s per slam |
@@ -75,24 +75,29 @@ Replacing the Quakefist’s Momentum also ends a name clash with the Sellsword�
 **Mutation today:** it grows up to 3 permanent mutations of its own (4 as Leviathan Spawn) and can give 2 more to allies.
 
 - **Leviathan Spawn twist, Ever Growing:** it keeps the extra slot, and each mutation now also makes it visibly bigger. Every mutation adds 10 px of reach, and its swings hit every other foe in reach for 35% damage. Base bonus: health +70% → +45%, damage taken −30% → −15%.
-- **Abyssal Maw twist, Consume:** each monster it kills gives it a random temporary mutation for 25 seconds, up to 2 at a time on top of its permanent ones. This replaces the 25% stronger mutations it gives allies. Base bonus: damage +50% → +25%, attacks 15% → 10% faster.
+- **Abyssal Maw twist, Gift of the Deep:** when a monster dies within 160 px, no matter who killed it, a hero nearby gets a random temporary mutation for 25 seconds. It goes to the hero with the fewest, at most once every 5 seconds, and each hero can hold 2. It can also give 4 permanent mutations to allies instead of 2, and its gifts stay 25% stronger. Base bonus: damage +50% → +10%, attacks 15% faster → none, health none → +20%.
 
 | Subclass | Level | Replaces | New passive | What it does |
 | --- | --- | --- | --- | --- |
 | Leviathan Spawn | 10 | Barnacle Hide | Barnacle Crust | Carries 3 crusts. Each absorbs 60% of one big hit (over 8% of its health) and breaks off, then regrows in 10 s |
 | Leviathan Spawn | 15 | Tidal Bulk | Dragged Under | A monster within reach that turns on another hero is dragged back and forced to fight it, once every 3 s |
 | Leviathan Spawn | 20 | Kraken Form | Kraken Arms | Every 10 s it grabs the 2 nearest ranged monsters within 200 px and pulls them into melee |
-| Abyssal Maw | 10 | Rows of Teeth | Carrion Feast | Below 70% health it eats a monster corpse within 80 px for 15% of its health, once every 8 s. An eaten corpse can’t be raised by a Gravebinder |
-| Abyssal Maw | 10 | Frenzy of the Deep | Feast Together | When it consumes a monster, one ally within 160 px also gets a temporary mutation |
-| Abyssal Maw | 15 | Blood in the Water | Shed Flesh | Below 30% health it casts off a temporary mutation, healing 25% and stunning foes within 60 px for 1 s. Once every 20 s |
-| Abyssal Maw | 20 | Maw of the Sleeper | Apex Hunger | It can hold 4 temporary mutations, and they last until 10 s after the fight ends |
+| Abyssal Maw | 10 | Rows of Teeth | Shared Flesh | Every mutation it gives also heals that hero for 12% of their health |
+| Abyssal Maw | 10 | Frenzy of the Deep | Tailored Gift | Its gifts suit the hero instead of being random: a shell or plates for melee heroes, an extra tentacle or a lure for ranged ones |
+| Abyssal Maw | 15 | Blood in the Water | Shed Flesh | A nearby hero who drops below 30% health casts off a temporary mutation, healing 25% and stunning foes within 60 px for 1 s. Once every 20 s per hero |
+| Abyssal Maw | 20 | Maw of the Sleeper | One Flesh | Heroes within 160 px share the bonuses of its own permanent mutations at half strength |
+
+All five of the Abyssal Maw’s active skills deal damage today, so two change to fit its new support role:
+
+- **Level 15, Feeding Frenzy → Spawning Tide:** every 18 s in a fight, every hero within 160 px gets a temporary mutation for 12 seconds.
+- **Level 20, Thrashing Horror → Communion of Flesh:** every 25 s in a fight, it heals each hurt hero within 160 px by 8% of their health for each mutation they carry.
 
 ### Thief
 
 **Backstab today:** dagger hits on a monster that is fighting someone else deal 60% more damage. Crossbow bolts never backstab.
 
 - **Assassin twist, From the Shadows:** when it picks a new target it vanishes for up to 3 seconds and closes in unseen. The first dagger strike out of hiding always backstabs. Once every 12 seconds. Base bonus: dagger damage +50% → +25%.
-- **Shadowshot twist, Blindside:** bolts can backstab too, for 40% more damage, if the target is fighting someone else and is more than 100 px away. Base bonus: bolt damage +45% → +30%.
+- **Shadowshot twist, Long Shot:** bolts hit harder the farther they fly, from no bonus at 60 px up to 40% more damage at its full range of 190 px. Bolts never backstab; only its daggers do. Base bonus: bolt damage +45% → +30%.
 
 | Subclass | Level | Replaces | New passive | What it does |
 | --- | --- | --- | --- | --- |
@@ -100,8 +105,8 @@ Replacing the Quakefist’s Momentum also ends a name clash with the Sellsword�
 | Assassin | 15 | Cold Blood stays |  | +50 points of backstab damage and +10% damage |
 | Assassin | 20 | Perfect Kill | Clean Getaway | After a backstab kill every monster loses track of it, and From the Shadows is ready again |
 | Shadowshot | 10 | Steady Aim | Decoy | When a monster gets within 45 px it leaps back and leaves a dummy that monsters attack for 3 s. Once every 14 s |
-| Shadowshot | 15 | Eagle Eye | Loose Purse | The first backstab on each monster knocks 3 to 8 extra gold out of it |
-| Shadowshot | 20 | Deadshot | Pinned Shadow | Every fifth bolt pins its target in place for 1.5 s. A pinned monster always counts as backstabbed |
+| Shadowshot | 15 | Eagle Eye | Loose Purse | The first bolt to hit each monster from more than 120 px away knocks 3 to 8 extra gold out of it |
+| Shadowshot | 20 | Deadshot | Pinned Shadow | Every fifth bolt pins its target in place for 1.5 s. Bolts always get the full Long Shot bonus against a pinned monster |
 
 ### Pallid Mask
 
@@ -161,14 +166,14 @@ Grovekeeper and Gravebinder already have distinct subclasses, so they keep more 
 
 **Hunter’s Mark today:** its current target takes 20% more damage from every hero.
 
-- **Deadeye twist, Kill Order:** the mark grows by 4 points with each of its hits on the same target, up to 40%. When the target dies, half the bonus passes to the nearest monster, and never less than the usual 20%. Base bonus: damage +50% → +30%, range stays +40.
+- **Deadeye twist, Kill Order:** its mark no longer helps other heroes. Instead, the Deadeye alone deals 30% more damage to its marked target, plus 10 points for each hit in a row, up to 100% more. When the target dies, its next target starts with half the bonus it had built up, and never less than 30%. Base bonus: damage +50% → +30%, range stays +40.
 - **Thornwarden twist, Briar Mark:** its second arrow marks a second monster, and marked monsters move 20% slower. Base bonus: health +35% → +25%, and it still fires two arrows.
 
 | Subclass | Level | Replaces | New passive | What it does |
 | --- | --- | --- | --- | --- |
 | Deadeye | 10 | Steady Breath | Held Breath | After 2 s without moving, its next arrow passes through every monster in its path. Then it must settle again |
 | Deadeye | 15 | Sniper | First Blood | Its first arrow at a monster nobody has hurt yet deals 250% damage |
-| Deadeye | 20 | Eagle Spirit | Bounty Hunter | Its mark grows twice as fast on a monster with a bounty, and it finds monster bounties 50% more tempting |
+| Deadeye | 20 | Eagle Spirit | Bounty Hunter | Its mark bonus grows twice as fast on a monster with a bounty, and it finds monster bounties 50% more tempting |
 | Thornwarden | 10 | Bramble Hide | Briar Patch | When a monster gets within 60 px it drops thorns that root everything within 40 px for 1.5 s. Once every 10 s |
 | Thornwarden | 15 | Wild Spirit | Trailblazer | Heroes within 150 px travel 15% faster outside fights and can’t be slowed |
 | Thornwarden | 20 | Warden of the Wood | Living Thicket | When a marked monster dies, thorns burst from it. Monsters within 70 px are marked and slowed by 40% for 3 s |
@@ -264,7 +269,7 @@ The melee classes should come first, because that is where the sameness is worst
 3. **Hexwright and Gravebinder,** whose twists also rein in the two strongest damage classes.
 4. **The remaining ten ranged subclasses.**
 
-Three new building blocks carry most of the ideas: shields that absorb a set amount of damage, areas on the ground that slow, heal or trap, and effects that trigger when a hero is hit. The stag, Death Knight, Great Alpha, decoy and cairn need new art or a recolor of existing art.
+Three new building blocks carry most of the ideas: shields that absorb a set amount of damage, areas on the ground that slow, heal or trap, and effects that trigger when a hero is hit. The stag, Death Knight, Great Alpha, decoy and stone shell need new art or a recolor of existing art.
 
 ### Balance risks
 
@@ -274,6 +279,7 @@ None of these numbers has been tested. Each step needs simulated games before it
 - **Hexwright could drop too far.** Losing splash marks removes most of its group damage, which is the point, but the size of the drop needs measuring.
 - **Chain effects need their limits.** Perfect Cut, Next Mask, Spreading Madness and Patient Zero can all feed themselves, so their cooldowns and caps matter.
 - **Lair damage changes the length of a game.** Lairbreaker and Carrier are the first subclass passives aimed at lairs, and destroying lairs is how you win.
+- **The Deadeye takes its mark away from the party.** Other heroes lose the 20% bonus on its target, so its own damage has to make up for that.
 
 ### Open choices
 
