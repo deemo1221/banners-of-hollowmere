@@ -11,7 +11,7 @@ const version = (fs.readFileSync(path.join(ROOT, 'CHANGELOG.md'), 'utf8').match(
 
 /* The text of the object or array literal assigned to `name`, found by matching brackets outside strings and comments. */
 function literal(name) {
-  const at = src.search(new RegExp(`(?:const |,)${name}=[\\[{]`));
+  const at = src.search(new RegExp(`(?:const |,\\s*)${name}=[\\[{]`));
   if (at < 0) throw new Error(`index.html has no table called ${name}`);
   const start = src.indexOf('=', at) + 1;
   let depth = 0;
@@ -30,6 +30,9 @@ const BT = table('BT'), FAITH = table('FAITH'), HC = table('HC'), MT = table('MT
 const CAI_DEF = table('CAI_DEF'), CAI = table('CAI'), LEVELS = table('LEVELS'), LRANGE = table('LRANGE'), LAIR_FAR = table('LAIR_FAR');
 const FIRST = table('FIRST'), LAST = table('LAST'), FIGHT = table('FIGHT'), IDLE = table('IDLE'), THIEF_PERS = table('THIEF_PERS');
 const SIG = table('SIG'), LEASH = table('LEASH'), MSZ = table('MSPR_SZ'), BW = table('BSPR_W'), LW = table('LSPR_W');
+const CLS_LOYAL = table('CLS_LOYAL'), PERS_LOYAL = table('PERS_LOYAL'), PJOIN = table('PJOIN'), CJOIN = table('CJOIN'), PREL = table('PREL');
+/* Drawn in code in the browser game. export-models.mjs turns these into pictures of this width. */
+for (const k of ['guildhall', 'statue', 'tavern']) BW[k] = 4.4;
 
 const str = s => JSON.stringify(s ?? '');
 const num = v => { const n = Number(v ?? 0); return Number.isInteger(n) ? `${n}` : `${n}f`; };
@@ -45,14 +48,15 @@ const building = (k, b) => make('BuildingType', [['Key', str(k)], ['Name', str(b
 const sub = s => make('Subclass', [['Name', str(s.n)], ['Stat', str(s.k)], ['Hp', num(s.hp || 1)], ['Attack', num(s.atk || 1)], ['Cooldown', num(s.cd || 1)], ['Heal', num(s.heal || 1)],
   ['Splash', num(s.splash || 1)], ['Range', n0(s.rng)], ['DamageCut', n0(s.dr)], ['Nerve', n0(s.brave)], ['TwoTargets', s.multi ? 'true' : undefined], ['HealsAll', s.aoe ? 'true' : undefined],
   ['KnifeAttack', n0(s.katk)], ['BowAttack', n0(s.batk)], ['BowRange', n0(s.brng)], ['BowCooldown', n0(s.bcd)], ['Description', str(s.d)]]);
-const hero = (k, h) => {
-  const prims = [...new Set([h.prim, ...h.sub.map(x => x.k)])].slice(0, 2), a = { ...CAI_DEF, ...CAI[k] };
-  const habits = make('Habits', [['Fear', num(a.fear)], ['BountyFear', num(a.btyFear)], ['Duty', num(a.duty)], ['Lair', num(a.lair)], ['Prey', num(a.prey)], ['Scout', num(a.scout)], ['Patrol', num(a.patrol)],
+const habitsOf = (a, party) => make('Habits', [['Fear', num(a.fear)], ['BountyFear', num(a.btyFear)], ['Duty', num(a.duty)], ['Lair', num(a.lair)], ['Prey', num(a.prey)], ['Scout', num(a.scout)], ['Patrol', num(a.patrol)],
     ['PreyMax', num(a.preyMax)], ['Help', n0(a.help)], ['Lazy', num(a.lazy)], ['Retreat', n0(a.ret)], ['Wealth', num(a.wealth)], ['LikesHunts', n0(a.bm)], ['LikesScouting', n0(a.bs)],
-    ['Watch', a.watch ? 'true' : undefined], ['Free', a.free ? 'true' : undefined], ['Loner', a.loner ? 'true' : undefined], ['Cover', a.cover ? 'true' : undefined]]);
+    ['Watch', a.watch ? 'true' : undefined], ['Free', a.free ? 'true' : undefined], ['Loner', a.loner ? 'true' : undefined], ['Cover', a.cover ? 'true' : undefined],
+  ['Party', num(+(a.party * party).toFixed(4)), '1'], ['Follow', num(a.follow), '1'], ['Tavern', num(a.tav), '1']]);
+const hero = (k, h) => {
+  const prims = [...new Set([h.prim, ...h.sub.map(x => x.k)])].slice(0, 2), habits = habitsOf({ ...CAI_DEF, ...CAI[k] }, CJOIN[k] || 1);
   return make('HeroClass', [['Key', str(k)], ['Name', str(h.n)], ['Cost', num(h.cost)], ['Hp', num(h.hp)], ['Attack', num(h.atk)], ['Range', num(h.rng)], ['Cooldown', num(h.cd)], ['Speed', num(h.spd)],
     ['Armor', num(h.ar)], ['MagicResist', num(h.mr)], ['Magic', h.magic ? 'true' : undefined], ['Greed', num(h.greed)], ['Nerve', num(h.brave)], ['Vision', num(h.vis)], ['Heal', n0(h.heal)], ['Splash', n0(h.splash)],
-    ['Signature', str(SIG[k][0])], ['SignatureText', str(SIG[k][1])], ['MainStat', str(h.prim)], ['StatOrder', strs(h.order)], ['PrimaryStats', strs(prims)], ['Subclasses', `new[] { ${h.sub.map(sub).join(', ')} }`], ['Habits', habits]]);
+    ['Signature', str(SIG[k][0])], ['SignatureText', str(SIG[k][1])], ['MainStat', str(h.prim)], ['StatOrder', strs(h.order)], ['PrimaryStats', strs(prims)], ['Loyalty', num(CLS_LOYAL[k] ?? .5)], ['Subclasses', `new[] { ${h.sub.map(sub).join(', ')} }`], ['Habits', habits]]);
 };
 const monster = (k, m) => make('MonsterType', [['Key', str(k)], ['Name', str(m.n)], ['Family', str(m.fam)], ['Behaviour', str(m.ai)], ['Hp', num(m.hp)], ['Attack', num(m.atk)], ['Range', num(m.rng)], ['Cooldown', num(m.cd)],
   ['Speed', num(m.spd)], ['Radius', num(m.r)], ['Xp', num(m.xp)], ['Loot', num(m.loot)], ['Threat', num(m.thr)], ['Armor', n0(m.ar)], ['MagicResist', n0(m.mr)], ['Magic', m.magic ? 'true' : undefined],
@@ -65,7 +69,8 @@ const region = l => make('Region', [['Key', str(l.k)], ['Name', str(l.n)], ['Des
   ['Ground', str(l.g.base)], ['Blotches', strs(l.g.blot)], ['Sand', l.g.sand && strs(l.g.sand)], ['Specks', strs(l.g.speck)], ['Fog', `new[] { ${l.g.fog.join(', ')} }`], ['Tree', str(l.g.tree)], ['TreeCount', num(l.g.treeN)],
   ['Leaves', l.g.leaf && strs(l.g.leaf.flat())]]);
 const PF = { flee: 'Flee', ret: 'Retreat', hunt: 'Hunt', aggro: 'Aggro', duty: 'Duty', roam: 'Roam', slow: 'Slow', greed: 'Greed', shop: 'Shopping', pots: 'PotionsCarried', pot: 'PotionCare', bm: 'LikesHunts', bs: 'LikesScouting' };
-const persona = (k, p) => make('Personality', [['Key', str(k)], ...Object.entries(PF).map(([a, b]) => [b, p[a] === undefined ? undefined : num(p[a])]), ['Pack', p.pack ? 'true' : undefined], ['ThiefWeight', num(THIEF_PERS[k] ?? 1)]]);
+const persona = (k, p) => make('Personality', [['Key', str(k)], ...Object.entries(PF).map(([a, b]) => [b, p[a] === undefined ? undefined : num(p[a])]), ['Pack', p.pack ? 'true' : undefined], ['ThiefWeight', num(THIEF_PERS[k] ?? 1)],
+  ['Loyalty', n0(PERS_LOYAL[k])], ['Party', num(PJOIN[k] || 1), '1'], ['GetsOn', PREL[k] && `new Dictionary<string, int> { ${Object.entries(PREL[k]).map(([o, v]) => `[${str(o === '_' ? '' : o)}] = ${v}`).join(', ')} }`]]);
 
 const ITEMS = table('IT', { Ac: (kind, every, o) => ({ kind, every, ...o }) });
 const item = (k, i) => {
@@ -139,6 +144,9 @@ namespace Hollowmere.Sim
 ${dict('Buildings', 'BuildingType', BT, building)}
 ${dict('Faiths', 'FaithType', FAITH, (k, f) => make('FaithType', [['Key', str(k)], ['Name', str(f.n)], ['Description', str(f.d)], ['Temples', strs(f.t)]]))}
 ${dict('Heroes', 'HeroClass', HC, hero)}
+    /// <summary>What a class with no habits of its own does. Party leaders on an outing go by these, whatever their class.</summary>
+    public static readonly Habits CommonHabits = ${habitsOf(CAI_DEF, 1)};
+
 ${dict('Monsters', 'MonsterType', MT, monster)}
 ${dict('Lairs', 'LairType', LT, lair)}
 ${dict('Personalities', 'Personality', PERS, persona)}

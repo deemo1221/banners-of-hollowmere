@@ -1039,7 +1039,7 @@ The Heroes' Graveyard lists every fallen hero with their class, level, the day t
 
 ## Unity version (PC)
 
-`unity/` holds the start of a Unity version of the game, for PC only. The browser game stays the complete one. It is a first playable build: you build a town, hire heroes, post bounties and destroy every lair on any of the four maps, but many systems are still missing (see below). Unity 0.2.0 added shops and items, and 0.3.0 adds skills, class signatures and god powers.
+`unity/` holds the start of a Unity version of the game, for PC only. The browser game stays the complete one. It is a first playable build: you build a town, hire heroes, post bounties and destroy every lair on any of the four maps, but many systems are still missing (see below). Unity 0.2.0 added shops and items, 0.3.0 skills, class signatures and god powers, and 0.4.0 adds friendships, parties, loyalty and taverns.
 
 ### Opening it
 
@@ -1077,15 +1077,17 @@ Click a Marketplace, Blacksmith or Magic Store to run it. Its panel lists everyt
 
 A hero's panel also shows their class signature and every skill and mutation they have, with the seconds until each is ready. Point at one to read what it does. Monsters show their skills the same way.
 
+It also names the heroes they feel strongest about, in words from Close friend to Bitter enemy, and their party. While a hero with a party is selected, blue circles on the map mark the rest of the party and a tag marks its leader. Click a Guild Hall to see every party, what it is doing and each member's health, and click a member to go to them. Loyalty stays hidden, like personality.
+
 Click a temple to raise its level and see its three god powers. Every power you can cast is also in a list above the small map, with its price or the seconds until it is ready.
 
 There are no touch controls and no phone layout.
 
 ### What is in it
 
-The numbers for buildings, classes, monsters, lairs and regions are the browser game's, copied from 0.96.0. In the game so far: the four regions with their eight lairs, fog, Keep tiers 1 to 3, faiths, all 13 classes with their guilds and temples, subclasses, ability scores, personalities, Watchtowers with archers, the Shrine of Renewal, houses that grow and get rebuilt, sewer grates, peasants, guards and tax collectors, bounties, the 0.96.0 class habits and bounty decisions, shops and items, skills, class signatures with their summoned beasts and skeletons, god powers, monster behaviours, levels and evolving, lair raids, the shared kill rewards, sound, and the win and lose screens.
+The numbers for buildings, classes, monsters, lairs and regions are the browser game's, copied from 0.96.0. In the game so far: the four regions with their eight lairs, fog, Keep tiers 1 to 3, faiths, all 13 classes with their guilds and temples, subclasses, ability scores, personalities, Watchtowers with archers, the Shrine of Renewal, houses that grow and get rebuilt, sewer grates, peasants, guards and tax collectors, bounties, the 0.96.0 class habits and bounty decisions, shops and items, skills, class signatures with their summoned beasts and skeletons, god powers, friendships and brawls, parties and the Guild Hall, loyalty and the Statue of the Crown, taverns, thieves robbing the town, monster behaviours, levels and evolving, lair raids, the shared kill rewards, sound, and the win and lose screens.
 
-**Not in it yet:** the Guild Hall and Heroes' Statue (they only do parties and loyalty), tavern visits, loyalty, relationships, parties, goblin village growth and the War Leader, wandering bands, places in the wilds, day and night, the Heroes' Graveyard, decorations, thieves robbing the town, saved games, and online play.
+**Not in it yet:** goblin village growth and the War Leader, wandering bands, places in the wilds, day and night, the Heroes' Graveyard, decorations, saved games, and online play.
 
 **Shops and items** follow the browser game:
 
@@ -1106,11 +1108,24 @@ The numbers for buildings, classes, monsters, lairs and regions are the browser 
 - **Gravebinder** raises skeletons from the bones monsters leave behind, and stronger ones as a Bonecaller.
 - **Deepcaller** mutates itself and its allies for good. Mutated heroes look the part.
 
-**God powers** come from temples. Each temple has three, one for each temple level, 27 in all. A temple starts at level 1. Levels 2 and 3 are bought in its panel, are built by peasants and need the Keep at the same tier. Casting costs gold, and each power needs time to be ready again. Powers grow stronger as the game goes on, like the monsters. In the browser game some powers also change how loyal heroes feel. That part waits for loyalty.
+**God powers** come from temples. Each temple has three, one for each temple level, 27 in all. A temple starts at level 1. Levels 2 and 3 are bought in its panel, are built by peasants and need the Keep at the same tier. Casting costs gold, and each power needs time to be ready again. Powers grow stronger as the game goes on, like the monsters. A power that helps a hero also makes them more loyal.
+
+**Friends and rivals.** Every hero has an opinion of every other, which starts with a first impression and changes with what happens:
+
+- Chatting in town, fighting side by side, healing and rescues make friends. Running from a shared fight, taking someone's bounty or being caught stealing does the opposite. Some personalities get on, others clash.
+- Friends help each other in fights and tag along on hunts. Healers don't heal those they can't stand.
+- Bitter enemies may come to blows when no monsters are near. A brawl ends when one yields, and often clears the air. Now and then sworn enemies fight to the death.
+
+**Parties** need a finished **Guild Hall** (300 gold, Keep tier 2). Heroes who like each other form parties of up to four by themselves, up to four parties for each hall. A party gathers at the hall, sets out behind its leader for a few minutes, and comes home, where members may leave or a new leader may take over. If the hall falls, its parties end.
+
+**Loyalty** is hidden and depends on class, personality and how you rule. Posting bounties often and helpful god powers raise it, and a town without bounties loses it slowly. Each **Statue of the Crown** (Keep tier 3) raises it for everyone, up to six statues. The first costs 200 gold and each one after 150 more.
+
+- **Taverns** open by themselves once the town has 10 houses, up to three in a large town. Heroes drink part of their gold away there, disloyal ones most often, and 30% of it waits for a tax collector.
+- **Thieves with little loyalty** rob shops, guilds and tax collectors of up to 200 gold at a time. The town log says who did it. Loyal heroes who see it hold it against them.
 
 **Monsters lose their nerve** as in the browser game: a hurt monster facing stronger foes may fall back for a moment, and leaders steady the ones around them.
 
-**The two temporary balance changes of 0.1.0 and 0.2.0 are gone.** Heroes no longer get extra damage in place of skills, and Gloomweald monsters are back at their full 1.25 power. The simple test player that runs in the tests wins all nine games on the first three maps and loses all three in the Gloomweald, which is meant to be the hardest. A person who plans ahead should do better, but expect a tough map.
+**The two temporary balance changes of 0.1.0 and 0.2.0 are gone.** Heroes no longer get extra damage in place of skills, and Gloomweald monsters are back at their full 1.25 power. A simple test player that doesn't plan ahead won 18 of 24 games in Hollowmere Vale, 18 of 24 in the Emberscar, 4 of 24 in Frostfang Reach and none in the Gloomweald, which is meant to be the hardest. A person should do better, but expect a tough game there.
 
 ### Multiplayer
 
@@ -1128,8 +1143,8 @@ There is no online play yet, and nothing in the menus offers it. The rules are b
 - `Assets/Hollowmere/Sim`: the rules, in plain C# that does not use Unity. `World` is split by subject (`World.Heroes.cs`, `World.Monsters.cs` and so on), and each class's behaviour is a row of numbers in `Habits`.
 - `Assets/Hollowmere/Game`: the map, interface, menus and sound. The ground, trees and sounds are made in code.
 - `Assets/Hollowmere/Editor`: sets up the project and makes the Windows build.
-- `Tests`: tests for the rules, run without Unity with `dotnet test unity/Tests` (needs the .NET 8 SDK). They cover building, hiring, prices, tax, bounties, refused commands, shops, gear, skills, signatures, every god power, winning, losing and repeatable games, and play three games of up to 35 minutes on each map.
-- `tools/unity/export-data.mjs` copies the browser game's tables into `GameData.g.cs`, and `tools/unity/export-sprites.py` (needs Pillow and numpy) copies its pictures and removes the green rim that grass left around buildings and lairs. Run both again after changing them in `index.html`: `node tools/unity/export-data.mjs && python3 tools/unity/export-sprites.py`.
+- `Tests`: tests for the rules, run without Unity with `dotnet test unity/Tests` (needs the .NET 8 SDK). They cover building, hiring, prices, tax, bounties, refused commands, shops, gear, skills, signatures, every god power, friendships, brawls, parties, loyalty, taverns, robbery, winning, losing and repeatable games, and play three games of up to 35 minutes on each map.
+- `tools/unity/export-data.mjs` copies the browser game's tables into `GameData.g.cs`, and `tools/unity/export-sprites.py` (needs Pillow and numpy) copies its pictures and removes the green rim that grass left around buildings and lairs. `tools/unity/export-models.mjs` (needs Playwright with Chromium) takes pictures of the Guild Hall, Statue and Tavern, which the browser game draws in code. Run all three again, in this order, after changing them in `index.html`: `node tools/unity/export-data.mjs && python3 tools/unity/export-sprites.py && node tools/unity/export-models.mjs`.
 
 ## About this repository
 

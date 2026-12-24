@@ -2,6 +2,17 @@
 
 All notable changes to Banners of Hollowmere, newest first. Each entry matches a published build.
 
+## Unity 0.4.0 — Friendships, parties, loyalty and taverns
+The browser game is unchanged at 0.96.0.
+- **Friends and rivals.** Heroes form opinions of each other that change as they talk, fight, heal, flee and steal bounties. Friends help each other and hunt together. Bitter enemies brawl, and very rarely fight to the death.
+- **Parties and the Guild Hall.** Heroes who get on form parties of up to four, gather at the hall and set out behind a leader.
+- **Loyalty and the Statue of the Crown.** Hidden loyalty rises with bounties, helpful god powers and statues, and falls when you post nothing.
+- **Taverns** open by themselves as the town grows, and heroes drink part of their gold away there.
+- **Thieves rob the town** when their loyalty is low. Loyal heroes who see it think less of them.
+- **More in the panels.** A hero's panel names their party, friends and enemies. The Guild Hall lists every party with each member's health. Selecting a hero marks their party on the map.
+- **Pictures** of the Guild Hall, Statue and Tavern in every faith's style, made by the new `export-models.mjs`.
+- **Tests:** 45 in all. New ones cover friendships, brawls, parties, statues, loyalty, taverns and robbery.
+
 ## Unity 0.3.0 — Skills, class signatures and god powers
 The browser game is unchanged at 0.96.0.
 - **Skills for everyone.** Heroes learn one at levels 1, 5, 10, 15 and 20, monsters at 1, 3, 5 and 7. All 468 come from the browser game and are used by themselves.

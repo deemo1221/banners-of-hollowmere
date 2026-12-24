@@ -55,7 +55,7 @@ public class WorldTests
       if (next == null && k.ShopTiers[shop.Type.Key] < k.KeepTier && k.Gold > World.ShopUpgradeCost(k.ShopTiers[shop.Type.Key] + 1) + 130) Send(w, CommandKind.UpgradeShop, target: shop.Id);
     }
     if (k.KeepTier < 3 && w.Heroes.Count >= 5 + 4 * k.KeepTier && k.Gold > World.KeepUpgradeCost(k.KeepTier + 1) + 150) Send(w, CommandKind.UpgradeKeep);
-    var want = new[] { "hall", "lodge", "tower", "thief", "market", "smithy", "magic", "spire", "friary", "earthhall", "drowned", "tower", "grove", "voidspire", "tidetemple" };
+    var want = new[] { "hall", "lodge", "tower", "thief", "market", "smithy", "magic", "guildhall", "spire", "friary", "earthhall", "drowned", "tower", "grove", "voidspire", "tidetemple", "statue" };
     foreach (var key in want)
       if (w.Buildings.Count(b => b.Type.Key == key) < want.Count(x => x == key) && k.Gold >= w.CostOf(k, key) + 130 && w.Buildings.All(b => b.Done)) { Place(w, key); break; }
     var tower = w.Buildings.FirstOrDefault(b => b.Type.Key == "tower" && b.Standing && !b.Armed && b.Order == null);

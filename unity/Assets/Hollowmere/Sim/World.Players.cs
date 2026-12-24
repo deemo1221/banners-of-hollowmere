@@ -12,8 +12,8 @@ namespace Hollowmere.Sim
 
     public static int KeepUpgradeCost(int tier) => tier < KeepCost.Length ? KeepCost[tier] : 0;
 
-    /// <summary>Buildings the Unity version can place so far. The Guild Hall and the Statue wait for parties and loyalty.</summary>
-    public static bool Available(BuildingType t) => t.Hero != null || t.Shop || t.Key == "tower" || t.Key == "shrine";
+    /// <summary>What a player can place. Houses and taverns go up by themselves.</summary>
+    public static bool Available(BuildingType t) => t.Hero != null || t.Shop || t.Key == "tower" || t.Key == "shrine" || t.Key == "guildhall" || t.Key == "statue";
 
     void Apply(Command c)
     {
@@ -40,7 +40,7 @@ namespace Hollowmere.Sim
 
     Building Own(Kingdom k, int id) => Buildings.Find(b => b.Id == id && b.Kingdom == k && !b.Dead);
 
-    /// <summary>Each guild makes the others 20% dearer and another of its kind 40% dearer. Each watchtower makes the next 50% dearer.</summary>
+    /// <summary>Each guild makes the others 20% dearer and another of its kind 40% dearer. Each watchtower makes the next 50% dearer, and each statue the next 150 gold.</summary>
     public int CostOf(Kingdom k, string key)
     {
       var t = GameData.Buildings[key];
@@ -52,6 +52,7 @@ namespace Hollowmere.Sim
         if (b.Type.Hero != null) guilds++;
       }
       float cost = t.Cost;
+      if (key == "statue") return t.Cost + 150 * same;
       if (key == "tower") cost *= 1 + .5f * same;
       else if (t.Hero != null) cost *= 1 + .2f * (guilds - same) + .4f * same;
       else return t.Cost;
@@ -115,6 +116,7 @@ namespace Hollowmere.Sim
       }
       else if (!(c.X >= 0 && c.Y >= 0 && c.X <= Map.Width && c.Y <= Map.Height)) return;
       k.Gold -= c.Amount;
+      k.BountyFlow += c.Amount;
       var bounty = Bounties.Find(b => !b.Done && b.Kingdom == k && (target != null ? b.Target == target : b.Target == null && Math.Abs(b.X - c.X) + Math.Abs(b.Y - c.Y) < 40));
       if (bounty != null) bounty.Reward += c.Amount;
       else Bounties.Add(bounty = new Bounty { Id = nextId++, Kingdom = k, Target = target, X = c.X, Y = c.Y, Reward = c.Amount, PostedAt = Time });
