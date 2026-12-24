@@ -136,18 +136,36 @@ Leaders are slowed half as much. A monster that has seen the play can’t join a
 - **Cassilda’s Voice (CHA), support, replaces the Tattered Saint:** Act I becomes a song. While it lasts, heroes within 110 px heal 2% of their health per second and can’t be frightened.
 - **Tragedian (INT), burst damage, replaces the Masked Duelist:** Act II repeats 60% of the damage instead of 35%, but Act I has an audience of only 4 monsters and lasts 4 seconds.
 
-| Class or subclass | Level | New skill | What it does |
+A Player learns one of the three skills at each level, picked at random. Skills with a cooldown in brackets are used between performances. The rest are passive.
+
+| Class or subclass | Level | Skill | What it does |
 | --- | --- | --- | --- |
 | Player | 1 | Innocent Opening | Monsters don’t target the Player until it attacks or performs |
-| Player | 5 | Cue | Pulls one monster from up to 180 px away into the audience |
+| Player | 1 | Prologue | Its attacks slow their target by 20% for 3 s, which helps a crowd bunch up |
+| Player | 1 | Standing Room | 2 more monsters can join the audience |
+| Player | 5 | Cue (every 12 s) | Pulls one monster from up to 180 px away toward the Player, and it always joins the next audience |
+| Player | 5 | Prompter (every 14 s) | Whispers a hero their next line, so the skills of the nearest hero in a fight are ready 3 s sooner |
+| Player | 5 | Trapdoor (every 14 s) | When a monster gets within 45 px, the Player drops out of sight and comes up 110 px away |
 | Cassilda’s Voice | 10 | Lost Carcosa | Heroes heal for 10% of the damage they deal to the audience |
+| Cassilda’s Voice | 10 | The Hyades Shall Sing | The song’s healing lingers for 4 s after Act I ends |
+| Cassilda’s Voice | 10 | Camilla’s Answer (every 12 s) | A single verse heals the most hurt hero within 160 px for 15% of their health and frees them from slows |
 | Cassilda’s Voice | 15 | My Voice Is Dead | Falling below 30% health silences the song and stuns monsters within 120 px for 2 s, once every 30 s |
+| Cassilda’s Voice | 15 | Strange Moons | Heroes who hear the song can’t be stunned or slowed |
+| Cassilda’s Voice | 15 | Black Stars | The audience’s attacks miss a quarter of the time, or 40% of the time at night |
 | Cassilda’s Voice | 20 | Unsung | The first hero who would die during Act I stays at 1 health until the act ends |
+| Cassilda’s Voice | 20 | Cloud Waves | The song reaches heroes within 200 px, and mends your buildings there by 1% per second |
+| Cassilda’s Voice | 20 | Last Verse (every 30 s) | When 2 or more heroes within 160 px are below 40% health, it heals every hero there for 25% at once |
 | Tragedian | 10 | Stage Blood | The audience bleeds for 4 s after Act II |
+| Tragedian | 10 | Foreshadowing | Damage heroes dealt the audience in the 3 s before the show also counts toward Act II |
+| Tragedian | 10 | Prop Dagger (every 8 s) | Throws a dagger for 200% damage, or 300% against a monster that saw the play in the last 20 s |
 | Tragedian | 15 | Curtain Call | Each monster killed by Act II brings the next show 2 s closer |
+| Tragedian | 15 | Tragic Flaw | The strongest monster in the audience gets the lead role. Act II repeats 90% of the damage dealt to it |
+| Tragedian | 15 | Chorus | A quarter of the Act II damage also hits monsters within 50 px that weren’t in the audience |
 | Tragedian | 20 | The King Takes the Stage | Monsters that survive Act II flee for 3 s |
+| Tragedian | 20 | The Unwritten Act | If Act II kills 2 or more monsters, a third act deals half its damage again to the survivors, once per show |
+| Tragedian | 20 | Bring Down the Curtain (every 24 s) | Drops the curtain on a crowd for 220% damage within 90 px. Whatever it hits joins the next audience, even past the limit |
 
-All of the Pallid Mask’s current skills go, because they are built for a duelist. The game picks from three skills at each level, so two more per level still need writing. The Court of the Pallid King, its god powers and the yellow robes stay. The three ideas not chosen are in [the Pallid Mask concepts](https://claude.ai/artifact/PwZhaffo2Zw7BoaEqFFJDR).
+All of the Pallid Mask’s current skills go, because they are built for a duelist. The Court of the Pallid King, its god powers and the yellow robes stay. The three ideas not chosen are in [the Pallid Mask concepts](https://claude.ai/artifact/PwZhaffo2Zw7BoaEqFFJDR).
 
 ### Sun Friar
 
