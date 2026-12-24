@@ -11,7 +11,7 @@ The browser game is unchanged at 0.96.0.
 - **Lost connections:** join again under the same name to carry on. A PC that drifts apart from the others is put right by itself.
 - **Player colours** on the small map, at the feet of heroes and on the name below each Keep, and a list of who is playing.
 - **Solo games** play as before. Saves from 0.6.0 still load.
-- **Tests:** 108 in all. New ones cover both modes and whole online games, also over bad connections.
+- **Tests:** 112 in all. New ones cover both modes and whole online games, also over bad connections.
 
 ## Unity 0.6.0 — Saved games, the Heroes' Graveyard and decorations
 The browser game is unchanged at 0.96.0.

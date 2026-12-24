@@ -82,6 +82,13 @@ public class OnlineTests : IDisposable
     Assert.Contains("already started", sixth.Ended);
   }
 
+  [Theory]
+  [InlineData("Ethernet 3 VirtualBox Host-Only Ethernet Adapter", true)]
+  [InlineData("vEthernet (WSL) Hyper-V Virtual Ethernet Adapter", true)]
+  [InlineData("Wi-Fi Intel(R) Wi-Fi 6 AX200 160MHz", false)]
+  [InlineData("Radmin VPN Famatech Radmin VPN Ethernet Adapter", false)]
+  public void AddressesNobodyCanReachAreLeftOut(string card, bool hidden) => Assert.Equal(hidden, HostGame.InsideThisPc(card));
+
   [Fact]
   public void JoiningNobodyFails()
   {

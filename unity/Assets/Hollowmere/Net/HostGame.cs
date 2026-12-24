@@ -8,6 +8,9 @@ using Hollowmere.Sim;
 
 namespace Hollowmere.Net
 {
+  /// <summary>An address others can join with, and the name Windows gives the network it is on.</summary>
+  public struct HostAddress { public string Text, Network; }
+
   /// <summary>An online game that runs on this PC. It lets others join, collects everyone's commands, and tells every PC which ones to carry out in which turn.</summary>
   public sealed class HostGame : IOnlineGame
   {
@@ -60,26 +63,31 @@ namespace Hollowmere.Net
     }
 
     /// <summary>What others on the same network can type to join.</summary>
-    public static List<string> Addresses()
+    public static List<HostAddress> Addresses()
     {
-      var found = new List<string>();
+      var found = new List<HostAddress>();
       try
       {
         foreach (var card in NetworkInterface.GetAllNetworkInterfaces())
         {
-          if (card.OperationalStatus != OperationalStatus.Up || card.NetworkInterfaceType == NetworkInterfaceType.Loopback) continue;
+          if (card.OperationalStatus != OperationalStatus.Up || card.NetworkInterfaceType == NetworkInterfaceType.Loopback || InsideThisPc(card.Name + " " + card.Description)) continue;
           var about = card.GetIPProperties();
           foreach (var a in about.UnicastAddresses)
           {
             if (a.Address.AddressFamily != AddressFamily.InterNetwork || a.Address.ToString().StartsWith("169.254.")) continue;
             // a card with a way out to the internet is the likely one, so it comes first
-            if (about.GatewayAddresses.Count > 0) found.Insert(0, a.Address.ToString()); else found.Add(a.Address.ToString());
+            found.Insert(about.GatewayAddresses.Count > 0 ? 0 : found.Count, new HostAddress { Text = a.Address.ToString(), Network = Wire.CleanName(card.Name) });
           }
         }
       }
       catch (NetworkInformationException) { }
       return found;
     }
+
+    static readonly string[] VirtualCards = { "VirtualBox", "VMware", "Hyper-V", "vEthernet", "WSL", "Docker" };
+
+    /// <summary>Networks that only connect this PC with virtual machines on it. Nobody else can reach them.</summary>
+    public static bool InsideThisPc(string card) => Array.Exists(VirtualCards, v => card.IndexOf(v, StringComparison.OrdinalIgnoreCase) >= 0);
 
     // ---------- the lobby ----------
 

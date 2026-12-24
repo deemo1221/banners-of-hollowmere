@@ -12,7 +12,7 @@ namespace Hollowmere.Game
     const string NameKey = "player name", AddressKey = "last address";
     readonly GameRoot game;
     string name = "", address = "", problem;
-    List<string> addresses = new List<string>();
+    List<HostAddress> addresses = new List<HostAddress>();
 
     public Online(GameRoot game) { this.game = game; }
 
@@ -118,12 +118,13 @@ namespace Hollowmere.Game
 
     void DrawAddresses(float x, float y, float width)
     {
-      y = Look.Paragraph(x, y, width, "On the same network, others join with:", 15, Look.Ink) + 2;
+      y = Look.Paragraph(x, y, width, "Others on the same network join with:", 15, Look.Ink) + 2;
       if (addresses.Count == 0) y = Look.Paragraph(x, y, width, "This PC is not on a network.", 17, Look.Red);
       for (int i = 0; i < addresses.Count && i < 3; i++)
       {
-        Look.Text(new Rect(x, y, width - 80, 30), addresses[i], 19, Look.Gold, TextAnchor.MiddleLeft, true);
-        if (Look.Button(new Rect(x + width - 74, y, 74, 28), "Copy", size: 14)) GUIUtility.systemCopyBuffer = addresses[i];
+        Look.Text(new Rect(x, y, 160, 30), addresses[i].Text, 19, Look.Gold, TextAnchor.MiddleLeft, true);
+        Look.Text(new Rect(x + 160, y, width - 240, 30), addresses[i].Network, 13, Look.Dim, TextAnchor.MiddleLeft);
+        if (Look.Button(new Rect(x + width - 74, y, 74, 28), "Copy", size: 14)) GUIUtility.systemCopyBuffer = addresses[i].Text;
         y += 34;
       }
       Look.Paragraph(x, y + 6, width, "Over the internet, they need your public address, and your router has to pass TCP port " + Wire.Port + " on to this PC. The README explains how.", 14, Look.Dim);

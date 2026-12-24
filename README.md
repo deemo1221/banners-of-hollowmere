@@ -1187,7 +1187,7 @@ A bigger game has more lairs. Every player has a colour, used on the small map, 
 **Playing on the same network**
 
 1. The host picks **Multiplayer** in the main menu, types a name and presses **Host a game**. Windows may ask whether the game may use the network. Press **Allow** (see below if you missed it).
-2. The lobby shows the host's address, such as `192.168.1.20`. The others pick **Multiplayer**, type a name and that address, and press **Join a game**.
+2. The lobby shows the host's address, such as `192.168.1.20`. If the PC is on several networks, each address has the network's name beside it. Give the others the one for the network you share. The others pick **Multiplayer**, type a name and that address, and press **Join a game**.
 3. The host chooses how you win and the map, and presses **Start the game**.
 
 **Playing over the internet**
