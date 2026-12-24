@@ -1167,6 +1167,10 @@ Bands of monsters wander between them, along with rare ones: the **Fetchling** c
 | Windmill, at the edge of town | 14 houses | 2 |
 | Bakery | 16 houses | 2 |
 
+The Guild Hall, Statue of the Crown, Tavern, all six decorations and the five places in the wilds have painted pictures (since 0.7.1). The first three change with your faith, and places show whether they have been used, or for a hamlet, whether monsters hold it. The browser game still draws these in code.
+
+![The painted buildings, decorations and places beside a few older buildings and heroes, at the size they have in the game](models/unity-painted-buildings.png)
+
 **Villagers**, up to five at a time, leave their houses, stroll around town and then bring 10 gold to a guild, shop, temple, tower or tavern, where it waits for a tax collector. They run from monsters.
 
 **The two temporary balance changes of 0.1.0 and 0.2.0 are gone.** Heroes no longer get extra damage in place of skills, and Gloomweald monsters are back at their full 1.25 power.
@@ -1220,7 +1224,7 @@ Give your public address only to people you trust, and turn the rule off when yo
 - `Assets/Hollowmere/Game`: the map, interface, menus and sound. The ground, trees and sounds are made in code.
 - `Assets/Hollowmere/Editor`: sets up the project and makes the Windows build.
 - `Tests`: tests for the rules, run without Unity with `dotnet test unity/Tests` (needs the .NET 8 SDK). They cover building, hiring, prices, tax, bounties, refused commands, shops, gear, skills, signatures, every god power, friendships, brawls, parties, loyalty, taverns, robbery, villages, warbands, the War Leader, wanderers, places, day and night, graveyards, decorations, villagers, saving and loading, winning, losing and repeatable games, and play three games of up to 35 minutes on each map. They also play allied and rival matches, and whole online games between copies on one PC: full lobbies, a slow and uneven line, a cut line and coming back, a PC that drifts apart, a wrong version and nonsense messages.
-- `tools/unity/export-data.mjs` copies the browser game's tables into `GameData.g.cs`, and `tools/unity/export-sprites.py` (needs Pillow and numpy) copies its pictures and removes the green rim that grass left around buildings and lairs. `tools/unity/export-models.mjs` (needs Playwright with Chromium) takes pictures of the Guild Hall, Statue, Tavern, decorations, villagers and the places in the wilds, which the browser game draws in code. Run all three again, in this order, after changing them in `index.html`: `node tools/unity/export-data.mjs && python3 tools/unity/export-sprites.py && node tools/unity/export-models.mjs`.
+- `tools/unity/export-data.mjs` copies the browser game's tables into `GameData.g.cs`, and `tools/unity/export-sprites.py` (needs Pillow and numpy) copies its pictures and removes the green rim that grass left around buildings and lairs. `tools/unity/export-models.mjs` (needs Playwright with Chromium) takes pictures of the villagers, which the browser game draws in code. `tools/unity/cut-sheets.py` (needs Pillow, numpy and scipy) cuts the Guild Hall, Statue, Tavern, decorations and places in the wilds out of the painted sheets in `art/painted/sheets`. To replace one, change its sheet and run that script. After changing `index.html`, run all four again, in this order, because the second one empties the picture folder: `node tools/unity/export-data.mjs && python3 tools/unity/export-sprites.py && node tools/unity/export-models.mjs && python3 tools/unity/cut-sheets.py`.
 
 ## About this repository
 

@@ -33,9 +33,8 @@ const SIG = table('SIG'), LEASH = merged('LEASH'), MSZ = table('MSPR_SZ'), BW = 
 const GTOWN = table('GTOWN'), GHALL = table('GHALL'), GOUT = table('GOUT'), POI = table('POI'), POI_W = Object.fromEntries(table('POI_W')), NIGHT_FAM = table('NIGHT_FAM');
 const WILD_KINDS = table('WILD_KINDS'), WILD_FAV = table('WILD_FAV'), WILDK = pushed('WILDK');
 const CLS_LOYAL = table('CLS_LOYAL'), PERS_LOYAL = table('PERS_LOYAL'), PJOIN = table('PJOIN'), CJOIN = table('CJOIN'), PREL = table('PREL'), DECO = table('DECO');
-/* Drawn in code in the browser game. export-models.mjs turns these into pictures of this width. */
-for (const k of ['guildhall', 'statue', 'tavern']) BW[k] = 4.4;
-for (const k of Object.keys(DECO)) BW[k] = 6;
+/* Drawn in code in the browser game. The Unity version has painted pictures for them, cut out by cut-sheets.py, with these widths. */
+Object.assign(BW, { guildhall: 3.3, statue: 3.8, tavern: 3.3, well: 3.2, stalls: 3.2, garden: 3.2, board: 3.6, mill: 3.6, bakery: 3.3 });
 
 const str = s => JSON.stringify(s ?? '');
 const num = v => { const n = Number(v ?? 0); return Number.isInteger(n) ? `${n}` : `${n}f`; };

@@ -353,11 +353,11 @@ namespace Hollowmere.Game
     void DrawPlace(Place p)
     {
       var f = FigureFor(p, Art.PlaceName(p, World.Time));
-      float width = p.Radius * 4.4f;
+      float width = p.Radius * 3.2f;
       f.Body.localPosition = At(p.X, p.Y);
       Stand(f, width, width * .24f, 0);
       f.Picture.sortingOrder = OrderOf(p.Y + p.Radius * .4f);
-      if (p.Type.Key == "shrine" && p.ReadyAt <= World.Time) Stamp(softDot, p.X, p.Y - 24, 34, OrderOf(p.Y + p.Radius * .4f) + 1, new Color(.56f, .88f, 1, .3f + .15f * Mathf.Sin(World.Time * 3)));
+      if (p.Type.Key == "shrine" && p.ReadyAt <= World.Time) Stamp(softDot, p.X, p.Y - width * .36f, 34, OrderOf(p.Y + p.Radius * .4f) + 1, new Color(.56f, .88f, 1, .3f + .15f * Mathf.Sin(World.Time * 3)));
     }
 
     /// <summary>What each player's realm is coloured in, in player order.</summary>

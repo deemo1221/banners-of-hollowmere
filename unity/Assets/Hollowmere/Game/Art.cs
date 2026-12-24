@@ -4,7 +4,7 @@ using UnityEngine;
 
 namespace Hollowmere.Game
 {
-  /// <summary>Finds the picture for everything in the game. Pictures come from Resources/Sprites, written by tools/unity/export-sprites.py.</summary>
+  /// <summary>Finds the picture for everything in the game. Pictures come from Resources/Sprites, written by the scripts in tools/unity.</summary>
   public static class Art
   {
     /// <summary>Map pixels per Unity unit. The rules measure in map pixels with y pointing down.</summary>
@@ -73,7 +73,7 @@ namespace Hollowmere.Game
       return armed && Has(name + "A") ? name + "A" : name;
     }
 
-    /// <summary>Gardens and stalls come in three looks.</summary>
+    /// <summary>A decoration can come in up to three looks, such as b_stalls, b_stalls1 and b_stalls2.</summary>
     public static string BuildingName(Building b)
     {
       if (!b.Type.Decoration) return BuildingName(b.Type.Key, b.Type.Shop ? b.Kingdom.ShopTiers[b.Type.Key] : b.Kingdom.KeepTier, b.Kingdom.Faith, b.Armed);

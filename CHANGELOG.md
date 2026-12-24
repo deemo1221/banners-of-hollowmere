@@ -2,6 +2,14 @@
 
 All notable changes to Banners of Hollowmere, newest first. Each entry matches a published build.
 
+## Unity 0.7.1 — Painted buildings and places
+The browser game is unchanged by this. The rules are the same as in Unity 0.7.0.
+- **Painted pictures** replace the plain ones for the Guild Hall, Statue of the Crown and Tavern (each plain and in the three faith looks), the six town decorations, and the five places in the wilds in both their states: 28 pictures in all.
+- **See-through smoke, glows, mist and shadows,** so the new pictures also look right on snow and ash.
+- **Sizes** were set again to match the other painted buildings. Places in the wilds are easier to spot.
+- **Market stalls and gardens** have one look each for now. The two extra plain looks of each are gone.
+- `tools/unity/cut-sheets.py` cuts the pictures out of the painted sheets in `art/painted/sheets`. `export-models.mjs` now only makes the villagers.
+
 ## Unity 0.7.0 — Multiplayer
 The browser game is unchanged at 0.96.0.
 - **Play online with 2 to 4 players**, each with a kingdom of their own. One hosts, the others join by the host's address. No accounts and no servers. The README explains the router setting needed for games over the internet.
