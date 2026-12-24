@@ -1,8 +1,8 @@
 # Pending idea: hero subclass redesign
 
-Design notes only, written against version 0.93.0 on December 23, 2026. **None of this is in the game**, and every number is an untested starting point.
+Design notes only, written against version 0.93.0 on December 23, 2026 and revised on December 24. **None of this is in the game**, and every number is an untested starting point.
 
-Every one of the 26 subclasses gets a new twist on its class ability, and 75 of the 81 subclass passives are replaced or reworked into effects you can see in a fight. The flat damage and health bonuses that now define most subclasses shrink to make room. Nothing here is in the game yet.
+Eleven of the 13 classes keep their class ability, and each of their subclasses gives it a new twist. The other two become new class designs: the Pallid Mask turns into the Player, and the Starseer into the Fallen Star. Across all 26 subclasses, 75 of the 81 subclass passives are replaced or reworked into effects you can see in a fight. The flat damage and health bonuses that now define most subclasses shrink to make room. Nothing here is in the game yet.
 
 Three rules shape every change:
 
@@ -10,7 +10,7 @@ Three rules shape every change:
 - **Passives that do something.** A new passive has a trigger and a visible result. Six passives stay as they are because they already build on the class ability.
 - **No new controls.** Everything fires on its own, since you never command heroes.
 
-The active skills stay as they are.
+The active skills stay as they are, except for two on the Abyssal Maw, which becomes a support, and all of the Pallid Mask’s and the Starseer’s.
 
 ## Subclass roles, today and proposed
 
@@ -19,22 +19,22 @@ Today 20 of the 26 subclasses are mainly “more damage” or “harder to kill�
 | Class | First subclass | Second subclass |
 | --- | --- | --- |
 | Sellsword | **Blademaster:** damage → duelist who builds up on one foe | **Bulwark:** tank → turns hits taken into a shockwave |
-| Stonewarden | **Mountainheart:** tank → holds a piece of ground | **Quakefist:** damage → disrupts crowds and breaks lairs |
-| Deepcaller | **Leviathan Spawn:** tank → grows, grabs and drags | **Abyssal Maw:** damage → eats monsters to mutate |
-| Thief | **Assassin:** damage → ambusher who slips in and out | **Shadowshot:** damage → trickster with decoys and pins |
-| Pallid Mask | **Masked Duelist:** damage → leaps from kill to kill | **Tattered Saint:** tank → executions that heal the party |
+| Stonewarden | **Mountainheart:** tank → grows a stone shell by guarding others | **Quakefist:** damage → disrupts crowds and breaks lairs |
+| Deepcaller | **Leviathan Spawn:** tank → grows, grabs and drags | **Abyssal Maw:** damage → support who mutates the whole party |
+| Thief | **Assassin:** damage → ambusher who slips in and out | **Shadowshot:** damage → trickster who hits hardest from far away |
+| Pallid Mask | **Masked Duelist, now Tragedian:** damage → repeats the damage your heroes deal to a crowd | **Tattered Saint, now Cassilda’s Voice:** tank → slows a crowd to a crawl while its song heals |
 | Sun Friar | **Dawnkeeper:** healer → shields, cleansing and daylight | **Battle Friar:** damage → walking bonfire that heals others |
 | Hexwright | **Stormcaller:** damage → lightning that jumps between foes | **Runeward:** tank → bursts that shield and silence |
-| Pathfinder | **Deadeye:** damage → patient hunter of one big target | **Thornwarden:** tank → trapper who slows groups |
+| Pathfinder | **Deadeye:** damage → lone hunter who ramps up on one big target | **Thornwarden:** tank → trapper who slows groups |
 | Tidecaller | **Stormtide:** damage → pushes and pulls the crowd | **Moonwell:** healer → healing pools on the ground |
-| Starseer | **Astromancer:** damage → draws star patterns that explode | **Starward:** tank → drops shields on allies in danger |
+| Starseer | **Astromancer, now Meteor Knight:** damage → dives onto the back row, each landing harder than the last | **Starward, now Evening Guard:** tank → lands in the crowd and draws its attacks |
 | Grovekeeper | **Packcaller:** beasts → one coordinated pack | **Wildshaper:** shapeshifter → every change of form is an attack |
 | Gravebinder | **Bonecaller:** minions → minions that earn promotions | **Plaguebringer:** afflictions → a real contagion |
 | Voidseer | **Outer Herald:** damage → madness that spreads | **Mindwarden:** tank → turns monsters into bodyguards |
 
 ## Melee classes
 
-The six melee classes change the most. All numbers are starting points for testing.
+The six classes that fight in melee today change the most. All numbers are starting points for testing.
 
 ### Sellsword
 
@@ -56,13 +56,13 @@ The six melee classes change the most. All numbers are starting points for testi
 
 **Guardian today:** it takes 25% of the damage dealt to heroes within 90 px onto itself.
 
-- **Mountainheart twist, Rooted Bastion:** after 2 seconds of fighting on one spot it takes root. Guardian then reaches 140 px and takes 35%, until it moves. Base bonus: health +70% → +50%, damage taken −35% → −20%.
+- **Mountainheart twist, Bedrock Shell:** it enters each fight with a shell of stone that absorbs damage worth 10% of its health. Half of all the damage it takes for others through Guardian is added to the shell, up to 25% of its health. The shell crumbles 8 seconds after the fight ends. Base bonus: health +70% → +50%, damage taken −35% → −20%.
 - **Quakefist twist, Aftershock:** damage it takes through Guardian is stored in its fists. Every fourth hit slams the ground, striking foes within 60 px for 60% damage plus half of what it has stored. The store holds up to 3 times its attack damage. Base bonus: damage +50% → +20%.
 
 | Subclass | Level | Replaces | New passive | What it does |
 | --- | --- | --- | --- | --- |
-| Mountainheart | 10 | Deep Roots | Stone Debt | Half the damage it takes for others comes back as health over the next 6 s |
-| Mountainheart | 15 | Ore Veins | Cairn Stones | While rooted it raises a cairn every 10 s. Monsters within 50 px of a cairn move 30% slower. Each lasts 8 s |
+| Mountainheart | 10 | Deep Roots | Stone Splinters | When its shell is broken, shards hit foes within 70 px for 80% damage and slow them by 30% for 3 s |
+| Mountainheart | 15 | Ore Veins | Unmoved | While its shell holds, it can’t be stunned, slowed or knocked back |
 | Mountainheart | 20 | Mountain Form | Petrify | A killing blow turns it to stone instead. It can’t act or be hurt for 4 s, then wakes with 25% health. Once every 90 s |
 | Quakefist | 10 | Rock Knuckles | Cracked Ground | Each slam leaves broken ground for 5 s that slows monsters by 30% |
 | Quakefist | 15 | Momentum | Rolling Quake | Each monster hit by a slam cuts its skill cooldowns by 0.5 s, up to 2.5 s per slam |
@@ -75,24 +75,29 @@ Replacing the Quakefist’s Momentum also ends a name clash with the Sellsword�
 **Mutation today:** it grows up to 3 permanent mutations of its own (4 as Leviathan Spawn) and can give 2 more to allies.
 
 - **Leviathan Spawn twist, Ever Growing:** it keeps the extra slot, and each mutation now also makes it visibly bigger. Every mutation adds 10 px of reach, and its swings hit every other foe in reach for 35% damage. Base bonus: health +70% → +45%, damage taken −30% → −15%.
-- **Abyssal Maw twist, Consume:** each monster it kills gives it a random temporary mutation for 25 seconds, up to 2 at a time on top of its permanent ones. This replaces the 25% stronger mutations it gives allies. Base bonus: damage +50% → +25%, attacks 15% → 10% faster.
+- **Abyssal Maw twist, Gift of the Deep:** when a monster dies within 160 px, no matter who killed it, a hero nearby gets a random temporary mutation for 25 seconds. It goes to the hero with the fewest, at most once every 5 seconds, and each hero can hold 2. It can also give 4 permanent mutations to allies instead of 2, and its gifts stay 25% stronger. Base bonus: damage +50% → +10%, attacks 15% faster → none, health none → +20%.
 
 | Subclass | Level | Replaces | New passive | What it does |
 | --- | --- | --- | --- | --- |
 | Leviathan Spawn | 10 | Barnacle Hide | Barnacle Crust | Carries 3 crusts. Each absorbs 60% of one big hit (over 8% of its health) and breaks off, then regrows in 10 s |
 | Leviathan Spawn | 15 | Tidal Bulk | Dragged Under | A monster within reach that turns on another hero is dragged back and forced to fight it, once every 3 s |
 | Leviathan Spawn | 20 | Kraken Form | Kraken Arms | Every 10 s it grabs the 2 nearest ranged monsters within 200 px and pulls them into melee |
-| Abyssal Maw | 10 | Rows of Teeth | Carrion Feast | Below 70% health it eats a monster corpse within 80 px for 15% of its health, once every 8 s. An eaten corpse can’t be raised by a Gravebinder |
-| Abyssal Maw | 10 | Frenzy of the Deep | Feast Together | When it consumes a monster, one ally within 160 px also gets a temporary mutation |
-| Abyssal Maw | 15 | Blood in the Water | Shed Flesh | Below 30% health it casts off a temporary mutation, healing 25% and stunning foes within 60 px for 1 s. Once every 20 s |
-| Abyssal Maw | 20 | Maw of the Sleeper | Apex Hunger | It can hold 4 temporary mutations, and they last until 10 s after the fight ends |
+| Abyssal Maw | 10 | Rows of Teeth | Shared Flesh | Every mutation it gives also heals that hero for 12% of their health |
+| Abyssal Maw | 10 | Frenzy of the Deep | Tailored Gift | Its gifts suit the hero instead of being random: a shell or plates for melee heroes, an extra tentacle or a lure for ranged ones |
+| Abyssal Maw | 15 | Blood in the Water | Shed Flesh | A nearby hero who drops below 30% health casts off a temporary mutation, healing 25% and stunning foes within 60 px for 1 s. Once every 20 s per hero |
+| Abyssal Maw | 20 | Maw of the Sleeper | One Flesh | Heroes within 160 px share the bonuses of its own permanent mutations at half strength |
+
+All five of the Abyssal Maw’s active skills deal damage today, so two change to fit its new support role:
+
+- **Level 15, Feeding Frenzy → Spawning Tide:** every 18 s in a fight, every hero within 160 px gets a temporary mutation for 12 seconds.
+- **Level 20, Thrashing Horror → Communion of Flesh:** every 25 s in a fight, it heals each hurt hero within 160 px by 8% of their health for each mutation they carry.
 
 ### Thief
 
 **Backstab today:** dagger hits on a monster that is fighting someone else deal 60% more damage. Crossbow bolts never backstab.
 
 - **Assassin twist, From the Shadows:** when it picks a new target it vanishes for up to 3 seconds and closes in unseen. The first dagger strike out of hiding always backstabs. Once every 12 seconds. Base bonus: dagger damage +50% → +25%.
-- **Shadowshot twist, Blindside:** bolts can backstab too, for 40% more damage, if the target is fighting someone else and is more than 100 px away. Base bonus: bolt damage +45% → +30%.
+- **Shadowshot twist, Long Shot:** bolts hit harder the farther they fly, from no bonus at 60 px up to 40% more damage at its full range of 190 px. Bolts never backstab; only its daggers do. Base bonus: bolt damage +45% → +30%.
 
 | Subclass | Level | Replaces | New passive | What it does |
 | --- | --- | --- | --- | --- |
@@ -100,24 +105,67 @@ Replacing the Quakefist’s Momentum also ends a name clash with the Sellsword�
 | Assassin | 15 | Cold Blood stays |  | +50 points of backstab damage and +10% damage |
 | Assassin | 20 | Perfect Kill | Clean Getaway | After a backstab kill every monster loses track of it, and From the Shadows is ready again |
 | Shadowshot | 10 | Steady Aim | Decoy | When a monster gets within 45 px it leaps back and leaves a dummy that monsters attack for 3 s. Once every 14 s |
-| Shadowshot | 15 | Eagle Eye | Loose Purse | The first backstab on each monster knocks 3 to 8 extra gold out of it |
-| Shadowshot | 20 | Deadshot | Pinned Shadow | Every fifth bolt pins its target in place for 1.5 s. A pinned monster always counts as backstabbed |
+| Shadowshot | 15 | Eagle Eye | Loose Purse | The first bolt to hit each monster from more than 120 px away knocks 3 to 8 extra gold out of it |
+| Shadowshot | 20 | Deadshot | Pinned Shadow | Every fifth bolt pins its target in place for 1.5 s. Bolts always get the full Long Shot bonus against a pinned monster |
 
 ### Pallid Mask
 
 **Execution today:** a hit that leaves a monster below 12% health kills it, and the Pallid Mask attacks faster for 3 seconds.
 
-- **Masked Duelist twist, Next Mask:** after an execution it dashes to the nearest monster within 120 px and strikes it at once. Base bonus: damage +50% → +25%, attacks 15% → 10% faster.
-- **Tattered Saint twist, Merciful End:** its executions heal every hero within 140 px for 8% of their health instead of speeding it up. Base bonus: health +40% → +30%, damage taken −20% → −10%.
+The Pallid Mask is one of two classes replaced as a whole. It becomes **the Player**, an actor who performs *The King in Yellow* in the middle of a battle. The first act leaves monsters slow and distracted, and the second act destroys them. It does little damage itself, but makes everything your other heroes do to a crowd count again.
 
-| Subclass | Level | Replaces | New passive | What it does |
-| --- | --- | --- | --- | --- |
-| Masked Duelist | 10 | Feint (reworked) | Feint | It always dodges the first hit from each new foe and strikes back for 100% damage |
-| Masked Duelist | 15 | Perfect Form | Measured Cuts | Each hit in a row on the same foe raises the health at which it can execute that foe by 1 point, up to 8 |
-| Masked Duelist | 20 | Grand Duelist | Masquerade | After an execution it wears the victim’s face. Monsters of that family don’t target it for 3 s, once every 10 s |
-| Tattered Saint | 10 | Holy Tatters | Shared Grace | Any hero’s hit can execute a monster within 90 px of the Saint, at half the Saint’s threshold |
-| Tattered Saint | 15 | Faded Grace | Kept Prayers | Each execution stores a prayer, up to 3. A hero within 160 px who drops below 25% health uses one to heal 20% |
-| Tattered Saint | 20 | Pallid Sainthood | The King Watches | Its executions frighten monsters within 90 px for 2 s, once every 6 s. Leaders are immune |
+**New class ability, The Two Acts** (every 16 s):
+
+1. **Act I, 5 seconds:** up to 6 monsters within 110 px become the audience. They move 70% slower, attack half as often and take twice as long to ready their skills. They still fight back, and hitting them doesn’t break the spell. The Player can’t move or attack while it performs.
+2. **Act II:** each monster in the audience takes 35% of the damage heroes dealt it during Act I a second time, all at once.
+
+Leaders are slowed half as much. A monster that has seen the play can’t join another audience for 20 seconds. Stunning or killing the Player ends the show with no Act II.
+
+**Stats:** its key stats become CHA and INT. It has light armor, low health and medium range instead of fighting in melee.
+
+**How it behaves:**
+
+- It looks for fights with at least 3 monsters and 2 other heroes. It waits about 130 px back until the monsters bunch up, then walks in and starts.
+- It never abandons a performance, even if finishing Act I kills it.
+- It likes lair bounties once two heroes are already going, and ignores scouting bounties.
+- When idle it rehearses in the Tavern, where it can find heroes to follow.
+- Two Players never perform to the same crowd.
+
+**Subclasses:**
+
+- **Cassilda’s Voice (CHA), support, replaces the Tattered Saint:** Act I becomes a song. While it lasts, heroes within 110 px heal 2% of their health per second and can’t be frightened.
+- **Tragedian (INT), burst damage, replaces the Masked Duelist:** Act II repeats 60% of the damage instead of 35%, but Act I has an audience of only 4 monsters and lasts 4 seconds.
+
+A Player learns one of the three skills at each level, picked at random. Skills with a cooldown in brackets are used between performances. The rest are passive.
+
+| Class or subclass | Level | Skill | What it does |
+| --- | --- | --- | --- |
+| Player | 1 | Innocent Opening | Monsters don’t target the Player until it attacks or performs |
+| Player | 1 | Prologue | Its attacks slow their target by 20% for 3 s, which helps a crowd bunch up |
+| Player | 1 | Standing Room | 2 more monsters can join the audience |
+| Player | 5 | Cue (every 12 s) | Pulls one monster from up to 180 px away toward the Player, and it always joins the next audience |
+| Player | 5 | Prompter (every 14 s) | Whispers a hero their next line, so the skills of the nearest hero in a fight are ready 3 s sooner |
+| Player | 5 | Trapdoor (every 14 s) | When a monster gets within 45 px, the Player drops out of sight and comes up 110 px away |
+| Cassilda’s Voice | 10 | Lost Carcosa | Heroes heal for 10% of the damage they deal to the audience |
+| Cassilda’s Voice | 10 | The Hyades Shall Sing | The song’s healing lingers for 4 s after Act I ends |
+| Cassilda’s Voice | 10 | Camilla’s Answer (every 12 s) | A single verse heals the most hurt hero within 160 px for 15% of their health and frees them from slows |
+| Cassilda’s Voice | 15 | My Voice Is Dead | Falling below 30% health silences the song and stuns monsters within 120 px for 2 s, once every 30 s |
+| Cassilda’s Voice | 15 | Strange Moons | Heroes who hear the song can’t be stunned or slowed |
+| Cassilda’s Voice | 15 | Black Stars | The audience’s attacks miss a quarter of the time, or 40% of the time at night |
+| Cassilda’s Voice | 20 | Unsung | The first hero who would die during Act I stays at 1 health until the act ends |
+| Cassilda’s Voice | 20 | Cloud Waves | The song reaches heroes within 200 px, and mends your buildings there by 1% per second |
+| Cassilda’s Voice | 20 | Last Verse (every 30 s) | When 2 or more heroes within 160 px are below 40% health, it heals every hero there for 25% at once |
+| Tragedian | 10 | Stage Blood | The audience bleeds for 4 s after Act II |
+| Tragedian | 10 | Foreshadowing | Damage heroes dealt the audience in the 3 s before the show also counts toward Act II |
+| Tragedian | 10 | Prop Dagger (every 8 s) | Throws a dagger for 200% damage, or 300% against a monster that saw the play in the last 20 s |
+| Tragedian | 15 | Curtain Call | Each monster killed by Act II brings the next show 2 s closer |
+| Tragedian | 15 | Tragic Flaw | The strongest monster in the audience gets the lead role. Act II repeats 90% of the damage dealt to it |
+| Tragedian | 15 | Chorus | A quarter of the Act II damage also hits monsters within 50 px that weren’t in the audience |
+| Tragedian | 20 | The King Takes the Stage | Monsters that survive Act II flee for 3 s |
+| Tragedian | 20 | The Unwritten Act | If Act II kills 2 or more monsters, a third act deals half its damage again to the survivors, once per show |
+| Tragedian | 20 | Bring Down the Curtain (every 24 s) | Drops the curtain on a crowd for 220% damage within 90 px. Whatever it hits joins the next audience, even past the limit |
+
+All of the Pallid Mask’s current skills go, because they are built for a duelist. The Court of the Pallid King, its god powers and the yellow robes stay. The three ideas not chosen are in [the Pallid Mask concepts](https://claude.ai/artifact/PwZhaffo2Zw7BoaEqFFJDR).
 
 ### Sun Friar
 
@@ -139,7 +187,7 @@ Replacing the Dawnkeeper’s Radiance passive also ends its name clash with the 
 
 ## Ranged and caster classes
 
-Grovekeeper and Gravebinder already have distinct subclasses, so they keep more of what they have.
+Grovekeeper and Gravebinder already have distinct subclasses, so they keep more of what they have. The Starseer changes the most: it becomes a melee class.
 
 ### Hexwright
 
@@ -161,14 +209,14 @@ Grovekeeper and Gravebinder already have distinct subclasses, so they keep more 
 
 **Hunter’s Mark today:** its current target takes 20% more damage from every hero.
 
-- **Deadeye twist, Kill Order:** the mark grows by 4 points with each of its hits on the same target, up to 40%. When the target dies, half the bonus passes to the nearest monster, and never less than the usual 20%. Base bonus: damage +50% → +30%, range stays +40.
+- **Deadeye twist, Kill Order:** other heroes still deal 20% more damage to its marked target. The Deadeye itself deals 30% more, plus 10 points for each hit in a row, up to 100% more. When the target dies, its next target starts with half the bonus it had built up, and never less than 30%. Base bonus: damage +50% → +30%, range stays +40.
 - **Thornwarden twist, Briar Mark:** its second arrow marks a second monster, and marked monsters move 20% slower. Base bonus: health +35% → +25%, and it still fires two arrows.
 
 | Subclass | Level | Replaces | New passive | What it does |
 | --- | --- | --- | --- | --- |
 | Deadeye | 10 | Steady Breath | Held Breath | After 2 s without moving, its next arrow passes through every monster in its path. Then it must settle again |
 | Deadeye | 15 | Sniper | First Blood | Its first arrow at a monster nobody has hurt yet deals 250% damage |
-| Deadeye | 20 | Eagle Spirit | Bounty Hunter | Its mark grows twice as fast on a monster with a bounty, and it finds monster bounties 50% more tempting |
+| Deadeye | 20 | Eagle Spirit | Bounty Hunter | Its own mark bonus grows twice as fast on a monster with a bounty, and it finds monster bounties 50% more tempting |
 | Thornwarden | 10 | Bramble Hide | Briar Patch | When a monster gets within 60 px it drops thorns that root everything within 40 px for 1.5 s. Once every 10 s |
 | Thornwarden | 15 | Wild Spirit | Trailblazer | Heroes within 150 px travel 15% faster outside fights and can’t be slowed |
 | Thornwarden | 20 | Warden of the Wood | Living Thicket | When a marked monster dies, thorns burst from it. Monsters within 70 px are marked and slowed by 40% for 3 s |
@@ -193,17 +241,65 @@ Grovekeeper and Gravebinder already have distinct subclasses, so they keep more 
 
 **Starfall today:** every fifth attack calls down a star for 200% damage within 70 px.
 
-- **Astromancer twist, Star Chart:** each fallen star leaves a point of light for 20 seconds. Three points join into a triangle that explodes, hitting everything inside it or within 30 px of its edges for 150% damage. Base bonus: damage +45% → +25%, range stays +40.
-- **Starward twist, Falling Shield:** if a hero within 190 px is below 60% health, the star falls on them instead. It shields them for 150% of its attack damage for 8 seconds and pushes monsters within 50 px back by 30 px. Base bonus: health +50% → +35%, damage taken −25% → −15%.
+The Starseer is the second class replaced as a whole. It becomes **the Fallen Star**, a knight made of starlight who drops out of the sky onto the enemy’s back row. It arrives blazing and slowly burns down. The old class called stars down. This one is the star that came down and stayed to fight.
 
-| Subclass | Level | Replaces | New passive | What it does |
-| --- | --- | --- | --- | --- |
-| Astromancer | 10 | Starfire | Gravity’s Pull | Just before a star lands it drags monsters within 100 px 20 px closer |
-| Astromancer | 15 | Orbit | Reading the Crowd | Stars fall on the thickest crowd in range instead of on its target |
-| Astromancer | 20 | Cosmic Mind | Comet’s Return | A star that hits 4 or more monsters counts as 2 attacks toward the next one |
-| Starward | 10 | Nebula Cloak | Fated | A blow that would take over 25% of a nearby hero’s health misses, once every 20 s |
-| Starward | 15 | Astral Body | Borrowed Light | A shield that runs out unused gives 2 attacks toward the next star |
-| Starward | 20 | Heavenly Guard | Constant Stars | Damage to a shielded hero is split between all of its shields |
+Its job is breaking the back line. Other melee heroes hit whatever is in front of them, while the Fallen Star leaps over the front row to reach Hexers, Slingers and Bone Archers. It also gives the Star Gods a real front-line fighter.
+
+**New class ability, Falling Star** (every 12 s):
+
+1. **The landing:** it leaps to a monster up to 260 px away, deals 180% magic damage within 45 px and stuns what it hits for 1 second.
+2. **The shine, 5 seconds:** it takes 40% less damage.
+3. **The dim:** until the next leap it has only its ordinary armor, so it needs to kill quickly.
+
+Its sword deals physical damage and its landing deals magic damage, so few monsters resist both.
+
+**Stats:** its key stats become STR and WIS. It has medium health and armor and fast attacks, and it fights in melee instead of at long range.
+
+**How it behaves:**
+
+- It goes for healers first, then archers and casters. It only fights front-row monsters if nothing else is left.
+- It waits until another hero has the monsters’ attention, then leaps.
+- While shining it is as brave as a Stonewarden. When dim it cuts its way back to the nearest hero.
+- It likes bounties on ranged monsters and goblin villages, and doesn’t mind long trips.
+- In a raid it goes for the archers and healers behind the main group.
+- It leaps even when nobody can follow, so it may be surrounded when its light runs out.
+- Two Fallen Stars pick different targets.
+
+**Subclasses:**
+
+- **Meteor Knight (STR), damage, replaces the Astromancer:** every hit while shining adds 10% to its next landing, up to 100%.
+- **Evening Guard (WIS), tank, replaces the Starward:** it shines for 8 seconds instead of 5, and its landing makes monsters within 100 px attack it for 3 seconds.
+
+Like the Player, a Fallen Star learns one of three skills at each level, picked at random. Skills with a cooldown in brackets are used on their own timer. The rest are passive.
+
+| Class or subclass | Level | Skill | What it does |
+| --- | --- | --- | --- |
+| Fallen Star | 1 | Still Burning | Monsters that hit it while it shines take 20% of the damage back |
+| Fallen Star | 1 | Long Fall | It can leap 60 px further, and a landing from over 200 px away stuns for 2 s instead of 1 s |
+| Fallen Star | 1 | Dazzle | Monsters caught in the landing miss a quarter of their attacks for 4 s |
+| Fallen Star | 5 | Rise Again | It leaps back to the nearest hero when its light runs out |
+| Fallen Star | 5 | Star Shard (every 8 s) | Throws a splinter of itself at an archer, caster or healer within 160 px for 180% damage and interrupts its skill |
+| Fallen Star | 5 | Burn Bright (every 14 s) | When dim with monsters close by, it spends 10% of its health to shine for 3 s more |
+| Meteor Knight | 10 | Crater | The landing leaves burning ground for 4 s |
+| Meteor Knight | 10 | Ember Trail | Monsters it leaps over take 60% damage and burn for 3 s |
+| Meteor Knight | 10 | Shock Wave (every 10 s) | Slams its sword down for 160% damage within 60 px. Used while shining, it counts as 3 hits toward the next landing |
+| Meteor Knight | 15 | White Heat | While shining, its sword ignores half of a monster’s armor |
+| Meteor Knight | 15 | Feed the Fire | Each kill while shining keeps it shining 1.5 s longer, up to 6 s extra per leap |
+| Meteor Knight | 15 | Skyfall (every 18 s) | Calls three small stars onto archers, casters and healers within 200 px, for 120% damage each |
+| Meteor Knight | 20 | Second Fall | Killing the monster it lands on lets it leap once more within 3 s |
+| Meteor Knight | 20 | Blaze of Glory | A landing with the full 100% bonus hits everything within 90 px instead of 45 px |
+| Meteor Knight | 20 | Supernova (every 30 s) | Near the end of its shine it lets out all its light at once, for 350% damage within 90 px, and goes dim |
+| Evening Guard | 10 | Lantern | Heroes within 100 px take 10% less damage while it shines |
+| Evening Guard | 10 | Gentle Landing | The landing also shields heroes within 100 px for 10% of their health for 6 s |
+| Evening Guard | 10 | Evening Bell (every 15 s) | Makes monsters within 120 px attack it for 3 s, even while it is dim |
+| Evening Guard | 15 | Come to My Light | It can leap to a hero below 30% health instead of a monster |
+| Evening Guard | 15 | Dying Light | When its light runs out, monsters within 80 px move 40% slower for 3 s |
+| Evening Guard | 15 | Vesper (every 16 s) | Heals heroes within 120 px for 8% of their health and frees them from slows and fear |
+| Evening Guard | 20 | Last Star Standing | A killing blow makes it shine for 6 s at 1 health instead, once every 3 minutes |
+| Evening Guard | 20 | Nightfall | At night it never goes fully dim, and takes 20% less damage between leaps |
+| Evening Guard | 20 | North Star (every 30 s) | Plants its light in the ground for 8 s. Heroes within 100 px of it take 20% less damage and can’t be frightened |
+
+All of the Starseer’s current skills go, because they are built for a mage who fights from far away. The Star Gods and their powers stay. The ideas not chosen are in [the magic, melee and ranged concepts](https://claude.ai/artifact/SKSPBL6am2KViNf12xPYh3) and [the first four ideas](https://claude.ai/artifact/TzwGmyZdaJHq8PzbU4G7DS).
 
 ### Grovekeeper
 
@@ -259,12 +355,12 @@ Grovekeeper and Gravebinder already have distinct subclasses, so they keep more 
 
 The melee classes should come first, because that is where the sameness is worst. A sensible order:
 
-1. **Trial of four:** Bulwark, Quakefist, Abyssal Maw and Tattered Saint. They cover four different new roles, and the Abyssal Maw can use the game’s existing temporary mutations.
-2. **The other eight melee subclasses.**
+1. **Trial of four:** Bulwark, Quakefist, Abyssal Maw and Battle Friar. They cover four different new roles, and the Abyssal Maw can use the game’s existing temporary mutations.
+2. **The other six melee subclasses, then the Player and the Fallen Star as projects of their own.**
 3. **Hexwright and Gravebinder,** whose twists also rein in the two strongest damage classes.
-4. **The remaining ten ranged subclasses.**
+4. **The remaining eight ranged subclasses.**
 
-Three new building blocks carry most of the ideas: shields that absorb a set amount of damage, areas on the ground that slow, heal or trap, and effects that trigger when a hero is hit. The stag, Death Knight, Great Alpha, decoy and cairn need new art or a recolor of existing art.
+Three new building blocks carry most of the ideas: shields that absorb a set amount of damage, areas on the ground that slow, heal or trap, and effects that trigger when a hero is hit. The stag, Death Knight, Great Alpha, decoy and stone shell need new art or a recolor of existing art. So do the Player’s two subclasses. The Fallen Star needs all-new hero art and a leaping attack.
 
 ### Balance risks
 
@@ -272,8 +368,10 @@ None of these numbers has been tested. Each step needs simulated games before it
 
 - **Tanks may become too fragile.** Bulwark, Mountainheart and Leviathan Spawn lose flat toughness and must earn it back through their new effects.
 - **Hexwright could drop too far.** Losing splash marks removes most of its group damage, which is the point, but the size of the drop needs measuring.
-- **Chain effects need their limits.** Perfect Cut, Next Mask, Spreading Madness and Patient Zero can all feed themselves, so their cooldowns and caps matter.
+- **Chain effects need their limits.** Perfect Cut, Curtain Call, Spreading Madness and Patient Zero can all feed themselves, so their cooldowns and caps matter.
 - **Lair damage changes the length of a game.** Lairbreaker and Carrier are the first subclass passives aimed at lairs, and destroying lairs is how you win.
+- **The Deadeye could grow too strong.** It keeps the party’s 20% bonus and can double its own damage on top, so long fights against one big monster need testing.
+- **The Player is nearly useless alone.** It needs other heroes hitting its audience, so it should be tested in small towns as well as large ones. The Fallen Star has the opposite problem: it can leap too deep and die before anyone reaches it.
 
 ### Open choices
 
