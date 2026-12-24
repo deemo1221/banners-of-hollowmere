@@ -9,10 +9,17 @@ namespace Hollowmere.Game
   {
     readonly GameRoot game;
     bool settings;
+    enum Slots { Closed, Saving, Loading }
+    Slots slots;
+    /// <summary>The slot that needs a second click, because it already holds a game.</summary>
+    int sure = -1;
+    string message;
 
     public Menus(GameRoot game) { this.game = game; }
 
-    public void Reset() => settings = false;
+    public void Reset() { settings = false; CloseSlots(); }
+    void OpenSlots(Slots what) { slots = what; sure = -1; message = null; Saves.Refresh(); }
+    void CloseSlots() { slots = Slots.Closed; sure = -1; message = null; }
 
     static void Backdrop(float alpha) => Look.Fill(new Rect(0, 0, Look.Width, Look.Height), Look.Alpha(Look.Background, alpha));
 
@@ -41,16 +48,21 @@ namespace Hollowmere.Game
     {
       Backdrop(1);
       if (settings) { DrawSettings(); return; }
+      if (slots != Slots.Closed) { DrawSlots(); return; }
       float mid = Look.Width / 2;
       Look.Text(new Rect(0, Look.Height / 2 - 300, Look.Width, 70), "Banners of Hollowmere", 52, Look.Gold, TextAnchor.MiddleCenter, true, true);
       Look.Text(new Rect(mid - 330, Look.Height / 2 - 230, 660, 60), "Build a town, hire heroes and tempt them with gold. They decide the rest.", 19, Look.Dim, TextAnchor.UpperCenter);
       Look.Picture(new Rect(mid - 480, Look.Height / 2 - 90, 250, 220), Art.Texture("b_keep3"));
       Look.Picture(new Rect(mid + 230, Look.Height / 2 - 90, 250, 220), Art.Texture("l_warren5"));
-      switch (ButtonColumn("Main menu", "Play", "Settings", "Quit"))
+      bool saves = Saves.Any;
+      int pressed = saves ? ButtonColumn("Main menu", "Play", "Load game", "Settings", "Quit") : ButtonColumn("Main menu", "Play", "Settings", "Quit");
+      if (!saves && pressed > 0) pressed++;
+      switch (pressed)
       {
         case 0: game.ShowMapSelection(); break;
-        case 1: settings = true; break;
-        case 2: GameRoot.QuitGame(); break;
+        case 1: OpenSlots(Slots.Loading); break;
+        case 2: settings = true; break;
+        case 3: GameRoot.QuitGame(); break;
       }
     }
 
@@ -58,15 +70,51 @@ namespace Hollowmere.Game
     {
       Backdrop(.65f);
       if (settings) { DrawSettings(); return; }
+      if (slots != Slots.Closed) { DrawSlots(); return; }
       if (EscapePressed()) { game.Resume(); return; }
-      switch (ButtonColumn("Paused", "Resume", "Settings", "Restart", "Quit"))
+      switch (ButtonColumn("Paused", "Resume", "Save game", "Load game", "Settings", "Restart", "Quit"))
       {
         case 0: game.Resume(); break;
-        case 1: settings = true; break;
-        case 2: game.ShowMapSelection(); break;
-        case 3: GameRoot.QuitGame(); break;
+        case 1: OpenSlots(Slots.Saving); break;
+        case 2: OpenSlots(Slots.Loading); break;
+        case 3: settings = true; break;
+        case 4: game.ShowMapSelection(); break;
+        case 5: GameRoot.QuitGame(); break;
       }
     }
+
+    /// <summary>The list of saves, to save into or to load from.</summary>
+    void DrawSlots()
+    {
+      const float width = 620, row = 78;
+      bool saving = slots == Slots.Saving;
+      float height = 180 + Saves.Slots.Length * row, x = (Look.Width - width) / 2, y = (Look.Height - height) / 2;
+      Look.Panel(new Rect(x, y, width, height));
+      Look.Text(new Rect(x, y + 14, width, 44), saving ? "Save game" : "Load game", 28, Look.Gold, TextAnchor.MiddleCenter, true);
+      for (int i = 0; i < Saves.Slots.Length; i++)
+      {
+        var r = new Rect(x + 24, y + 70 + i * row, width - 48, row - 10);
+        var save = Saves.Summary(i);
+        string problem = Saves.Problem(i);
+        Look.Fill(r, Look.Wood2);
+        Look.Text(new Rect(r.x + 12, r.y + 6, 160, 26), Saves.Slots[i], 18, Look.Ink, TextAnchor.MiddleLeft, true);
+        if (save != null) Look.Text(new Rect(r.x + 180, r.y + 6, r.width - 340, 26), save.SavedAt.ToLocalTime().ToString("d MMM, HH:mm"), 14, Look.Dim, TextAnchor.MiddleRight);
+        Look.Text(new Rect(r.x + 12, r.y + 34, r.width - 170, 26), save == null ? problem ?? "Empty" : save.Region + ", day " + save.Day + " (" + Hud.Clock(save.Time) + "), " + Count(save.Heroes, "hero", "heroes") + ", " + Count(save.LairsLeft, "lair", "lairs") + " left", 14, save == null ? Look.Dim : Look.Ink, TextAnchor.MiddleLeft);
+        if (saving && i == Saves.Auto) continue;
+        // saving over a game asks for a second click
+        bool asks = saving && (save != null || problem != null);
+        if (!Look.Button(new Rect(r.x + r.width - 142, r.y + 13, 130, 42), sure == i ? "Overwrite?" : saving ? "Save" : "Load", sure == i, saving || save != null, 17)) continue;
+        if (asks && sure != i) { sure = i; message = null; return; }
+        sure = -1;
+        message = saving ? game.Save(i) ?? "Saved in " + Saves.Slots[i] + "." : game.Load(i);
+        if (!saving && message == null) CloseSlots();
+        return;
+      }
+      Look.Text(new Rect(x + 24, y + height - 108, width - 48, 40), message ?? "The game also saves itself every two minutes and when you leave.", 15, message == null ? Look.Dim : Look.Gold, TextAnchor.MiddleCenter);
+      if (Look.Button(new Rect(x + width / 2 - 110, y + height - 58, 220, 42), "Back") || EscapePressed()) CloseSlots();
+    }
+
+    static string Count(int n, string one, string many) => n + " " + (n == 1 ? one : many);
 
     void DrawSettings()
     {

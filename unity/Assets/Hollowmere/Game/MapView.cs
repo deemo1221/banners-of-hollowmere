@@ -22,7 +22,7 @@ namespace Hollowmere.Game
   {
     /// <summary>Land nobody has watched for this long goes dim, and monsters there are hidden.</summary>
     const float ForgetAfter = 180;
-    const float SwingTime = .28f, BurstTime = .5f, FallHeight = 420, GuardSize = .29f, WorkerSize = .27f;
+    const float SwingTime = .28f, BurstTime = .5f, FallHeight = 420, GuardSize = .29f, WorkerSize = .27f, VillagerSize = .125f;
     const int GroundOrder = -32000, FogOrder = 32000, MarkOrder = -20001, ShadowOrder = -20000, AirOrder = 30000, NightOrder = 31000;
     const float AddUpWithin = .45f, AddUpReach = 22;
     public const float MinZoom = 5, MaxZoom = 34;
@@ -35,7 +35,7 @@ namespace Hollowmere.Game
     readonly Night night = new Night();
 
     readonly Camera camera;
-    readonly Sprite dot, softDot, circle, bones;
+    readonly Sprite dot, softDot, circle, bones, headstone;
     readonly Dictionary<int, Figure> figures = new Dictionary<int, Figure>();
     readonly List<int> gone = new List<int>();
     /// <summary>Pictures of bolts, bones and circles. They are used again every frame instead of being made anew.</summary>
@@ -61,6 +61,7 @@ namespace Hollowmere.Game
       softDot = Middle(Scenery.Dot(32, 1));
       circle = Middle(Scenery.Circle(256, .03f));
       bones = Middle(Scenery.Bones());
+      headstone = Middle(Scenery.Headstone());
     }
 
     static Sprite Middle(Texture2D t) => Sprite.Create(t, new Rect(0, 0, t.width, t.height), new Vector2(.5f, .5f), t.width, 0, SpriteMeshType.FullRect);
@@ -246,6 +247,8 @@ namespace Hollowmere.Game
           f.Text = (e.Text[0] == '+' ? "+" : "") + f.Amount;
           return;
         }
+      // a crowd shouting the same thing is shown once
+      else if (Floaters.Exists(f => f.Text == e.Text && f.Age < .8f && Mathf.Abs(f.X - e.X) + Mathf.Abs(f.Y - e.Y) < 120)) return;
       if (Floaters.Count < 80) Floaters.Add(new Floater { X = e.X, Y = e.Y, Text = e.Text, Color = c, Number = number, Amount = amount });
     }
 
@@ -257,12 +260,13 @@ namespace Hollowmere.Game
       FellTrees();
       sparesUsed = 0;
       foreach (var c in World.Corpses) if (Visible(c.X, c.Y)) Stamp(bones, c.X, c.Y, 15, OrderOf(c.Y) - 20, new Color(1, 1, 1, Mathf.Clamp01((c.Until - World.Time) / 5)));
+      foreach (var g in Kingdom.Unburied) if (Visible(g.X, g.Y)) Stamp(headstone, g.X, g.Y, 13, OrderOf(g.Y), Color.white);
       foreach (var b in World.Buildings) DrawBuilding(b);
       foreach (var p in World.Places) if (Visible(p)) DrawPlace(p);
       foreach (var l in World.Lairs) if (Visible(l)) DrawLair(l);
       foreach (var h in World.Heroes) if (!h.Inside) DrawHero(h);
       foreach (var p in World.Pets) if (Visible(p)) DrawUnit(p, Art.PetName(p), p.Type.SpriteSize, 7);
-      foreach (var t in World.Townsfolk) if (!t.Inside) DrawUnit(t, Art.TownsmanName(t, Swinging(t)), t.Role == TownRole.Guard ? GuardSize : WorkerSize, 6);
+      foreach (var t in World.Townsfolk) if (!t.Inside) DrawUnit(t, Art.TownsmanName(t, Swinging(t)), t.Role == TownRole.Guard ? GuardSize : t.Role == TownRole.Villager ? VillagerSize : WorkerSize, 6);
       foreach (var m in World.Monsters) if (Visible(m)) DrawMonster(m);
       foreach (var pair in figures) if (pair.Value.Seen != frame) gone.Add(pair.Key);
       foreach (int id in gone) { Object.Destroy(figures[id].Body.gameObject); figures.Remove(id); }
@@ -316,7 +320,7 @@ namespace Hollowmere.Game
 
     void DrawBuilding(Building b)
     {
-      var f = FigureFor(b, Art.BuildingName(b.Type.Key, b.Type.Shop ? b.Kingdom.ShopTiers[b.Type.Key] : b.Kingdom.KeepTier, b.Kingdom.Faith, b.Armed));
+      var f = FigureFor(b, Art.BuildingName(b));
       float width = b.Type.Radius * b.Type.SpriteWidth * Sim.World.BuildingScale;
       f.Body.localPosition = At(b.X, b.Y);
       Stand(f, width, width * .24f, width * .95f);

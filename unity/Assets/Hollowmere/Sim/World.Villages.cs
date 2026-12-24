@@ -23,7 +23,7 @@ namespace Hollowmere.Sim
     static bool KeepsHome(Monster m) => m.Home != null && m.Home.Size > 0 && !m.Raiding && m.Warband == null && m.Scouts == null;
     /// <summary>Everyone at home in a lair, ready for whatever it plans.</summary>
     static bool AtLair(Monster m, Lair l) => m.Home == l && !m.Dead && !m.Raiding && m.Warband == null && m.Scouts == null && m.Type != WarLeaderType;
-    static int CapOf(Lair l) => l.Size > 0 ? GameData.Villages[l.Size - 1].Cap : l.Type.Cap;
+    static int CapOf(Lair l) => l.Type.Key == "hgrave" ? 2 + l.Buried.Count / 5 : l.Size > 0 ? GameData.Villages[l.Size - 1].Cap : l.Type.Cap;
     static SpawnChance[] BreedOf(Lair l) => l.Size > 0 ? GameData.Villages[l.Size - 1].Monsters : l.Type.Monsters;
     List<Lair> Outbuildings(Lair l) => Lairs.FindAll(o => o.Parent == l && !o.Dead);
     bool KnownTo(Lair l) => Kingdoms.Exists(k => k.Seen(l.X, l.Y));

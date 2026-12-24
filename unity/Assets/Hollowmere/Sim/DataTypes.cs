@@ -9,6 +9,15 @@ namespace Hollowmere.Sim
     public int Cost, KeepTier = 1;
     public float Radius, Hp, Tax, SpriteWidth;
     public bool Shop, Decoration;
+    /// <summary>Gives off no light at night.</summary>
+    public bool Unlit;
+  }
+
+  /// <summary>How many of a decoration a town has: the first one at so many houses, then one more for every few houses.</summary>
+  public sealed class DecorationPlan
+  {
+    public int FirstAt, OneMorePer, Most;
+    public bool AtTheEdge;
   }
 
   public sealed class FaithType

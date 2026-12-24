@@ -120,6 +120,20 @@ namespace Hollowmere.Game
       return Finish(p, w, h);
     }
 
+    /// <summary>Marks where a hero fell until there is a graveyard.</summary>
+    public static Texture2D Headstone()
+    {
+      const int w = 16, h = 20;
+      var p = new Color32[w * h];
+      Color32 stone = Look.Hex("#a7a49a"), dark = Look.Hex("#7c796f");
+      Disc(p, w, 8, 3, 7, 2, new Color32(0, 0, 0, 80));
+      Disc(p, w, 8, 13, 5, 5, stone);
+      for (int y = 3; y < 13; y++) for (int x = 3; x < 14; x++) Set(p, w, x, y, x > 11 ? dark : stone);
+      for (int y = 7; y < 15; y++) Set(p, w, 8, y, dark);
+      for (int x = 6; x < 11; x++) Set(p, w, x, 12, dark);
+      return Finish(p, w, h);
+    }
+
     static Texture2D Finish(Color32[] pixels, int w, int h)
     {
       var t = new Texture2D(w, h, TextureFormat.RGBA32, false) { filterMode = FilterMode.Bilinear, wrapMode = TextureWrapMode.Clamp };

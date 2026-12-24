@@ -33,7 +33,7 @@ namespace Hollowmere.Sim
     {
       int level = 1 + (int)(Time / 480 + Rng.Value());
       if (IsVillage(l)) level = Math.Max(level, VillageLevel(l));
-      var m = Hatch(kind ?? PickMonster(BreedOf(l)), l.X, l.Y, l.Radius + 8, l.Type.Town ? 1 : Region.Power, Math.Min(SpawnLevelMax, level));
+      var m = Hatch(kind ?? PickMonster(BreedOf(l)), l.X, l.Y, l.Radius + 8, l.Type.Key == "hgrave" ? GraveStrength : l.Type.Town ? 1 : Region.Power, Math.Min(SpawnLevelMax, level));
       m.Home = l;
       return m;
     }
@@ -159,6 +159,12 @@ namespace Hollowmere.Sim
           l.EventIn = Rng.Range(40, 60);
           foreach (var m in home) Raid(m);
           Log(null, "Rats boil out of a sewer grate!");
+          return;
+        case "hgrave":
+          l.EventIn = Rng.Range(220, 280) / Difficulty;
+          int risen = Math.Min(3, 1 + (int)(Time / 900));
+          for (int i = 0; i < risen; i++) Raid(SpawnMonster(l));
+          Announce("The dead rise from the " + l.Name + ": " + risen + " march on your town.", "The dead are rising!");
           return;
       }
     }

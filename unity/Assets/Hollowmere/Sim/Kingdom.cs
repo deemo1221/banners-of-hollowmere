@@ -24,6 +24,9 @@ namespace Hollowmere.Sim
     public readonly List<Party> Parties = new List<Party>();
     /// <summary>Gold posted in bounties lately. It fades over about 3 minutes and keeps heroes loyal.</summary>
     public float BountyFlow;
+    /// <summary>Fallen heroes who have no place in a graveyard yet.</summary>
+    public readonly List<Grave> Unburied = new List<Grave>();
+    public float DecorateIn = 15, StrollIn = 12;
     public float TalkIn, PartyFormIn, LoyaltyIn = 10;
     public readonly byte[] Explored = new byte[Map.Columns * Map.Rows];
     public readonly float[] LastSeen = new float[Map.Columns * Map.Rows];
@@ -31,6 +34,8 @@ namespace Hollowmere.Sim
     public int FogVersion;
     /// <summary>Strength at home, the strength wanted at home, and the monster strength attacking the town.</summary>
     public float Defence, DefenceWanted, Attack;
+
+    Kingdom() { }
 
     public Kingdom(int id)
     {

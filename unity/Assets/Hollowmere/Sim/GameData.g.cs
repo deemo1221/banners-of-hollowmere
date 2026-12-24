@@ -36,13 +36,24 @@ namespace Hollowmere.Sim
       ["shrine"] = new BuildingType { Key = "shrine", Name = "Shrine of Renewal", Cost = 350, Radius = 24, Hp = 500, Tax = 0.1f, KeepTier = 3, SpriteWidth = 2.6f, Description = "Heroes and townsfolk near the shrine heal 3% of their health every second." },
       ["tower"] = new BuildingType { Key = "tower", Name = "Watchtower", Cost = 150, Radius = 16, Hp = 450, Tax = 0.1f, KeepTier = 1, SpriteWidth = 2.3f, Description = "Houses 2 guards who patrol around it. It only shoots at monsters once you pay to post archers in it. Each watchtower you own makes the next one 50% dearer." },
       ["house"] = new BuildingType { Key = "house", Name = "House", Radius = 14, Hp = 220, Tax = 0.35f, KeepTier = 1, SpriteWidth = 3, Description = "Townsfolk move in as the realm grows. Houses pay most of your taxes." },
-      ["well"] = new BuildingType { Key = "well", Name = "Town Well", Radius = 10, Hp = 300, KeepTier = 1, Decoration = true, SpriteWidth = 2.8f, Description = "Dug by the townsfolk as the town grows. Just for show." },
-      ["stalls"] = new BuildingType { Key = "stalls", Name = "Market Stalls", Radius = 15, Hp = 200, KeepTier = 1, Decoration = true, SpriteWidth = 2.8f, Description = "Traders set up their stalls as the town grows. Just for show." },
-      ["garden"] = new BuildingType { Key = "garden", Name = "Vegetable Garden", Radius = 15, Hp = 120, KeepTier = 1, Decoration = true, SpriteWidth = 2.8f, Description = "Cabbages, beans and a scarecrow. Townsfolk plant gardens as the town grows. Just for show." },
-      ["board"] = new BuildingType { Key = "board", Name = "Notice Board", Radius = 8, Hp = 100, KeepTier = 1, Decoration = true, SpriteWidth = 2.8f, Description = "Where the townsfolk pin up news, wanted posters and lost goats. Just for show." },
-      ["mill"] = new BuildingType { Key = "mill", Name = "Windmill", Radius = 13, Hp = 380, KeepTier = 1, Decoration = true, SpriteWidth = 2.8f, Description = "Grinds the town's grain at the edge of town. Just for show." },
-      ["bakery"] = new BuildingType { Key = "bakery", Name = "Bakery", Radius = 16, Hp = 320, KeepTier = 1, Decoration = true, SpriteWidth = 2.8f, Description = "Smells of fresh bread at every hour. Just for show." },
+      ["well"] = new BuildingType { Key = "well", Name = "Town Well", Radius = 10, Hp = 300, KeepTier = 1, Decoration = true, Unlit = true, SpriteWidth = 6, Description = "Dug by the townsfolk as the town grows. Just for show." },
+      ["stalls"] = new BuildingType { Key = "stalls", Name = "Market Stalls", Radius = 15, Hp = 200, KeepTier = 1, Decoration = true, SpriteWidth = 6, Description = "Traders set up their stalls as the town grows. Just for show." },
+      ["garden"] = new BuildingType { Key = "garden", Name = "Vegetable Garden", Radius = 15, Hp = 120, KeepTier = 1, Decoration = true, Unlit = true, SpriteWidth = 6, Description = "Cabbages, beans and a scarecrow. Townsfolk plant gardens as the town grows. Just for show." },
+      ["board"] = new BuildingType { Key = "board", Name = "Notice Board", Radius = 8, Hp = 100, KeepTier = 1, Decoration = true, Unlit = true, SpriteWidth = 6, Description = "Where the townsfolk pin up news, wanted posters and lost goats. Just for show." },
+      ["mill"] = new BuildingType { Key = "mill", Name = "Windmill", Radius = 13, Hp = 380, KeepTier = 1, Decoration = true, SpriteWidth = 6, Description = "Grinds the town's grain at the edge of town. Just for show." },
+      ["bakery"] = new BuildingType { Key = "bakery", Name = "Bakery", Radius = 16, Hp = 320, KeepTier = 1, Decoration = true, SpriteWidth = 6, Description = "Smells of fresh bread at every hour. Just for show." },
       ["tavern"] = new BuildingType { Key = "tavern", Name = "Tavern", Radius = 20, Hp = 420, KeepTier = 1, SpriteWidth = 4.4f, Description = "Opens on its own as the town grows. Heroes drink away their gold here instead of hunting, and the less loyal ones drop in more often. A drink heals them a little. 30% of what they spend goes into its coffer for the tax collectors." },
+    };
+
+    /// <summary>What the townsfolk put up for show as the town grows.</summary>
+    public static readonly Dictionary<string, DecorationPlan> Decorations = new Dictionary<string, DecorationPlan>
+    {
+      ["garden"] = new DecorationPlan { FirstAt = 6, OneMorePer = 8, Most = 6 },
+      ["stalls"] = new DecorationPlan { FirstAt = 7, OneMorePer = 14, Most = 3 },
+      ["well"] = new DecorationPlan { FirstAt = 8, OneMorePer = 16, Most = 3 },
+      ["board"] = new DecorationPlan { FirstAt = 9, OneMorePer = 40, Most = 1 },
+      ["mill"] = new DecorationPlan { FirstAt = 14, OneMorePer = 30, Most = 2, AtTheEdge = true },
+      ["bakery"] = new DecorationPlan { FirstAt = 16, OneMorePer = 30, Most = 2 },
     };
 
     public static readonly Dictionary<string, FaithType> Faiths = new Dictionary<string, FaithType>

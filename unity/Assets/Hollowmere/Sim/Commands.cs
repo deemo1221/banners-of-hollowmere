@@ -70,6 +70,8 @@ namespace Hollowmere.Sim
     public int LocalPlayer => 0;
 
     public LocalSession(MatchSetup setup) { World = new World(setup); }
+    /// <summary>Carries on with a saved game.</summary>
+    public LocalSession(World world) { World = world; }
 
     public void Send(Command command)
     {

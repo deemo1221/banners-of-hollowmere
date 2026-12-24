@@ -24,11 +24,14 @@ namespace Hollowmere.Sim
     public readonly List<Projectile> Projectiles = new List<Projectile>();
     public readonly List<Bounty> Bounties = new List<Bounty>();
     /// <summary>What happened since the screen last looked. The screen empties it.</summary>
-    public readonly List<GameEvent> Events = new List<GameEvent>();
+    [NonSerialized] public readonly List<GameEvent> Events = new List<GameEvent>();
 
     readonly Queue<Command> commands = new Queue<Command>();
     int nextId = 1;
     bool farLairsWoke;
+
+    /// <summary>For SaveGame, which fills in everything itself.</summary>
+    World() { }
 
     public World(MatchSetup setup)
     {
@@ -196,7 +199,7 @@ namespace Hollowmere.Sim
           b.X = Map.ClampX(b.X + dx / d * push * wb / total, 10); b.Y = Map.ClampY(b.Y + dy / d * push * wb / total, 10);
         }
     }
-    readonly List<Unit> moving = new List<Unit>();
+    [NonSerialized] readonly List<Unit> moving = new List<Unit>();
     static float Give(Unit u) => u is Monster m && (m.Type.Behaviour == "ambush" || m.Type.Behaviour == "troll") ? .25f : u is Monster big && big.Type.Behaviour == "colossus" ? .02f : 1;
 
     void EndGame(bool won)

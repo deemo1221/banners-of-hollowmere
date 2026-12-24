@@ -45,22 +45,61 @@ namespace Hollowmere.Game
 
     static AudioListener Listener() => Camera.main == null ? null : Camera.main.GetComponent<AudioListener>();
 
-    public void ShowMainMenu() { EndMatch(); Current = GameScreen.MainMenu; }
+    public void ShowMainMenu() { Leave(); Current = GameScreen.MainMenu; }
 
-    public void ShowMapSelection() { EndMatch(); Current = GameScreen.MapSelection; }
+    public void ShowMapSelection() { Leave(); Current = GameScreen.MapSelection; }
 
     /// <summary>Starts a solo match. A null region means a random one. Online play will start here too, with another kind of session.</summary>
     public void StartMatch(string region)
     {
-      EndMatch();
+      Leave();
       var setup = new MatchSetup { Seed = System.Environment.TickCount & int.MaxValue, Region = region };
-      Session = new LocalSession(setup);
+      Open(new LocalSession(setup));
+    }
+
+    void Open(IGameSession session)
+    {
+      Session = session;
+      autosaveAt = session.World.Time + AutosaveEvery;
       Map.Show(Session.World, Session.World.KingdomOf(Session.LocalPlayer));
       hud.Reset();
       Speed = 1;
       Paused = false;
       Current = GameScreen.Playing;
     }
+
+    // ---------- saved games ----------
+
+    /// <summary>Seconds of game time.</summary>
+    const float AutosaveEvery = 120;
+    float autosaveAt;
+
+    /// <summary>Returns what went wrong, or null.</summary>
+    public string Save(int slot) => Saves.Write(Session.World, slot);
+
+    /// <summary>Carries on with a saved game, paused so the player can look around first. Returns what went wrong, or null.</summary>
+    public string Load(int slot)
+    {
+      var world = Saves.Read(slot, out string problem);
+      if (world == null) return problem;
+      if (slot == Saves.Auto) EndMatch(); else Leave();
+      Open(new LocalSession(world));
+      Paused = true;
+      return null;
+    }
+
+    void Autosave()
+    {
+      if (Session == null || Session.World.Over) return;
+      autosaveAt = Session.World.Time + AutosaveEvery;
+      string problem = Save(Saves.Auto);
+      if (problem != null) Debug.LogWarning(problem);
+    }
+
+    void OnApplicationQuit() => Autosave();
+
+    /// <summary>Ends the match but keeps it as the autosave, unless it is over.</summary>
+    void Leave() { Autosave(); EndMatch(); }
 
     void EndMatch()
     {
@@ -85,7 +124,10 @@ namespace Hollowmere.Game
     {
       if (Session == null) return;
       float dt = Time.deltaTime;
+      bool wasOver = Session.World.Over;
       if (!MenuOpen && !Paused) Session.Advance(dt * Speed);
+      if (Session.World.Over && !wasOver) Saves.ForgetAutosave();
+      if (Session.World.Time >= autosaveAt) Autosave();
       foreach (var e in Session.World.Events)
       {
         if (e.For != null && e.For != Map.Kingdom) continue;

@@ -205,8 +205,12 @@ namespace Hollowmere.Sim
         case Pet _: break;
         case Hero h:
           h.Kingdom.HeroesFallen++;
+          Bury(h, source);
           Log(h.Kingdom, h.Name + " the " + h.Class.Name + " has fallen.");
           Toast(h.Kingdom, h.Name + " has fallen");
+          break;
+        case Townsman villager when villager.Role == TownRole.Villager:
+          Log(villager.Kingdom, villager.Name + " was killed in the street, and " + villager.Carrying + " gold was lost.");
           break;
         case Townsman t:
           float wait = t.Role == TownRole.Peasant ? 40 : t.Role == TownRole.Guard ? 60 : 75;
