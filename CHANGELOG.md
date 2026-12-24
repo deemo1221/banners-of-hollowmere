@@ -2,13 +2,21 @@
 
 All notable changes to Banners of Hollowmere, newest first. Each entry matches a published build.
 
+## Unity 0.7.2 — Painted characters, scenery, items and god powers, all animated
+The browser game is unchanged by this, and so are the rules.
+- **95 new painted pictures** and 12 repainted villagers. New are the tax collector, the Goblin War Leader, four trees for each map, monster remains, headstones, bounty banners, ten kinds of shots, all 27 items and all 27 god powers.
+- **God powers** show their picture on the ground, for as long as they last or for about two and a half seconds.
+- **Items** have pictures in the shop panels and the hero panel. Pointing at one in the hero panel tells what it does.
+- **Everything moves.** The windmill turns, chimneys smoke, fires flicker, trees bend in the wind, and characters breathe, step, wind up, flinch and topple over. Shots leave trails and sparks, buildings bounce into place and sink when destroyed, and every god power has its own movement.
+- **Trees, bones and headstones** are no longer made in code. `export-models.mjs` is gone, because the villagers are painted now.
+
 ## Unity 0.7.1 — Painted buildings and places
 The browser game is unchanged by this. The rules are the same as in Unity 0.7.0.
 - **Painted pictures** replace the plain ones for the Guild Hall, Statue of the Crown and Tavern (each plain and in the three faith looks), the six town decorations, and the five places in the wilds in both their states: 28 pictures in all.
 - **See-through smoke, glows, mist and shadows,** so the new pictures also look right on snow and ash.
 - **Sizes** were set again to match the other painted buildings. Places in the wilds are easier to spot.
 - **Market stalls and gardens** have one look each for now. The two extra plain looks of each are gone.
-- `tools/unity/cut-sheets.py` cuts the pictures out of the painted sheets in `art/painted/sheets`. `export-models.mjs` now only makes the villagers.
+- `tools/unity/cut-sheets.py` cuts the pictures out of the painted sheets in `art/painted/sheets`.
 
 ## 0.96.1 — Bastion Tower removed
 - **The Bastion Tower is gone from the game.** It couldn't be built since 0.27, but its stats, ballista, drawing code and faith banner were still there. They are removed from the browser game and from the Unity version's building table.

@@ -50,7 +50,7 @@ namespace Hollowmere.Game
         bool house = b.Type.Key == "house";
         float reach = b.Type.Key == "keep" ? 230 : house ? 60 : b.Radius * 1.5f + 50;
         Light(b.X, b.Y - b.Radius * .5f, reach, house ? .75f : 1);
-        Warm(b.X, b.Y - b.Radius * .5f, reach * .7f, Glow * w.Dark);
+        Warm(b.X, b.Y - b.Radius * .5f, reach * .7f, Glow * w.Dark * (.85f + .3f * Mathf.PerlinNoise(w.Time * 2.2f, b.Id * 7.3f))); // firelight is never still
       }
       foreach (var h in w.Heroes) if (!h.Inside && seen(h)) Light(h.X, h.Y - 8, 80, .9f);
       foreach (var t in w.Townsfolk) if (!t.Inside && seen(t)) Light(t.X, t.Y - 6, 45, .7f);

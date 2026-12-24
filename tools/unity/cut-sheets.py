@@ -68,8 +68,8 @@ POWERS = {"effects": {
     "solarlance": ((28, 398, 238, 545), (136, 495)), "moonlitpath": ((236, 420, 432, 611), (330, 563)), "fallingstar": ((30, 568, 235, 713), (136, 663)),
     "stoneskin": ((462, 416, 672, 543), (567, 487)), "graspingroots": ((676, 396, 872, 543), (773, 495)), "soulharvest": ((570, 576, 774, 713), (672, 662)),
     "deephunger": ((905, 432, 1104, 611), (1010, 562)), "stareater": ((1100, 424, 1312, 543), (1206, 482)), "masqueofblood": ((1104, 590, 1306, 713), (1204, 662)),
-}, "effects2": {
-    name: ((138 + 216 * i - 107, top, 138 + 216 * i + 107, bottom), (138 + 216 * i, middle))
+}, "effects2": {  # the headings leave less room above the first of each row
+    name: ((138 + 216 * i - 107, top - 17 * (i > 0), 138 + 216 * i + 107, bottom), (138 + 216 * i, middle))
     for names, top, bottom, middle in (
         (("dawnsmercy", "blindingnoon", "undertow", "hightide", "starsight", "constellation"), 60, 221, 153),
         (("tremor", "mountainsmend", "bloom", "thornstorm", "gravewhisper", "deathless"), 299, 463, 397),
@@ -240,6 +240,48 @@ def without_specks(a):
     return np.where((size < 4)[label], 0, a)
 
 
+# The windmill's sails, as outlines in the finished picture, and what is behind them. The game turns the sails around the hub
+SAILS = [np.array(outline) / 6 for outline in (
+    [(165, 108), (200, 108), (288, 2), (328, 6), (342, 72), (416, 152), (518, 277), (614, 412), (545, 484), (620, 560), (570, 600), (400, 420), (160, 146)],
+    [(620, 565), (1048, 92), (1090, 110), (1080, 148), (1190, 256), (1066, 358), (990, 426), (925, 495), (852, 552), (795, 606), (722, 520), (655, 600)],
+    [(575, 640), (520, 690), (455, 614), (342, 740), (226, 850), (106, 944), (200, 1050), (190, 1085), (222, 1110), (566, 748), (620, 665)],
+    [(665, 635), (752, 712), (1100, 1108), (1072, 1140), (1048, 1124), (960, 1234), (890, 1148), (845, 1088), (740, 962), (638, 805), (708, 745), (620, 665)],
+)]
+HUB, HUB_SIZE, SAILS_HALF = np.array((610, 615)) / 6, 55 / 6, 118
+MILL = np.array([(783, 90), (443, 522), (446, 548), (505, 602), (500, 640), (425, 1160), (425, 1250), (1140, 1250), (1140, 1160), (1062, 622), (1120, 545), (1118, 525), (812, 150)]) / 6
+
+
+def split_mill(mill):
+    """The windmill without its sails, and the sails alone with the hub in the middle."""
+    fine = 4  # smooth outlines
+    big = (mill.width * fine, mill.height * fine)
+
+    def share(*shapes):
+        mask = Image.new("L", big)
+        for shape in shapes:
+            ImageDraw.Draw(mask).polygon([tuple(p * fine) for p in shape], fill=255)
+        return np.asarray(mask.resize(mill.size, Image.BOX)) / 255
+    turns = np.linspace(0, 2 * np.pi, 40)
+    sail = share(*SAILS, np.stack([HUB[0] + np.cos(turns) * HUB_SIZE, HUB[1] + np.sin(turns) * HUB_SIZE], axis=1))
+    whole = np.asarray(mill).astype(float)
+    sails = whole.copy()
+    sails[..., 3] *= sail
+    # carry the roof and the wall on behind the sails
+    hidden, tower = sail > .02, share(MILL)
+    known = ~hidden & (tower > .98) & (whole[..., 3] > 250)
+    _, (ys, xs) = ndimage.distance_transform_edt(~known, return_indices=True)
+    behind = whole[ys, xs]
+    for _ in range(3):
+        behind = np.where(known[..., None], whole, ndimage.uniform_filter(behind, (3, 3, 1)))
+    behind[..., 3] = tower * 255
+    rim = (tower > .02) & (ndimage.minimum_filter(tower, 3) < .98)
+    behind[rim, :3] = (40, 28, 20)
+    left = np.where(hidden[..., None], behind, whole)
+    x, y = np.round(HUB).astype(int)
+    alone = Image.fromarray(sails.round().astype(np.uint8), "RGBA").crop((x - SAILS_HALF, y - SAILS_HALF, x + SAILS_HALF, y + SAILS_HALF))
+    return Image.fromarray(left.round().astype(np.uint8), "RGBA"), alone
+
+
 def main():
     count = 0
 
@@ -290,6 +332,9 @@ def main():
             for name, (pixels, top, bottom, middle, _) in parts.items():
                 picture = Image.new("RGBA", (half * 2, bottom - top))
                 picture.paste(Image.fromarray(pixels, "RGBA").crop((middle - half, top, middle + half, bottom)))
+                if name == "b_mill":
+                    picture, sails = split_mill(picture)
+                    save("b_mill_sails", sails)
                 save(name, picture)
         for name, box in LOOSE.get(sheet_name, {}).items():
             picture = piece(box, name, 8 * name.startswith("shot_"))

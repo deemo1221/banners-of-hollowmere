@@ -251,7 +251,7 @@ namespace Hollowmere.Game
     {
       const float width = 32, height = 58;
       var r = Tag(b.AtX, b.AtY - (b.Target != null ? b.Target.Radius * 2 + 24 : 0), b.Reward + "g", 15, Color.black, Look.Gold);
-      if (r.width > 0) Look.Picture(new Rect(r.center.x - width / 2, r.y - height, width, height), Art.Texture(Art.BountyName(b)));
+      if (r.width > 0) Look.Picture(new Rect(r.center.x - width / 2, r.y - height - 1.5f + 1.5f * Mathf.Sin(World.Time * 2.5f + b.Id), width, height), Art.Texture(Art.BountyName(b)));
     }
 
     /// <summary>Newer text keeps its spot and pushes older text up, and all of it keeps clear of what heroes say, so lines never cover each other. Seen from far away only words are shown.</summary>

@@ -8,7 +8,7 @@ namespace Hollowmere.Sim
   {
     public readonly List<Pet> Pets = new List<Pet>();
     public readonly List<Corpse> Corpses = new List<Corpse>();
-    const float CorpseLasts = 30;
+    public const float CorpseLasts = 30;
     /// <summary>Lasting mutations one Deepcaller may keep on its allies.</summary>
     const int MutationsGiven = 2;
 

@@ -124,6 +124,18 @@ namespace Hollowmere.Game
       }
     }
 
+    static readonly Dictionary<string, Color> trails = new Dictionary<string, Color>
+    {
+      ["shot_magic"] = Color.white, ["shot_hex"] = Look.Hex("#90f060"), ["shot_ash"] = Look.Hex("#ff8a50"), ["shot_ice"] = Look.Hex("#b0ecff"), ["shot_fire"] = Look.Hex("#ffb040"),
+    };
+    /// <summary>What a shot sheds in flight, if anything.</summary>
+    public static bool ShotTrail(Projectile p, out Color c)
+    {
+      if (!trails.TryGetValue(ShotName(p), out c)) return false;
+      c *= ShotColor(p);
+      return true;
+    }
+
     static readonly Dictionary<string, Color> magic = new Dictionary<string, Color>
     {
       ["hex"] = Look.Hex("#e08aff"), ["tide"] = Look.Hex("#8ad0ff"), ["star"] = Look.Hex("#bcd0ff"), ["stone"] = Look.Hex("#e8c890"), ["grove"] = Look.Hex("#a8ec80"), ["grave"] = Look.Hex("#9cf0c0"),
@@ -131,7 +143,8 @@ namespace Hollowmere.Game
     };
 
     /// <summary>The magic of each class has its own colour. Other shots are painted in theirs.</summary>
-    public static Color ShotColor(Projectile p) => p.Magic && p.Source is Hero h && magic.TryGetValue(h.Class.Key, out var c) ? c : Color.white;
+    public static Color ShotColor(Projectile p) => p.Magic && p.Source is Hero h ? MagicColor(h) : Color.white;
+    public static Color MagicColor(Unit u) => u is Hero h && magic.TryGetValue(h.Class.Key, out var c) ? c : u is Hero ? Color.white : new Color(1, .75f, .5f);
 
     public static string BuildingName(string type, int tier = 1, string faith = null, bool armed = false)
     {
