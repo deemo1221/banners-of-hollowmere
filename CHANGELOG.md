@@ -2,6 +2,16 @@
 
 All notable changes to Banners of Hollowmere, newest first. Each entry matches a published build.
 
+## Unity 0.7.5 — Every game is recorded
+The browser game is unchanged by this, and so are the rules: 24 computer-played games ended exactly as they did in 0.7.4. Older saves still load, and online games still work between the two.
+- **Every game is written to a folder called `replay`** beside the game, one file each: every order and what came of it, how the kingdom stands each minute, every hero's levels, purchases and death, and totals for each class and monster. It is meant for handing to Claude to look at balance and at how people play.
+- **Settings** has a switch for it (on at first) and a button that opens the folder.
+- **A loaded game** goes on in a new file that names the one it continues, and its totals carry on from the save.
+- **`tools/replay/report.py`** turns a folder of recordings into one page of tables. `tools/replay` can also play a recorded game again, with the same numbers or with changed ones.
+- Nothing is sent anywhere, and other players' names are not written down.
+- **Tests:** `RecordingTests.cs` covers all of this, down to every coin being accounted for.
+- README updated.
+
 ## Unity 0.7.4 and 0.96.2 — Skills, god powers and monsters work together
 Eleven fixes. Unless it says otherwise, they are in both versions. Unity 0.7.3 saves still load, but everyone in an online game needs 0.7.4.
 - **Blessings and shields no longer replace each other.** A Sun Friar's Sanctuary used to end a Constellation (+60% damage for 20 s), and Stone Wall cut a god's Stoneskin from 10 s to 5. Now each keeps its own strength and time, the strongest of a kind counts, and the next one takes over when it ends.

@@ -56,6 +56,7 @@ namespace Hollowmere.Sim
       Refresh(m);
       m.Hp = m.MaxHp;
       Monsters.Add(m);
+      TallyOf(m.Type).Hatched++;
       return m;
     }
 
@@ -70,10 +71,11 @@ namespace Hollowmere.Sim
       m.Threat = t.Threat * MathF.Sqrt(hp * attack) * (1 + (m.Strength - 1) * .5f);
     }
 
-    static void Become(Monster m, MonsterType type)
+    void Become(Monster m, MonsterType type)
     {
       float share = m.HpShare;
       m.Type = type;
+      TallyOf(type).Evolved++;
       Refresh(m);
       m.Hp = m.MaxHp * Math.Max(share, .8f);
     }

@@ -67,7 +67,7 @@ namespace Hollowmere.Sim
       if (u.Perks.Crit > 0 && Rng.Chance(u.Perks.Crit)) { damage *= 2; Float(u.X, u.Y - 30, "Critical!", "#ffe28a"); }
       if (u is Hero h)
       {
-        if (foe is Monster || foe is Lair || Hostile(h.Kingdom, foe)) GainXp(h, .5f);
+        if (foe is Monster || foe is Lair || Hostile(h.Kingdom, foe)) GainXp(h, .5f, why: "Fighting");
         if (h.Class.Key == "thief") damage *= ThiefDamage(h, foe);
         else if (h.Class.Key == "star" && foe is Monster && ++h.Attacks % 5 == 0) Starfall(h, foe);
       }
@@ -139,6 +139,7 @@ namespace Hollowmere.Sim
         if (h.Foe == null && h.FearFor <= 0 && !h.Retreating && (attacker != null && !attacker.Dead || IsTower(source) || Hostile(h.Kingdom, source) && !source.Dead)) { if (WantsToFlee(h, source)) RunFrom(h, source); else h.Foe = source; }
         damage = Guarded(h, damage, source);
       }
+      NoteDamage(target, source ?? credit, damage);
       target.Hp -= damage;
       if (source is Hero striker && !striker.Dead && target is Monster struck) SignatureHit(striker, struck, damage);
       if (source is Unit thirsty && !thirsty.Dead)
@@ -184,6 +185,7 @@ namespace Hollowmere.Sim
       {
         if (MonsterPaidFor(dead, source) is Monster paid) MonsterXp(paid, 20);
         RivalSpoils(b, hero);
+        NoteDeath(b, source, false);
         b.Ruin = true; b.Done = false; b.Progress = 0; b.Hp = 1; b.Coffer = 0; b.BurnFor = 0;
         Puff(b.X, b.Y);
         Log(b.Kingdom, (b.Type.Key == "house" ? "A house was destroyed" : "The " + b.Name + " was wrecked") + ". Peasants will need to rebuild it.");
@@ -206,6 +208,7 @@ namespace Hollowmere.Sim
       }
 
       dead.Dead = true;
+      NoteDeath(dead, source, source == null && side != null);
       Puff(dead.X, dead.Y);
       Sound(dead is Building || dead is Lair ? "collapse" : dead is Hero ? "herodie" : "die", dead.X, dead.Y);
       if (killedByMonster && MonsterPaidFor(dead, source) is Monster killer) MonsterXp(killer, KillXp(dead));
@@ -280,15 +283,15 @@ namespace Hollowmere.Sim
       {
         var crew = CrewOf(hero, l, 220);
         int share = (int)MathF.Round(spoils * .5f / (crew.Count + 1));
-        GainXp(hero, xp);
-        Earn(hero, spoils - share * crew.Count);
-        foreach (var h in crew) { Earn(h, share); GainXp(h, xp * .5f); Warm(h, hero, 4); Warm(hero, h, 4); }
+        GainXp(hero, xp, why: "Lairs");
+        Earn(hero, spoils - share * crew.Count, "Lairs");
+        foreach (var h in crew) { Earn(h, share, "Lairs"); GainXp(h, xp * .5f, why: "Lairs"); Warm(h, hero, 4); Warm(hero, h, 4); }
         Float(l.X, l.Y - l.Radius - 10, "+" + spoils + "g spoils", "#ffe28a");
       }
       else if (!(source is Monster))
       {
         ShareXp(null, l, xp, side);
-        if (source is Hero || source is Pet) ShareEvenly(l, spoils, side);
+        if (source is Hero || source is Pet) ShareEvenly(l, spoils, side, "Lairs");
       }
       PayBounties(l, hero);
       if (IsVillage(l)) VillageFalls(l);
@@ -320,9 +323,10 @@ namespace Hollowmere.Sim
     {
       var crew = hero == null ? Heirs(dead, side) : CrewOf(hero, dead, SharedKillReach);
       if (hero == null && crew.Count == 0) return;
+      string why = dead is Lair ? "Lairs" : "Kills";
       float share = xp / ((hero != null ? 1.5f : 0) + crew.Count);
-      if (hero != null) GainXp(hero, share * 1.5f);
-      foreach (var h in crew) GainXp(h, share);
+      if (hero != null) GainXp(hero, share * 1.5f, why: why);
+      foreach (var h in crew) GainXp(h, share, why: why);
     }
 
     /// <summary>Half the gold is split evenly between everyone there. The killer keeps the other half.</summary>
@@ -330,14 +334,14 @@ namespace Hollowmere.Sim
     {
       var crew = CrewOf(hero, dead, SharedKillReach);
       int n = crew.Count, pool = gold * n / (2 * (n + 1));
-      Earn(hero, gold - pool);
-      for (int i = 0; i < n; i++) Earn(crew[(i + dead.Id) % n], pool / n + (i < pool % n ? 1 : 0));
+      Earn(hero, gold - pool, "Kills");
+      for (int i = 0; i < n; i++) Earn(crew[(i + dead.Id) % n], pool / n + (i < pool % n ? 1 : 0), "Kills");
     }
 
-    void ShareEvenly(Entity dead, int gold, Kingdom side)
+    void ShareEvenly(Entity dead, int gold, Kingdom side, string why = "Kills")
     {
       var heirs = Heirs(dead, side);
-      for (int i = 0; i < heirs.Count; i++) Earn(heirs[i], gold / heirs.Count + (i < gold % heirs.Count ? 1 : 0));
+      for (int i = 0; i < heirs.Count; i++) Earn(heirs[i], gold / heirs.Count + (i < gold % heirs.Count ? 1 : 0), why);
     }
 
     /// <summary>A bounty goes to the hero who made the kill. Otherwise the gold goes back to the treasury.</summary>
@@ -349,13 +353,16 @@ namespace Hollowmere.Sim
         b.Done = true;
         if (hero != null && hero.Kingdom == b.Kingdom)
         {
-          Earn(hero, b.Reward);
+          Earn(hero, b.Reward, "Bounties");
+          NoteBounty(b, hero);
           Float(hero.X, hero.Y - 28, "+" + b.Reward + " bounty", "#e8b94a");
           Log(b.Kingdom, hero.Name + " claimed a " + b.Reward + " gold bounty.");
         }
         else
         {
           b.Kingdom.Gold += b.Reward;
+          Add(b.Kingdom.Ledger.GoldIn, "Returned bounties", b.Reward);
+          NoteBounty(b, null);
           Log(b.Kingdom, "Bounty of " + b.Reward + " returned to the treasury.");
         }
       }

@@ -290,9 +290,9 @@ namespace Hollowmere.Net
       SaveGame.Write(World, bytes);
       Tell(Wire.Pack(Note.State, w => { w.Write(turn); w.Write((int)bytes.Length); w.Write(bytes.GetBuffer(), 0, (int)bytes.Length); }));
       bytes.Position = 0;
-      var events = World.Events;
+      var before = World;
       World = SaveGame.Read(bytes);
-      World.Events.AddRange(events);
+      before.HandOver(World);
     }
 
     public void Close()

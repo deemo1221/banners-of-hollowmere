@@ -75,6 +75,7 @@ namespace Hollowmere.Game
       speed = 1;
       paused = false;
       Current = GameScreen.Playing;
+      Recordings.Begin(session.World, session.LocalPlayer);
     }
 
     public void SetTime(bool paused, int speed)
@@ -145,6 +146,7 @@ namespace Hollowmere.Game
     void OnApplicationQuit()
     {
       Autosave();
+      Session?.World.Recorder?.End(Session.World);
       if (Online == null) return;
       LeaveOnline();
       System.Threading.Thread.Sleep(150); // time for the goodbye to go out
@@ -156,6 +158,7 @@ namespace Hollowmere.Game
     void EndMatch()
     {
       MenuOpen = false;
+      Session?.World.Recorder?.End(Session.World);
       Session = null;
       LeaveOnline();
       Map.Clear();
@@ -183,6 +186,7 @@ namespace Hollowmere.Game
       if (Online != null) Online.Advance(dt); else if (!stopped) Session.Advance(dt * speed);
       if (Session.World != Map.World) Map.CarryOn(Session.World, Session.World.KingdomOf(Session.LocalPlayer));
       if (Session.World.Over && !wasOver && Online == null) Saves.ForgetAutosave();
+      FollowRecording(stopped);
       if (Online == null && Session.World.Time >= autosaveAt) Autosave();
       foreach (var e in Session.World.Events)
       {
@@ -196,6 +200,17 @@ namespace Hollowmere.Game
       Map.PlaceAt(hud.MapPlace());
       if (!MenuOpen) hud.MoveCamera(Time.unscaledDeltaTime);
       Map.Draw(stopped ? 0 : dt);
+    }
+
+    void FollowRecording(bool stopped)
+    {
+      var recorder = Session.World.Recorder;
+      if (recorder == null) return;
+      recorder.Clock(Session.World, Time.unscaledDeltaTime, stopped, Speed);
+      if (Session.World.Over) recorder.End(Session.World);
+      if (recorder.Problem == null) return;
+      hud.Note(new GameEvent { Kind = EventKind.Log, Text = recorder.Problem });
+      Session.World.Recorder = null;
     }
 
     void OnApplicationFocus(bool focused) { if (!focused) { hud?.ReleaseKeys(); escapeHeld = false; } }

@@ -146,8 +146,8 @@ namespace Hollowmere.Sim
       int spoils = (int)MathF.Round((m.Type.Hp * .12f + m.Type.Threat * 25) * (1 + Time / 1800) * Rng.Range(.85f, 1.15f));
       var crew = CrewOf(hero, m, 220);
       int share = (int)MathF.Round(spoils * .5f / (crew.Count + 1));
-      Earn(hero, spoils - share * crew.Count);
-      foreach (var h in crew) { Earn(h, share); GainXp(h, m.Type.Xp * .5f); }
+      Earn(hero, spoils - share * crew.Count, "Monster hoards");
+      foreach (var h in crew) { Earn(h, share, "Monster hoards"); GainXp(h, m.Type.Xp * .5f, why: "Kills"); }
       Float(m.X, m.Y - m.Radius - 16, "+" + spoils + "g spoils", "#ffe28a");
       Log(null, "The " + m.Name + " has been slain by " + hero.Name + "! Its hoard pays " + spoils + " gold in spoils.");
       Toast(null, m.Name + " slain!");

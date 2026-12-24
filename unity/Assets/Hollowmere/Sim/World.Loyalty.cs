@@ -75,7 +75,8 @@ namespace Hollowmere.Sim
       float spent = Math.Min(h.Gold, MathF.Round(Rng.Range(.25f, .5f) * h.Gold + Rng.Range(4, 10)));
       h.Gold -= spent;
       h.Drank += spent;
-      if (tavern.Standing) tavern.Coffer += MathF.Round(spent * .3f);
+      TallyOf(h).Drank += spent;
+      if (tavern.Standing) { float kept = MathF.Round(spent * .3f); tavern.Coffer += kept; NoteCoffer(h.Kingdom, "Tavern", kept); }
       h.Inside = false;
       h.Tavern = null;
       Say(h, Rng.Pick(HicLines));
@@ -128,6 +129,9 @@ namespace Hollowmere.Sim
       if (gold <= 0) return;
       h.Gold += gold;
       h.Stolen += gold;
+      Add(TallyOf(h).Gold, "Robbery", gold);
+      Add(h.Kingdom.Ledger.GoldLost, "Robbed", gold);
+      Record("robbery", h.Kingdom)?.With("id", h.Id).With("from", mark is Building ? mark.Name : "Tax collector").With("gold", gold).Write();
       Log(h.Kingdom, h.Name + " robbed the " + (mark is Building ? mark.Name : "tax collector " + mark.Name) + " of " + gold + " gold.");
       Float(mark.X, mark.Y - mark.Radius - 14, "-" + gold + " stolen", "#ff8f7a");
       Say(h, "Mine now.");

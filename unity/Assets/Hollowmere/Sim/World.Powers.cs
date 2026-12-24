@@ -142,7 +142,7 @@ namespace Hollowmere.Sim
         case "stareater": Linger(7); break;
 
         case "royaldecree": foreach (var h in heroes) { h.FearFor = 0; Inspire(h, .2f, 10); } break;
-        case "kingsbargain": var lucky = (Hero)target; Thank(lucky, 3); GainXp(lucky, XpNeeded(lucky) - lucky.Xp + 1, true); break;
+        case "kingsbargain": var lucky = (Hero)target; Thank(lucky, 3); GainXp(lucky, XpNeeded(lucky) - lucky.Xp + 1, true, "God powers"); break;
         case "masqueofblood": foreach (var h in heroes) { Thank(h); h.BloodUntil = Time + 20; } break;
         default: throw new InvalidOperationException("Nobody has written what the power " + power.Key + " does.");
       }
@@ -191,6 +191,7 @@ namespace Hollowmere.Sim
     {
       if (m.Dead) return;
       damage = MathF.Round(damage);
+      by.Ledger.GodPowerDamage += Math.Min(damage, m.Hp);
       m.Hp -= damage;
       m.Flash = .15f; m.CalmFor = 0; m.HitAt = Time;
       Float(m.X + Rng.Range(-4, 4), m.Y - m.Radius - 8, damage.ToString(), "#ffe9a8");

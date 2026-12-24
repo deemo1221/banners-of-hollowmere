@@ -68,6 +68,7 @@ namespace Hollowmere.Sim
       if (u.RotOwed < 1) return;
       float damage = MathF.Floor(u.RotOwed);
       u.RotOwed -= damage;
+      NoteDamage(u, rot.Source, damage);
       u.Hp -= damage;
       if (Rng.Chance(.25f)) Float(u.X + Rng.Range(-4, 4), u.Y - u.Radius - 6, damage.ToString(), "#7aff5a");
       if (u.Hp <= 0) Die(u, rot.Source);
@@ -177,7 +178,7 @@ namespace Hollowmere.Sim
 
         case AbilityKind.HealSelf:
           if (u.HpShare > a.Below) return false;
-          Mend(u, u.MaxHp * a.Heals);
+          Mend(u, u.MaxHp * a.Heals, u);
           return true;
 
         case AbilityKind.Shield:
@@ -198,7 +199,7 @@ namespace Hollowmere.Sim
           if (hurt.Count == 0) return false;
           Burst(u.X, u.Y, a.Radius, color);
           float amount = MathF.Round(a.HealAmount * u.Perks.Heal * (1 + .06f * (LevelOf(u) - 1)));
-          foreach (var o in hurt) Mend(o, amount);
+          foreach (var o in hurt) Mend(o, amount, u);
           return true;
         }
 
@@ -206,6 +207,7 @@ namespace Hollowmere.Sim
         {
           var falling = FriendsOf(u).Find(o => !(o is Pet) && o.Distance(u) < 220 && o.HpShare < .25f); // too precious for a summon
           if (falling == null) return false;
+          NoteHealing(u, falling, falling.MaxHp);
           falling.Hp = falling.MaxHp;
           Burst(falling.X, falling.Y, 30, color);
           Float(falling.X, falling.Y - 26, "Saved!", "#ffe28a");
@@ -279,8 +281,9 @@ namespace Hollowmere.Sim
       u.Y = Map.ClampY(u.Y + dy / d * distance, 20);
     }
 
-    void Mend(Unit u, float amount)
+    void Mend(Unit u, float amount, Unit healer = null)
     {
+      NoteHealing(healer, u, amount);
       u.Hp = Math.Min(u.MaxHp, u.Hp + amount);
       Float(u.X, u.Y - 22, "+" + MathF.Round(amount), HealColor);
     }

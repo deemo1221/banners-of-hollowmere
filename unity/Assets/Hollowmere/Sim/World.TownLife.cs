@@ -82,6 +82,7 @@ namespace Hollowmere.Sim
       if (v.Stops > 0) { Stroll(v, dt); return; }
       if (v.Distance(v.Job) >= v.Job.Radius + 8) { Step(v, v.Job.X, v.Job.Y + v.Job.Radius * .6f, VillagerSpeed, dt); return; }
       v.Job.Coffer += v.Carrying;
+      NoteCoffer(v.Kingdom, "Villagers", v.Carrying);
       Float(v.X, v.Y - 24, "+" + v.Carrying, "#e8b94a");
       Puff(v.X, v.Y);
       v.Dead = true; // indoors again

@@ -72,7 +72,7 @@ namespace Hollowmere.Sim
     {
       if (Over) return;
       const float dt = TickLength;
-      while (commands.Count > 0) Apply(commands.Dequeue());
+      while (commands.Count > 0) Obey(commands.Dequeue());
       Time += dt;
       UpdateNight();
       foreach (var b in Buildings.ToArray()) if (!b.Dead) UpdateBuilding(b, dt);
@@ -91,6 +91,7 @@ namespace Hollowmere.Sim
       CheckScoutBounties();
       Separate(dt);
       RemoveDead();
+      CountTime();
     }
 
     void RemoveDead()
@@ -227,6 +228,6 @@ namespace Hollowmere.Sim
     void Sound(string name, float x, float y, Kingdom k = null) => Events.Add(new GameEvent { Kind = EventKind.Sound, X = x, Y = y, Text = name, For = k });
     void Log(Kingdom k, string text) => Events.Add(new GameEvent { Kind = EventKind.Log, Text = text, For = k });
     void Toast(Kingdom k, string text) => Events.Add(new GameEvent { Kind = EventKind.Toast, Text = text, For = k });
-    void Announce(Kingdom k, string log, string toast) { Log(k, log); Toast(k, toast); Sound("horn", 0, 0, k); }
+    void Announce(Kingdom k, string log, string toast) { Record("news", k)?.With("text", log).Write(); Log(k, log); Toast(k, toast); Sound("horn", 0, 0, k); }
   }
 }

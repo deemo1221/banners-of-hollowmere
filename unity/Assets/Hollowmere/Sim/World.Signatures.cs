@@ -92,7 +92,7 @@ namespace Hollowmere.Sim
       else if (h.Class.Key == "thief")
       {
         float loot = MathF.Round(Rng.Range(2, 6));
-        Earn(h, loot);
+        Earn(h, loot, "Thief's loot");
         Float(h.X, h.Y - 34, "+" + loot + " loot", "#ffe28a");
       }
     }
@@ -138,7 +138,9 @@ namespace Hollowmere.Sim
       var warden = Heroes.Find(o => o != h && o.Class.Key == "stone" && !o.Dead && !o.Inside && o.Kingdom == h.Kingdom && o.HpShare >= WardenGuards && o.Distance(h) < 90);
       if (warden == null) return damage;
       float share = damage * Math.Min(.6f, .25f + warden.Perks.Guard);
-      warden.Hp -= share * (1 - warden.Feels(EffectKind.Shield, Time));
+      float taken = share * (1 - warden.Feels(EffectKind.Shield, Time));
+      NoteDamage(warden, source, taken);
+      warden.Hp -= taken;
       warden.Flash = .12f;
       if (warden.Hp <= 0) Die(warden, source);
       return damage - share;
