@@ -53,8 +53,8 @@ namespace Hollowmere.Game
       if (settings) { DrawSettings(); return; }
       if (slots != Slots.Closed) { DrawSlots(); return; }
       float mid = Look.Width / 2;
-      Look.Text(new Rect(0, Look.Height / 2 - 300, Look.Width, 70), "Banners of Hollowmere", 52, Look.Gold, TextAnchor.MiddleCenter, true, true);
-      Look.Text(new Rect(mid - 330, Look.Height / 2 - 230, 660, 60), "Build a town, hire heroes and tempt them with gold. They decide the rest.", 19, Look.Dim, TextAnchor.UpperCenter);
+      Look.Text(new Rect(0, Look.Height / 2 - 340, Look.Width, 70), "Banners of Hollowmere", 52, Look.Gold, TextAnchor.MiddleCenter, true, true);
+      Look.Text(new Rect(mid - 330, Look.Height / 2 - 270, 660, 60), "Build a town, hire heroes and tempt them with gold. They decide the rest.", 19, Look.Dim, TextAnchor.UpperCenter);
       Look.Picture(new Rect(mid - 480, Look.Height / 2 - 90, 250, 220), Art.Texture("b_keep3"));
       Look.Picture(new Rect(mid + 230, Look.Height / 2 - 90, 250, 220), Art.Texture("l_warren5"));
       bool saves = Saves.Any;

@@ -1186,7 +1186,7 @@ A bigger game has more lairs. Every player has a colour, used on the small map, 
 
 **Playing on the same network**
 
-1. The host picks **Multiplayer** in the main menu, types a name and presses **Host a game**. Windows may ask whether the game may use the network. Allow it for private networks.
+1. The host picks **Multiplayer** in the main menu, types a name and presses **Host a game**. Windows may ask whether the game may use the network. Press **Allow** (see below if you missed it).
 2. The lobby shows the host's address, such as `192.168.1.20`. The others pick **Multiplayer**, type a name and that address, and press **Join a game**.
 3. The host chooses how you win and the map, and presses **Start the game**.
 
@@ -1197,10 +1197,11 @@ The host's router blocks connections from outside until it is told where to send
 1. Open the router's settings page in a browser. The address and password are often on a sticker on the router, and the address is usually `192.168.0.1` or `192.168.1.1`.
 2. Find **Port forwarding** (sometimes "Virtual server", or under "NAT" or "Advanced").
 3. Add a rule: protocol **TCP**, outside and inside port **7777**, sent to the address the lobby shows. Save it.
-4. If Windows asks about the network, allow the game. If you play on a network marked as public, allow public networks as well.
-5. Look up your public address by searching the web for "what is my IP" and give it to the players you want to invite. They type that instead of the `192.168` one.
+4. Look up your public address by searching the web for "what is my IP" and give it to the players you want to invite. They type that instead of the `192.168` one.
 
-Give your public address only to people you trust, and turn the rule off when you no longer play. The PC's address on your own network can change after a restart, and then the rule has to point to the new one. Some internet providers share one public address between many homes, and then forwarding can't work. In that case a program that puts your PCs on one private network does the job, and you join with the address it gives the host.
+Give your public address only to people you trust, and turn the rule off when you no longer play. The PC's address on your own network can change after a restart, and then the rule has to point to the new one. Some internet providers share one public address between many homes, and then forwarding can't work. In that case use a program that puts your PCs on one private network, such as Radmin VPN. With one of those nobody has to touch a router: the others join with the address it gives the host, which the lobby also lists.
+
+**If nobody can join,** Windows is probably blocking the game on the host's PC. It does so until you press Allow, and when the question is closed or cancelled. Open **Windows Security > Firewall & network protection > Allow an app through firewall**, press **Change settings**, find Banners of Hollowmere and tick **Private** and **Public**. Windows marks many home networks and Radmin VPN as public, so Private alone may not be enough.
 
 **During a match**
 

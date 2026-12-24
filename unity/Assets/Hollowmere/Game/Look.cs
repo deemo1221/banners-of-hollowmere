@@ -57,7 +57,8 @@ namespace Hollowmere.Game
       s.fontSize = size;
       var before = GUI.enabled;
       GUI.enabled = before && enabled;
-      Fill(new Rect(r.x - 1, r.y - 1, r.width + 2, r.height + 2), on ? Gold : Line);
+      Edge(r, on ? Gold : Line);
+      if (!GUI.enabled) Fill(r, Background); // it is drawn half see-through, and has to look darker, not lit up
       bool clicked = GUI.Button(r, text, s);
       GUI.enabled = before;
       return clicked;
@@ -72,10 +73,17 @@ namespace Hollowmere.Game
         input.fontSize = 18; input.alignment = TextAnchor.MiddleLeft; input.padding = new RectOffset(10, 10, 4, 4); input.clipping = TextClipping.Clip;
         input.focused.background = Flat(Hex("#2c2117")); input.focused.textColor = Color.white;
       }
-      Fill(new Rect(r.x - 1, r.y - 1, r.width + 2, r.height + 2), Line);
+      Edge(r, Line);
       return GUI.TextField(r, text, longest, input);
     }
     static GUIStyle input;
+
+    /// <summary>A border at least one screen pixel wide, or parts of it would vanish in a small window.</summary>
+    static void Edge(Rect r, Color c)
+    {
+      float wide = Mathf.Max(1, 1 / Scale);
+      Fill(new Rect(r.x - wide, r.y - wide, r.width + 2 * wide, r.height + 2 * wide), c);
+    }
 
     public static void Fill(Rect r, Color c)
     {

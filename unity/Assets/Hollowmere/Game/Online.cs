@@ -11,8 +11,8 @@ namespace Hollowmere.Game
   {
     const string NameKey = "player name", AddressKey = "last address";
     readonly GameRoot game;
-    string name, address, problem;
-    List<string> addresses;
+    string name = "", address = "", problem;
+    List<string> addresses = new List<string>();
 
     public Online(GameRoot game) { this.game = game; }
 
