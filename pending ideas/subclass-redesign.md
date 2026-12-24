@@ -22,7 +22,7 @@ Today 20 of the 26 subclasses are mainly “more damage” or “harder to kill�
 | Stonewarden | **Mountainheart:** tank → grows a stone shell by guarding others | **Quakefist:** damage → disrupts crowds and breaks lairs |
 | Deepcaller | **Leviathan Spawn:** tank → grows, grabs and drags | **Abyssal Maw:** damage → support who mutates the whole party |
 | Thief | **Assassin:** damage → ambusher who slips in and out | **Shadowshot:** damage → trickster who hits hardest from far away |
-| Pallid Mask | **Masked Duelist, now Tragedian:** damage → repeats the damage your heroes deal to a crowd | **Tattered Saint, now Cassilda’s Voice:** tank → holds a crowd still while its song heals |
+| Pallid Mask | **Masked Duelist, now Tragedian:** damage → repeats the damage your heroes deal to a crowd | **Tattered Saint, now Cassilda’s Voice:** tank → slows a crowd to a crawl while its song heals |
 | Sun Friar | **Dawnkeeper:** healer → shields, cleansing and daylight | **Battle Friar:** damage → walking bonfire that heals others |
 | Hexwright | **Stormcaller:** damage → lightning that jumps between foes | **Runeward:** tank → bursts that shield and silence |
 | Pathfinder | **Deadeye:** damage → lone hunter who ramps up on one big target | **Thornwarden:** tank → trapper who slows groups |
@@ -112,14 +112,14 @@ All five of the Abyssal Maw’s active skills deal damage today, so two change t
 
 **Execution today:** a hit that leaves a monster below 12% health kills it, and the Pallid Mask attacks faster for 3 seconds.
 
-The Pallid Mask is the one class replaced as a whole. It becomes **the Player**, an actor who performs *The King in Yellow* in the middle of a battle. Monsters stop to watch the first act, and the second act destroys them. It does little damage itself, but makes everything your other heroes do to a crowd count again.
+The Pallid Mask is the one class replaced as a whole. It becomes **the Player**, an actor who performs *The King in Yellow* in the middle of a battle. The first act leaves monsters slow and distracted, and the second act destroys them. It does little damage itself, but makes everything your other heroes do to a crowd count again.
 
 **New class ability, The Two Acts** (every 16 s):
 
-1. **Act I, 5 seconds:** up to 6 monsters within 110 px stop and watch. Hitting them doesn’t break the trance. The Player can’t move or attack while it performs.
+1. **Act I, 5 seconds:** up to 6 monsters within 110 px become the audience. They move 70% slower, attack half as often and take twice as long to ready their skills. They still fight back, and hitting them doesn’t break the spell. The Player can’t move or attack while it performs.
 2. **Act II:** each monster in the audience takes 35% of the damage heroes dealt it during Act I a second time, all at once.
 
-Leaders are slowed instead of held. A monster that has seen the play can’t be held again for 20 seconds. Stunning or killing the Player ends the show with no Act II.
+Leaders are slowed half as much. A monster that has seen the play can’t join another audience for 20 seconds. Stunning or killing the Player ends the show with no Act II.
 
 **Stats:** its key stats become CHA and INT. It has light armor, low health and medium range instead of fighting in melee.
 
@@ -134,7 +134,7 @@ Leaders are slowed instead of held. A monster that has seen the play can’t be 
 **Subclasses:**
 
 - **Cassilda’s Voice (CHA), support, replaces the Tattered Saint:** Act I becomes a song. While it lasts, heroes within 110 px heal 2% of their health per second and can’t be frightened.
-- **Tragedian (INT), burst damage, replaces the Masked Duelist:** Act II repeats 60% of the damage instead of 35%, but Act I holds only 4 monsters for 4 seconds.
+- **Tragedian (INT), burst damage, replaces the Masked Duelist:** Act II repeats 60% of the damage instead of 35%, but Act I has an audience of only 4 monsters and lasts 4 seconds.
 
 | Class or subclass | Level | New skill | What it does |
 | --- | --- | --- | --- |
