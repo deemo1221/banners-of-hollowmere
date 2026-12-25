@@ -204,7 +204,7 @@ namespace Hollowmere.Game
     Vector2 Spot(float x, float y) => Map.ToScreen(x, y) / Look.Scale;
     float Pixel => (Spot(100, 0) - Spot(0, 0)).x / 100;
 
-    static readonly Color PartyBlue = MapView.PartyBlue, LairPurple = Look.Hex("#c55ad9"), Hurt = Look.Hex("#e0553e"), HeroLevel = Look.Hex("#e8b94a"), MonsterLevel = Look.Hex("#ff9a7a"), Bubble = Look.Hex("#fffaf0"), BubbleInk = Look.Hex("#2a1f17"), TrainingBlue = Look.Hex("#9fd4ff");
+    static readonly Color PartyBlue = MapView.PartyBlue, LairPurple = Look.Hex("#c55ad9"), Hurt = Look.Hex("#e0553e"), HeroLevel = Look.Hex("#e8b94a"), MonsterLevel = Look.Hex("#ff9a7a"), Bubble = Look.Hex("#fffaf0"), BubbleInk = Look.Hex("#2a1f17"), TrainingBlue = Look.Hex("#9fd4ff"), ManaBlue = Look.Hex("#4f9be8");
 
     /// <summary>Green, then gold below half and red below a quarter.</summary>
     static Color HealthColor(float share) => share > .5f ? Look.Green : share > .25f ? Look.Gold : Hurt;
@@ -223,7 +223,9 @@ namespace Hollowmere.Game
       foreach (var h in World.Heroes)
       {
         if (h.Inside || !Map.Visible(h)) continue;
-        if (h.HpShare < .99f || h.Id == selected) MapBar(h.X, h.Y - 30, 20, h.HpShare, HealthColor(h.HpShare));
+        bool spends = ShowsMana(h);
+        if (h.HpShare < .99f || spends || h.Id == selected) MapBar(h.X, h.Y - 30, 20, h.HpShare, HealthColor(h.HpShare));
+        if (spends) MapBar(h.X, h.Y - 30, 20, h.ManaShare, ManaBlue, 1);
         LevelTag(h.X - 17, h.Y - 28.5f, h.Level, HeroLevel);
       }
       foreach (var p in World.Pets) if (p.HpShare < .99f && Map.Visible(p)) MapBar(p.X, p.Y - 24, 14, p.HpShare, Look.Green);
@@ -233,6 +235,7 @@ namespace Hollowmere.Game
         if (!Map.Visible(m)) continue;
         float above = m.Y - m.Radius * 2 - 12, width = m.Radius * 2 + 6;
         if (m.HpShare < .99f || m.Id == selected) MapBar(m.X, above, width, m.HpShare, Hurt);
+        if (m.Id == selected && Sim.World.UsesMana(m)) MapBar(m.X, above, width, m.ManaShare, ManaBlue, 1);
         LevelTag(m.X - width / 2 - 7, above + 1.5f, m.Level, MonsterLevel);
       }
 
@@ -344,12 +347,17 @@ namespace Hollowmere.Game
     /// <summary>Where text already stands this frame.</summary>
     readonly List<Rect> floaterSpots = new List<Rect>();
 
-    void MapBar(float x, float y, float width, float share, Color c)
+    /// <summary>A hero's mana bar shows on the map while some is spent, or while the hero is selected.</summary>
+    bool ShowsMana(Hero h) => Sim.World.UsesMana(h) && (h.ManaShare < .99f || h.Id == selected);
+
+    /// <summary>Row 1 is right under row 0.</summary>
+    void MapBar(float x, float y, float width, float share, Color c, int row = 0)
     {
       var p = Spot(x, y);
       float size = Mathf.Clamp(Pixel, .6f, 1.8f);
       width *= size;
-      Look.MapBar(new Rect(p.x - width / 2, p.y, width, Mathf.Max(2, 3 * size)), share, c);
+      float height = Mathf.Max(2, 3 * size);
+      Look.MapBar(new Rect(p.x - width / 2, p.y + row * (height + 1), width, height), share, c);
     }
 
     static readonly Color SelectedRing = MapView.ChosenGold;

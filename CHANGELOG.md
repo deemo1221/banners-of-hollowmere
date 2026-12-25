@@ -2,6 +2,20 @@
 
 All notable changes to Banners of Hollowmere, newest first. Each entry matches a published build.
 
+## Unity 0.9.0 — Set attack rates, mana and carry weight
+Unity only; the browser game is unchanged. Older Unity saves still load, but everyone in an online game needs 0.9.0. The version before this one, Unity 0.8.4, is kept in `old versions/`, with how to go back to it.
+- **Heroes and monsters do one thing at a time.** Each class acts every 1.2, 1.5 or 1.8 seconds, and a skill or a regular heal takes the place of an attack. Hits are bigger to match, so plain attacks do about the same damage per second.
+- **Dexterity sets the speed:** 2% sooner for each point above 10, up to 40%. All other speed boosts save 25% together at most, and a Haste Potion now gives 25% instead of 35%.
+- **Skills cost mana,** 25, 40 or 60, and a regular heal costs 10. Intelligence sets how much a hero holds and Wisdom how fast it refills. Skills that take an action wait half as long as before. Whoever runs out keeps making plain attacks.
+- **Utility skills work between actions,** at most one a second: escapes, shields on oneself, taunts and saving a falling ally.
+- **Strength is carry weight.** Weapons, armor and shields have a weight, and heroes only buy what they can carry. Potions weigh nothing and take slots instead, from 2 to 8 depending on Strength.
+- **Charisma** makes friends nearby deal up to 10% more damage, and makes summoned beasts and skeletons stronger.
+- **Monsters follow the same rules** and have their own Dexterity, Intelligence and Wisdom.
+- **Interface:** blue mana bars, how often a hero acts, weights and potion slots in the hero panel, and how many heroes are strong enough for each piece at the Blacksmith.
+- **Balance:** 104 of 300 computer-played games were won, against 80 with 0.8.4. Heroes died about 9% more often, Sun Friars about 40%.
+- **Tests:** `PaceTests.cs` covers the new rules. One recording test plays a different gloom map, because on its old one no hero lived long enough to buy anything.
+- README updated.
+
 ## Unity 0.8.4 and 0.96.6 — Escape skills work on the run
 Both changes are in both versions. Older Unity saves still load, but everyone in an online game needs 0.8.4.
 - **Heroes who are fleeing or falling back use their escape skills.** Before, they could only run and drink tonics. Now Blink, Fold Space, Smoke Bomb, Tumble and the Shadowshot's Decoy (Unity), and Ink Cloud, Fade Away and Twinkle (browser), get them away from an enemy within 45 px. No other skill is used or recharges on the run.

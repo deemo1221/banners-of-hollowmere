@@ -213,7 +213,7 @@ namespace Hollowmere.Sim
     }
 
     /// <summary>Health times damage per second, as if it were unhurt.</summary>
-    float FullMight(Unit u) => u.MaxHp * DamageOf(u) / u.AttackEvery;
+    float FullMight(Unit u) => u.MaxHp * DamageRate(u);
 
     /// <summary>The fighting strength of every hero and guard, or of those close to someone.</summary>
     float DefenceNear(Entity e)

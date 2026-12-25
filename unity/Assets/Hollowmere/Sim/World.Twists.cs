@@ -279,7 +279,7 @@ namespace Hollowmere.Sim
       {
         case "Blademaster": FlowingBlade(h, foe); break;
         case "Quakefist": if (++h.Attacks % 4 == 0) Slam(h); break;
-        case "Leviathan Spawn": HitAround(h, h.X, h.Y, h.Range + h.Radius, DamageOf(h) * .35f, foe); break;
+        case "Leviathan Spawn": HitAround(h, h.X, h.Y, h.Range + h.Radius, Blow(h) * .35f, foe); break;
         case "Assassin": StrikeFromHiding(h, foe); break;
         case "Shadowshot": if (h.Bow) BoltLands(h, foe); break;
         case "Battle Friar": if (Knows(h, "Sunbrand")) SetTimer(foe, "Sunbrand", 5); break;
@@ -457,6 +457,7 @@ namespace Hollowmere.Sim
     internal void AfterLoading()
     {
       foreach (var h in Heroes) { Refresh(h); h.Hp = Math.Min(h.Hp, h.MaxHp); }
+      foreach (var m in Monsters) if (m.Mana < 0) { Refresh(m); m.Hp = Math.Min(m.Hp, m.MaxHp); } // from before monsters had mana
     }
   }
 }

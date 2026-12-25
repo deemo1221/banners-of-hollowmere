@@ -537,6 +537,8 @@ Since Unity 0.8.4 and browser 0.96.6, a hero who is fleeing or falling back stil
 | Starseer | — | **Twinkle** (every 12 s) |
 | Fallen Star | its leap (every 12 s) | — |
 
+Since Unity 0.9.0 the skills in the Unity column cost 40 mana each, apart from Decoy and the leap, which are free. A hero without the mana can only run.
+
 - **The Fallen Star** doesn't drop onto an enemy while it runs. With a monster within 45 px, it leaps to the nearest friendly hero who has no monster within 90 px, 90 to 260 px away (320 with Long Fall). That landing does no damage and doesn't make it shine. With no such friend in reach it keeps running.
 - **Every other skill waits.** Attacks, shields, heals and shouts are not used on the run and don't recharge until it is over. Escape skills do recharge.
 - **How much it matters:** little. In computer-played Unity games it happens about once every two games, because the skill has usually just been used in the fight the hero is running from. Over 540 games before and 540 after, wins (74 and 76) and hero deaths didn't change by more than chance.
@@ -901,6 +903,8 @@ Base values at level 1, before region Power and game-time scaling.
 
 ### Monster skills in fights
 
+The waits below are the browser game's. Since Unity 0.9.0 most skills there wait half as long but cost [mana](#mana).
+
 Since Unity 0.8.3 and browser 0.96.5, the 47 harshest monster skills are weaker, in both versions. The measure is how much a skill lowers a hero party's chance to win when every monster in the pack knows it, over 500 arranged party fights for each skill. These cost a party about 20 to 40 points before, and cost 12 to 18 now. A change of 4 points or less can be chance.
 
 Damage, healing and bonuses went down. Eruption, Necrotic Wave, Pestilence and Firebomb also reach less far, and Eruption, Shatter, Swallow, Soul Reap, Soul Rend and Rib Snap come less often. A monster gets one skill at each of levels 1, 3, 5 and 7, so not every monster has these.
@@ -1196,7 +1200,7 @@ The Heroes' Graveyard lists every fallen hero with their class, level, the day t
 
 ## Unity version (PC)
 
-`unity/` holds the Unity version of the game, for PC only. The browser game stays the main one. You build a town, hire heroes, post bounties and destroy every lair on any of the four maps, alone or with up to three friends, and you can save and load solo games. Unity 0.2.0 added shops and items, 0.3.0 skills, class signatures and god powers, 0.4.0 friendships, parties, loyalty and taverns, 0.5.0 goblin villages, places and wanderers in the wilds, and day and night, 0.6.0 saved games, the Heroes' Graveyard, decorations and villagers, 0.7.0 [multiplayer](#multiplayer), 0.7.1 painted pictures for the Guild Hall, Statue, Tavern, decorations and places in the wilds, 0.7.2 painted townsfolk, trees, shots, items and god powers, with [animations](#animations) for everything on the map, and 0.7.3 a [screen that looks like the browser version's](#the-screen), with levels beside the health bars. 0.7.5 [records every game](#recorded-games) for balancing. 0.8.0 is the [hero redesign](#hero-subclasses): every subclass fights in its own way, and the Player and the Fallen Star replace the Pallid Mask and the Starseer. The browser game does not have that yet. 0.8.1 [reworks two skills](#hero-subclasses) that hurt their own party. 0.8.2 [makes every stun hit one target](#stuns-hit-one-target). 0.8.3 [weakens the harshest monster skills](#monster-skills-in-fights). 0.8.4 lets heroes [use their escape skills on the run](#escape-skills-on-the-run).
+`unity/` holds the Unity version of the game, for PC only. The browser game stays the main one. You build a town, hire heroes, post bounties and destroy every lair on any of the four maps, alone or with up to three friends, and you can save and load solo games. Unity 0.2.0 added shops and items, 0.3.0 skills, class signatures and god powers, 0.4.0 friendships, parties, loyalty and taverns, 0.5.0 goblin villages, places and wanderers in the wilds, and day and night, 0.6.0 saved games, the Heroes' Graveyard, decorations and villagers, 0.7.0 [multiplayer](#multiplayer), 0.7.1 painted pictures for the Guild Hall, Statue, Tavern, decorations and places in the wilds, 0.7.2 painted townsfolk, trees, shots, items and god powers, with [animations](#animations) for everything on the map, and 0.7.3 a [screen that looks like the browser version's](#the-screen), with levels beside the health bars. 0.7.5 [records every game](#recorded-games) for balancing. 0.8.0 is the [hero redesign](#hero-subclasses): every subclass fights in its own way, and the Player and the Fallen Star replace the Pallid Mask and the Starseer. The browser game does not have that yet. 0.8.1 [reworks two skills](#hero-subclasses) that hurt their own party. 0.8.2 [makes every stun hit one target](#stuns-hit-one-target). 0.8.3 [weakens the harshest monster skills](#monster-skills-in-fights). 0.8.4 lets heroes [use their escape skills on the run](#escape-skills-on-the-run). 0.9.0 gives fights [a set pace, mana, carry weight and potion slots](#the-pace-of-fights). The version before it, 0.8.4, is kept in [`old versions/`](old%20versions/README.md).
 
 ![A town in the Unity version, with the title strip, the framed map, the side panel and the toolbar. Drawn by the game's own code, but outside Unity](models/unity-browser-look.png)
 
@@ -1226,6 +1230,7 @@ Since 0.7.3 the Unity version is laid out and coloured like the browser version 
 - **Side panel:** the small map, then details of what you selected, then the town's log. Halls, the Guild Hall and heroes have tabs, and long pages scroll with the mouse wheel. With nothing selected it shows your realm.
 - **Toolbar:** buildings on the first row, with a picture and price. The arrows switch between Keep tiers 1, 2 and 3. Bounties and god powers are on the second row. Point at anything to read what it does.
 - **Levels** stand to the left of the health bar, gold for heroes and orange for monsters. They show from level 2 on, even at full health when the bar itself is hidden, and disappear when you zoom far out.
+- **Mana** is a blue bar under the green one, in a hero's panel, in hero lists and on the map. On the map it shows while some mana is spent or the hero is selected. A selected monster shows its own. Whoever has nothing to spend mana on has no blue bar.
 - **Choosing a faith** opens a card in the middle of the screen, and a solo game waits while you read it.
 
 Text and lines are drawn at your screen's own resolution, so they stay sharp on any window size. The phone layout of the browser version is left out, because this version is for PC only.
@@ -1249,7 +1254,7 @@ Text and lines are drawn at your screen's own resolution, so they stay sharp on 
 
 Click the Crown Keep and press **Heroes** to see all your heroes. The list sorts by level (strongest first) or by class. Clicking a hero opens their details and moves the view to them. **Follow** in a hero's details keeps the view on them until you move it yourself. As in the browser game, their personality stays hidden, so you work it out from how they behave.
 
-Click a Marketplace, Blacksmith or Magic Store to run it. Its panel lists everything it can sell, with a button to research each item, a button to upgrade the shop's tier, and the progress of both. A hero's panel shows their attack, what they wear and what they carry, and their stats include what their gear adds.
+Click a Marketplace, Blacksmith or Magic Store to run it. Its panel lists everything it can sell, with a button to research each item, a button to upgrade the shop's tier, and the progress of both. The Blacksmith also shows what each piece weighs and how many of your heroes are strong enough for it. A hero's panel shows their attack, how often they act, what they wear and its weight, what they carry and how many slots they have, and their stats include what their gear adds.
 
 A hero's panel also shows their class signature and every skill and mutation they have, with the seconds until each is ready. Point at one to read what it does. Monsters show their skills the same way.
 
@@ -1269,18 +1274,18 @@ There are no touch controls and no phone layout.
 
 ### What is in it
 
-The numbers for buildings, monsters, lairs and regions are the browser game's, copied from 0.96.1 and still the same in 0.96.6. So are the classes', apart from the [hero redesign](#hero-subclasses) of Unity 0.8.0. In the game so far: the four regions with their eight lairs, fog, Keep tiers 1 to 3, faiths, all 13 classes with their guilds and temples, subclasses, ability scores, personalities, Watchtowers with archers, the Shrine of Renewal, houses that grow and get rebuilt, sewer grates, peasants, guards and tax collectors, bounties, the 0.96.0 class habits and bounty decisions, shops and items, skills, class signatures with their summoned beasts and skeletons, god powers, friendships and brawls, parties and the Guild Hall, loyalty and the Statue of the Crown, taverns, thieves robbing the town, monster behaviours, levels and evolving, goblin villages with their warbands and the War Leader, wandering bands and rare wanderers, places in the wilds, day and night, the Heroes' Graveyard, decorations and villagers, saved games, multiplayer, lair raids, the shared kill rewards, sound, and the win and lose screens.
+The numbers for buildings, monsters, lairs and regions are the browser game's, copied from 0.96.1 and still the same in 0.96.6. So are the classes', apart from the [hero redesign](#hero-subclasses) of Unity 0.8.0 and the [attack rates, mana and weights](#the-pace-of-fights) of 0.9.0. In the game so far: the four regions with their eight lairs, fog, Keep tiers 1 to 3, faiths, all 13 classes with their guilds and temples, subclasses, ability scores, personalities, Watchtowers with archers, the Shrine of Renewal, houses that grow and get rebuilt, sewer grates, peasants, guards and tax collectors, bounties, the 0.96.0 class habits and bounty decisions, shops and items, skills, class signatures with their summoned beasts and skeletons, god powers, friendships and brawls, parties and the Guild Hall, loyalty and the Statue of the Crown, taverns, thieves robbing the town, monster behaviours, levels and evolving, goblin villages with their warbands and the War Leader, wandering bands and rare wanderers, places in the wilds, day and night, the Heroes' Graveyard, decorations and villagers, saved games, multiplayer, lair raids, the shared kill rewards, sound, and the win and lose screens.
 
 **Shops and items** follow the browser game:
 
 - The **Marketplace**, **Blacksmith** and **Magic Store** sell 27 items: nine consumables, nine weapons, armors and shields, and nine rings. A hero wears one weapon, one armor, one shield and up to two rings.
 - Heroes only buy what you have researched. The Healing Tonic is free from the start. Each kind of shop researches one item at a time, and needs a finished shop of that kind standing.
 - Shops go up to tier 3, and need the Keep at the same tier. A tier counts for every shop of that kind.
-- Heroes shop with their own gold. Within 600 px of the shop, better gear they can afford comes before bounties, adventures and following a party (since 0.7.6). For consumables they go when they are idle. Charisma lowers their price, and personality decides how much they spend and how many potions they carry. The town keeps 40% of each sale, which waits in the nearest Marketplace (or in the shop, if there is none) for a collector.
+- Heroes shop with their own gold. Within 600 px of the shop, better gear they can afford comes before bounties, adventures and following a party (since 0.7.6). For consumables they go when they are idle. Charisma lowers their price, and personality decides how much they spend and how many potions of one kind they carry. Since 0.9.0 their [Strength](#strength-carry-weight-and-potion-slots) limits what they can carry. The town keeps 40% of each sale, which waits in the nearest Marketplace (or in the shop, if there is none) for a collector.
 - In a fight, a hero drinks a potion only when it thinks that turns a loss into a win. Clever heroes judge this better. A badly hurt hero falling back or fleeing drinks a tonic when something is still after it, though about 1 time in 10 it forgets (since 0.7.6). Rations are eaten between fights, knives and fire flasks are thrown, a Bravery Draught is drunk instead of fleeing, and an Elixir of Life brings its owner back once.
 - Weapons and armor of tier 2 and 3 change how a hero looks, until they reach level 10 and take a subclass. Shops look better with each tier.
 
-**Skills** are learned at levels 1, 5, 10, 15 and 20. A hero gets one at random from its class's list, and from level 10 on from its subclass's. Monsters learn theirs at levels 1, 3, 5 and 7. There are 468 in all. Most have the browser game's numbers and descriptions, and 113 came with the hero redesign. Some are always on. The rest are used by themselves: hard strikes, blasts, volleys, curses, shields, heals, taunts, battle cries and leaps. They can leave rot (hurts over time), wither (weaker attacks), frailty (takes more damage) or chill (slower). When several of one kind overlap, the strongest counts, and a weaker one that lasts longer takes over when it ends. The same goes for shields, marks and boosts from skills and god powers. An attack that misses does nothing else either, and Resurrection is kept for heroes.
+**Skills** are learned at levels 1, 5, 10, 15 and 20. A hero gets one at random from its class's list, and from level 10 on from its subclass's. Monsters learn theirs at levels 1, 3, 5 and 7. There are 468 in all. Most have the browser game's effects, and 113 came with the hero redesign. Since 0.9.0 they cost [mana](#mana), and most take the place of an attack. Some are always on. The rest are used by themselves: hard strikes, blasts, volleys, curses, shields, heals, taunts, battle cries and leaps. They can leave rot (hurts over time), wither (weaker attacks), frailty (takes more damage) or chill (slower). When several of one kind overlap, the strongest counts, and a weaker one that lasts longer takes over when it ends. The same goes for shields, marks and boosts from skills and god powers. An attack that misses does nothing else either, and Resurrection is kept for heroes.
 
 **Class signatures** make each class play its own way:
 
@@ -1330,8 +1335,8 @@ The flat damage and health bonuses that most subclasses used to get from passive
 
 | Who | Skill | In Unity since 0.8.1 | Before, and still in the browser game |
 | --- | --- | --- | --- |
-| Wildshaper, level 15 | **Savage Roar** | Monsters within 100 px of its foe deal 20% less damage for 5 s (every 12 s) | Pulled every monster within 140 px onto itself (every 12 s) |
-| Deepcaller, level 5 | **Ink Cloud** | Monsters within 70 px of its foe deal 25% less damage and are slowed by 25% for 5 s (every 12 s) | Jumped 110 px away when a monster got close (every 12 s) |
+| Wildshaper, level 15 | **Savage Roar** | Monsters within 100 px of its foe deal 20% less damage for 5 s (40 mana, every 6s) | Pulled every monster within 140 px onto itself (every 12 s) |
+| Deepcaller, level 5 | **Ink Cloud** | Monsters within 70 px of its foe deal 25% less damage and are slowed by 25% for 5 s (40 mana, every 6s) | Jumped 110 px away when a monster got close (every 12 s) |
 
 A Wildshaper still pulls monsters onto itself when it turns into a dire bear.
 
@@ -1343,15 +1348,15 @@ A Wildshaper still pulls monsters onto itself when it turns into a dire bear.
 | Player | **Innocent Opening** | Monsters don't target it until it attacks or performs |
 | Player | **Prologue** | Its attacks slow their target by 20% for 3s |
 | Player | **Standing Room** | 2 more monsters can join the audience |
-| Player | **Cue** | Pulls in a monster from up to 180 away, which always joins the next audience (every 12s) |
-| Player | **Prompter** | The skills of the nearest hero in a fight are ready 3s sooner (every 14s) |
-| Player | **Trapdoor** | When a monster gets close, it drops out of sight and comes up 110 away (every 14s) |
+| Player | **Cue** | Pulls in a monster from up to 180 away, which always joins the next audience (40 mana, every 6s) |
+| Player | **Prompter** | The skills of the nearest hero in a fight are ready 3s sooner (40 mana, every 7s) |
+| Player | **Trapdoor** | When a monster gets close, it drops out of sight and comes up 110 away (40 mana, every 14s, between attacks) |
 | Fallen Star | **Still Burning** | Monsters that hit it while it shines take 20% of the damage back |
 | Fallen Star | **Long Fall** | It leaps 60 further, and a landing from over 200 away stuns the monster it leaps onto for 2s |
 | Fallen Star | **Dazzle** | Monsters caught in the landing miss a quarter of their attacks for 4s |
 | Fallen Star | **Rise Again** | It leaps back to the nearest hero when its light runs out |
-| Fallen Star | **Star Shard** | Hits an archer, caster or healer within 160 for 180% damage and interrupts its skills (every 8s) |
-| Fallen Star | **Burn Bright** | When dim with monsters close by, it spends 10% of its health to shine for 3s more (every 14s) |
+| Fallen Star | **Star Shard** | Hits an archer, caster or healer within 160 for 180% damage and interrupts its skills (25 mana, every 4s) |
+| Fallen Star | **Burn Bright** | When dim with monsters close by, it spends 10% of its health to shine for 3s more (40 mana, every 7s) |
 | Blademaster | **Parry** | Every 5s it blocks a melee hit completely and strikes back for 120% damage |
 | Blademaster | **Unfinished Business** | Momentum carries over between fights and fades by one stack every 4s |
 | Blademaster | **Perfect Cut** | A kill at full Momentum makes all its skills ready again, at most once every 8s |
@@ -1371,8 +1376,8 @@ A Wildshaper still pulls monsters onto itself when it turns into a dire bear.
 | Abyssal Maw | **Tailored Gift** | Its gifts suit the hero: shell or plates for melee, a tentacle or a lure for ranged |
 | Abyssal Maw | **Shed Flesh** | A hero nearby who drops below 30% health casts off a temporary mutation, healing 25%. Foes around them take 100% damage and are slowed by 40% for 3s. Once every 20s for each hero |
 | Abyssal Maw | **One Flesh** | Heroes within 160 share the bonuses of its own lasting mutations at half strength |
-| Abyssal Maw | **Spawning Tide** | Every hero within 160 gets a temporary mutation for 12s (every 18s) |
-| Abyssal Maw | **Communion of Flesh** | Heals each hurt hero within 160 by 8% of their health for each mutation they carry (every 25s) |
+| Abyssal Maw | **Spawning Tide** | Every hero within 160 gets a temporary mutation for 12s (60 mana, every 9s) |
+| Abyssal Maw | **Communion of Flesh** | Heals each hurt hero within 160 by 8% of their health for each mutation they carry (60 mana, every 12.5s) |
 | Assassin | **Open Wounds** | Backstabs leave a wound that bleeds for 25% damage per second over 4s |
 | Assassin | **Clean Getaway** | After a kill with a backstab every monster loses track of it, and it can vanish again at once |
 | Shadowshot | **Decoy** | When a monster gets close it leaps back and leaves a dummy that monsters attack for 3s. Once every 14s |
@@ -1380,22 +1385,22 @@ A Wildshaper still pulls monsters onto itself when it turns into a dire bear.
 | Shadowshot | **Pinned Shadow** | Every fifth bolt pins its target in place for 1.5s. Bolts get the full Long Shot bonus against it |
 | Tragedian | **Stage Blood** | The audience bleeds for 4s after Act II |
 | Tragedian | **Foreshadowing** | Damage dealt to the audience in the 3s before the show also counts toward Act II |
-| Tragedian | **Prop Dagger** | Hits for 200% damage, or 300% against a monster that saw the play in the last 20s (every 8s) |
+| Tragedian | **Prop Dagger** | Hits for 200% damage, or 300% against a monster that saw the play in the last 20s (25 mana, every 4s) |
 | Tragedian | **Curtain Call** | Each monster killed by Act II brings the next show 2s closer |
 | Tragedian | **Tragic Flaw** | Act II repeats 90% of the damage dealt to the strongest monster in the audience |
 | Tragedian | **Chorus** | A quarter of the Act II damage also hits monsters within 50 that weren't in the audience |
 | Tragedian | **The King Takes the Stage** | Monsters that survive Act II flee for 3s |
 | Tragedian | **The Unwritten Act** | If Act II kills 2 or more monsters, a third act deals half its damage again to the rest |
-| Tragedian | **Bring Down the Curtain** | Hits everything within 90 of its foe for 220% damage. All of it joins the next audience, even past the limit (every 24s) |
+| Tragedian | **Bring Down the Curtain** | Hits everything within 90 of its foe for 220% damage. All of it joins the next audience, even past the limit (60 mana, every 12s) |
 | Cassilda's Voice | **Lost Carcosa** | Heroes heal for 10% of the damage they deal to the audience |
 | Cassilda's Voice | **The Hyades Shall Sing** | The song goes on for 4s after Act I ends |
-| Cassilda's Voice | **Camilla's Answer** | Heals the most hurt hero within 160 by 15% of their health and frees them from slows (every 12s) |
+| Cassilda's Voice | **Camilla's Answer** | Heals the most hurt hero within 160 by 15% of their health and frees them from slows (40 mana, every 6s) |
 | Cassilda's Voice | **My Voice Is Dead** | Falling below 30% health silences the song. Monsters within 120 take 150% damage and are slowed by 50% for 4s. Once every 30s |
 | Cassilda's Voice | **Strange Moons** | Heroes who hear the song can't be stunned or slowed |
 | Cassilda's Voice | **Black Stars** | The audience's attacks miss a quarter of the time, and 40% of the time at night |
 | Cassilda's Voice | **Unsung** | The first hero who would die during Act I stays at 1 health until it ends |
 | Cassilda's Voice | **Cloud Waves** | The song reaches heroes within 200, and mends buildings there by 1% per second |
-| Cassilda's Voice | **Last Verse** | When 2 or more heroes within 160 are below 40% health, heals every hero there by 25% (every 30s) |
+| Cassilda's Voice | **Last Verse** | When 2 or more heroes within 160 are below 40% health, heals every hero there by 25% (60 mana, every 15s) |
 | Dawnkeeper | **Purifying Light** | Its heals also remove one affliction, such as rot or a slow |
 | Dawnkeeper | **Warm Glow** | Radiance also restores 1% health per second to every hero inside it |
 | Dawnkeeper | **Daybreak** | Monsters within 140 lose their night bonus. By day, Radiance reaches 140 |
@@ -1422,22 +1427,22 @@ A Wildshaper still pulls monsters onto itself when it turns into a dire bear.
 | Moonwell | **Ever-full Well** | Pools last 16s and overlapping pools add up. At most 3 at once |
 | Meteor Knight | **Crater** | The landing leaves burning ground for 4s |
 | Meteor Knight | **Ember Trail** | Monsters it leaps over take 60% damage and burn for 3s |
-| Meteor Knight | **Shock Wave** | Hits everything within 60 for 160% damage. While it shines this counts as 3 hits toward the next landing (every 10s) |
+| Meteor Knight | **Shock Wave** | Hits everything within 60 for 160% damage. While it shines this counts as 3 hits toward the next landing (40 mana, every 5s) |
 | Meteor Knight | **White Heat** | While shining, its sword ignores half of a monster's armor |
 | Meteor Knight | **Feed the Fire** | Each kill while shining keeps it shining 1.5s longer, up to 6s a leap |
-| Meteor Knight | **Skyfall** | Calls three small stars onto archers, casters and healers within 200, for 120% damage each (every 18s) |
+| Meteor Knight | **Skyfall** | Calls three small stars onto archers, casters and healers within 200, for 120% damage each (60 mana, every 9s) |
 | Meteor Knight | **Second Fall** | Killing the monster it lands on lets it leap once more within 3s |
 | Meteor Knight | **Blaze of Glory** | A landing with the full 100% bonus reaches twice as far |
-| Meteor Knight | **Supernova** | At the end of its shine it lets out all its light at once, for 350% damage within 90 (every 30s) |
+| Meteor Knight | **Supernova** | At the end of its shine it lets out all its light at once, for 350% damage within 90 (60 mana, every 15s) |
 | Evening Guard | **Lantern** | Heroes within 100 take 10% less damage while it shines |
 | Evening Guard | **Gentle Landing** | The landing also shields heroes within 100 for 10% of their health for 6s |
-| Evening Guard | **Evening Bell** | Makes monsters within 120 attack it, even while it is dim (every 15s) |
+| Evening Guard | **Evening Bell** | Makes monsters within 120 attack it, even while it is dim (40 mana, every 15s, between attacks) |
 | Evening Guard | **Come to My Light** | It can leap to a hero below 30% health instead of a monster |
 | Evening Guard | **Dying Light** | When its light runs out, monsters within 80 are slowed by 40% for 3s |
-| Evening Guard | **Vesper** | Heals heroes within 120 by 8% of their health and frees them from slows and fear (every 16s) |
+| Evening Guard | **Vesper** | Heals heroes within 120 by 8% of their health and frees them from slows and fear (60 mana, every 8s) |
 | Evening Guard | **Last Star Standing** | A killing blow makes it shine for 6s at 1 health instead, once every 3 minutes |
 | Evening Guard | **Nightfall** | At night it takes 20% less damage between leaps |
-| Evening Guard | **North Star** | Plants its light in the ground for 8s. Heroes within 100 of it take 20% less damage and can't be frightened (every 30s) |
+| Evening Guard | **North Star** | Plants its light in the ground for 8s. Heroes within 100 of it take 20% less damage and can't be frightened (60 mana, every 15s) |
 | Packcaller | **Bodyguard** | The nearest beast within 60 takes half of each hit meant for the Packcaller |
 | Packcaller | **Great Alpha** | +1 summon. One dire wolf becomes a Great Alpha with double health, and its kills heal the pack by 10% |
 | Wildshaper | **Scent of Blood** | As a panther it runs 50% faster toward foes below 30% health, and a kill heals it by 10% |
@@ -1457,6 +1462,94 @@ A Wildshaper still pulls monsters onto itself when it turns into a dire bear.
 </details>
 
 On the map, a hero's shield is a blue ring that fades as it is used up, a Fallen Star glows while they shine, a show has a golden circle and lights up its audience, and pools, cracked ground, craters and rune circles stay on the ground while they last. A turncoat stands in a green circle, a hidden Assassin is see-through and a petrified Mountainheart is grey. The hero panel shows how much a shield can still take, when the next show or leap comes and when a lent mutation wears off. The stag, the Great Alpha, the Death Knight and the decoy borrow existing pictures.
+
+#### The pace of fights
+
+Since Unity 0.9.0 heroes and monsters do one thing at a time, at a steady pace, and pay for skills with mana. The browser game is unchanged. The numbers are in `tools/unity/pace.mjs`.
+
+When its turn comes, a hero or monster uses a skill if one is ready, useful and affordable, and otherwise makes a plain attack. Before, every skill ran on its own clock, so one hero could fire several skills and an attack in the same moment.
+
+| Speed | One action every | Classes |
+| --- | --- | --- |
+| Quick | 1.2 s | Thief, Pathfinder, Fallen Star, Sellsword |
+| Steady | 1.5 s | Sun Friar, Deepcaller, Stonewarden, Grovekeeper |
+| Slow | 1.8 s | Tidecaller, Player, Gravebinder, Hexwright, Voidseer |
+
+- **Dexterity** makes every action come 2% sooner for each point above 10, up to 40%, and 2% later for each point below 10.
+- **Other speed boosts** (Momentum, Haste Potions, panther form, subclasses and skills) save 25% together at most. A Haste Potion alone now gives 25% instead of 35%.
+- **Damage per hit** went up by as much as each class and monster slowed down, so plain attacks do about the same damage per second.
+- **The regular heals** of Sun Friars, Tidecallers, Grovekeepers and Gnarling Hexers are actions too. In a fight, a hero heals friends below 80% health instead of 92%.
+- **Not affected:** town guards, towers, summoned beasts and skeletons, and everything a class signature or an always-on skill does by itself.
+
+##### Utility skills
+
+These work between actions, at most one a second. They cost mana and keep their full wait.
+
+| Kind | Hero skills | Monster skills |
+| --- | --- | --- |
+| Escapes | Blink, Fold Space, Smoke Bomb, Tumble, Trapdoor | Phase Shift, Blink Fire, Burrow, Shadow Step |
+| Shields on themselves | Stone Wall, Bone Shield, Brace, Sigil Shield, Stoneskin, Immovable, Sunken Shield, Thoughtwall, Bone Wall, Thick Hide | Wraithform, Ice Tomb, Unholy Bulwark, Reflection, Ossify, Cairn Ward, Iron Will |
+| Drawing enemies in | Taunting Roar, Challenge, Granite Taunt, Abyss Roar, Evening Bell | None |
+| Saving a falling ally | Resurrection, Eclipse Rite | None |
+
+##### Mana
+
+- **Intelligence** sets how much a hero holds: 40, plus 4 per point.
+- **Wisdom** sets how fast it comes back: 0.1 a second per point in a fight, and five times that outside one. Resting at the guild and gaining a level fill it up.
+- **Costs** go by how long a skill waited before: 25 mana for up to 9 s, 40 for 10 to 15 s, and 60 for 16 s or more. A regular heal costs 10.
+- **Waits** are half of what they were for every skill that takes an action.
+- **Free:** plain attacks, always-on skills and class signatures. Whoever runs out keeps making plain attacks.
+- **Before level 5** most heroes have nothing to spend mana on, because every class's first skill is always on. Their mana bar stays hidden until they do.
+
+##### Strength: carry weight and potion slots
+
+A hero can carry as much weight as they have Strength. They won't buy a weapon, armor or shield that would go over it. Rings weigh nothing.
+
+| | Tier 1 | Tier 2 | Tier 3 |
+| --- | --- | --- | --- |
+| Weapon | 3 | 5 | 8 |
+| Armor | 4 | 8 | 14 |
+| Shield | 2 | 4 | 6 |
+| Full set | 9 | 17 | 28 |
+
+- **First purchase:** classes whose main stat is Strength start with armor and everyone else with a weapon.
+- **Potion slots:** everything from the Marketplace takes one slot each and weighs nothing. A hero has one slot for every 4 Strength, from 2 up to 8.
+- **Losing Strength,** for example by swapping a ring, doesn't take gear away. The hero just can't add more. The same goes for heroes from older saves.
+
+##### Charisma
+
+Charisma keeps what it did before and adds two bonuses for each point above 10:
+
+- **Inspiring presence:** friendly heroes and summons within 160 px deal 0.5% more damage, up to 10%. Only the most charismatic hero in reach counts, and nobody inspires themselves.
+- **Stronger followers:** the beasts and skeletons a hero summons have 2% more health and damage.
+
+##### Monsters
+
+Monsters gain 1 Dexterity, Intelligence and Wisdom every two levels. They wear no gear and carry no potions, so weight and slots don't apply to them.
+
+| Monsters | Speed | DEX / INT / WIS at level 1 |
+| --- | --- | --- |
+| Rats, Rat King, Gutter Roach | Quick | 16 / 6 / 6 |
+| Sewer Ooze | Quick | 8 / 6 / 10 |
+| Cinder Imp | Quick | 14 / 12 / 8 |
+| Flamecaller Imp | Steady | 12 / 14 / 10 |
+| Magma Fiend | Quick | 12 / 12 / 10 |
+| Broodling, Widow Hunter | Quick | 14 / 8 / 10 |
+| Web Spinner | Steady | 12 / 10 / 12 |
+| Broodmother, Oathless Rider | Quick | 12 / 10 / 12 |
+| Gnarlings other than Hexers, War Leader | Steady | 12 / 8 / 8 |
+| Gnarling Hexer, Elder Hexer | Slow | 10 / 14 / 14 |
+| Bonewalker, Bone Archer, Grave Knight | Steady | 8 / 8 / 10 |
+| Grave Ghoul | Quick | 12 / 6 / 8 |
+| Wraiths, Rime Wisps and what they evolve into | Slow | 10 / 16 / 12 |
+| Bog Hulk, Frost Troll and what they evolve into | Slow | 6 / 6 / 12 |
+| Fetchling | Quick, then the speed of the class it copies | 12 / 10 / 10 |
+| Ossuary Crawler | Quick | 10 / 8 / 12 |
+| Ossuary Wyrm | Quick | 8 / 10 / 12 |
+| Dirgehound | Quick | 14 / 6 / 10 |
+| Cairnback | 2.4 s | 10 / 8 / 10 |
+
+**Balance:** in 300 computer-played games of 35 minutes each, 104 were won and 112 lost, against 80 won and 123 lost with 0.8.4. The rest were still going. Heroes died about 9% more often (5.1 deaths for each hour a hero played, against 4.7), Sun Friars about 40% more often. Heroes also carry less: 1.6 potions on average instead of 2.5.
 
 #### More systems
 
@@ -1552,7 +1645,7 @@ Each character is one picture (heroes and monsters have a second one for their a
 
 ### Multiplayer
 
-2 to 4 players, each with a kingdom of their own on the same map. One player hosts on their PC and the others join it by its address. There are no accounts, no servers and no costs, and nothing goes through anyone else's computer. Everyone needs the same version of the game. Unity 0.7.4 changed the rules, so it can't play online with 0.7.3 or older. 0.7.5 and 0.7.4 can play together. 0.7.6, 0.8.0, 0.8.1, 0.8.2, 0.8.3 and 0.8.4 each changed the rules again, so everyone needs 0.8.4.
+2 to 4 players, each with a kingdom of their own on the same map. One player hosts on their PC and the others join it by its address. There are no accounts, no servers and no costs, and nothing goes through anyone else's computer. Everyone needs the same version of the game. Unity 0.7.4 changed the rules, so it can't play online with 0.7.3 or older. 0.7.5 and 0.7.4 can play together. 0.7.6, 0.8.0, 0.8.1, 0.8.2, 0.8.3, 0.8.4 and 0.9.0 each changed the rules again, so everyone needs 0.9.0.
 
 **Two ways to win,** chosen by the host in the lobby:
 
@@ -1620,7 +1713,7 @@ Since 0.7.5 the Unity version writes every game you play to a folder called **`r
 python3 tools/replay/report.py unity/Builds/Windows/replay > report.md
 ```
 
-It covers results, openings, orders, where the town's gold comes from, every class and subclass, leveling, purses, purchases, hero deaths and monsters. `--version 0.8.4` and `--region vale` pick some of the games. It warns when versions are mixed, since balance changes between them would blur together. A game you stopped and loaded again counts once.
+It covers results, openings, orders, where the town's gold comes from, every class and subclass, leveling, purses, purchases, hero deaths and monsters. `--version 0.9.0` and `--region vale` pick some of the games. It warns when versions are mixed, since balance changes between them would blur together. A game you stopped and loaded again counts once.
 
 **Playing a recording again.** A recording holds the seed and every order, so the game can be run again in seconds without Unity (needs the .NET 8 SDK), also after changing numbers in `GameData.g.cs`:
 
@@ -1636,13 +1729,14 @@ It says whether the game went as recorded. **A game recorded in the Unity build 
 - `Assets/Hollowmere/Net`: hosting and joining, also without Unity. `World.Realms.cs` in `Sim` holds the rules for several kingdoms on one map.
 - `Assets/Hollowmere/Game`: the map, interface, menus and sound. `Look` holds the colours, typefaces, buttons and panels. `Hud` handles input and what is drawn over the map, `Hud.Frame.cs` the title strip, toolbar and side panel, and `Hud.Details.cs` the pages in the side panel. The ground and sounds are made in code. `Art` picks the picture for everything, `MapView` draws and moves the map, `LivelySpots` lists where smoke, flames, sparkles and mist go in each picture, `MovingParts` moves flags, eyes and sails, `Gait` says how each creature walks, `PowerPicture` says how each god power moves, `Motes` draws the specks, and `Recordings` finds the replay folder.
 - `Assets/Hollowmere/Editor`: sets up the project and makes the Windows build.
-- `Tests`: tests for the rules, run without Unity with `dotnet test unity/Tests` (needs the .NET 8 SDK). They cover building, hiring, prices, tax, bounties, refused commands, shops, gear, skills, signatures, every god power, friendships, brawls, parties, loyalty, taverns, robbery, villages, warbands, the War Leader, wanderers, places, day and night, graveyards, decorations, villagers, saving and loading, winning, losing, repeatable games, what happens when skills, god powers, heroes and monsters meet (`InteractionTests.cs`), what each subclass does to its class's signature and what its new skills do (`TwistTests.cs`), what heroes do about tonics, escape skills and better gear (`HeroErrandTests.cs`), and recordings (`RecordingTests.cs`): that they don't change the game, account for every coin, continue after a load and can be played again. They play three games of up to 35 minutes on each map. They also play allied and rival matches, and whole online games between copies on one PC: full lobbies, a slow and uneven line, a cut line and coming back, a PC that drifts apart, a wrong version and nonsense messages.
+- `Tests`: tests for the rules, run without Unity with `dotnet test unity/Tests` (needs the .NET 8 SDK). They cover building, hiring, prices, tax, bounties, refused commands, shops, gear, skills, signatures, every god power, friendships, brawls, parties, loyalty, taverns, robbery, villages, warbands, the War Leader, wanderers, places, day and night, graveyards, decorations, villagers, saving and loading, winning, losing, repeatable games, what happens when skills, god powers, heroes and monsters meet (`InteractionTests.cs`), what each subclass does to its class's signature and what its new skills do (`TwistTests.cs`), what heroes do about tonics, escape skills and better gear (`HeroErrandTests.cs`), attack rates, mana, utility skills, carry weight, potion slots and Charisma (`PaceTests.cs`), and recordings (`RecordingTests.cs`): that they don't change the game, account for every coin, continue after a load and can be played again. They play three games of up to 35 minutes on each map. They also play allied and rival matches, and whole online games between copies on one PC: full lobbies, a slow and uneven line, a cut line and coming back, a PC that drifts apart, a wrong version and nonsense messages.
 - `tools/replay`: `report.py` makes tables from [recorded games](#recorded-games), and the small program beside it plays them again.
-- `tools/unity/export-data.mjs` copies the browser game's tables into `GameData.g.cs` and lays the hero redesign over them, which `tools/unity/redesign.mjs` holds: change the numbers of a Unity subclass there. `tools/unity/export-sprites.py` (needs Pillow and numpy) copies its pictures and removes the green rim that grass left around buildings and lairs. `tools/unity/cut-sheets.py` (needs Pillow, numpy and scipy) cuts everything that was painted for the Unity version, 137 pictures, out of the sheets in `art/painted/sheets`. To replace one, change its sheet and run that script and the next one. `tools/unity/cut-moving-parts.py` cuts flags, eyes, suns, moons and floating rocks out of the finished pictures, so they can move, and writes `MovingParts.g.cs`. After changing `index.html`, run all four again, in this order, because the second one empties the picture folder: `node tools/unity/export-data.mjs && python3 tools/unity/export-sprites.py && python3 tools/unity/cut-sheets.py && python3 tools/unity/cut-moving-parts.py`.
+- `tools/unity/export-data.mjs` copies the browser game's tables into `GameData.g.cs` and lays the hero redesign over them, which `tools/unity/redesign.mjs` holds: change the numbers of a Unity subclass there. It also adds the speeds, mana costs, monster scores and weights from `tools/unity/pace.mjs`, and `World.Pace.cs` holds the rules that use them. `tools/unity/export-sprites.py` (needs Pillow and numpy) copies its pictures and removes the green rim that grass left around buildings and lairs. `tools/unity/cut-sheets.py` (needs Pillow, numpy and scipy) cuts everything that was painted for the Unity version, 137 pictures, out of the sheets in `art/painted/sheets`. To replace one, change its sheet and run that script and the next one. `tools/unity/cut-moving-parts.py` cuts flags, eyes, suns, moons and floating rocks out of the finished pictures, so they can move, and writes `MovingParts.g.cs`. After changing `index.html`, run all four again, in this order, because the second one empties the picture folder: `node tools/unity/export-data.mjs && python3 tools/unity/export-sprites.py && python3 tools/unity/cut-sheets.py && python3 tools/unity/cut-moving-parts.py`.
 
 ## About this repository
 
 - `index.html` is the whole browser game.
+- [`old versions/`](old%20versions/README.md) keeps earlier versions of the Unity game that you can still open and play. It holds Unity 0.8.4, the last one before mana and set attack rates, and says how to go back to it.
 - `dashboard/` is the AI council dashboard used to develop the game: ChatGPT and Gemini scout the code, draft, critique each other and summarize, and Claude makes the final call on each change and opens it as a pull request that waits for a person to merge. Open `dashboard/dashboard.html` in a browser, or the dashboard published inside claude.ai, where Claude runs on your own claude.ai plan; ChatGPT and Gemini can run on free accounts by copy and paste or a free Gemini key, with no paid API keys needed, and with one click a free Gemini key runs every helper step automatically. Big asks, such as "20 new monsters", can be split into batches, and any change the scout judges too big for one run, such as a whole new system, can be split into ordered steps; Claude judges each batch or step and they end in a single pull request. See [dashboard/README.md](dashboard/README.md).
 - [GAME_CONTEXT.md](GAME_CONTEXT.md) is the game context for AI models: every mechanic and concept that exists now, the design pillars, canonical names, the code layout, and a list of things that do **not** exist. The dashboard sends it to every model so that new ideas build on real mechanics instead of invented ones. Update it whenever a mechanic is added, changed or removed.
 - [CHANGELOG.md](CHANGELOG.md) has the full history of changes, one entry per published build.

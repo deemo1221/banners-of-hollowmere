@@ -1,0 +1,5 @@
+{
+  "name": "Hollowmere.Game",
+  "references": ["Hollowmere.Sim", "Hollowmere.Net"],
+  "autoReferenced": true
+}

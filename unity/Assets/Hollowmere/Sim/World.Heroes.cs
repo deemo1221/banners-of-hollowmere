@@ -85,13 +85,14 @@ namespace Hollowmere.Sim
       var s = h.Subclass;
       h.MaxHp = MathF.Round(c.Hp * Math.Max(.5f, 1 + Bonus(h, "con") * .04f) * (1 + .08f * (h.Level - 1)) * (s?.Hp ?? 1) * h.Perks.Hp + h.Perks.FlatHp);
       h.Range = c.Range + (s?.Range ?? 0) + h.Perks.Range;
-      h.AttackEvery = c.Cooldown * Clamp(1 - Bonus(h, "dex") * .015f, .5f, 1.2f) * (s?.Cooldown ?? 1) * h.Perks.Interval;
+      h.AttackEvery = TurnOf(h, 1);
+      SetMana(h, StatOf(h, "int"));
       h.Speed = c.Speed * Clamp(1 + Bonus(h, "dex") * .01f, .85f, 1.35f) * h.Perks.Speed;
       if (Is(h, "Leviathan Spawn")) h.Range += LeviathanReach * h.Mutations.Count;
       if (h.Form != BeastForm.None) h.Range = 8;
       if (h.Form == BeastForm.Stag) h.Speed *= 1.35f;
-      if (h.Form == BeastForm.Panther) { h.AttackEvery *= .75f; h.Speed *= 1.25f; }
-      if (h.Bow) { h.Range = CrossbowRange + (s?.BowRange ?? 0) + h.Perks.Range; h.AttackEvery *= s?.BowCooldown ?? 1.15f; }
+      if (h.Form == BeastForm.Panther) h.Speed *= 1.25f;
+      if (h.Bow) { h.Range = CrossbowRange + (s?.BowRange ?? 0) + h.Perks.Range; }
     }
 
     /// <summary>Why is only for the tallies.</summary>
@@ -119,6 +120,7 @@ namespace Hollowmere.Sim
         LearnAt(h, h.Level);
         Refresh(h);
         h.Hp = h.MaxHp;
+        h.Mana = h.MaxMana;
         NoteLevel(h);
         Float(h.X, h.Y - 30, "Level " + h.Level + "!", "#e8b94a");
         Sound("level", h.X, h.Y);
@@ -645,12 +647,14 @@ namespace Hollowmere.Sim
     {
       h.Moving = false;
       h.Cooldown -= dt; h.ThinkIn -= dt; h.ThoughtFor -= dt; h.Flash -= dt;
+      RefillMana(h, StatOf(h, "wis"), h.Foe != null || h.FearFor > 0 || Time - h.FoughtAt < 3, dt);
       if (h.Inside)
       {
         Cure(h);
         if (h.Tavern != null) { Drink(h, dt); return; }
         h.Hp = Math.Min(h.MaxHp, h.Hp + h.MaxHp * RestHeal * dt);
         if (h.Hp < h.MaxHp) return;
+        h.Mana = h.MaxMana;
         h.Inside = h.Retreating = h.DecidedToRetreat = false;
         Say(h, "Patched up. Back out there.");
         return;
@@ -696,7 +700,7 @@ namespace Hollowmere.Sim
       }
       h.Retreating = false;
 
-      if (h.Class.Heal > 0 && h.Form == BeastForm.None && (h.HealIn -= dt) <= 0) { h.HealIn = 2.2f; HealAround(h); }
+      if (h.Class.Heal > 0 && h.Form == BeastForm.None && (h.HealIn -= dt) <= 0 && CanHeal(h) && HealAround(h)) { h.HealIn = 2.2f; SpendHeal(h); }
       if (h.Foe != null && (h.Foe.Dead || h.Foe is Monster turned && turned.Turncoat || h.Distance(h.Foe) > 420 || Hostile(h.Kingdom, h.Foe) && (h.Foe is Unit gone && gone.Inside || h.Foe is Building b && b.Ruin))) h.Foe = null;
       if (h.ThinkIn <= 0) { h.ThinkIn = Rng.Range(1.2f, 2) * h.Personality.Slow; Think(h); if (h.FearFor > 0) return; }
       UseItems(h, dt);
@@ -718,12 +722,13 @@ namespace Hollowmere.Sim
       else Step(h, h.Goal.X, h.Goal.Y, h.Speed * (h.Goal.Kind == GoalKind.Wander || h.Goal.Kind == GoalKind.Watch ? .7f : 1), dt);
     }
 
-    void HealAround(Hero healer)
+    /// <summary>False if nobody needs it.</summary>
+    bool HealAround(Hero healer)
     {
       Hero worst = null;
-      float lowest = .92f;
+      float lowest = healer.Foe != null ? .8f : .92f; // in a fight a scratch isn't worth an action
       foreach (var o in Heroes) if (Healable(healer, o) && o.HpShare < lowest) { lowest = o.HpShare; worst = o; }
-      if (worst == null) return;
+      if (worst == null) return false;
       float amount = HealOf(healer);
       foreach (var o in Heroes)
       {
@@ -735,6 +740,7 @@ namespace Hollowmere.Sim
         Float(o.X, o.Y - 22, "+" + amount, "#8fd06a");
       }
       GainXp(healer, 3, why: "Healing");
+      return true;
     }
 
     /// <summary>Nobody heals a bitter enemy.</summary>

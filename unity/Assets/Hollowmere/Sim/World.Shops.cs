@@ -8,7 +8,7 @@ namespace Hollowmere.Sim
   {
     static readonly int[] ShopCost = { 0, 0, 300, 600 };
     static readonly float[] ShopWork = { 0, 0, 45, 70 };
-    const float ShopCut = .4f, HasteSpeed = .65f;
+    const float ShopCut = .4f, HasteSpeed = .75f;
 
     public static int ShopUpgradeCost(int tier) => tier < ShopCost.Length ? ShopCost[tier] : 0;
     public static float ResearchTime(ItemType item) => 15 + 15 * item.Tier;
@@ -86,6 +86,7 @@ namespace Hollowmere.Sim
       float bestValue = 0, purse = (h.Gold - 5) * Math.Min(1, h.Personality.Shopping);
       if (purse <= 0) return null;
       var k = h.Kingdom;
+      bool full = PackSize(h) >= PotionSlots(h), waits = WaitsForFirstGear(h);
       foreach (var item in GameData.Items.Values)
       {
         if (gearOnly && item.Slot == null) continue;
@@ -98,13 +99,13 @@ namespace Hollowmere.Sim
         }
         else if (item.Slot != null)
         {
-          if (Worn(h, item.Slot)?.Tier >= item.Tier) continue;
+          if (Worn(h, item.Slot)?.Tier >= item.Tier || !Fits(h, item) || waits && item.Slot != FirstGear(h)) continue;
           value = item.Price * 1.2f;
         }
         else
         {
           int have = Carried(h, item.Key);
-          if (have >= h.Personality.PotionsCarried) continue;
+          if (full || have >= h.Personality.PotionsCarried) continue;
           value = (item.Use == "heal" ? 150 : item.Price) * (have > 0 ? .4f : 1);
         }
         if (value > bestValue) { bestValue = value; best = item; }
@@ -149,7 +150,7 @@ namespace Hollowmere.Sim
     void Buy(Hero h, Building shop, ItemType item)
     {
       int price = PriceFor(h, item);
-      if (!shop.Standing || h.Gold < price || !h.Kingdom.Researched.Contains(item.Key)) return;
+      if (!shop.Standing || h.Gold < price || !h.Kingdom.Researched.Contains(item.Key) || !Fits(h, item)) return;
       h.Gold -= price;
       var till = shop.Type.Key == "market" ? shop : Nearest(Buildings, shop, 1e9f, b => b.Kingdom == shop.Kingdom && b.Type.Key == "market" && b.Standing) ?? shop;
       float cut = MathF.Round(price * ShopCut);
@@ -208,18 +209,18 @@ namespace Hollowmere.Sim
         // monsters close by that have not joined in yet count half: they may at any moment
         float weight = m == h.Foe || m.Foe == h && d < m.Range + m.Radius + h.Radius + 40 ? 1 : m.Foe != h && d < 110 && h.Kingdom.Seen(m.X, m.Y) ? .5f : 0;
         if (weight == 0) continue;
-        o.Incoming += weight * DamageOf(m) / m.AttackEvery * (1 - armor);
+        o.Incoming += weight * DamageRate(m) * (1 - armor);
         o.FoeHp += weight * m.Hp;
       }
       if (h.Foe is Lair) o.FoeHp += h.Foe.Hp;
-      if (h.Foe is Unit rival && Hostile(h.Kingdom, rival)) { o.FoeHp += rival.Hp; o.Incoming += DamageOf(rival) / rival.AttackEvery * (1 - armor); }
+      if (h.Foe is Unit rival && Hostile(h.Kingdom, rival)) { o.FoeHp += rival.Hp; o.Incoming += DamageRate(rival) * (1 - armor); }
       if (h.SizedUp != h.Foe)
       {
         // one gut read per fight. Clever heroes are off by less
         h.SizedUp = h.Foe;
         h.GutError = Maths.Exp((Rng.Value() + Rng.Value() + Rng.Value() - 1.5f) * 2 * Clamp(.55f - Bonus(h, "int") * .06f, .12f, .8f));
       }
-      o.Outgoing = Math.Max(1, DamageOf(h) / h.AttackEvery) * (1 + .6f * Allies(h, 140));
+      o.Outgoing = Math.Max(1, DamageRate(h)) * (1 + .6f * Allies(h, 140));
       o.Error = h.GutError;
       return o;
     }

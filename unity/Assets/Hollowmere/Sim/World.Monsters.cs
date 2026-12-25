@@ -67,8 +67,9 @@ namespace Hollowmere.Sim
       var p = m.Perks = TotalPerks(m);
       float hp = 1 + .08f * (m.Level - 1), attack = 1 + .04f * (m.Level - 1);
       m.MaxHp = t.Hp * m.Strength * hp * p.Hp;
-      m.Radius = t.Radius; m.Range = t.Range + p.Range; m.AttackEvery = t.Cooldown * p.Interval; m.Speed = t.Speed * p.Speed;
+      m.Radius = t.Radius; m.Range = t.Range + p.Range; m.AttackEvery = t.Cooldown * Nimble(ScoreOf(m, t.Dex)) * Math.Max(MostHaste, p.Interval); m.Speed = t.Speed * p.Speed;
       m.Threat = t.Threat * MathF.Sqrt(hp * attack) * (1 + (m.Strength - 1) * .5f);
+      SetMana(m, ScoreOf(m, t.Int));
     }
 
     void Become(Monster m, MonsterType type)
@@ -202,6 +203,7 @@ namespace Hollowmere.Sim
 
       bool inCombat = m.Foe != null || Time - m.HitAt < 5;
       if (t.Regen > 0) m.Hp = Math.Min(m.MaxHp, m.Hp + m.MaxHp * t.Regen * (inCombat ? t.RegenInCombat : 1) * dt);
+      RefillMana(m, ScoreOf(m, t.Wis), inCombat, dt);
       if (m.Perks.Regen > 0) m.Hp = Math.Min(m.MaxHp, m.Hp + m.MaxHp * m.Perks.Regen * (inCombat && t.RegenInCombat > 0 ? t.RegenInCombat : 1) * dt);
       if (t.EvolvesTo != null && m.Level >= t.EvolveLevel && m.CalmFor > 20 && (t.EvolvesTo != WarLeaderType.Key || MayLeadAll(m)))
       {
@@ -210,7 +212,7 @@ namespace Hollowmere.Sim
         Float(m.X, m.Y - m.Radius - 16, old + " becomes a " + m.Name + "!", "#ff9a6a");
         t = m.Type;
       }
-      if (t.Heal > 0 && m.Feels(EffectKind.Silence, Time) <= 0 && (m.HealIn -= dt) <= 0) { m.HealIn = 2.5f; HealFamily(m); }
+      if (t.Heal > 0 && m.Feels(EffectKind.Silence, Time) <= 0 && (m.HealIn -= dt) <= 0 && CanHeal(m) && HealFamily(m)) { m.HealIn = 2.5f; SpendHeal(m); }
 
       if (m.LeavesAt > 0 && m.LeavesAt <= Time) SlipAway(m);
       if (m.FleeFor > 0)
@@ -235,7 +237,7 @@ namespace Hollowmere.Sim
         {
           float d = Math.Max(1, m.Distance(near));
           Step(m, m.X + (m.X - near.X) / d * 40, m.Y + (m.Y - near.Y) / d * 40, m.Speed * .8f, dt);
-          if (m.Cooldown <= 0) { m.Cooldown = m.AttackEvery; Attack(m, near); }
+          if (m.Cooldown <= 0) { m.Cooldown = TurnOf(m); Attack(m, near); }
         }
         else Fight(m, m.Foe, m.Speed, dt);
       }
@@ -293,7 +295,7 @@ namespace Hollowmere.Sim
       }
     }
 
-    float Might(Unit u) => u.Hp * DamageOf(u) / u.AttackEvery;
+    float Might(Unit u) => u.Hp * DamageRate(u);
 
     /// <summary>High when the monster is healthy and its family outweighs the heroes and guards around it.</summary>
     float Morale(Monster m)
@@ -323,15 +325,17 @@ namespace Hollowmere.Sim
       return true;
     }
 
-    void HealFamily(Monster m)
+    /// <summary>False if nobody needs it.</summary>
+    bool HealFamily(Monster m)
     {
       Monster worst = null;
       float lowest = .85f;
       foreach (var o in Monsters) if (!o.Dead && o.Type.Family == m.Type.Family && o.Distance(m) < 130 && o.HpShare < lowest) { lowest = o.HpShare; worst = o; }
-      if (worst == null) return;
+      if (worst == null) return false;
       worst.Hp = Math.Min(worst.MaxHp, worst.Hp + m.Type.Heal * m.Strength * (1 + .08f * (m.Level - 1)));
       Float(worst.X, worst.Y - worst.Radius - 10, "+", "#9fe07a");
       MonsterXp(m, 2);
+      return true;
     }
 
     bool Fair(Monster m, Unit u) => !u.Dead && !u.Inside && !(u is Hero h && Unseen(h)) && !(m.Ignoring == u && m.IgnoreUntil > Time);

@@ -79,6 +79,8 @@ namespace Hollowmere.Game
 
     void Meter(float share, Color c) { EndButtons(); Look.Bar(new Rect(0, line + 4, wide, 8), share, c); line += 18; }
     void HealthLine(Entity e) => Meter(e.HpShare, e is Monster || e is Lair ? Hurt : Look.Green);
+    void ManaLine(Unit u) { if (Sim.World.UsesMana(u)) { line -= 6; Meter(u.ManaShare, ManaBlue); } }
+    static string ManaOf(Unit u) => Sim.World.UsesMana(u) ? Mathf.FloorToInt(u.Mana) + " / " + Mathf.RoundToInt(u.MaxMana) : "No skill that needs it yet";
     static string HealthOf(Entity e) => Mathf.CeilToInt(e.Hp) + " / " + Mathf.CeilToInt(e.MaxHp);
 
     void Quote(string text)
@@ -269,7 +271,7 @@ namespace Hollowmere.Game
     void HeroLine(Hero h, string name, bool withPicture = false)
     {
       EndButtons();
-      const float height = 58;
+      const float height = 61;
       var r = new Rect(0, line, wide, height);
       if (Look.Plate(r)) GoTo(h);
       float x = 8;
@@ -279,7 +281,8 @@ namespace Hollowmere.Game
       Look.Text(new Rect(x, line + 4, room, 19), name, 15, Look.Ink, TextAnchor.MiddleLeft, Lettering.Bold, false);
       Look.Text(new Rect(wide - 8 - smallWidth - 2, line + 4, smallWidth + 2, 19), small, 13, Look.Dim, TextAnchor.MiddleRight, Lettering.Regular, false);
       Look.Bar(new Rect(x, line + 26, room, 6), h.HpShare, h.HpShare < .35f ? Hurt : Look.Green);
-      Look.Text(new Rect(x, line + 35, room, 18), Doing(h).TrimEnd('.'), 13, Look.Dim, TextAnchor.MiddleLeft, Lettering.Regular, false);
+      if (Sim.World.UsesMana(h)) Look.Bar(new Rect(x, line + 33, room, 4), h.ManaShare, ManaBlue);
+      Look.Text(new Rect(x, line + 38, room, 18), Doing(h).TrimEnd('.'), 13, Look.Dim, TextAnchor.MiddleLeft, Lettering.Regular, false);
       line += height + 5;
     }
 
@@ -328,9 +331,16 @@ namespace Hollowmere.Game
         bool open = i.Tier <= tier, known = Kingdom.Researched.Contains(i.Key), now = underway != null && underway.Item == i;
         float share = now ? 1 - underway.Left / Sim.World.ResearchTime(i) : -1;
         string action = open && !known && !now ? "Research (" + i.ResearchCost + ", " + Sim.World.ResearchTime(i) + "s)" : null;
-        if (Item(Art.Texture(Art.ItemName(i)), i.Name, "tier " + i.Tier + ", sells for " + i.Price, i.Description, known ? "On sale" : !open ? "Needs tier " + i.Tier : now ? "Researching, " + Percent(share) : null, open ? Look.Green : Look.Dim, action, underway == null && Kingdom.Gold >= i.ResearchCost, !open, share))
+        if (Item(Art.Texture(Art.ItemName(i)), i.Name, "tier " + i.Tier + (i.Weight > 0 ? ", weight " + i.Weight : "") + ", sells for " + i.Price, i.Description, known ? "On sale" + CarriedBy(i) : !open ? "Needs tier " + i.Tier : now ? "Researching, " + Percent(share) : null, open ? Look.Green : Look.Dim, action, underway == null && Kingdom.Gold >= i.ResearchCost, !open, share))
           Send(CommandKind.Research, i.Key);
       }
+    }
+
+    /// <summary>How many of the player's heroes are strong enough for something heavy.</summary>
+    string CarriedBy(ItemType i)
+    {
+      var mine = World.Heroes.FindAll(h => h.Kingdom == Kingdom);
+      return i.Weight == 0 || mine.Count == 0 ? "" : ", light enough for " + mine.FindAll(h => Sim.World.CarryLimit(h) >= i.Weight).Count + " of " + mine.Count + " heroes";
     }
 
     void KeepDetails(Building keep)
@@ -399,8 +409,9 @@ namespace Hollowmere.Game
       Title(h.Name, "Level " + h.Level + " " + h.Title + (h.Subclass != null ? " (" + h.Class.Name + ")" : "") + owner); // personalities stay hidden: players work them out
       heroTab = Tabs(heroTab, "Overview", "Inventory & stats");
       HealthLine(h);
+      ManaLine(h);
       if (heroTab == 1) { GearDetails(h); return; }
-      var rows = new List<string> { "Health", HealthOf(h), "Experience", Mathf.FloorToInt(h.Xp) + " / " + Mathf.RoundToInt(Sim.World.XpNeeded(h)), "Purse", Mathf.FloorToInt(h.Gold) + " gold", "Kills", h.Kills.ToString() };
+      var rows = new List<string> { "Health", HealthOf(h), "Mana", ManaOf(h), "Experience", Mathf.FloorToInt(h.Xp) + " / " + Mathf.RoundToInt(Sim.World.XpNeeded(h)), "Purse", Mathf.FloorToInt(h.Gold) + " gold", "Kills", h.Kills.ToString() };
       bool hostile = World.Hostile(Kingdom, h);
       if (World.Friendly(h.Kingdom, Kingdom)) { rows.Add("Doing"); rows.Add(Doing(h).TrimEnd('.')); }
       if (h.Wards.Count > 0) { rows.Add("Shield"); rows.Add(ShieldOf(h) + " damage"); }
@@ -443,12 +454,12 @@ namespace Hollowmere.Game
 
     void GearDetails(Hero h)
     {
-      Heading("Equipment");
+      Heading("Equipment, weight " + Sim.World.WeightOf(h) + " of " + Sim.World.CarryLimit(h));
       Worn("Weapon", h.Weapon, "Basic weapon");
       Worn("Armor", h.Armor, "Plain clothes");
       Worn("Off-hand", h.Shield, "Nothing");
       for (int i = 0; i < 2; i++) Worn("Ring " + (i + 1), i < h.Rings.Count ? h.Rings[i] : null, "Empty");
-      Heading("Pack");
+      Heading("Pack, " + Sim.World.PackSize(h) + " of " + Sim.World.PotionSlots(h) + " slots");
       bool any = false;
       foreach (var i in GameData.Items.Values)
         if (h.Pack.TryGetValue(i.Key, out int n) && n > 0) { any = true; Item(Art.Texture(Art.ItemName(i)), i.Name, "x" + n, i.Description, null, Look.Dim); }
@@ -461,9 +472,9 @@ namespace Hollowmere.Game
         StatRow(StatNames[i], rolled.ToString(), total == rolled ? "" : (total > rolled ? "+" : "") + (total - rolled), total.ToString(), h.Class.MainStat == StatKeys[i] ? Look.Gold : Look.Ink, Lettering.Bold);
       }
       Heading("Combat");
-      Pairs("Damage type", h.Class.Magic ? "Magic" : "Physical", "Damage per hit", Mathf.RoundToInt(Sim.World.AttackOf(h)).ToString(), "Attacks per second", (1 / Mathf.Max(.1f, h.AttackEvery)).ToString("0.00"), "Range", h.Range > 40 ? Mathf.RoundToInt(h.Range).ToString() : "Melee", "Move speed", Mathf.RoundToInt(h.Speed).ToString());
+      Pairs("Damage type", h.Class.Magic ? "Magic" : "Physical", "Damage per hit", Mathf.RoundToInt(Sim.World.AttackOf(h) * Sim.World.HeftOf(h)).ToString(), "One action every", h.AttackEvery.ToString("0.00") + "s", "Mana a second", (.1f * Sim.World.StatOf(h, "wis")).ToString("0.0") + " in a fight", "Range", h.Range > 40 ? Mathf.RoundToInt(h.Range).ToString() : "Melee", "Move speed", Mathf.RoundToInt(h.Speed).ToString());
 
-      void Worn(string slot, ItemType i, string none) => Item(i == null ? null : Art.Texture(Art.ItemName(i)), i == null ? none : i.Name, slot.ToLowerInvariant(), i?.Description, null, Look.Dim);
+      void Worn(string slot, ItemType i, string none) => Item(i == null ? null : Art.Texture(Art.ItemName(i)), i == null ? none : i.Name, slot.ToLowerInvariant() + (i != null && i.Weight > 0 ? ", weight " + i.Weight : ""), i?.Description, null, Look.Dim);
 
       void StatRow(string name, string rolled, string items, string total, Color c, Lettering letters)
       {
@@ -482,7 +493,7 @@ namespace Hollowmere.Game
       {
         // a mutation that an Abyssal Maw lent wears off again
         var lent = (u as Hero)?.Growths.Find(g => g.Learned == s);
-        string when = lent != null ? "gone in " + Mathf.CeilToInt(lent.Until - World.Time) + "s" : s.Skill.Ability == null ? "always on" : s.Cooldown > 1 ? "again in " + Mathf.CeilToInt(s.Cooldown) + "s" : "ready";
+        string when = lent != null ? "gone in " + Mathf.CeilToInt(lent.Until - World.Time) + "s" : s.Skill.Ability == null ? "always on" : s.Cooldown > 1 ? "again in " + Mathf.CeilToInt(s.Cooldown) + "s" : u.Mana < s.Skill.Ability.Mana ? "not enough mana" : "ready";
         SkillRow(s.Skill.Name, Look.Skill, when, s.Skill.Description);
       }
     }
@@ -575,7 +586,8 @@ namespace Hollowmere.Game
     {
       Title(m.Name, Doing(m).TrimEnd('.'));
       HealthLine(m);
-      Pairs("Health", HealthOf(m), "Level", m.Level.ToString(), "Danger", m.Threat.ToString("0.0"), "Armor", Percent(m.Type.Armor), "Magic resist", Percent(m.Type.MagicResist), "Attacks with", m.Type.Magic ? "Magic" : "Weapons", "Bounty", BountyOn(m));
+      ManaLine(m);
+      Pairs("Health", HealthOf(m), "Mana", ManaOf(m), "One action every", m.AttackEvery.ToString("0.00") + "s", "Level", m.Level.ToString(), "Danger", m.Threat.ToString("0.0"), "Armor", Percent(m.Type.Armor), "Magic resist", Percent(m.Type.MagicResist), "Attacks with", m.Type.Magic ? "Magic" : "Weapons", "Bounty", BountyOn(m));
       SkillRows(m);
       BountyAction(m);
     }

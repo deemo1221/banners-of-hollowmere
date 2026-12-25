@@ -124,19 +124,20 @@ namespace Hollowmere.Sim
       }
       if (trek.ShellUntil > Time) return;
       trek.SlamIn -= dt;
-      if (m.Foe != null && trek.SlamIn <= 0)
+      if (m.Foe != null && trek.SlamIn <= 0 && m.Cooldown <= 0)
       {
         var near = FoesOf(m).FindAll(o => o is Unit && o.Distance(m) < m.Radius + 60);
         if (near.Count > 0)
         {
           trek.SlamIn = 6;
+          m.Cooldown = TurnOf(m);
           m.LastAttack = Time;
           Burst(m.X, m.Y, m.Radius + 60, "#c8b890");
           Float(m.X, m.Y - m.Radius - 20, "Ground Slam!", "#ffb27a");
-          foreach (var o in near) if (Hit(o, DamageOf(m), m)) Affect(o, EffectKind.Chill, .4f, 3, m);
+          foreach (var o in near) if (Hit(o, Blow(m), m)) Affect(o, EffectKind.Chill, .4f, 3, m);
         }
       }
-      if (m.Foe != null && InReach(m, m.Foe, 0) && m.Cooldown <= 0) { m.Cooldown = m.AttackEvery; Attack(m, m.Foe); }
+      if (m.Foe != null && InReach(m, m.Foe, 0) && m.Cooldown <= 0) { m.Cooldown = TurnOf(m); Attack(m, m.Foe); }
       if (m.Goal != null) Step(m, m.Goal.Value.X, m.Goal.Value.Y, m.Speed, dt);
     }
 
@@ -162,7 +163,7 @@ namespace Hollowmere.Sim
       float hp = 1 + .08f * (h.Level - 1), attack = 1 + .04f * (h.Level - 1), share = m.HpShare;
       var t = Fetchling.Copy();
       t.Name = "Fetchling (" + c.Name + ")";
-      t.Armor = c.Armor; t.MagicResist = c.MagicResist; t.Magic = c.Magic; t.Range = c.Range; t.Cooldown = c.Cooldown;
+      t.Armor = c.Armor; t.MagicResist = c.MagicResist; t.Magic = c.Magic; t.Range = c.Range; t.Cooldown = c.Cooldown; t.Heft = c.Heft;
       t.Speed = Math.Max(55, c.Speed * .95f);
       t.Hp = MathF.Round(t.Hp * hp);
       t.Attack = c.Attack * .8f * attack;

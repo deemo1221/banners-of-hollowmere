@@ -4,6 +4,7 @@ import fs from 'fs';
 import path from 'path';
 import vm from 'vm';
 import { redesign, PET_LOOKS } from './redesign.mjs';
+import { pace, paced } from './pace.mjs';
 
 const ROOT = path.resolve(path.dirname(new URL(import.meta.url).pathname), '../..');
 const OUT = path.join(ROOT, 'unity/Assets/Hollowmere/Sim/GameData.g.cs');
@@ -57,11 +58,11 @@ const habitsOf = (a, party) => make('Habits', [['Fear', num(a.fear)], ['BountyFe
   ['Party', num(+(a.party * party).toFixed(4)), '1'], ['Follow', num(a.follow), '1'], ['Tavern', num(a.tav), '1']]);
 const hero = (k, h) => {
   const prims = [...new Set([h.prim, ...h.sub.map(x => x.k)])].slice(0, 2), habits = habitsOf({ ...CAI_DEF, ...CAI[k] }, CJOIN[k] || 1);
-  return make('HeroClass', [['Key', str(k)], ['Name', str(h.n)], ['Cost', num(h.cost)], ['Hp', num(h.hp)], ['Attack', num(h.atk)], ['Range', num(h.rng)], ['Cooldown', num(h.cd)], ['Speed', num(h.spd)],
+  return make('HeroClass', [['Key', str(k)], ['Name', str(h.n)], ['Cost', num(h.cost)], ['Hp', num(h.hp)], ['Attack', num(h.atk)], ['Range', num(h.rng)], ['Cooldown', num(h.cd)], ['Heft', num(h.heft)], ['Speed', num(h.spd)],
     ['Armor', num(h.ar)], ['MagicResist', num(h.mr)], ['Magic', h.magic ? 'true' : undefined], ['Greed', num(h.greed)], ['Nerve', num(h.brave)], ['Vision', num(h.vis)], ['Heal', n0(h.heal)], ['Splash', n0(h.splash)],
     ['Signature', str(SIG[k][0])], ['SignatureText', str(SIG[k][1])], ['MainStat', str(h.prim)], ['StatOrder', strs(h.order)], ['PrimaryStats', strs(prims)], ['Loyalty', num(CLS_LOYAL[k] ?? .5)], ['Subclasses', `new[] { ${h.sub.map(sub).join(', ')} }`], ['Habits', habits]]);
 };
-const monster = (k, m) => make('MonsterType', [['Key', str(k)], ['Name', str(m.n)], ['Family', str(m.fam)], ['Behaviour', str(m.ai)], ['Hp', num(m.hp)], ['Attack', num(m.atk)], ['Range', num(m.rng)], ['Cooldown', num(m.cd)],
+const monster = (k, m) => make('MonsterType', [['Key', str(k)], ['Name', str(m.n)], ['Family', str(m.fam)], ['Behaviour', str(m.ai)], ['Hp', num(m.hp)], ['Attack', num(m.atk)], ['Range', num(m.rng)], ['Cooldown', num(m.cd)], ['Heft', num(m.heft)], ['Dex', num(m.dex)], ['Int', num(m.int)], ['Wis', num(m.wis)],
   ['Speed', num(m.spd)], ['Radius', num(m.r)], ['Xp', num(m.xp)], ['Loot', num(m.loot)], ['Threat', num(m.thr)], ['Armor', n0(m.ar)], ['MagicResist', n0(m.mr)], ['Magic', m.magic ? 'true' : undefined],
   ['Dodge', n0(m.dodge)], ['Regen', n0(m.regen)], ['RegenInCombat', num(m.soft && m.soft.inC != null ? m.soft.inC : 0)], ['Heal', n0(m.heal)], ['Leader', m.aura ? 'true' : undefined], ['RiseChance', n0(m.rise)],
   ['Spoils', m.spoils ? 'true' : undefined], ['EvolvesTo', m.evo && str(m.evo)], ['EvolveLevel', n0(m.elv)], ['Leash', num(LEASH[m.ai] || 400)], ['Sprite', str(k)], ['SpriteSize', num(MSZ[k] || 3)]]);
@@ -82,7 +83,7 @@ const persona = (k, p) => make('Personality', [['Key', str(k)], ...Object.entrie
 const ITEMS = table('IT', { Ac: (kind, every, o) => ({ kind, every, ...o }) });
 const item = (k, i) => {
   const p = i.p || {}, s = i.sx || {}, a = i.a || {};
-  return make('ItemType', [['Key', str(k)], ['Name', str(i.n)], ['Description', str(i.d)], ['Shop', str(i.sh)], ['Tier', num(i.tier)], ['Slot', i.slot && str(i.slot)], ['Use', i.use && str(i.use)], ['Price', num(i.cost)], ['ResearchCost', num(i.res)],
+  return make('ItemType', [['Key', str(k)], ['Name', str(i.n)], ['Description', str(i.d)], ['Shop', str(i.sh)], ['Tier', num(i.tier)], ['Slot', i.slot && str(i.slot)], ['Use', i.use && str(i.use)], ['Weight', n0(i.weight)], ['Price', num(i.cost)], ['ResearchCost', num(i.res)],
     ['Power', n0(i.v)], ['Attack', n0(p.atkF)], ['Armor', n0(p.ar)], ['MagicResist', n0(p.mr)], ['Hp', n0(p.hpF)], ['Dodge', n0(p.dodge)], ['Crit', n0(p.crit)], ['Regen', n0(p.regen)], ['LifeSteal', n0(p.ls)], ['Speed', num(p.spd || 1), '1'],
     ['MainStat', n0(s.prim)], ['Con', n0(s.con)], ['Dex', n0(s.dex)], ['AllStats', n0(s.all)], ['BlastEvery', n0(a.every)], ['BlastRadius', n0(a.r)], ['BlastPower', n0(a.m)]]);
 };
@@ -110,6 +111,7 @@ function pushed(name) {
 }
 const SK = merged('SK', { Pa, Ac }), SUBSK = merged('SUBSK', { Pa, Ac }), SKFX = merged('SKFX'), MUTS = table('MUTS', { Pa, Ac }), PETS = table('PETS');
 const moved = redesign({ HC, SK, SUBSK, SIG, CAI, PETS });
+pace({ HC, MT, ITEMS });
 const SPELLS = table('SPELLS'), TEMPLE_UP = table('TEMPLE_UP'), TEMPLE_WORK = table('TEMPLE_WORK');
 /* The browser game's own wording for what a skill does. */
 const from = src.indexOf('const PL={'), describe = vm.runInNewContext(`${src.slice(from, src.indexOf('function aggr(', from))};skDesc`);
@@ -125,10 +127,11 @@ const fields = (o, names, what) => Object.entries(o).map(([k, v]) => {
   return [names[k], num(+(+v).toFixed(4))];
 });
 const skill = ([n, d]) => {
-  const { t, at, ...rest } = d.a || {};
-  if (d.a && !KINDS[t]) throw new Error(`${n} is a "${t}" skill, which the Unity version does not know yet`);
+  if (d.a && !KINDS[d.a.t]) throw new Error(`${n} is a "${d.a.t}" skill, which the Unity version does not know yet`);
+  const now = d.a && paced(n, d.a, d.text ?? describe(d)), { t, at, ...rest } = now?.ability || {};
   return make('Skill', [['Name', str(n)], ['Color', SKFX[n] ? str(SKFX[n][1].slice(0, 7)) : undefined], ['Passive', d.p && make('Perks', fields(d.p, PERKS, n))],
-    ['Ability', d.a && make('Ability', [['Kind', `AbilityKind.${KINDS[t]}`], ['AtFoe', at === 'foe' ? 'true' : undefined], ...fields(rest, ABILITY, n)])], ['Description', str(d.text ?? describe(d))]]);
+    ['Ability', now && make('Ability', [['Kind', `AbilityKind.${KINDS[t]}`], ['Mana', num(now.mana)], ['Utility', now.utility ? 'true' : undefined], ['AtFoe', at === 'foe' ? 'true' : undefined], ...fields(rest, ABILITY, n)])],
+    ['Description', str(now?.text ?? d.text ?? describe(d))]]);
 };
 const pool = tiers => `new[]\n      {\n${tiers.map(t => `        new[] { ${t.map(skill).join(', ')} },`).join('\n')}\n      }`;
 const mutation = (k, m) => make('Mutation', [['Key', str(k)], ['Name', str(m.n)], ['Says', str(m.say)], ['Skill', skill([m.n, m.d(1)])], ['Strong', skill([m.n, m.d(1.25)])]]);
@@ -141,7 +144,7 @@ const power = (k, p) => make('PowerType', [['Key', str(k)], ['Name', str(p.n)], 
   ['Target', p.tgt && `PowerTarget.${p.tgt === 'hero' ? 'Hero' : 'Monster'}`], ['ReachesFog', p.fog ? 'true' : undefined], ['Delay', n0(p.delay)]]);
 
 const buildOrder = table('BUILD');
-fs.writeFileSync(OUT, `// Generated by tools/unity/export-data.mjs from index.html ${version} and redesign.mjs. Do not edit by hand: change the table in one of those and run the script again.
+fs.writeFileSync(OUT, `// Generated by tools/unity/export-data.mjs from index.html ${version}, redesign.mjs and pace.mjs. Do not edit by hand: change the table in one of those and run the script again.
 using System.Collections.Generic;
 
 namespace Hollowmere.Sim

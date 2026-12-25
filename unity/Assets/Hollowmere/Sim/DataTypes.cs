@@ -33,6 +33,8 @@ namespace Hollowmere.Sim
     public string Signature, SignatureText;
     public int Cost;
     public float Hp, Attack, Range, Cooldown, Speed, Armor, MagicResist, Greed, Nerve, Vision, Heal, Splash;
+    /// <summary>What a hit is multiplied by, because heroes act less often than their numbers were made for.</summary>
+    public float Heft = 1;
     public bool Magic;
     public string[] StatOrder, PrimaryStats;
     public Subclass[] Subclasses;
@@ -97,6 +99,8 @@ namespace Hollowmere.Sim
     public int MainStat, Con, Dex, AllStats;
     /// <summary>A ring that blasts the wearer's target every so many seconds.</summary>
     public float BlastEvery, BlastRadius, BlastPower;
+    /// <summary>Weapons, armor and shields: how much of a hero's Strength it takes to carry.</summary>
+    public int Weight;
   }
 
   public sealed class MonsterType
@@ -104,6 +108,10 @@ namespace Hollowmere.Sim
     public string Key, Name, Family, Behaviour, EvolvesTo, Sprite;
     public float Hp, Attack, Range, Cooldown, Speed, Radius, Xp, Loot, Threat, Armor, MagicResist, Dodge, Regen, RegenInCombat, Heal, RiseChance, Leash, SpriteSize;
     public int EvolveLevel;
+    /// <summary>As for heroes: what a hit is multiplied by.</summary>
+    public float Heft = 1;
+    /// <summary>Its scores at level 1. They set how often it acts, how much mana it holds and how fast that comes back.</summary>
+    public int Dex = 10, Int = 10, Wis = 10;
     public bool Magic, Leader;
     /// <summary>Slaying it pays like destroying a lair.</summary>
     public bool Spoils;

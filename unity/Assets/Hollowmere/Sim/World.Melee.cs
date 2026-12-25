@@ -24,7 +24,7 @@ namespace Hollowmere.Sim
     void FlowingBlade(Hero h, Entity foe)
     {
       if (h.Streak % 3 == 0) GainMomentum(h);
-      if (h.Momentum >= FullMomentum(h)) HitAround(h, h.X, h.Y, 45, DamageOf(h) * .4f, foe);
+      if (h.Momentum >= FullMomentum(h)) HitAround(h, h.X, h.Y, 45, Blow(h) * .4f, foe);
     }
 
     /// <summary>Only blows from arm's length can be parried.</summary>
@@ -112,7 +112,7 @@ namespace Hollowmere.Sim
 
     void Slam(Hero h)
     {
-      float damage = DamageOf(h) * .6f + h.Stored * .5f;
+      float damage = Blow(h) * .6f + h.Stored * .5f;
       h.Stored = 0;
       Burst(h.X, h.Y, 60, "#e8c890");
       Sound("boom", h.X, h.Y);

@@ -1,0 +1,7 @@
+{
+  "name": "Hollowmere.Net",
+  "rootNamespace": "Hollowmere.Net",
+  "references": ["Hollowmere.Sim"],
+  "autoReferenced": true,
+  "noEngineReferences": true
+}
