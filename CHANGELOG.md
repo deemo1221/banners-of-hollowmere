@@ -21,7 +21,7 @@ Unity only. Saves still load, and 0.9.12 can play online with 0.9.8 to 0.9.11.
 - **Mad** monsters have pink beads going round over their heads and **stunned** heroes and monsters yellow ones.
 - **Every kind of skill has its own picture,** such as a slash, a cloud, roots, falling light or a shield. Before, nearly all of them were the same circle. 152 skills use the browser game's picture, and the others get one that fits what they do.
 - **Lines** join healer and healed, a Sun Friar's Radiance and what it burns, a Gravebinder and the corpse it raises, a Deepcaller and whom it mutates or drags, and arrows and spells that jump on.
-- **Easier to see:** all of this stays bright at night, has a dark rim so it shows on snow as well as on grass, and the signs grow a little when you zoom out. Small circles, such as the one under a hero with a battle cry, are thicker.
+- **Easier to see:** all of this stays bright at night, has a dark rim so it shows on snow as well as on grass, and the signs grow a little when you zoom out. Small circles, such as the one under a hero with a battle cry, are thicker. Dark skill colours are brightened, and strokes get thicker as you zoom out too.
 - **It only shows more:** the rules don't change.
 - **Tests:** the new `EffectTests.cs`.
 - README updated.
