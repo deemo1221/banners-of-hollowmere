@@ -2,6 +2,14 @@
 
 All notable changes to Banners of Hollowmere, newest first. Each entry matches a published build.
 
+## Unity 0.9.14 — Click a bounty's banner to open its page
+Unity only. Saves still load, and 0.9.14 can play online with 0.9.8 to 0.9.13.
+- **A page for each bounty,** opened by a click on its banner, in the way of the reward flags of Majesty: the banner in a frame with its gold, buttons to add 50, 100, 200 or 400 gold, and a list of the heroes who are going. Click a hero there to see where they are.
+- **Scouting bounties** have a page too. Before, you couldn't add gold to one or cancel it, except by hitting the same spot again with the bounty tool.
+- **The pages of monsters, lairs and rivals** no longer hold the bounty's gold, count and buttons, only a button that opens its page.
+- **With the bounty tool,** a click on a banner adds the chosen gold to that bounty.
+- README updated.
+
 ## Unity 0.9.13 — A bigger end screen with a hero ledger
 Unity only. Saves still load, and 0.9.13 can play online with 0.9.8 to 0.9.12.
 - **Three pages:** Overview, Monsters and classes, and Hero ledger.

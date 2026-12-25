@@ -1204,7 +1204,7 @@ The Heroes' Graveyard lists every fallen hero with their class, level, the day t
 
 ## Unity version (PC)
 
-`unity/` holds the Unity version of the game, for PC only. The browser game stays the main one. You build a town, hire heroes, post bounties and destroy every lair on any of the four maps, alone or with up to three friends, and you can save and load solo games. Unity 0.2.0 added shops and items, 0.3.0 skills, class signatures and god powers, 0.4.0 friendships, parties, loyalty and taverns, 0.5.0 goblin villages, places and wanderers in the wilds, and day and night, 0.6.0 saved games, the Heroes' Graveyard, decorations and villagers, 0.7.0 [multiplayer](#multiplayer), 0.7.1 painted pictures for the Guild Hall, Statue, Tavern, decorations and places in the wilds, 0.7.2 painted townsfolk, trees, shots, items and god powers, with [animations](#animations) for everything on the map, and 0.7.3 a [screen that looks like the browser version's](#the-screen), with levels beside the health bars. 0.7.5 [records every game](#recorded-games) for balancing. 0.8.0 is the [hero redesign](#hero-subclasses): every subclass fights in its own way, and the Player and the Fallen Star replace the Pallid Mask and the Starseer. The browser game does not have that yet. 0.8.1 [reworks two skills](#hero-subclasses) that hurt their own party. 0.8.2 [makes every stun hit one target](#stuns-hit-one-target). 0.8.3 [weakens the harshest monster skills](#monster-skills-in-fights). 0.8.4 lets heroes [use their escape skills on the run](#escape-skills-on-the-run). 0.9.0 gives fights [a set pace, mana, carry weight and potion slots](#the-pace-of-fights). The version before it, 0.8.4, is kept in [`old versions/`](old%20versions/README.md). 0.9.1 fixes two bugs: heroes got the same mutation twice, and kept walking to a shop that had been destroyed. 0.9.3 makes heroes' [emergency skills](#emergency-skills) free of mana. 0.9.6 makes every skill heroes learn at level 15 [a passive](#hero-subclasses), and 0.9.7 raises the 12 weakest of those. 0.9.8 has heroes and monsters [save mana for their biggest spell](#saving-mana-for-the-biggest-spell). 0.9.9 [asks you to choose a faith](#the-screen) as soon as the Keep reaches tier 2. 0.9.10 brings back the browser game's [strength read-out](#the-strength-read-out) on the M key. 0.9.11 shows [how many heroes are going](#the-screen) for each bounty. 0.9.12 shows on the map [what skills and signatures do](#signs-on-the-map), such as a Hexwright's stacks of hexes. 0.9.13 has a bigger [end screen](#the-end-screen) with a ledger of every hero.
+`unity/` holds the Unity version of the game, for PC only. The browser game stays the main one. You build a town, hire heroes, post bounties and destroy every lair on any of the four maps, alone or with up to three friends, and you can save and load solo games. Unity 0.2.0 added shops and items, 0.3.0 skills, class signatures and god powers, 0.4.0 friendships, parties, loyalty and taverns, 0.5.0 goblin villages, places and wanderers in the wilds, and day and night, 0.6.0 saved games, the Heroes' Graveyard, decorations and villagers, 0.7.0 [multiplayer](#multiplayer), 0.7.1 painted pictures for the Guild Hall, Statue, Tavern, decorations and places in the wilds, 0.7.2 painted townsfolk, trees, shots, items and god powers, with [animations](#animations) for everything on the map, and 0.7.3 a [screen that looks like the browser version's](#the-screen), with levels beside the health bars. 0.7.5 [records every game](#recorded-games) for balancing. 0.8.0 is the [hero redesign](#hero-subclasses): every subclass fights in its own way, and the Player and the Fallen Star replace the Pallid Mask and the Starseer. The browser game does not have that yet. 0.8.1 [reworks two skills](#hero-subclasses) that hurt their own party. 0.8.2 [makes every stun hit one target](#stuns-hit-one-target). 0.8.3 [weakens the harshest monster skills](#monster-skills-in-fights). 0.8.4 lets heroes [use their escape skills on the run](#escape-skills-on-the-run). 0.9.0 gives fights [a set pace, mana, carry weight and potion slots](#the-pace-of-fights). The version before it, 0.8.4, is kept in [`old versions/`](old%20versions/README.md). 0.9.1 fixes two bugs: heroes got the same mutation twice, and kept walking to a shop that had been destroyed. 0.9.3 makes heroes' [emergency skills](#emergency-skills) free of mana. 0.9.6 makes every skill heroes learn at level 15 [a passive](#hero-subclasses), and 0.9.7 raises the 12 weakest of those. 0.9.8 has heroes and monsters [save mana for their biggest spell](#saving-mana-for-the-biggest-spell). 0.9.9 [asks you to choose a faith](#the-screen) as soon as the Keep reaches tier 2. 0.9.10 brings back the browser game's [strength read-out](#the-strength-read-out) on the M key. 0.9.11 shows [how many heroes are going](#the-screen) for each bounty. 0.9.12 shows on the map [what skills and signatures do](#signs-on-the-map), such as a Hexwright's stacks of hexes. 0.9.13 has a bigger [end screen](#the-end-screen) with a ledger of every hero. 0.9.14 gives every bounty [a page of its own](#the-page-of-a-bounty), opened by a click on its banner.
 
 ![A town in the Unity version, with the title strip, the framed map, the side panel and the toolbar. Drawn by the game's own code, but outside Unity](models/unity-browser-look.png)
 
@@ -1255,9 +1255,7 @@ Since 0.7.3 the Unity version is laid out and coloured like the browser version 
 - **Toolbar:** buildings on the first row, with a picture and price. The arrows switch between Keep tiers 1, 2 and 3. Bounties and god powers are on the second row. Point at anything to read what it does.
 - **Levels** stand to the left of the health bar, gold for heroes and orange for monsters. They show from level 2 on, even at full health when the bar itself is hidden, and disappear when you zoom far out.
 - **Mana** is a blue bar under the green one, in a hero's panel, in hero lists and on the map. On the map it shows while some mana is spent or the hero is selected. A selected monster shows its own. Whoever has nothing to spend mana on has no blue bar.
-- **Heroes on a bounty:** since 0.9.11 the label below a bounty's banner shows how many heroes are going for it, beside the reward, such as "200g 3 heroes". The panel of its target shows it too. It counts heroes who took the bounty and the friends and party members coming along, but not those who are resting, hurt and heading home, or running away.
-
-  ![A bounty on a goblin hut: the label below its banner reads 1600g 5 heroes, and the panel beside the map says the same](models/unity-bounty-count.png)
+- **Heroes on a bounty:** since 0.9.11 the label below a bounty's banner shows how many heroes are going for it, beside the reward, such as "200g 3 heroes". Since 0.9.14 a click on the banner opens [its page](#the-page-of-a-bounty), which lists them. It counts heroes who took the bounty and the friends and party members coming along, but not those who are resting, hurt and heading home, or running away.
 
 - **Signs on the map:** since 0.9.12 you can see what is at work on heroes and monsters, see [below](#signs-on-the-map).
 - **Choosing a faith:** since 0.9.9 a card opens in the middle of the screen as soon as your Keep reaches tier 2, as in the browser game. A solo game pauses until you choose or press **Not yet**, and an online game goes on. After **Not yet** you can choose from the Keep's panel. The card takes no clicks for its first half second, so a click meant for the map can't choose for you.
@@ -1286,12 +1284,12 @@ Each kind of skill also has its own picture, such as a slash, a cloud, roots, fa
 
 | Input | What it does |
 |---|---|
-| Left click | Select a building, hero, monster, lair or place in the wilds, or use the chosen tool |
+| Left click | Select a building, hero, monster, lair or place in the wilds, open [the page of a bounty](#the-page-of-a-bounty) by its banner, or use the chosen tool |
 | Left drag, WASD or arrow keys | Move the view |
 | Mouse wheel | Zoom towards the pointer. Over the side panel, scroll it |
 | + and −, or the buttons on the map | Zoom |
 | Buildings in the toolbar | Pick a building, then click the map. Hold Shift to place several |
-| B | Bounty tool: pick 50, 100, 200 or 400 gold, then click a monster, a lair, any land to scout or, as rivals, another player's hero or building |
+| B | Bounty tool: pick 50, 100, 200 or 400 gold, then click a monster, a lair, any land to scout or, as rivals, another player's hero or building. A click on a banner adds the gold to that bounty |
 | M | Show or hide the [strength read-out](#the-strength-read-out) |
 | God powers in the toolbar | Pick a power, then click the map (or a hero or monster, if the power needs one). The circle shows its true reach |
 | Right click | Cancel the chosen tool |
@@ -1342,6 +1340,19 @@ A game saved before 0.9.13 shows everything too. For heroes who fell before that
 ![The page with the number of each monster slain and of each hero class that died](models/unity-end-screen-counts.png)
 
 ![The hero ledger](models/unity-end-screen-ledger.png)
+
+### The page of a bounty
+
+Click a bounty's banner, or the label below it, to open its page beside the map (since Unity 0.9.14). It works like the reward flags of Majesty.
+
+- **The banner** stands in a frame with the reward, how many heroes are going and how long ago you posted it.
+- **Add gold:** +50, +100, +200 or +400. The reward can't be lowered.
+- **Show target** or **Show spot** moves the map there. **Cancel bounty** takes the banner down, and unlike in Majesty you get the gold back.
+- **Heroes** lists everyone who is going, the highest level first, with their health and what they are doing. Click one to see where they are. The page stays open.
+
+The page of a monster, lair or rival with a bounty has a button that opens the bounty's page. The page closes when the bounty is claimed or cancelled, or when you click something else.
+
+![The page of a bounty on a goblin hut, with its reward, the buttons that add gold and the heroes who are going](models/unity-bounty-count.png)
 
 ### The strength read-out
 
@@ -1844,7 +1855,7 @@ Each character is one picture (heroes and monsters have a second one for their a
 
 ### Multiplayer
 
-2 to 4 players, each with a kingdom of their own on the same map. One player hosts on their PC and the others join it by its address. There are no accounts, no servers and no costs, and nothing goes through anyone else's computer. Everyone needs the same version of the game. Unity 0.7.4 changed the rules, so it can't play online with 0.7.3 or older. 0.7.5 and 0.7.4 can play together. 0.7.6, 0.8.0, 0.8.1, 0.8.2, 0.8.3, 0.8.4, 0.9.0, 0.9.1, 0.9.2, 0.9.3, 0.9.4, 0.9.5, 0.9.6, 0.9.7 and 0.9.8 each changed the rules again, so everyone needs 0.9.8 or newer. 0.9.8 to 0.9.13 can play together.
+2 to 4 players, each with a kingdom of their own on the same map. One player hosts on their PC and the others join it by its address. There are no accounts, no servers and no costs, and nothing goes through anyone else's computer. Everyone needs the same version of the game. Unity 0.7.4 changed the rules, so it can't play online with 0.7.3 or older. 0.7.5 and 0.7.4 can play together. 0.7.6, 0.8.0, 0.8.1, 0.8.2, 0.8.3, 0.8.4, 0.9.0, 0.9.1, 0.9.2, 0.9.3, 0.9.4, 0.9.5, 0.9.6, 0.9.7 and 0.9.8 each changed the rules again, so everyone needs 0.9.8 or newer. 0.9.8 to 0.9.13 and 0.9.14 can play together.
 
 **Two ways to win,** chosen by the host in the lobby:
 

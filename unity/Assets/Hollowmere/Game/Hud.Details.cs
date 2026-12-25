@@ -18,15 +18,17 @@ namespace Hollowmere.Game
 
     void DrawDetails(Rect r)
     {
+      var bounty = ShownBounty;
+      if (bounty == null) bountyShown = 0; // it was claimed or cancelled
       var e = World.Find(selected);
       if (e != null && !Map.Visible(e)) e = null;
       if (e == null) { following = rosterOpen = false; }
-      string about = selected + "." + rosterOpen + (e is Hero ? heroTab : e is Building b0 && b0.Type.Hero != null ? hallTab : partyTab);
+      string about = bountyShown + "." + selected + "." + rosterOpen + (e is Hero ? heroTab : e is Building b0 && b0.Type.Hero != null ? hallTab : partyTab);
       if (about != listShown) { listShown = about; details.At = 0; }
       Look.BeginScroll(r, details);
       wide = r.width - 10;
       float start = line = -details.At;
-      if (e == null) RealmDetails(); else if (rosterOpen) DrawRoster(); else Describe(e);
+      if (bounty != null) BountyDetails(bounty); else if (e == null) RealmDetails(); else if (rosterOpen) DrawRoster(); else Describe(e);
       EndButtons();
       Look.EndScroll(details, line - start + 4);
     }
@@ -268,12 +270,12 @@ namespace Hollowmere.Game
     }
 
     /// <summary>One hero on a list: name, level, health and what they are doing. A click on it goes there.</summary>
-    void HeroLine(Hero h, string name, bool withPicture = false)
+    void HeroLine(Hero h, string name, bool withPicture = false, bool justLook = false)
     {
       EndButtons();
       const float height = 61;
       var r = new Rect(0, line, wide, height);
-      if (Look.Plate(r)) GoTo(h);
+      if (Look.Plate(r)) { if (justLook) Map.LookAt(h.X, h.Y); else GoTo(h); }
       float x = 8;
       if (withPicture) { Look.Picture(new Rect(6, line + 7, 36, 44), Art.Texture(Art.HeroName(h, false))); x = 48; }
       string small = "lv " + h.Level + " " + h.Title;
@@ -587,15 +589,9 @@ namespace Hollowmere.Game
       Title(m.Name, Doing(m).TrimEnd('.'));
       HealthLine(m);
       ManaLine(m);
-      Pairs("Health", HealthOf(m), "Mana", ManaOf(m), "One action every", m.AttackEvery.ToString("0.00") + "s", "Level", m.Level.ToString(), "Danger", m.Threat.ToString("0.0"), "Armor", Percent(m.Type.Armor), "Magic resist", Percent(m.Type.MagicResist), "Attacks with", m.Type.Magic ? "Magic" : "Weapons", "Bounty", BountyOn(m));
+      Pairs("Health", HealthOf(m), "Mana", ManaOf(m), "One action every", m.AttackEvery.ToString("0.00") + "s", "Level", m.Level.ToString(), "Danger", m.Threat.ToString("0.0"), "Armor", Percent(m.Type.Armor), "Magic resist", Percent(m.Type.MagicResist), "Attacks with", m.Type.Magic ? "Magic" : "Weapons");
       SkillRows(m);
       BountyAction(m);
-    }
-
-    string BountyOn(Entity e)
-    {
-      var bounty = World.Bounties.Find(b => b.Target == e && b.Kingdom == Kingdom && !b.Done);
-      return bounty == null ? "None" : bounty.Reward + " gold";
     }
 
     string Doing(Monster m)
@@ -620,7 +616,7 @@ namespace Hollowmere.Game
       HealthLine(l);
       if (l.Type.Outbuilding)
       {
-        Pairs("Health", HealthOf(l), "Bounty", BountyOn(l));
+        Pairs("Health", HealthOf(l));
         Write(l.Type.Key == "ghut" ? "Houses more goblins and sends one out every so often." : l.Type.Key == "gtower" ? "Shoots arrows at heroes who come close." : "Heals nearby goblins and makes them fight harder.");
         Write("Part of a goblin village. It is rebuilt for as long as the " + l.Parent.Name + " stands, and does not have to be destroyed to win.", true);
         BountyAction(l);
@@ -629,7 +625,7 @@ namespace Hollowmere.Game
       int home = 0;
       foreach (var m in World.Monsters) if (m.Home == l && !m.Raiding) home++;
       if (l.Type.Invulnerable) { Pairs("Monsters", home + " living here"); Write("Rats and worse climb out as the town grows."); return; }
-      Pairs("Health", HealthOf(l), "Monsters", home + " living here", "Bounty", BountyOn(l));
+      Pairs("Health", HealthOf(l), "Monsters", home + " living here");
       if (l.Size > 0) Write("It grows over time and raises huts, watchtowers and war totems. Destroy it and the rest is abandoned.");
       if (World.Rivalry) Write("It troubles every town near it. Heroes earn gold and experience here.");
       BountyAction(l);
@@ -655,13 +651,13 @@ namespace Hollowmere.Game
       Write("Heroes visit places on their own. A scouting bounty brings them closer.", true);
     }
 
+    /// <summary>On the page of something a bounty can be put on: a button to post one, or the way to the page of the one it has.</summary>
     void BountyAction(Entity target)
     {
       if (Kingdom.Lost) return;
       var bounty = World.Bounties.Find(b => b.Target == target && b.Kingdom == Kingdom && !b.Done);
-      if (bounty != null) Pairs("Going for the bounty", HeroCount(World.HeroesOn(bounty)));
-      if (Act(bounty == null ? "Post " + reward + " gold bounty" : "Raise by " + reward, Kingdom.Gold >= reward)) Send(CommandKind.PostBounty, target: target.Id, amount: reward);
-      if (bounty != null && Act("Cancel bounty")) Send(CommandKind.CancelBounty, target: bounty.Id);
+      if (bounty != null) { if (Act("Open its " + bounty.Reward + " gold bounty")) OpenBounty(bounty); }
+      else if (Act("Post " + reward + " gold bounty", Kingdom.Gold >= reward)) Send(CommandKind.PostBounty, target: target.Id, amount: reward);
     }
 
     // ---------- list of heroes ----------
