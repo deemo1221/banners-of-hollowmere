@@ -2,6 +2,15 @@
 
 All notable changes to Banners of Hollowmere, newest first. Each entry matches a published build.
 
+## Unity 0.8.1 — Savage Roar and Ink Cloud help the party
+Heroes fought worse with these two skills than with no skill at all. The browser game is unchanged. Older Unity saves still load, and heroes who know either skill get the new version. Everyone in an online game needs 0.8.1.
+- **Savage Roar** (Wildshaper, level 15) weakens the monsters around its foe: they deal 20% less damage for 5 seconds. Before, it pulled every monster nearby onto a hero who could not take the hits. Turning into a dire bear still pulls monsters onto it.
+- **Ink Cloud** (Deepcaller, level 5) clouds the monsters around its foe: they deal 25% less damage and are 25% slower for 5 seconds. Before, it made the Deepcaller, who fights up close, jump away from its own fight.
+- **In 4,000 arranged party fights for each choice,** a party with Savage Roar now wins 42%, against 35% with no level 15 skill and 27% with the old roar. With Ink Cloud it wins 36%, against 28% with no level 5 skill and 25% with the old cloud (the old versions had 2,000 fights each). Both now sit among the other two skills of their level.
+- **Overall difficulty is the same:** 54 of 540 computer-played games were won, as in 0.8.0.
+- **Tests:** two new ones in `TwistTests.cs`.
+- README updated.
+
 ## Unity 0.8.0 — Every subclass fights its own way
 The hero redesign from `pending ideas/subclass-redesign.md`, all of it at once. The browser game is unchanged and keeps its old subclasses. Older Unity saves still load: heroes keep their level and get the new skill in place of the old one. Everyone in an online game needs 0.8.0.
 - **A subclass now changes its class's signature at level 10.** A Bulwark builds Momentum from the hits it takes, a Stormcaller's hexes jump between monsters, a Mindwarden turns mad monsters into guards for its friends, and so on for 22 subclasses.

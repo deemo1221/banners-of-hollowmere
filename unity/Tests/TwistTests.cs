@@ -683,6 +683,34 @@ public class TwistTests
   }
 
   [Fact]
+  public void SavageRoarWeakensMonstersAndDoesNotPullThem()
+  {
+    var (w, h) = Start("Wildshaper");
+    var friend = w.Raise("Bulwark", 700, 600);
+    Monster near = w.Place("bone", 620, 600), beside = w.Place("bone", 690, 600), far = w.Place("bone", 900, 600);
+    h.Foe = near; beside.Foe = friend;
+    float before = w.Might1(beside);
+    w.Uses(h, "Savage Roar");
+    Close(before * .8f, w.Might1(beside));
+    Assert.Same(friend, beside.Foe);
+    Assert.Equal(0, far.Feels(EffectKind.Wither, w.Time));
+  }
+
+  [Fact]
+  public void InkCloudWeakensAndSlowsMonstersAndTheDeepcallerStays()
+  {
+    var (w, h) = Start("Leviathan Spawn");
+    Monster near = w.Place("bone", 620, 600), far = w.Place("bone", 900, 600);
+    h.Foe = near;
+    float before = w.Might1(near);
+    w.Uses(h, "Ink Cloud");
+    Close(before * .75f, w.Might1(near));
+    Close(.25f, near.Feels(EffectKind.Chill, w.Time));
+    Assert.Equal(0, far.Feels(EffectKind.Wither, w.Time));
+    Assert.True(h.X == 600 && h.Y == 600);
+  }
+
+  [Fact]
   public void AWildshaperEscapesAsAStag()
   {
     var (w, h) = Start("Wildshaper", "Third Skin");
