@@ -175,6 +175,11 @@ namespace Hollowmere.Sim
     public float LoyaltyBase, LoyaltyDrift;
     /// <summary>Below 0 if nobody wrote it down.</summary>
     public float HiredAt = -1;
+    /// <summary>When and how it fell. The end screen tells it. Heroes who go down with their Keep have a fate, but did not fall.</summary>
+    public float FellAt = -1;
+    public string Fate;
+    public bool Lost;
+    public bool Fell => Dead && !Lost;
     public Building Tavern;
     public float DrinkLeft, DrinkTime, DrinkAgainAt, RobAgainAt, Drank, Stolen;
     public override string Name => FullName;

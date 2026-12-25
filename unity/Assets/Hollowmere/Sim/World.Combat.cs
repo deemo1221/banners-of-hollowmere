@@ -225,6 +225,11 @@ namespace Hollowmere.Sim
 
       dead.Dead = true;
       NoteDeath(dead, source, source == null && side != null);
+      if (dead is Hero fell) // before the killer levels up from it
+      {
+        fell.FellAt = Time;
+        fell.Fate = source == null && side != null ? "Struck down by a god" : CauseOf(fell, source);
+      }
       Puff(dead.X, dead.Y);
       Sound(dead is Building || dead is Lair ? "collapse" : dead is Hero ? "herodie" : "die", dead.X, dead.Y);
       if (killedByMonster && MonsterPaidFor(dead, source) is Monster killer) MonsterXp(killer, KillXp(dead));
@@ -238,7 +243,7 @@ namespace Hollowmere.Sim
         case Hero h:
           if (h.Show != null) EndShow(h);
           h.Kingdom.HeroesFallen++;
-          Bury(h, source);
+          Bury(h);
           Log(h.Kingdom, h.Name + " the " + h.Class.Name + " has fallen.");
           Toast(h.Kingdom, h.Name + " has fallen");
           if (Rivalry) PayBounties(h, hero);

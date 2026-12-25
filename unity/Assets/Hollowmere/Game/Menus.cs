@@ -282,35 +282,19 @@ namespace Hollowmere.Game
       return winner == null ? "No Crown Keep is left standing." : winner.Name + " is the last one standing.";
     }
 
+    readonly EndScreen ending = new EndScreen();
+
     void DrawEnd(World world, Kingdom kingdom)
     {
       bool won = world.WonBy(kingdom);
       Backdrop(.7f);
-      const float width = 520, height = 500;
-      float x = (Look.Width - width) / 2, y = (Look.Height - height) / 2;
+      float width = 1080, height = Mathf.Min(820, Look.Height - 40), x = (Look.Width - width) / 2, y = (Look.Height - height) / 2;
       Look.Card(new Rect(x, y, width, height));
-      Look.Title(new Rect(x, y + 20, width, 50), won ? "Victory" : world.Rivalry ? "Defeat" : "Hollowmere has fallen", 34, won ? Look.Gold : Look.Red);
-      Look.Text(new Rect(x + 30, y + 72, width - 60, 30), Outcome(world, kingdom, won), 17, Look.Ink, TextAnchor.MiddleCenter);
-      int kills = 0;
-      foreach (var h in kingdom.Roll) kills += h.Kills;
-      float line = y + 118;
-      Stat("Time", Hud.Clock(world.Time)); Stat("Heroes hired", kingdom.HeroesHired.ToString()); Stat("Heroes fallen", kingdom.HeroesFallen.ToString());
-      Stat("Monsters slain by heroes", kills.ToString()); Stat("Tax gathered", kingdom.Banked + " gold");
-      var best = new List<Hero>(kingdom.Roll);
-      best.Sort((a, b) => b.Kills.CompareTo(a.Kills));
-      line += 10;
-      Look.Text(new Rect(x + 40, line, width - 80, 26), "Greatest heroes", 18, Look.Gold, TextAnchor.MiddleLeft, Lettering.Title);
-      line += 28;
-      for (int i = 0; i < 3 && i < best.Count; i++) Stat(best[i].Name + ", level " + best[i].Level + " " + best[i].Title + (best[i].Dead ? " (fallen)" : ""), best[i].Kills + " kills");
+      Look.Title(new Rect(x, y + 16, width, 50), won ? "Victory" : world.Rivalry ? "Defeat" : "Hollowmere has fallen", 34, won ? Look.Gold : Look.Red);
+      Look.Text(new Rect(x + 30, y + 64, width - 60, 30), Outcome(world, kingdom, won), 17, Look.Ink, TextAnchor.MiddleCenter);
+      ending.Draw(new Rect(x + 30, y + 106, width - 60, height - 188), world, kingdom);
       if (Look.Go(new Rect(x + 30, y + height - 62, 220, 44), game.Online != null ? "Play online again" : "Choose a map", size: 18)) { if (game.Online != null) { online.Reset(); game.ShowOnline(); } else game.ShowMapSelection(); return; }
       if (Look.Button(new Rect(x + width - 250, y + height - 62, 220, 44), "Main menu", size: 18)) game.ShowMainMenu();
-
-      void Stat(string name, string value)
-      {
-        Look.Text(new Rect(x + 40, line, width - 80, 26), name, 17, Look.Dim, TextAnchor.MiddleLeft);
-        Look.Text(new Rect(x + 40, line, width - 80, 26), value, 17, Look.Ink, TextAnchor.MiddleRight);
-        line += 27;
-      }
     }
   }
 }

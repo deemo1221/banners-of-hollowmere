@@ -107,10 +107,10 @@ namespace Hollowmere.Sim
     // ---------- graves ----------
 
     /// <summary>The fifth death raises a graveyard, which takes in everyone who fell before. Each one holds 20, then another appears.</summary>
-    void Bury(Hero h, Entity killer)
+    void Bury(Hero h)
     {
       var k = h.Kingdom;
-      k.Unburied.Add(new Grave { Name = h.Name, Title = h.Title, Level = h.Level, Day = Day, Cause = CauseOf(h, killer), X = h.X, Y = h.Y });
+      k.Unburied.Add(new Grave { Name = h.Name, Title = h.Title, Level = h.Level, Day = Day, Cause = h.Fate, X = h.X, Y = h.Y });
       var yard = Lairs.Find(HasRoom);
       if (yard == null && k.HeroesFallen >= GravesToRise) yard = RaiseGraveyard(k);
       while (yard != null && k.Unburied.Count > 0 && HasRoom(yard)) { yard.Buried.Add(k.Unburied[0]); k.Unburied.RemoveAt(0); }
@@ -123,7 +123,10 @@ namespace Hollowmere.Sim
       switch (killer)
       {
         case null: return "Died of their wounds";
-        case Monster m: return "Slain by " + AOrAn(m.Name) + (m.Level > 1 ? " (level " + m.Level + ")" : "");
+        case Monster m:
+          string name = AOrAn(m.Name);
+          if (m.Level == 1) return "Slain by " + name;
+          return "Slain by " + (name.EndsWith(")") ? name.Substring(0, name.Length - 1) + ", " : name + " (") + "level " + m.Level + ")"; // a Fetchling (Thief, level 2)
         case Lair l: return "Slain by " + AOrAn(l.Name);
         case Hero rival when h.Kingdom != rival.Kingdom: return "Slain by " + rival.Name + " of " + rival.Kingdom.Name;
         case Hero rival: return "Killed by " + rival.Name + " in a feud";

@@ -166,7 +166,7 @@ namespace Hollowmere.Sim
       if (k.Lost) return;
       k.Lost = true;
       foreach (var b in Buildings) if (b.Kingdom == k) { b.Dead = true; Puff(b.X, b.Y); }
-      foreach (var h in Heroes) if (h.Kingdom == k) h.Dead = true;
+      foreach (var h in Heroes) if (h.Kingdom == k && !h.Dead) { h.Dead = h.Lost = true; h.FellAt = Time; h.Fate = "Lost with the Crown Keep"; }
       foreach (var t in Townsfolk) if (t.Kingdom == k) t.Dead = true;
       foreach (var b in Bounties) if (b.Kingdom == k) b.Done = true;
       foreach (var b in Bounties.ToArray()) if (!b.Done && b.Target?.Kingdom == k) PayBounties(b.Target, null);

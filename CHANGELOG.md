@@ -2,6 +2,17 @@
 
 All notable changes to Banners of Hollowmere, newest first. Each entry matches a published build.
 
+## Unity 0.9.13 — A bigger end screen with a hero ledger
+Unity only. Saves still load, and 0.9.13 can play online with 0.9.8 to 0.9.12.
+- **Three pages:** Overview, Monsters and classes, and Hero ledger.
+- **Tales on the overview:** the scariest monster (the kind that killed the most of your heroes), the most slain monster, the most bought item, the deadliest job, the highest level, the best earner, the best tavern guest, the stickiest fingers, the shortest career and what heroes spent the most time on.
+- **Counts:** how many of each kind of monster were slain and how many heroes each kind killed, and how many heroes of each class were hired and died.
+- **Hero ledger:** every hero with class, level, kills and what they died to. Click a column to sort by it.
+- **Fixed:** the graveyard could show the killer's level too high, because the monster had already leveled up from the kill.
+- **It only watches:** the rules don't change.
+- **Tests:** the new `EpilogueTests.cs`.
+- README updated.
+
 ## Unity 0.9.12 — You can see what skills and signatures do
 Unity only. Saves still load, and 0.9.12 can play online with 0.9.8 to 0.9.11.
 - **Hexwright:** three small squares under a monster's feet fill up in violet as hexes pile up on it, and the hexes burst when the last one fills. A Stormcaller's lightning is drawn from the burst to each monster it jumps to.
