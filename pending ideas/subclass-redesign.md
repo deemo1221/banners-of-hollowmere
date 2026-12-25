@@ -12,20 +12,6 @@ Three rules shape every change:
 
 The active skills stay as they are, except for two on the Abyssal Maw, which becomes a support, and all of the Pallid Mask’s and the Starseer’s.
 
-## What a hero learns at each level
-
-Every hero learns five skills, and each level has its own job. The first two come from the class and the last three from the subclass. Where this plan and the notes below differ, the plan wins. It was added on December 25, 2026 and is not fully in the game yet.
-
-| Level | From | What the hero gets | What it is for | Unity 0.9.5 compared with the plan |
-| --- | --- | --- | --- | --- |
-| 1 | Class | A passive | Makes each hero unique from the start | All 39 are passives, but 21 only raise plain stats such as damage or armor |
-| 5 | Class | A skill | Plays with the base class and its class ability | Only 4 of 39 clearly build on the class ability: Call of the Wild, Rise Again, Burn Bright and Cue |
-| 10 | Subclass | The subclass and its first skill | Shows what the subclass does | 47 of 78 are active and 31 are passives |
-| 15 | Subclass | A passive | Deepens how the subclass plays | 33 of 78 are passives, and the other 45 are being changed |
-| 20 | Subclass | An ultimate skill | The high point of the subclass | 47 of 78 are active and 31 are passives |
-
-With a passive guaranteed at level 15, no hero misses out on a subclass passive. The subclass twist at level 10 stays, alongside the level 10 skill.
-
 ## Subclass roles, today and proposed
 
 Today 20 of the 26 subclasses are mainly “more damage” or “harder to kill”, including 11 of the 12 melee ones. In version 0.93.0, 67 of the 81 subclass passives only raise plain stats such as damage, health, armor or critical chance. Among the melee subclasses, only the Assassin has a passive that touches its class ability.
