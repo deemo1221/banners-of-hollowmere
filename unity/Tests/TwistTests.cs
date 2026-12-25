@@ -621,6 +621,18 @@ public class TwistTests
     Assert.Equal(.3f, foe.Feels(EffectKind.Chill, w.Time));
   }
 
+  [Theory]
+  [InlineData(20, 60)] [InlineData(125, 120)]
+  public void MoonlitNightWidensPoolsAfterDark(float at, float width)
+  {
+    var (w, h) = Start("Moonwell", "Moonlit Night");
+    var friend = w.Stand("sword", 700, 600);
+    w.Time = at;
+    var widths = new HashSet<float>();
+    w.Wait(11, () => { friend.StunnedUntil = h.StunnedUntil = w.Time + 1; friend.Hp = friend.MaxHp * .2f; foreach (var p in w.Patches) widths.Add(p.Radius); });
+    Assert.Equal(new[] { width }, widths);
+  }
+
   // ---------- Grovekeepers ----------
 
   [Fact]
@@ -926,6 +938,59 @@ public class TwistTests
     Close(lead + lead * .9f * 1.5f, Lost(crowd[3]), .02f);
     Assert.True(crowd[2].Feels(EffectKind.Rot, w.Time) > 0);
     Close(16 - 4.1f - 4, h.Timers["The Two Acts"] - w.Time, .02f);
+  }
+
+  [Fact]
+  public void TheChorusHitsThoseWhoOnlyStoodNearby()
+  {
+    var (w, h, crowd) = OnStage("Tragedian", 6, "Chorus");
+    w.Begins(h);
+    var late = w.Place("bone", crowd[0].X, crowd[0].Y);
+    late.StunnedUntil = 1e9f;
+    w.Hurts(h, crowd.First(m => m.Seat != null), 200);
+    var struck = crowd.First(m => m.Seat != null);
+    float once = Lost(struck);
+    struck.X = late.X; struck.Y = late.Y;
+    w.Wait(4.1f, () => { h.ThinkIn = 9; h.Foe = null; });
+    Close(once * .6f * .25f, Lost(late), .02f);
+  }
+
+  [Fact]
+  public void StandingRoomSeatsTwoMore()
+  {
+    var (w, h, _) = OnStage("Tragedian", 8, "Standing Room");
+    w.Begins(h);
+    Assert.Equal(6, h.Show.Seats.Count);
+  }
+
+  [Fact]
+  public void APropDaggerHurtsMoreAfterThePlay()
+  {
+    var (w, h, crowd) = OnStage("Tragedian", 4);
+    var fresh = w.Place("bone", 660, 600);
+    fresh.StunnedUntil = 1e9f;
+    w.Begins(h);
+    var saw = crowd[0];
+    h.Foe = saw;
+    Assert.True(w.Uses(h, "Prop Dagger"));
+    h.Foe = fresh;
+    Assert.True(w.Uses(h, "Prop Dagger"));
+    Close(1.5f, Lost(saw) / Lost(fresh), .02f);
+  }
+
+  [Theory]
+  [InlineData(false)] [InlineData(true)]
+  public void CloudWavesCarryTheSongFurther(bool learned)
+  {
+    var (w, h, _) = OnStage("Cassilda's Voice", 3, learned ? new[] { "Cloud Waves" } : new string[0]);
+    var friend = w.Stand("sword", 770, 600);
+    friend.Hp = friend.MaxHp * .4f;
+    var house = w.Buildings.First();
+    (house.X, house.Y, house.Hp) = (600, 720, house.MaxHp * .5f);
+    w.Begins(h);
+    w.Wait(1, () => { friend.ThinkIn = 9; friend.Foe = null; friend.HealIn = 9; });
+    Assert.Equal(learned, friend.HpShare > .415f);
+    Assert.Equal(learned, house.Hp > house.MaxHp * .505f);
   }
 
   [Fact]

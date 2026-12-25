@@ -1,8 +1,8 @@
 # Pending idea: hero subclass redesign
 
-Design notes only, written against version 0.93.0 on December 23, 2026 and revised on December 24. **None of this is in the game**, and every number is an untested starting point.
+**Built in Unity 0.8.0. The browser game does not have it yet.** These are the design notes, written against version 0.93.0 on December 23, 2026 and revised on December 24. The skills went in as written here. The base numbers of 14 subclasses were raised after testing, so where they differ, `tools/unity/redesign.mjs` has the ones in use.
 
-Eleven of the 13 classes keep their class ability, and each of their subclasses gives it a new twist. The other two become new class designs: the Pallid Mask turns into the Player, and the Starseer into the Fallen Star. Across all 26 subclasses, 75 of the 81 subclass passives are replaced or reworked into effects you can see in a fight. The flat damage and health bonuses that now define most subclasses shrink to make room. Nothing here is in the game yet.
+Eleven of the 13 classes keep their class ability, and each of their subclasses gives it a new twist. The other two become new class designs: the Pallid Mask turns into the Player, and the Starseer into the Fallen Star. Across all 26 subclasses, 75 of the 81 subclass passives are replaced or reworked into effects you can see in a fight. The flat damage and health bonuses that now define most subclasses shrink to make room.
 
 Three rules shape every change:
 
@@ -364,7 +364,7 @@ Three new building blocks carry most of the ideas: shields that absorb a set amo
 
 ### Balance risks
 
-None of these numbers has been tested. Each step needs simulated games before it goes in, compared with the current version.
+These were the worries before it was built. Simulated games and party fights then led to more health or damage for 14 subclasses and more health and damage for the Player.
 
 - **Tanks may become too fragile.** Bulwark, Mountainheart and Leviathan Spawn lose flat toughness and must earn it back through their new effects.
 - **Hexwright could drop too far.** Losing splash marks removes most of its group damage, which is the point, but the size of the drop needs measuring.

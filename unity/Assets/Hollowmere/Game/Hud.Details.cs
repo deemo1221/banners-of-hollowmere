@@ -403,6 +403,7 @@ namespace Hollowmere.Game
       var rows = new List<string> { "Health", HealthOf(h), "Experience", Mathf.FloorToInt(h.Xp) + " / " + Mathf.RoundToInt(Sim.World.XpNeeded(h)), "Purse", Mathf.FloorToInt(h.Gold) + " gold", "Kills", h.Kills.ToString() };
       bool hostile = World.Hostile(Kingdom, h);
       if (World.Friendly(h.Kingdom, Kingdom)) { rows.Add("Doing"); rows.Add(Doing(h).TrimEnd('.')); }
+      if (h.Wards.Count > 0) { rows.Add("Shield"); rows.Add(ShieldOf(h) + " damage"); }
       if (!hostile)
       {
         rows.Add("Party"); rows.Add(h.Party == null ? "None" : h.Party.Title + ", " + (h.Party.Leader == h ? "leader" : "led by " + h.Party.Leader.Name) + " (" + h.Party.Members.Count + " of " + Sim.World.PartySize + ")");
@@ -418,6 +419,14 @@ namespace Hollowmere.Game
       if (hostile) { BountyAction(h); return; }
       if (Act("Follow", true, following)) following = !following;
       if (fromRoster && Act("All heroes")) OpenRoster();
+    }
+
+    /// <summary>How much damage its shields can still take.</summary>
+    static int ShieldOf(Hero h)
+    {
+      float left = 0;
+      foreach (var w in h.Wards) left += w.Left;
+      return Mathf.CeilToInt(left);
     }
 
     /// <summary>The three heroes this one likes best, or least, in words.</summary>
@@ -469,7 +478,13 @@ namespace Hollowmere.Game
 
     void SkillRows(Unit u)
     {
-      foreach (var s in u.Skills) SkillRow(s.Skill.Name, Look.Skill, s.Skill.Passive != null ? "always on" : s.Cooldown > 1 ? "again in " + Mathf.CeilToInt(s.Cooldown) + "s" : "ready", s.Skill.Description);
+      foreach (var s in u.Skills)
+      {
+        // a mutation that an Abyssal Maw lent wears off again
+        var lent = (u as Hero)?.Growths.Find(g => g.Learned == s);
+        string when = lent != null ? "gone in " + Mathf.CeilToInt(lent.Until - World.Time) + "s" : s.Skill.Ability == null ? "always on" : s.Cooldown > 1 ? "again in " + Mathf.CeilToInt(s.Cooldown) + "s" : "ready";
+        SkillRow(s.Skill.Name, Look.Skill, when, s.Skill.Description);
+      }
     }
 
     void SkillRow(string name, Color c, string small, string description)
@@ -489,15 +504,28 @@ namespace Hollowmere.Game
         case "sword": return h.Momentum > 0 ? "x" + h.Momentum : "";
         case "tide": return World.HighTide(h) ? "high tide" : "low tide";
         case "grove": case "grave": return World.Pets.FindAll(p => p.Owner == h).Count + " of " + Sim.World.PetLimit(h);
+        case "pallid": return h.Show != null ? "Act I, " + h.Show.Seats.Count + " watching" : NextIn("next show");
+        case "star": return h.ShineUntil > World.Time ? "shining for " + Mathf.CeilToInt(h.ShineUntil - World.Time) + "s" : NextIn("next leap");
         default: return "";
+      }
+
+      string NextIn(string what)
+      {
+        int seconds = Mathf.CeilToInt(World.SignatureReadyIn(h));
+        return seconds > 0 ? what + " in " + seconds + "s" : what + " ready";
       }
     }
 
-    static string Doing(Hero h)
+    string Doing(Hero h)
     {
       if (h.Tavern != null) return "Drinking at the Tavern.";
       if (h.Inside) return "Resting at the guild.";
+      if (h.StoneUntil > World.Time) return "Turned to stone.";
+      if (h.Flight != null) return "Falling from the sky.";
+      if (h.Form == BeastForm.Stag) return "Running to safety as a stag.";
       if (h.FearFor > 0) return "Running for their life.";
+      if (h.Show != null) return "Performing for " + h.Show.Seats.Count + (h.Show.Seats.Count == 1 ? " monster." : " monsters.");
+      if (h.HiddenUntil > World.Time) return "Sneaking up on " + (h.Foe == null ? "someone" : An(h.Foe)) + ".";
       if (h.Brawling != null) return (h.BrawlToDeath ? "Fighting to the death with " : "Brawling with ") + h.Brawling.Name + ".";
       if (h.Retreating) return "Hurt and heading home.";
       if (h.Foe != null) return "Fighting " + An(h.Foe) + ".";

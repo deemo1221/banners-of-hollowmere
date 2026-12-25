@@ -51,7 +51,8 @@ namespace Hollowmere.Game
 
     public static string HeroName(Hero h, bool swinging)
     {
-      if (h.Form != BeastForm.None) return h.Form == BeastForm.Panther ? "p_panther" : IsWildshaper(h) ? "p_direbear" : "p_bear";
+      // there is no picture of a stag yet, so MapView draws a pale panther
+      if (h.Form != BeastForm.None) return h.Form == BeastForm.Panther || h.Form == BeastForm.Stag ? "p_panther" : IsWildshaper(h) ? "p_direbear" : "p_bear";
       string prefix = "h_" + h.Class.Key;
       if (h.Subclass != null) return prefix + (h.Subclass == h.Class.Subclasses[0] ? "_s1" : "_s2");
       if (h.Mutations.Count > 0 && Has(prefix + "_m" + MutationLook(h))) return prefix + "_m" + MutationLook(h);
@@ -64,7 +65,10 @@ namespace Hollowmere.Game
     static bool IsWildshaper(Hero h) => h.Subclass != null && h.Subclass.Name == "Wildshaper";
 
     /// <summary>How wide a hero is drawn. The beasts a Grovekeeper turns into are bigger pictures.</summary>
-    public static float HeroSize(Hero h) => h.Form == BeastForm.None ? .33f : h.Form == BeastForm.Panther ? .36f : IsWildshaper(h) ? .46f : .4f;
+    public static float HeroSize(Hero h) => h.Form == BeastForm.None ? .33f * Growth(h) : h.Form == BeastForm.Stag ? .4f : h.Form == BeastForm.Panther ? .36f : IsWildshaper(h) ? .46f : .4f;
+
+    /// <summary>A Leviathan Spawn gets bigger with every mutation.</summary>
+    static float Growth(Hero h) => h.Subclass != null && h.Subclass.Name == "Leviathan Spawn" ? 1 + .05f * Mathf.Min(8, h.Mutations.Count + h.Growths.Count) : 1;
 
     /// <summary>Which of the three mutated looks fits a hero: tentacles, shell or scales, whichever it has most of.</summary>
     static int MutationLook(Hero h)
@@ -75,7 +79,19 @@ namespace Hollowmere.Game
     }
     static readonly string[] Shells = { "shell", "spines", "plates", "maw" }, Scales = { "scales", "ink", "eyes" };
 
-    public static string PetName(Pet p) => "p_" + p.Type.Key;
+    public static string PetName(Pet p)
+    {
+      switch (p.Type.Key)
+      {
+        case "decoy": return "h_thief_s2";
+        case "alpha": return "p_direwolf";
+        case "deathknight": return "p_boneknight";
+        default: return "p_" + p.Type.Key;
+      }
+    }
+
+    /// <summary>How wide a beast or skeleton is drawn. Stronger kinds share a picture with the common ones, only larger.</summary>
+    public static float PetSize(Pet p) => p.Type.Key == "decoy" ? .33f : p.Type.SpriteSize * (p.Type.Key == "alpha" ? 1.3f : p.Type.Key == "deathknight" ? 1.25f : 1);
 
     public static string MonsterName(MonsterType t, bool swinging) => swinging && Has("m_" + t.Sprite + "_atk") ? "m_" + t.Sprite + "_atk" : "m_" + t.Sprite;
 

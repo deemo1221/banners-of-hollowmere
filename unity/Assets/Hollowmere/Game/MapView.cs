@@ -311,13 +311,14 @@ namespace Hollowmere.Game
       SwayTrees();
       sparesUsed = 0;
       DrawRings();
+      DrawGround();
       foreach (var c in World.Corpses) if (Visible(c.X, c.Y)) Stamp(Art.Centered(Art.RemainsName(c.Type)), c.X, c.Y, Mathf.Clamp(c.Type.Radius * 2.4f, 20, 48), OrderOf(c.Y) - 20, new Color(1, 1, 1, Mathf.Clamp01(Mathf.Min((c.Until - World.Time) / 5, (Sim.World.CorpseLasts - c.Until + World.Time) * 2 - .5f))));
       foreach (var g in Kingdom.Unburied) if (Visible(g.X, g.Y)) Stamp(Art.Centered(Art.HeadstoneName(g)), g.X, g.Y, 24, OrderOf(g.Y), Color.white);
       foreach (var b in World.Buildings) if (Visible(b)) DrawBuilding(b, dt);
       foreach (var p in World.Places) if (Visible(p)) DrawPlace(p, dt);
       foreach (var l in World.Lairs) if (Visible(l)) DrawLair(l, dt);
       foreach (var h in World.Heroes) if (!h.Inside && Visible(h)) DrawHero(h);
-      foreach (var p in World.Pets) if (Visible(p)) { Flag(p); DrawUnit(p, Art.PetName(p), p.Type.SpriteSize, 7); }
+      foreach (var p in World.Pets) if (Visible(p)) { Flag(p); DrawUnit(p, Art.PetName(p), Art.PetSize(p), 7); }
       foreach (var t in World.Townsfolk) if (!t.Inside && Visible(t)) DrawUnit(t, Art.TownsmanName(t, Swinging(t)), t.Role == TownRole.Guard ? GuardSize : t.Role == TownRole.Peasant ? WorkerSize : VillagerSize, 6);
       foreach (var m in World.Monsters) if (Visible(m)) DrawMonster(m);
       foreach (var pair in figures) if (pair.Value.Seen != frame) gone.Add(pair.Key);
@@ -511,7 +512,64 @@ namespace Hollowmere.Game
       else if (h.BloodUntil > World.Time) Mark(h, new Color(.85f, .25f, .3f, .9f));
       else if (h.Feels(EffectKind.Shield, World.Time) > 0) Mark(h, new Color(.85f, .76f, .58f, .9f));
       else if (h.Feels(EffectKind.Fury, World.Time) > 0 || h.Feels(EffectKind.Guard, World.Time) > 0) Mark(h, new Color(.7f, .75f, 1, .8f));
+      DrawTwists(h);
       DrawUnit(h, Art.HeroName(h, Swinging(h)), Art.HeroSize(h), 8);
+    }
+
+    static readonly Color Ward = new Color(.6f, .85f, 1, 1), Starlight = new Color(1, .9f, .6f, 1), Stage = new Color(.95f, .82f, .35f, 1);
+    /// <summary>How far a show and its song reach, as in World.Player.cs.</summary>
+    const float StageReach = 110, SongReach = 200;
+
+    /// <summary>What a subclass is up to: its shield, its light, its show.</summary>
+    void DrawTwists(Hero h)
+    {
+      if (h.Wards.Count > 0)
+      {
+        float left = 0;
+        foreach (var w in h.Wards) left += w.Left;
+        Stamp(circle, h.X, h.Y - h.Radius * .9f, h.Radius * 2 + 22, OrderOf(h.Y) + 2, Look.Alpha(Ward, .35f + .55f * Mathf.Clamp01(left / h.MaxHp * 3)));
+      }
+      if (h.ShineUntil > World.Time)
+      {
+        float beat = .5f + .5f * Mathf.Sin(clock * 6 + h.Id);
+        Stamp(softDot, h.X, h.Y - 8, 120 + 14 * beat, MarkOrder - 1, Look.Alpha(Starlight, .45f));
+        Stamp(softDot, h.X, h.Y - 14, 58 + 8 * beat, OrderOf(h.Y) + 2, Look.Alpha(Starlight, .4f));
+        if (InView(h.X, h.Y)) for (int n = Motes.Due(9, passed); n > 0; n--) motes.Twinkle(h.X, h.Y - 14, 18, Starlight);
+      }
+      if (h.Show != null) Stamp(circle, h.X, h.Y + 6, StageReach * 2, MarkOrder, Look.Alpha(Stage, .55f + .2f * Mathf.Sin(clock * 4)), .6f);
+      if (h.SongUntil > World.Time)
+      {
+        float reach = h.Skills.Exists(s => s.Skill.Name == "Cloud Waves") ? SongReach : StageReach;
+        Stamp(circle, h.X, h.Y + 6, reach * 2 * (clock * .6f % 1), MarkOrder, Look.Alpha(Stage, .6f * (1 - clock * .6f % 1)), .6f);
+      }
+    }
+
+    /// <summary>Ground that a hero's skill changed for a while.</summary>
+    void DrawGround()
+    {
+      foreach (var p in World.Patches)
+      {
+        if (!Visible(p.X, p.Y)) continue;
+        float beat = .5f + .5f * Mathf.Sin(World.Time * 3 + p.X), left = Mathf.Clamp01(p.Until - World.Time);
+        Color c = GroundColor(p.Kind);
+        Stamp(softDot, p.X, p.Y, p.Radius * 2.3f, MarkOrder - 2, Look.Alpha(c, (.42f + .08f * beat) * left), .7f);
+        Stamp(circle, p.X, p.Y, p.Radius * 2, MarkOrder - 1, Look.Alpha(c, (.5f + .25f * beat) * left), .7f);
+        if (p.Kind == PatchKind.NorthStar) Stamp(softDot, p.X, p.Y - 20, 44 + 8 * beat, OrderOf(p.Y) + 1, Look.Alpha(c, .8f * left));
+        if (InView(p.X, p.Y) && p.Kind != PatchKind.BrokenGround) for (int n = Motes.Due(5, passed); n > 0; n--) motes.Twinkle(p.X, p.Y, p.Radius * .7f, c);
+      }
+    }
+
+    static Color GroundColor(PatchKind kind)
+    {
+      switch (kind)
+      {
+        case PatchKind.BrokenGround: return new Color(.45f, .35f, .25f);
+        case PatchKind.HighPool: return new Color(.45f, .8f, 1);
+        case PatchKind.LowPool: return new Color(.3f, .4f, .85f);
+        case PatchKind.RuneCircle: return new Color(.7f, .55f, 1);
+        case PatchKind.Crater: return new Color(1, .5f, .2f);
+        default: return Starlight;
+      }
     }
 
     /// <summary>A circle at the feet of someone under a spell.</summary>
@@ -527,17 +585,23 @@ namespace Hollowmere.Game
     void DrawMonster(Monster m)
     {
       if (m.Feels(EffectKind.Mark, World.Time) > 0) Mark(m, new Color(1, .85f, .35f, .9f));
+      if (m.MadUntil > World.Time && m.Turncoat) Mark(m, new Color(.45f, 1, .75f, .9f));
+      // the audience has a mask-yellow spotlight on it
+      if (m.Seat != null) Stamp(softDot, m.X, m.Y - m.Radius * .5f, m.Radius * 2 + 34, MarkOrder - 1, Look.Alpha(Stage, .5f));
       string name = Art.MonsterName(m.Type, Swinging(m));
       var sprite = Art.Sprite(name);
       float w = sprite == null ? 1 : sprite.rect.width, h = sprite == null ? 1 : sprite.rect.height;
       DrawUnit(m, name, m.Type.SpriteSize * m.Radius / Mathf.Max(w * .8f, h), m.Radius);
     }
 
+    const float LeapHeight = 90;
+
     void DrawUnit(Unit u, string name, float scale, float foot)
     {
       var f = FigureFor(u, name);
       // the rules move things 30 times a second; ease between those steps
-      float gap = Mathf.Abs(u.X - f.X) + Mathf.Abs(u.Y - f.Y), ease = gap > 80 ? 1 : 1 - Mathf.Exp(-Time.deltaTime * 22);
+      var flight = (u as Hero)?.Flight;
+      float gap = Mathf.Abs(u.X - f.X) + Mathf.Abs(u.Y - f.Y), ease = gap > 80 && flight == null ? 1 : 1 - Mathf.Exp(-Time.deltaTime * 22);
       f.X += (u.X - f.X) * ease;
       f.Y += (u.Y - f.Y) * ease;
       f.Body.localPosition = At(f.X, f.Y);
@@ -547,6 +611,7 @@ namespace Hollowmere.Game
       var pose = Gaits.At(gait, u.Moving, u.Walked, clock, u.Id);
       float swing = Swinging(u) ? Swing((World.Time - u.LastAttack) / SwingTime) : 0, dizzy = u.StunnedUntil > World.Time ? Mathf.Sin(clock * 6 + u.Id) * 5 : 0;
       if (u.Flash > 0) pose.Tall = -.08f; // a flinch
+      if (flight != null) pose.Lift += LeapHeight * Mathf.Sin(Mathf.Clamp01((World.Time - flight.LeftAt) / (flight.LandsAt - flight.LeftAt)) * Mathf.PI);
       f.Arrived = Mathf.Min(1, f.Arrived + passed / ArriveTime);
       f.Picture.transform.localPosition += new Vector3(swing * u.Facing * 3 / Art.PixelsPerUnit, pose.Lift / Art.PixelsPerUnit, 0);
       f.Picture.transform.localRotation = Quaternion.Euler(0, 0, pose.Turn - swing * 9 * u.Facing + dizzy);
@@ -561,7 +626,7 @@ namespace Hollowmere.Game
         for (int n = Motes.Due(24, passed); n > 0; n--) motes.Twinkle(f.X + u.Facing * 11, f.Y - 14, 5, Art.MagicColor(u));
       f.Picture.flipX = u.Facing < 0;
       f.Picture.sortingOrder = OrderOf(f.Y + foot);
-      f.Picture.color = Look.Alpha(Tint(u, Under(u)), f.Arrived);
+      f.Picture.color = Look.Alpha(Tint(u, Under(u)), f.Arrived * (u is Hero hidden && hidden.HiddenUntil > World.Time ? .4f : 1));
     }
 
     /// <summary>A short wind-up, then the blow. Goes from 0 to 1 in time.</summary>
@@ -610,7 +675,11 @@ namespace Hollowmere.Game
     /// <summary>The colour of what ails someone, or white.</summary>
     Color Under(Unit u)
     {
-      if (u is Monster m && m.MadUntil > World.Time) return new Color(1, .5f, 1);
+      if (u is Monster m && m.MadUntil > World.Time) return m.Turncoat ? new Color(.6f, 1, .85f) : new Color(1, .5f, 1);
+      if (u is Hero h && h.StoneUntil > World.Time) return new Color(.55f, .55f, .58f);
+      if (u is Hero s && s.Form == BeastForm.Stag) return new Color(1, .95f, .7f);
+      if (u is Pet p && p.Type.Key == "decoy") return new Color(.6f, .6f, .75f);
+      if (u is Pet q && q.Type.Key == "deathknight") return new Color(.75f, .7f, 1);
       if (u.StunnedUntil > World.Time) return new Color(.7f, .7f, .6f);
       if (u.Feels(EffectKind.Chill, World.Time) > 0) return new Color(.65f, .85f, 1);
       return u.Feels(EffectKind.Rot, World.Time) > 0 ? new Color(.7f, 1, .6f) : Color.white;

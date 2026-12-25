@@ -27,6 +27,14 @@ namespace Hollowmere.Sim
       return true;
     }
 
+    /// <summary>Seconds until a Player's next show or a Fallen Star's next leap.</summary>
+    public float SignatureReadyIn(Hero h)
+    {
+      float until = 0;
+      h.Timers?.TryGetValue(h.Class.Key == "star" ? FallingStar : TwoActs, out until);
+      return Math.Max(0, until - Time);
+    }
+
     /// <summary>Brings every skill of a hero closer.</summary>
     static void RefreshSkills(Hero h, float seconds) { foreach (var s in h.Skills) s.Cooldown = Math.Max(0, s.Cooldown - seconds); }
 
