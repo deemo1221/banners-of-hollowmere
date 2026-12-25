@@ -9,10 +9,19 @@ The hero redesign from `pending ideas/subclass-redesign.md`, all of it at once. 
 - **The Fallen Star replaces the Starseer.** A melee knight who leaps over the front row onto archers, casters and healers, stuns them and shines. A Meteor Knight lands harder each time. An Evening Guard shines longer and draws the crowd onto itself.
 - **113 new skills.** The flat damage and health passives made way for shields, parries, pools, traps, decoys, a stag, a Death Knight and more. The Abyssal Maw's skills now support the party with mutations that wear off.
 - **On the map and in the hero panel:** shields, shows, songs, starlight, turncoats, pools, cracked ground, craters and rune circles are drawn, and the panel shows what is left of a shield and when the next show or leap comes. No new pictures yet: the Player, the Fallen Star, the stag, the Great Alpha, the Death Knight and the decoy borrow existing ones.
-- **Balance:** 14 subclasses got more health or damage than first planned, after thousands of simulated party fights. Over 80 computer-played games, about as many were won as before.
+- **Balance:** 14 subclasses got more health or damage than first planned, after thousands of simulated party fights. Over 80 computer-played games each, the redesign won 7 and 0.7.6 won 10, with about 3.5 lairs left on average both times. That gap is small enough to be chance.
 - **Fixed:** a kill made by the arrow or rot of a hero who had already fallen counted for the class but not for the hero in recordings.
 - **Tests:** `TwistTests.cs` covers every twist and new skill.
 - README updated.
+
+## Unity 0.7.6 and 0.96.3 — Heroes drink on the run and buy better gear
+Both changes are in both versions. Older Unity saves still load, but everyone in an online game needs 0.7.6.
+- **Hurt heroes drink tonics on the run.** A hero falling back or fleeing below half health drinks a Healing or Greater Tonic if a monster or watchtower can still reach it. Before, no hero ever drank on the way home, and about 1 in 5 hero deaths in test games were heroes walking home with a tonic unused. A hero nobody is after keeps its tonic, since resting heals for next to nothing.
+- **Now and then one forgets:** 1 time in 10 a hero is too frightened to think of its tonic for 15 seconds.
+- **Heroes go and buy better gear.** Within 600 px of the shop, a weapon, armor, shield or ring they can afford comes before bounties, adventures and following a party, and they finish the trip. Party members go too, then catch up with their leader. Monsters and friends in a fight still come first. Before, heroes looked at the shops only when they had nothing else on, and party members on an outing never did.
+- **In 540 computer-played Unity games** with the old rules and 540 with the new, deaths per hero-hour fell from 8.3 to 6.2, and deaths on the run with a tonic unused from 23% to 6%. Heroes spent 26% of the gold they earned on gear and rings, up from 14%. Wins rose from 5% to 10%, nearly all of the rise in Emberscar. Average lairs destroyed rose from 1.9 to 2.5.
+- **Tests:** `hero-errands.test.mjs` for the browser version and `HeroErrandTests.cs` for Unity.
+- README and GAME_CONTEXT.md updated.
 
 ## Unity 0.7.5 — Every game is recorded
 The browser game is unchanged by this, and so are the rules: 24 computer-played games ended exactly as they did in 0.7.4. Older saves still load, and online games still work between the two.
