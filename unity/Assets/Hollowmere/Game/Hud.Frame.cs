@@ -364,12 +364,26 @@ namespace Hollowmere.Game
     // ---------- choosing a faith ----------
 
     bool choosingFaith, wasPaused;
+    /// <summary>The card has opened by itself in this match, or the player has opened it. It does so once; after "Not yet" it waits in the Keep's panel.</summary>
+    bool faithOffered;
+    /// <summary>The card takes no clicks before this moment, so a click meant for the map can't choose a faith for good.</summary>
+    float faithsOpenAt;
+    const float FaithClickDelay = .5f;
     static readonly Dictionary<string, Color> FaithColors = new Dictionary<string, Color> { ["star"] = Look.Hex("#ffe28a"), ["earth"] = Look.Hex("#8fd06a"), ["old"] = Look.Hex("#b070ff") };
+
+    /// <summary>Opens the card as soon as the Keep reaches tier 2. A loaded game stays as it is until the player lets it run.</summary>
+    void OfferFaith()
+    {
+      if (faithOffered || game.Paused || !Kingdom.AwaitsFaith) return;
+      OpenFaiths();
+      faithsOpenAt = Time.unscaledTime + FaithClickDelay;
+    }
 
     void OpenFaiths()
     {
       CancelTool();
-      choosingFaith = true;
+      dragging = pressed = false;
+      choosingFaith = faithOffered = true;
       wasPaused = game.Paused;
       if (game.Online == null) game.SetTime(true, game.Speed);
     }
@@ -382,7 +396,7 @@ namespace Hollowmere.Game
 
     void DrawFaiths()
     {
-      if (Kingdom.Faith != null || Kingdom.Lost) { CloseFaiths(); return; }
+      if (!Kingdom.AwaitsFaith) { CloseFaiths(); return; }
       const float width = 560, choice = 106;
       float height = 116 + GameData.Faiths.Count * (choice + 8) + 56;
       Look.Shape(frame, Look.Alpha(Look.Dark, .8f), FrameRound);

@@ -2,6 +2,15 @@
 
 All notable changes to Banners of Hollowmere, newest first. Each entry matches a published build.
 
+## Unity 0.9.9 — The faith choice pops up at Keep tier 2
+Unity only. Saves still load, and 0.9.9 can play online with 0.9.8.
+- **The faith card opens by itself** as soon as the Keep reaches tier 2, as in the browser game. Before, you had to find the button in the Keep's panel.
+- **A solo game pauses** until you choose or press "Not yet". Space and the speed keys can't restart it behind the card. An online game goes on.
+- **Safe from stray clicks:** the card takes no clicks for its first half second, because a faith can't be changed.
+- **Loaded games** that reached tier 2 without a faith show the card once you let them run.
+- **Tests:** a new one for when a faith is offered.
+- README updated.
+
 ## Unity 0.9.8 — Heroes and monsters save mana for their biggest spell
 Unity only. Older Unity saves still load, but everyone in an online game needs 0.9.8.
 - **Biggest first:** when several skills are ready, the one that costs the most mana goes first. Free emergency skills still come before it.

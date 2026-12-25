@@ -35,7 +35,7 @@ namespace Hollowmere.Game
 
     public void Reset()
     {
-      selected = 0; placing = null; casting = null; bountyTool = rosterOpen = fromRoster = following = choosingFaith = dragging = pressed = false; toast = "";
+      selected = 0; placing = null; casting = null; bountyTool = rosterOpen = fromRoster = following = choosingFaith = faithOffered = dragging = pressed = false; toast = "";
       tierPage = heroTab = hallTab = partyTab = 0; listShown = "";
       log.Clear(); held.Clear(); panels.Clear();
     }
@@ -79,11 +79,12 @@ namespace Hollowmere.Game
       live &= !World.Over && game.Online?.Ended == null;
       if (!live) ReleaseKeys();
       Arrange();
-      GUI.enabled = live && !choosingFaith;
       var e = Event.current;
       pointer = Look.Pointer;
       if (e.type == EventType.Layout) panels.Clear();
       tip = null;
+      if (live) OfferFaith();
+      GUI.enabled = live && !choosingFaith;
       if (live && Keys(e)) return;
       if (e.type == EventType.Repaint) DrawOverMap();
       DrawFrame();
@@ -94,7 +95,7 @@ namespace Hollowmere.Game
       if (Several) DrawPlayers();
       DrawToast();
       DrawTips();
-      if (choosingFaith) { GUI.enabled = live; DrawFaiths(); }
+      if (choosingFaith) { GUI.enabled = live && Time.unscaledTime >= faithsOpenAt; DrawFaiths(); }
       GUI.enabled = true;
       if (live && !choosingFaith) Mouse(e);
     }
@@ -123,7 +124,7 @@ namespace Hollowmere.Game
         case KeyCode.Alpha1: SetSpeed(1); break;
         case KeyCode.Alpha2: SetSpeed(2); break;
         case KeyCode.Alpha3: SetSpeed(3); break;
-        case KeyCode.B: ToggleBounty(); break;
+        case KeyCode.B: if (!choosingFaith) ToggleBounty(); break;
         case KeyCode.Equals: case KeyCode.Plus: case KeyCode.KeypadPlus: Zoom(1 / ZoomStep); break;
         case KeyCode.Minus: case KeyCode.KeypadMinus: Zoom(ZoomStep); break;
         case KeyCode.Home: following = false; Map.LookAt(Kingdom.Keep.X, Kingdom.Keep.Y); break;
@@ -131,8 +132,10 @@ namespace Hollowmere.Game
       return false;
     }
 
-    void SetSpeed(int speed) { if (game.ControlsTime) game.SetTime(false, speed); }
-    void TogglePause() { if (game.ControlsTime) game.SetTime(!game.Paused, game.Speed); }
+    /// <summary>A solo game waits until the faith card is closed, whatever key is pressed.</summary>
+    bool TimeIsHeld => choosingFaith && game.Online == null;
+    void SetSpeed(int speed) { if (game.ControlsTime && !TimeIsHeld) game.SetTime(false, speed); }
+    void TogglePause() { if (game.ControlsTime && !TimeIsHeld) game.SetTime(!game.Paused, game.Speed); }
     void CancelTool() { placing = null; casting = null; bountyTool = false; }
     void ToggleBounty() { bool on = !bountyTool; CancelTool(); bountyTool = on; }
 

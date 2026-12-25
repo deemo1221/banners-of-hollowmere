@@ -41,6 +41,22 @@ public class WorldTests
     return b;
   }
 
+  [Fact]
+  public void AFaithIsOfferedTheMomentTheKeepReachesTierTwoUntilOneIsChosen()
+  {
+    var w = NewGame();
+    var k = Realm(w);
+    k.Gold = 5000;
+    Assert.False(k.AwaitsFaith);
+    Send(w, CommandKind.UpgradeKeep);
+    for (int i = 0; i < 30 * 600 && k.KeepTier < 2; i++) { Assert.False(k.AwaitsFaith); w.Tick(); w.Events.Clear(); }
+    Assert.Equal(2, k.KeepTier);
+    Assert.True(k.AwaitsFaith);
+    Send(w, CommandKind.ChooseFaith, "earth");
+    Assert.False(k.AwaitsFaith);
+    Assert.Equal("earth", k.Faith);
+  }
+
   /// <summary>A simple player: guilds first, then heroes, towers, Keep tiers, a faith, god powers and bounties on lairs.</summary>
   static void PlayAlong(World w, int step)
   {

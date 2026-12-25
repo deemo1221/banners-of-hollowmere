@@ -12,6 +12,8 @@ namespace Hollowmere.Sim
     public readonly List<Kingdom> Allies = new List<Kingdom>();
     public int Gold = 1000, Banked, KeepTier = 1, CollectorLimit = 150, HousesAdded, HeroesHired, HeroesFallen;
     public string Faith;
+    /// <summary>The Keep is grand enough for a faith and none has been chosen yet.</summary>
+    public bool AwaitsFaith => Faith == null && KeepTier >= 2 && !Lost;
     public Building Keep;
     public bool Lost;
     public float HouseIn = 6, CollectorCheckIn = 2, RevealIn, MeasureIn;
