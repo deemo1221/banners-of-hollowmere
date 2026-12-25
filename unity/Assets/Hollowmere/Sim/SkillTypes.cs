@@ -51,6 +51,9 @@ namespace Hollowmere.Sim
   public sealed class Skill
   {
     public string Name, Description, Color;
+    /// <summary>What is drawn when it is used, by the browser game's names, such as "slash" or "cloud". Null leaves it to the kind of ability, see MapView.Skills.cs.</summary>
+    public string Picture;
+    public float PictureSize = 1;
     public Perks Passive;
     public Ability Ability;
   }

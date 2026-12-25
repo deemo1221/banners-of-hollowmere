@@ -388,6 +388,7 @@ namespace Hollowmere.Sim
         if (m.Distance(h) >= (branded ? 200 : reach)) continue;
         float before = m.Hp;
         if (!Hit(m, light * (Undead(m) ? 1 : .5f) * (branded ? 2 : 1), h, side: true)) continue;
+        Link(h, m, "#ffd36a");
         burned += Math.Max(0, before - Math.Max(0, m.Hp));
         Affect(m, EffectKind.Chill, slow, 4, h);
       }

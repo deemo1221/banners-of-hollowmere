@@ -23,6 +23,7 @@ namespace Hollowmere.Sim
         case "thief": ChooseWeapon(h, dt); break;
         case "grove": CallBeasts(h, dt); ChangeShape(h, dt); break;
         case "grave": RaiseDead(h, dt); break;
+        case "tide": AnnounceTide(h); break;
         case "sword":
           h.CalmFor = h.Foe != null ? 0 : h.CalmFor + dt;
           if (!Knows(h, "Unfinished Business")) { if (h.CalmFor > 8) h.Momentum = 0; }
@@ -47,6 +48,13 @@ namespace Hollowmere.Sim
 
     /// <summary>Tidecallers swing between high and low tide every 10 seconds, each at its own time.</summary>
     public bool HighTide(Hero h) => (int)((Time + h.Id * 3) / 10) % 2 == 0;
+
+    /// <summary>Tells the screen when the tide turns in a fight.</summary>
+    void AnnounceTide(Hero h)
+    {
+      if (h.Foe == null || (int)((Time + h.Id * 3) / 10) == (int)((Time - TickLength + h.Id * 3) / 10)) return;
+      Float(h.X, h.Y - 30, HighTide(h) ? "High tide" : "Low tide", "#9fdcff");
+    }
 
     /// <summary>Called whenever a hero's hit lands on a monster.</summary>
     void SignatureHit(Hero h, Monster m, float damage, bool side)
@@ -207,6 +215,7 @@ namespace Hollowmere.Sim
       h.Hp = Math.Min(h.MaxHp, h.MaxHp * (share + .1f));
       if (h != giver) SharedFlesh(giver, h);
       Burst(h.X, h.Y, 24, "#7ac8b8");
+      if (h != giver) Link(giver, h, "#7ac8b8");
       Float(h.X, h.Y - 36, "Mutation: " + gift.Name, "#7ac8b8");
       Say(h, gift.Says);
       Log(h.Kingdom, giver.Name + (h == giver ? " mutates: " : " mutates " + h.Name + ": ") + gift.Name + ".");
@@ -266,6 +275,7 @@ namespace Hollowmere.Sim
       foreach (var c in Corpses) if (h.Distance(c.X, c.Y) < nearest) { nearest = h.Distance(c.X, c.Y); best = c; }
       if (best == null) return;
       Corpses.Remove(best);
+      Link(h, best.X, best.Y, "#9aff9a");
       AddPet(h, !Is(h, "Bonecaller") ? "skel" : best.Type.Range > 40 ? "skelarch" : best.Type.Radius >= 10 || best.Type.Hp >= 100 ? "boneknight" : "skel", best.X, best.Y);
       if (Rng.Chance(.4f)) Say(h, Rng.Pick(RaiseLines));
     }
