@@ -1,0 +1,351 @@
+using System;
+using System.Collections.Generic;
+
+namespace Hollowmere.Sim
+{
+  // The subclasses of Sellswords, Stonewardens, Deepcallers, Thieves and Sun Friars.
+  public sealed partial class World
+  {
+    // ---------- Sellswords ----------
+
+    static int FullMomentum(Hero h) => (int)(5 + h.Perks.Momentum);
+
+    /// <summary>The Momentum that goes into damage and speed. A Bulwark's goes into standing firm.</summary>
+    static int Drive(Hero h) => Is(h, "Bulwark") ? 0 : h.Momentum;
+
+    void GainMomentum(Hero h)
+    {
+      h.CalmFor = 0;
+      if (h.Momentum >= FullMomentum(h)) return;
+      h.Momentum++;
+      Float(h.X, h.Y - 34, "Momentum " + h.Momentum, "#ff8a5a");
+    }
+
+    void FlowingBlade(Hero h, Entity foe)
+    {
+      if (h.Streak % 3 == 0) GainMomentum(h);
+      if (h.Momentum >= FullMomentum(h)) HitAround(h, h.X, h.Y, 45, DamageOf(h) * .4f, foe);
+    }
+
+    /// <summary>Only blows from arm's length can be parried.</summary>
+    bool Parries(Hero h, Entity source)
+    {
+      if (!(source is Unit u) || u.Dead || !Melee(u) || h.StunnedUntil > Time || !Knows(h, "Parry") || !Ready(h, "Parry", 5)) return false;
+      Float(h.X, h.Y - 30, "Parry!", "#ffd0c0");
+      h.LastAttack = Time;
+      Hit(source, DamageOf(h) * 1.2f, h);
+      return true;
+    }
+
+    /// <summary>A Bulwark builds Momentum from the hits it takes.</summary>
+    void TakeItIn(Hero h, Unit attacker)
+    {
+      h.HitsTaken++;
+      if (h.HitsTaken % 3 == 0) GainMomentum(h);
+      if (h.HitsTaken % 4 != 0 || attacker == null || attacker.Dead || h.Distance(attacker) > 60 || !Knows(h, "Shove Back")) return;
+      if (!(attacker is Monster big && Heavy(big))) Push(attacker, h.X, h.Y, 25);
+      Stun(attacker, .8f, h);
+    }
+
+    void UpdateBulwark(Hero h)
+    {
+      if (Knows(h, "Cover the Retreat"))
+        foreach (var m in Monsters) if (m.Foe is Hero o && o != h && (o.Retreating || o.FearFor > 0) && o.Distance(h) < 120 && Friendly(o.Kingdom, h.Kingdom) && Fair(m, h)) m.Foe = h;
+      if (h.Momentum < FullMomentum(h) || !Knows(h, "Break the Wave") || Running(h, "Break the Wave") || !FoesOf(h).Exists(o => o is Unit && o.Distance(h) < 60)) return;
+      SetTimer(h, "Break the Wave", 12);
+      int stacks = h.Momentum;
+      float damage = DamageOf(h) * .4f * stacks;
+      h.Momentum = 0;
+      h.LastAttack = Time;
+      Burst(h.X, h.Y, 90, "#ffe28a");
+      Float(h.X, h.Y - 34, "Break the Wave", HeroSkillColor);
+      foreach (var o in HitAround(h, h.X, h.Y, 90, damage)) if (o is Unit u && !u.Dead && !(u is Monster big && Heavy(big))) Push(u, h.X, h.Y, 40);
+      Mend(h, h.MaxHp * .04f * stacks, h);
+    }
+
+    // ---------- Stonewardens ----------
+
+    const string Shell = "Bedrock Shell";
+
+    /// <summary>The shell lasts through the fight and for eight seconds after.</summary>
+    void KeepShell(Hero h)
+    {
+      if (h.Foe != null) foreach (var w in h.Wards) if (w.From == Shell) w.Until = Time + 8;
+    }
+
+    void ShellBreaks(Hero h)
+    {
+      SetTimer(h, Shell, 3); // it takes a moment before new stone can grow
+      if (!Knows(h, "Stone Splinters")) return;
+      Burst(h.X, h.Y, 70, "#e8c890");
+      foreach (var o in HitAround(h, h.X, h.Y, 70, DamageOf(h) * .8f)) Affect(o, EffectKind.Chill, .3f, 3, h);
+    }
+
+    /// <summary>What a Stonewarden makes of the damage it takes for someone else. Returns what gets through its own shields.</summary>
+    float TakeForOthers(Hero warden, float damage, Entity source)
+    {
+      if (Is(warden, "Quakefist")) warden.Stored = Math.Min(3 * AttackOf(warden), warden.Stored + damage);
+      float through = Absorb(warden, damage, source);
+      if (Is(warden, "Mountainheart") && !Running(warden, Shell)) Shelter(warden, Shell, damage * .5f, warden.MaxHp * .25f, 8, warden);
+      return through;
+    }
+
+    void TurnToStone(Hero h)
+    {
+      h.Hp = 1;
+      h.StoneUntil = Time + 4;
+      h.Foe = null; h.Goal = null; h.FearFor = 0;
+      Cure(h);
+      LoseTrackOf(h, 4);
+      Burst(h.X, h.Y, 40, "#c8c0b0");
+      Float(h.X, h.Y - 34, "Petrify", HeroSkillColor);
+    }
+
+    void Petrified(Hero h)
+    {
+      if (h.StoneUntil > Time) return;
+      h.StoneUntil = 0;
+      h.Hp = h.MaxHp * .25f;
+      Puff(h.X, h.Y);
+      Say(h, "Stone wakes.");
+    }
+
+    void Slam(Hero h)
+    {
+      float damage = DamageOf(h) * .6f + h.Stored * .5f;
+      h.Stored = 0;
+      Burst(h.X, h.Y, 60, "#e8c890");
+      Sound("boom", h.X, h.Y);
+      bool breaker = Knows(h, "Lairbreaker");
+      int struck = 0;
+      foreach (var o in FoesOf(h))
+      {
+        if (o.Dead || o.Distance(h) > 60 + o.Radius) continue;
+        var lair = o as Lair;
+        if (!Hit(o, damage * (breaker && lair != null ? 2 : 1), h, side: true)) continue;
+        if (breaker && lair != null) lair.SpawnIn = Math.Max(lair.SpawnIn, 6);
+        if (o is Monster) struck++;
+      }
+      if (Knows(h, "Cracked Ground")) Leave(h, PatchKind.BrokenGround, h.X, h.Y, 60, 5);
+      if (Knows(h, "Rolling Quake")) RefreshSkills(h, Math.Min(2.5f, .5f * struck));
+    }
+
+    // ---------- Deepcallers ----------
+
+    /// <summary>How much further a Leviathan reaches with each mutation.</summary>
+    const float LeviathanReach = 10;
+
+    void UpdateLeviathan(Hero h)
+    {
+      if (h.Crusts < 3 && Knows(h, "Barnacle Crust") && Ready(h, "Barnacle Crust", 10)) h.Crusts++;
+      if (h.Foe == null) return;
+      if (Knows(h, "Dragged Under") && !Running(h, "Dragged Under"))
+      {
+        var stray = Monsters.Find(m => !m.Dead && MayFight(m) && !Mad(m, Time) && m.Foe is Hero o && o != h && m.Distance(h) - m.Radius - h.Radius <= h.Range);
+        if (stray != null) { SetTimer(h, "Dragged Under", 3); Drag(stray, h); Float(stray.X, stray.Y - stray.Radius - 12, "Dragged under!", "#7ac8b8"); }
+      }
+      if (!Knows(h, "Kraken Arms") || Running(h, "Kraken Arms")) return;
+      for (int arm = 0; arm < 2; arm++)
+      {
+        var shooter = Nearest(Monsters, h, 200, m => m.Range > 40 && !m.Turncoat && m.Distance(h) > 50);
+        if (shooter == null) break;
+        SetTimer(h, "Kraken Arms", 10);
+        Puff(shooter.X, shooter.Y);
+        Drag(shooter, h);
+        Float(shooter.X, shooter.Y - shooter.Radius - 12, "Kraken Arms", "#7ac8b8");
+      }
+    }
+
+    /// <summary>Gives a hero a mutation that wears off again. False if it has two of those or none is left to give.</summary>
+    bool Lend(Hero giver, Hero h, float seconds)
+    {
+      if (h.Growths.Count >= 2) return false;
+      var fresh = new List<Mutation>();
+      foreach (var m in GameData.Mutations.Values) if (!h.Mutations.Contains(m) && !h.Growths.Exists(g => g.Mutation == m)) fresh.Add(m);
+      if (fresh.Count == 0) return false;
+      var gift = PickGift(giver, h, fresh);
+      var growth = new Growth { Mutation = gift, Learned = new LearnedSkill { Skill = gift.Strong, Cooldown = Rng.Range(1, 4) }, Until = Time + seconds };
+      h.Growths.Add(growth);
+      h.Skills.Add(growth.Learned);
+      Reshape(h);
+      Burst(h.X, h.Y, 24, "#7ac8b8");
+      Float(h.X, h.Y - 36, gift.Name, "#7ac8b8");
+      SharedFlesh(giver, h);
+      return true;
+    }
+
+    /// <summary>New numbers, but the same share of health.</summary>
+    static void Reshape(Hero h)
+    {
+      float share = h.HpShare;
+      Refresh(h);
+      h.Hp = h.MaxHp * share;
+    }
+
+    Mutation PickGift(Hero giver, Hero h, List<Mutation> fresh)
+    {
+      if (!Knows(giver, "Tailored Gift")) return Rng.Pick(fresh);
+      bool melee = h.Class.Range <= 40;
+      var fitting = fresh.FindAll(m => melee ? m.Key == "shell" || m.Key == "plates" : m.Key == "arm" || m.Key == "lure");
+      return Rng.Pick(fitting.Count > 0 ? fitting : fresh);
+    }
+
+    void SharedFlesh(Hero giver, Hero h) { if (Knows(giver, "Shared Flesh")) Mend(h, h.MaxHp * .12f, giver); }
+
+    void DropGrowth(Hero h, Growth g) { h.Growths.Remove(g); h.Skills.Remove(g.Learned); Reshape(h); }
+
+    void ShedOldGrowths(Hero h)
+    {
+      for (int i = h.Growths.Count - 1; i >= 0; i--) if (h.Growths[i].Until <= Time) DropGrowth(h, h.Growths[i]);
+    }
+
+    void GiftOfTheDeep(Hero maw)
+    {
+      if (Running(maw, "Gift of the Deep")) return;
+      Hero least = null;
+      foreach (var o in Company(maw, 160)) if (o.Growths.Count < 2 && (least == null || o.Growths.Count < least.Growths.Count)) least = o;
+      if (least != null && Lend(maw, least, 25)) SetTimer(maw, "Gift of the Deep", 5);
+    }
+
+    /// <summary>A hero close to falling throws off a temporary mutation if an Abyssal Maw near it knows how.</summary>
+    void CastOff(Hero h)
+    {
+      var maw = Knower(h, "Shed Flesh", 160);
+      if (maw == null || !Ready(h, "Shed Flesh", 20)) return;
+      DropGrowth(h, h.Growths[0]);
+      Mend(h, h.MaxHp * .25f, maw);
+      Burst(h.X, h.Y, 60, "#7ac8b8");
+      foreach (var m in MonstersIn(h.X, h.Y, 60)) Stun(m, 1);
+    }
+
+    /// <summary>Keeps up whose lasting mutations a hero shares.</summary>
+    void ShareFlesh(Hero h)
+    {
+      var maw = Heroes.Find(o => o != h && !o.Dead && !o.Inside && o.Distance(h) < 160 && Friendly(o.Kingdom, h.Kingdom) && Knows(o, "One Flesh"));
+      int count = maw?.Mutations.Count ?? 0;
+      if (maw == h.FleshOf && count == h.FleshCount) return;
+      h.FleshOf = maw;
+      h.FleshCount = count;
+      Reshape(h);
+    }
+
+    bool SpawningTide(Hero h)
+    {
+      if (h.Foe == null) return false;
+      bool any = false;
+      foreach (var o in Company(h, 160)) any |= Lend(h, o, 12);
+      if (any) Burst(h.X, h.Y, 160, "#7ac8b8");
+      return any;
+    }
+
+    bool Communion(Hero h)
+    {
+      if (h.Foe == null) return false;
+      var hurt = Company(h, 160).FindAll(o => o.HpShare < .75f && o.Mutations.Count + o.Growths.Count > 0);
+      if (hurt.Count == 0) return false;
+      Burst(h.X, h.Y, 160, "#7ac8b8");
+      foreach (var o in hurt) Mend(o, o.MaxHp * .08f * (o.Mutations.Count + o.Growths.Count), h);
+      return true;
+    }
+
+    // ---------- Thieves ----------
+
+    const string Shadows = "From the Shadows";
+
+    /// <summary>An Assassin vanishes whenever it turns to a new target.</summary>
+    void UpdateAssassin(Hero h)
+    {
+      if (h.Foe == h.Stalked) return;
+      h.Stalked = h.Foe;
+      if (!(h.Foe is Unit) || !Ready(h, Shadows, 12)) return;
+      h.HiddenUntil = Time + 3;
+      h.Ambush = true;
+      LoseTrackOf(h, 3);
+      Puff(h.X, h.Y);
+    }
+
+    void StrikeFromHiding(Hero h, Entity foe)
+    {
+      h.HiddenUntil = 0;
+      if (h.Bow) return;
+      h.Ambush = false;
+      if (h.BackstabAt == Time && Knows(h, "Open Wounds")) Affect(foe, EffectKind.Rot, DamageOf(h) * .25f, 4, h);
+    }
+
+    void GetAway(Hero h)
+    {
+      if (h.BackstabAt != Time || !Knows(h, "Clean Getaway")) return;
+      LoseTrackOf(h, 3);
+      SetTimer(h, Shadows, 0);
+      h.Stalked = null;
+    }
+
+    static bool Pinned(Unit u, float now) => u.Feels(EffectKind.Chill, now) >= 1;
+
+    /// <summary>From nothing at 60 to 40% more at 190.</summary>
+    float LongShot(Hero h, Entity foe) => 1 + .4f * (foe is Unit u && Pinned(u, Time) ? 1 : Clamp((h.Distance(foe) - 60) / 130, 0, 1));
+
+    void BoltLands(Hero h, Entity foe)
+    {
+      if (Knows(h, "Pinned Shadow") && ++h.Attacks % 5 == 0) Affect(foe, EffectKind.Chill, 1, 1.5f, h);
+      if (!(foe is Monster m) || h.Distance(m) <= 120 || !Knows(h, "Loose Purse") || Running(m, "Loose Purse")) return;
+      SetTimer(m, "Loose Purse", 1e9f);
+      float loot = MathF.Round(Rng.Range(3, 8));
+      Earn(h, loot, "Loose purses");
+      Float(m.X, m.Y - m.Radius - 20, "+" + loot + "g", "#ffe28a");
+    }
+
+    void UpdateShadowshot(Hero h)
+    {
+      if (h.Foe == null || !Knows(h, "Decoy") || Running(h, "Decoy")) return;
+      var close = Nearest(Monsters, h, 45, m => !m.Turncoat);
+      if (close == null) return;
+      SetTimer(h, "Decoy", 14);
+      var dummy = AddPet(h, "decoy", h.X, h.Y);
+      dummy.Until = Time + 3;
+      foreach (var m in Monsters) if (m.Foe == h && MayFight(m) && m.Distance(h) < 200) m.Foe = dummy;
+      Push(h, close.X, close.Y, 110);
+      Puff(h.X, h.Y);
+    }
+
+    // ---------- Sun Friars ----------
+
+    float RadianceReach(Hero h)
+    {
+      if (Dark <= 0 && Knows(h, "Daybreak")) return 140;
+      return Knows(h, "Martyr's Fire") ? 90 + 60 * Clamp((1 - h.HpShare) / .7f, 0, 1) : 90;
+    }
+
+    /// <summary>Radiance, once a second. It burns undead and wraiths, and a Battle Friar's burns everything else half as much.</summary>
+    void Shine(Hero h, float strength = 1, float stun = 0)
+    {
+      float light = DamageOf(h) * .6f * (1 + h.Perks.Radiance) * strength, reach = RadianceReach(h), burned = 0;
+      bool zeal = Is(h, "Battle Friar"), brands = Knows(h, "Sunbrand");
+      foreach (var m in Monsters)
+      {
+        if (m.Dead || m.Turncoat || !zeal && !Undead(m)) continue;
+        bool branded = brands && Running(m, "Sunbrand");
+        if (m.Distance(h) >= (branded ? 200 : reach)) continue;
+        float before = m.Hp;
+        if (!Hit(m, light * (Undead(m) ? 1 : .5f) * (branded ? 2 : 1), h, side: true)) continue;
+        burned += Math.Max(0, before - Math.Max(0, m.Hp));
+        if (stun > 0) Stun(m, stun, h);
+      }
+      if (zeal && burned > 0 && MostHurt(h, 140) is Hero worst) Mend(worst, burned * .25f, h);
+      if (Knows(h, "Warm Glow"))
+        foreach (var o in Company(h, reach))
+        {
+          NoteHealing(h, o, o.MaxHp * .01f);
+          o.Hp = Math.Min(o.MaxHp, o.Hp + o.MaxHp * .01f);
+        }
+    }
+
+    void UpdateBattleFriar(Hero h)
+    {
+      if (h.Foe == null || !Knows(h, "Noonday") || Nearest(Monsters, h, RadianceReach(h), m => !m.Turncoat) == null || !Ready(h, "Noonday", 8)) return;
+      Burst(h.X, h.Y, RadianceReach(h), "#ffe28a");
+      Float(h.X, h.Y - 34, "Noonday", HeroSkillColor);
+      Shine(h, 3, 1);
+    }
+  }
+}

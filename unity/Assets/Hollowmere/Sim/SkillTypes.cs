@@ -12,7 +12,7 @@ namespace Hollowmere.Sim
     public float FlatAttack, FlatHp, Range, Armor, MagicResist, Dodge, LifeSteal, Crit, Regen, Nerve, Vision;
     public int MainStat, Con, Dex, AllStats;
     /// <summary>These strengthen a class's own signature.</summary>
-    public float Backstab, Momentum, HexBlast, Mark, Radiance, Tide, Starfall, Guard, MutationRate, Madness, Execute, Summons, Affliction, BeastForm;
+    public float Backstab, Momentum, HexBlast, Mark, Radiance, Tide, Guard, MutationRate, Madness, Summons, Affliction, BeastForm;
     /// <summary>A ring that blasts the wearer's target.</summary>
     public ItemType Blast;
 
@@ -22,10 +22,18 @@ namespace Hollowmere.Sim
       FlatAttack += p.FlatAttack; FlatHp += p.FlatHp; Range += p.Range; Armor += p.Armor; MagicResist += p.MagicResist; Dodge += p.Dodge; LifeSteal += p.LifeSteal; Crit += p.Crit;
       Regen += p.Regen; Nerve += p.Nerve; Vision += p.Vision;
       MainStat += p.MainStat; Con += p.Con; Dex += p.Dex; AllStats += p.AllStats;
-      Backstab += p.Backstab; Momentum += p.Momentum; HexBlast += p.HexBlast; Mark += p.Mark; Radiance += p.Radiance; Tide += p.Tide; Starfall += p.Starfall; Guard += p.Guard;
-      MutationRate += p.MutationRate; Madness += p.Madness; Execute += p.Execute; Summons += p.Summons; Affliction += p.Affliction; BeastForm += p.BeastForm;
+      Backstab += p.Backstab; Momentum += p.Momentum; HexBlast += p.HexBlast; Mark += p.Mark; Radiance += p.Radiance; Tide += p.Tide; Guard += p.Guard;
+      MutationRate += p.MutationRate; Madness += p.Madness; Summons += p.Summons; Affliction += p.Affliction; BeastForm += p.BeastForm;
       Blast = p.Blast ?? Blast;
     }
+
+    /// <summary>Half of what these numbers add. The ring's blast is not shared.</summary>
+    public Perks Halved() => new Perks
+    {
+      Attack = Half(Attack), Hp = Half(Hp), Speed = Half(Speed), Heal = Half(Heal), Interval = Half(Interval),
+      FlatAttack = FlatAttack / 2, FlatHp = FlatHp / 2, Range = Range / 2, Armor = Armor / 2, MagicResist = MagicResist / 2, Dodge = Dodge / 2, LifeSteal = LifeSteal / 2, Crit = Crit / 2, Regen = Regen / 2, Nerve = Nerve / 2
+    };
+    static float Half(float factor) => 1 + (factor - 1) / 2;
 
     public void Add(ItemType i)
     {
@@ -64,7 +72,9 @@ namespace Hollowmere.Sim
     /// <summary>Monsters nearby turn on this unit.</summary>
     Taunt,
     /// <summary>Jumps away from a foe that gets close.</summary>
-    Leap
+    Leap,
+    /// <summary>Has rules of its own, found by the skill's name in World.TrySpecial.</summary>
+    Special
   }
 
   public sealed class Ability

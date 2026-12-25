@@ -39,6 +39,7 @@ namespace Hollowmere.Sim
       {
         total.Add(h.Weapon); total.Add(h.Armor); total.Add(h.Shield);
         foreach (var r in h.Rings) total.Add(r);
+        if (h.FleshOf != null) foreach (var m in h.FleshOf.Mutations) if (m.Skill.Passive != null) total.Add(m.Skill.Passive.Halved());
       }
       return total;
     }
@@ -52,6 +53,7 @@ namespace Hollowmere.Sim
     void Affect(Entity e, EffectKind kind, float value, float seconds, Entity source = null)
     {
       if (e.Dead || value <= 0 || !(e is Hero || e is Monster || e is Pet)) return;
+      if (e is Hero hero && kind <= EffectKind.Chill && !Touches(hero, kind, value, ref seconds, source)) return;
       var effects = ((Unit)e).Effects;
       float until = Time + seconds;
       effects.RemoveAll(o => o.Until <= Time || o.Kind == kind && o.Value <= value && o.Until <= until);
@@ -69,12 +71,18 @@ namespace Hollowmere.Sim
       float damage = MathF.Floor(u.RotOwed);
       u.RotOwed -= damage;
       NoteDamage(u, rot.Source, damage);
+      if (u is Monster m) Tell(m, rot.Source, damage);
       u.Hp -= damage;
       if (Rng.Chance(.25f)) Float(u.X + Rng.Range(-4, 4), u.Y - u.Radius - 6, damage.ToString(), "#7aff5a");
       if (u.Hp <= 0) Die(u, rot.Source);
     }
 
-    void Stun(Entity e, float seconds) { if (e is Unit u && !(e is Pet)) u.StunnedUntil = Math.Max(u.StunnedUntil, Time + seconds); }
+    void Stun(Entity e, float seconds, Entity source = null)
+    {
+      if (!(e is Unit u) || e is Pet) return;
+      if (e is Hero h && !Staggers(h, ref seconds, source)) return;
+      u.StunnedUntil = Math.Max(u.StunnedUntil, Time + seconds);
+    }
 
     static float AfflictionPower(Unit u) => 1 + u.Perks.Affliction + (Is(u as Hero, "Plaguebringer") ? .3f : 0);
 
@@ -92,7 +100,7 @@ namespace Hollowmere.Sim
         if (u.Foe is Monster rival && !rival.Dead) list.Add(rival);
         return list;
       }
-      foreach (var m in Monsters) if (!m.Dead) list.Add(m);
+      foreach (var m in Monsters) if (!m.Dead && !m.Turncoat) list.Add(m);
       foreach (var l in Lairs) if (!l.Dead && !l.Type.Invulnerable) list.Add(l);
       if (Rivalry) { list.AddRange(RivalFighters(u.Kingdom)); if (u.Foe is Building b && !b.Dead) list.Add(b); }
       return list;
@@ -229,6 +237,8 @@ namespace Hollowmere.Sim
           Burst(u.X, u.Y, 18, color);
           return true;
         }
+
+        case AbilityKind.Special: return u is Hero hero && TrySpecial(hero, skill.Name, color);
       }
       return false;
 
@@ -253,15 +263,15 @@ namespace Hollowmere.Sim
     void Extras(Unit u, Entity foe, Ability a)
     {
       if (foe.Dead || !(foe is Unit target)) return;
-      if (a.Stun > 0) Stun(target, a.Stun);
-      if (a.KnockBack > 0) Push(target, u.X, u.Y, a.KnockBack);
+      if (a.Stun > 0) Stun(target, a.Stun, u);
+      if (a.KnockBack > 0 && !(target is Hero sturdy && Unshaken(sturdy))) Push(target, u.X, u.Y, a.KnockBack);
       if (a.Slow > 0) Affect(target, EffectKind.Chill, a.Slow, Lasts(4), u);
       if (a.Bleed > 0) Affect(target, EffectKind.Rot, DamageOf(u) * a.Bleed * (1 + u.Perks.Affliction), Lasts(5), u);
       if (a.Expose > 0) Affect(target, EffectKind.Frailty, a.Expose, Lasts(5), u);
       if (a.Daze > 0) target.Cooldown = Math.Max(target.Cooldown, 0) + a.Daze;
       if (a.Fear <= 0) return;
       if (target is Monster m && !m.Type.Leader) Frighten(m, a.Fear);
-      else if (target is Hero h && h.FearFor <= 0 && Nerve(h) < 1) { h.FearX = u.X; h.FearY = u.Y; h.FearFor = a.Fear; h.Foe = null; }
+      else if (target is Hero h && h.FearFor <= 0 && Nerve(h) < 1 && !Steady(h)) { h.FearX = u.X; h.FearY = u.Y; h.FearFor = a.Fear; h.Foe = null; }
 
       float Lasts(float usual) => a.EffectLasts > 0 ? a.EffectLasts : usual;
     }
@@ -284,6 +294,7 @@ namespace Hollowmere.Sim
     void Mend(Unit u, float amount, Unit healer = null)
     {
       NoteHealing(healer, u, amount);
+      if (u is Hero healed && healer is Hero by) Soothe(by, healed, amount);
       u.Hp = Math.Min(u.MaxHp, u.Hp + amount);
       Float(u.X, u.Y - 22, "+" + MathF.Round(amount), HealColor);
     }

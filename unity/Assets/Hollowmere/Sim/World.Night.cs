@@ -33,8 +33,8 @@ namespace Hollowmere.Sim
 
     static readonly NightHabits NoChange = new NightHabits();
     static NightHabits NightOf(string family) => GameData.Night.TryGetValue(family, out var n) ? n : NoChange;
-    /// <summary>Trolls share a family with the wisps but not their habits.</summary>
-    static NightHabits NightOf(Monster m) => m.Type.Behaviour == "troll" ? NoChange : NightOf(m.Type.Family);
+    /// <summary>Trolls share a family with the wisps but not their habits. A Dawnkeeper can take the night from any of them.</summary>
+    NightHabits NightOf(Monster m) => m.Type.Behaviour == "troll" || m.DaylitUntil > Time ? NoChange : NightOf(m.Type.Family);
     float InTheDark(float factor) => 1 + (factor - 1) * Dark;
   }
 }

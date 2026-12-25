@@ -180,11 +180,12 @@ namespace Hollowmere.Sim
     {
       var t = m.Type;
       m.Moving = false;
-      m.Cooldown -= dt; m.ThinkIn -= dt; m.Flash -= dt;
+      float pace = 1 - .5f * m.Feels(EffectKind.Rapt, Time); // an audience attacks and uses skills half as often
+      m.Cooldown -= dt * pace; m.ThinkIn -= dt; m.Flash -= dt;
       if (m.HauntFor > 0) m.HauntFor -= dt;
       Rot(m, dt);
       if (m.Dead) return;
-      if (m.MadUntil > 0 && !Mad(m, Time)) { m.MadUntil = 0; m.Foe = null; }
+      if (m.MadUntil > 0 && !Mad(m, Time)) ComeToSenses(m);
       if (m.StunnedUntil > Time) return;
       if (m.Foe != null && (m.Foe.Dead || m.Foe is Building b && b.Ruin || m.Foe is Unit u && u.Inside || m.Distance(m.Foe) > (m.HauntFor > 0 ? 850 : 380))) m.Foe = null;
       if (m.Foe is Monster kin && !Mad(m, Time) && !Mad(kin, Time) && !AreFeuding(m, kin)) m.Foe = null; // the madness has passed, so they make up
@@ -209,7 +210,7 @@ namespace Hollowmere.Sim
         Float(m.X, m.Y - m.Radius - 16, old + " becomes a " + m.Name + "!", "#ff9a6a");
         t = m.Type;
       }
-      if (t.Heal > 0 && (m.HealIn -= dt) <= 0) { m.HealIn = 2.5f; HealFamily(m); }
+      if (t.Heal > 0 && m.Feels(EffectKind.Silence, Time) <= 0 && (m.HealIn -= dt) <= 0) { m.HealIn = 2.5f; HealFamily(m); }
 
       if (m.LeavesAt > 0 && m.LeavesAt <= Time) SlipAway(m);
       if (m.FleeFor > 0)
@@ -222,7 +223,7 @@ namespace Hollowmere.Sim
       }
       if (m.ThinkIn <= 0) { m.ThinkIn = Rng.Range(.4f, .8f); Think(m); }
       if (t.Behaviour == "scav" && Eats(m, dt)) return;
-      UseSkills(m, dt);
+      if (m.Feels(EffectKind.Silence, Time) <= 0) UseSkills(m, dt * pace);
       if (m.Dead) return;
       if (t.Behaviour == "colossus") { UpdateCairnbackBody(m, dt); return; }
       if (t.Behaviour == "duelist") RiderShoves(m, dt);
@@ -244,6 +245,7 @@ namespace Hollowmere.Sim
     /// <summary>Monsters stroll unless they are after something. A warband keeps together: its leader goes slower and stragglers hurry.</summary>
     static float Pace(Monster m)
     {
+      if (m.Turncoat) return 1;
       if (m.Raiding && m.Warband != null && !m.Warband.Leader.Dead) return m.Warband.Leader == m ? .85f : m.Distance(m.Goal.Value) > 50 ? 1.3f : .95f;
       return m.Raiding || m.Hunting != null ? 1 : m.Trailing != null || m.Duel?.RecoverUntil > 0 ? .9f : .55f;
     }
@@ -332,7 +334,7 @@ namespace Hollowmere.Sim
       MonsterXp(m, 2);
     }
 
-    bool Fair(Monster m, Unit u) => !u.Dead && !u.Inside && !(m.Ignoring == u && m.IgnoreUntil > Time);
+    bool Fair(Monster m, Unit u) => !u.Dead && !u.Inside && !(u is Hero h && Unseen(h)) && !(m.Ignoring == u && m.IgnoreUntil > Time);
 
     Unit NearestPerson(Monster m, float reach)
     {
@@ -354,7 +356,7 @@ namespace Hollowmere.Sim
       string ai = m.Type.Behaviour;
       if (Mad(m, Time))
       {
-        if (!(m.Foe is Monster)) m.Foe = Nearest(Monsters, m, 220);
+        if (m.Turncoat) TurncoatThinks(m); else if (!(m.Foe is Monster)) m.Foe = Nearest(Monsters, m, 220);
         return;
       }
       if (ai == "colossus") { CairnbackThinks(m); return; }

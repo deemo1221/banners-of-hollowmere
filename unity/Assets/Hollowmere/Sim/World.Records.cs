@@ -192,7 +192,7 @@ namespace Hollowmere.Sim
           t.Killed++;
           Add(t.KilledBy, by);
           Add(t.KilledAtLevel, m.Level);
-          var slayer = source as Hero ?? (source as Pet)?.Owner;
+          var slayer = Credited(source); // not one who fell first, as with rot that goes on after them
           if (slayer != null) Add(TallyOf(slayer).Kills, KindOf(m.Type));
           break;
         case Hero h:

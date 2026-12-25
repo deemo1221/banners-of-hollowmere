@@ -85,7 +85,9 @@ namespace Hollowmere.Sim
       h.Range = c.Range + (s?.Range ?? 0) + h.Perks.Range;
       h.AttackEvery = c.Cooldown * Clamp(1 - Bonus(h, "dex") * .015f, .5f, 1.2f) * (s?.Cooldown ?? 1) * h.Perks.Interval;
       h.Speed = c.Speed * Clamp(1 + Bonus(h, "dex") * .01f, .85f, 1.35f) * h.Perks.Speed;
+      if (Is(h, "Leviathan Spawn")) h.Range += LeviathanReach * h.Mutations.Count;
       if (h.Form != BeastForm.None) h.Range = 8;
+      if (h.Form == BeastForm.Stag) h.Speed *= 1.35f;
       if (h.Form == BeastForm.Panther) { h.AttackEvery *= .75f; h.Speed *= 1.25f; }
       if (h.Bow) { h.Range = CrossbowRange + (s?.BowRange ?? 0) + h.Perks.Range; h.AttackEvery *= s?.BowCooldown ?? 1.15f; }
     }
@@ -202,6 +204,7 @@ namespace Hollowmere.Sim
 
     bool WantsToFlee(Hero h, Entity foe)
     {
+      if (Steady(h)) return false;
       float ground = 0, threat;
       if (foe is Monster m)
       {
@@ -303,7 +306,7 @@ namespace Hollowmere.Sim
       float thin = 0;
       var k = h.Kingdom;
       if (k.DefenceWanted > 0 && !NearBuilding(b.AtX, b.AtY, NearTown)) thin = .8f * Clamp(1 - (k.Defence - (AtHome(h) && Fit(h) ? me : 0)) / k.DefenceWanted, 0, 1);
-      return gold - risk + leaning - rich - h.Distance(b.AtX, b.AtY) / 1000 + waited - thin;
+      return gold * Tempting(h, b) - risk + leaning + ClassLikes(h, b, sharing) - rich - h.Distance(b.AtX, b.AtY) / 1000 + waited - thin;
     }
 
     Bounty BestBounty(Hero h, float bar, Bounty skip = null)
@@ -472,7 +475,7 @@ namespace Hollowmere.Sim
     // ---------- deciding ----------
 
     /// <summary>The closest thing a hero can see that means trouble.</summary>
-    Unit CloseThreat(Hero h, float notice) => OrRival(Nearest(Monsters, h, notice, m => h.Kingdom.Seen(m.X, m.Y)), h.Kingdom, h, notice);
+    Unit CloseThreat(Hero h, float notice) => OrRival(Nearest(Monsters, h, notice, m => !m.Turncoat && h.Kingdom.Seen(m.X, m.Y)), h.Kingdom, h, notice);
 
     void Think(Hero h)
     {
@@ -488,7 +491,7 @@ namespace Hollowmere.Sim
       if (threat == null)
       {
         float duty = (420 + 300 * Nerve(h)) * h.Personality.Duty * habits.Duty;
-        threat = OrRival(Nearest(Monsters, h, duty, m => (m.Raiding || m.Hunting != null || m.Home?.Type.Town == true) && k.Seen(m.X, m.Y) && NearBuilding(m.X, m.Y, 220) && !(habits.Cover && Covered(h, m))),
+        threat = OrRival(Nearest(Monsters, h, duty, m => (m.Raiding || m.Hunting != null || m.Home?.Type.Town == true) && !m.Turncoat && k.Seen(m.X, m.Y) && NearBuilding(m.X, m.Y, 220) && !(habits.Cover && Covered(h, m))),
           k, h, duty, u => !(habits.Cover && Covered(h, u)) && Buildings.Exists(b => b.Kingdom == k && !b.Dead && b.Distance(u) < b.Radius + 220));
       }
       if (threat != null)
@@ -593,7 +596,7 @@ namespace Hollowmere.Sim
       if (Rng.Chance(habits.Prey * h.Personality.Hunt))
       {
         float pow = Courage(h);
-        var prey = Nearest(Monsters, h, 500 + h.Level * 90, m => k.Seen(m.X, m.Y) && Time - k.LastSeen[Map.Tile(m.X, m.Y)] < 180 && GroupThreat(m, k) * Dread(h) <= pow * habits.PreyMax && !Covered(h, m)
+        var prey = Nearest(Monsters, h, 500 + h.Level * 90, m => !m.Turncoat && k.Seen(m.X, m.Y) && Time - k.LastSeen[Map.Tile(m.X, m.Y)] < 180 && GroupThreat(m, k) * Dread(h) <= pow * habits.PreyMax && !Covered(h, m)
           && !(habits.Loner && Lairs.Exists(l => !l.Dead && l.Distance(m) < l.Radius + 200)));
         if (prey != null)
         {
@@ -654,11 +657,17 @@ namespace Hollowmere.Sim
       if (h.Dead) return;
       h.MightFor -= dt;
       if (h.Perks.Regen > 0) h.Hp = Math.Min(h.MaxHp, h.Hp + h.MaxHp * h.Perks.Regen * dt);
-      if (h.StunnedUntil > Time) return;
+      if (h.Flight != null) { Fly(h); return; }
+      if (h.StoneUntil > 0) { Petrified(h); return; }
+      if (h.StunnedUntil > Time) { if (h.Show != null) EndShow(h); return; }
+      UpdateTwists(h, dt);
+      if (h.Show != null) { Perform(h); return; }
       UpdateSignature(h, dt);
       if (h.Brawling != null && Brawl(h, dt)) return;
 
       var keep = h.Kingdom.Keep;
+      if (h.Form == BeastForm.Stag) { RunAsStag(h, dt); return; }
+      if (h.FearFor > 0 && Steady(h)) h.FearFor = 0;
       if (h.FearFor > 0)
       {
         h.FearFor -= dt;
@@ -669,7 +678,7 @@ namespace Hollowmere.Sim
         return;
       }
       float retreatAt = .45f - Nerve(h) * .25f + h.Personality.Retreat + h.Class.Habits.Retreat - .04f * Math.Min(3, Allies(h, 120));
-      if (h.Hp < h.MaxHp * retreatAt || TankFallsBack(h))
+      if (!(Shining(h) && h.HpShare > .2f) && (h.Hp < h.MaxHp * retreatAt || TankFallsBack(h)))
       {
         var home = h.Home != null && h.Home.Standing ? h.Home : keep;
         h.Foe = null; h.Goal = null;
@@ -684,13 +693,13 @@ namespace Hollowmere.Sim
       h.Retreating = false;
 
       if (h.Class.Heal > 0 && h.Form == BeastForm.None && (h.HealIn -= dt) <= 0) { h.HealIn = 2.2f; HealAround(h); }
-      if (h.Foe != null && (h.Foe.Dead || h.Distance(h.Foe) > 420 || Hostile(h.Kingdom, h.Foe) && (h.Foe is Unit gone && gone.Inside || h.Foe is Building b && b.Ruin))) h.Foe = null;
+      if (h.Foe != null && (h.Foe.Dead || h.Foe is Monster turned && turned.Turncoat || h.Distance(h.Foe) > 420 || Hostile(h.Kingdom, h.Foe) && (h.Foe is Unit gone && gone.Inside || h.Foe is Building b && b.Ruin))) h.Foe = null;
       if (h.ThinkIn <= 0) { h.ThinkIn = Rng.Range(1.2f, 2) * h.Personality.Slow; Think(h); if (h.FearFor > 0) return; }
       UseItems(h, dt);
       UseSkills(h, dt);
       if (h.Dead) return;
       if (h.Foe != null && h.Foe.Dead) h.Foe = null;
-      if (h.Foe != null) { Fight(h, h.Foe, h.Speed, dt); return; }
+      if (h.Foe != null) { if (!OwnWay(h, dt)) Fight(h, h.Foe, h.Speed, dt); return; }
       if (h.Goal == null) return;
       if (h.Distance(h.Goal.X, h.Goal.Y) < 10 || h.Goal.Kind == GoalKind.Lair && h.Goal.About != null && h.Distance(h.Goal.About) < 140)
       {
@@ -716,6 +725,7 @@ namespace Hollowmere.Sim
       {
         if (o != worst && !(healer.Subclass?.HealsAll == true && Healable(healer, o) && o.Hp < o.MaxHp)) continue;
         NoteHealing(healer, o, amount);
+        Soothe(healer, o, amount);
         o.Hp = Math.Min(o.MaxHp, o.Hp + amount);
         Warm(o, healer, 1.5f); Warm(healer, o, .3f);
         Float(o.X, o.Y - 22, "+" + amount, "#8fd06a");

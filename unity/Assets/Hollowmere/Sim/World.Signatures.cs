@@ -25,7 +25,8 @@ namespace Hollowmere.Sim
         case "grave": RaiseDead(h, dt); break;
         case "sword":
           h.CalmFor = h.Foe != null ? 0 : h.CalmFor + dt;
-          if (h.CalmFor > 8) h.Momentum = 0;
+          if (!Knows(h, "Unfinished Business")) { if (h.CalmFor > 8) h.Momentum = 0; }
+          else if (h.CalmFor > 4) { h.CalmFor -= 4; h.Momentum = Math.Max(0, h.Momentum - 1); }
           break;
       }
       if ((h.SignatureIn -= dt) > 0) return;
@@ -33,11 +34,10 @@ namespace Hollowmere.Sim
       switch (h.Class.Key)
       {
         case "path":
-          if (h.Foe is Monster prey && !prey.Dead) Affect(prey, EffectKind.Mark, .2f + h.Perks.Mark, 6, h);
+          if (h.Foe is Monster prey && !prey.Dead) MarkPrey(h, prey);
           break;
         case "friar":
-          float light = DamageOf(h) * .6f * (1 + h.Perks.Radiance);
-          foreach (var m in Monsters) if (!m.Dead && Undead(m) && m.Distance(h) < 90) Hit(m, light, h);
+          Shine(h);
           break;
         case "deep": GrowMutation(h); break;
       }
@@ -49,26 +49,22 @@ namespace Hollowmere.Sim
     public bool HighTide(Hero h) => (int)((Time + h.Id * 3) / 10) % 2 == 0;
 
     /// <summary>Called whenever a hero's hit lands on a monster.</summary>
-    void SignatureHit(Hero h, Monster m, float damage)
+    void SignatureHit(Hero h, Monster m, float damage, bool side)
     {
       switch (h.Class.Key)
       {
         case "hex":
-          if (++m.Hexes >= 3) BurstHexes(h, m);
+          if (!side || h.Subclass == null) AddHex(h, m);
           break;
         case "tide":
-          if (!HighTide(h)) { Affect(m, EffectKind.Chill, Math.Min(.5f, .3f * (1 + h.Perks.Tide * .5f)), 2.5f, h); break; }
+          bool both = h.BothTidesUntil > Time;
+          if (both || !HighTide(h)) { Affect(m, EffectKind.Chill, Math.Min(.5f, .3f * (1 + h.Perks.Tide * .5f)), 2.5f, h); DrowningGrip(h, m); }
+          if (!both && !HighTide(h)) break;
           float heal = damage * .25f * (1 + h.Perks.Tide);
           foreach (var o in Heroes) if (!o.Dead && !o.Inside && o.Kingdom == h.Kingdom && o.Distance(h) < 80) o.Hp = Math.Min(o.MaxHp, o.Hp + heal);
           break;
         case "void":
-          if (Rng.Chance(.12f + h.Perks.Madness)) Madden(m, 4);
-          break;
-        case "pallid":
-          if (m.Hp <= 0 || m.HpShare >= .12f + h.Perks.Execute) break;
-          m.Hp = 0;
-          h.HasteUntil = Math.Max(h.HasteUntil, Time + 3);
-          Float(m.X, m.Y - m.Radius - 14, "Executed!", "#ffe28a");
+          if (Rng.Chance(.12f + h.Perks.Madness)) { if (Is(h, "Mindwarden")) Turn(h, m); else Madden(m, 4, h); }
           break;
         case "grave":
           bool plague = Is(h, "Plaguebringer");
@@ -85,9 +81,8 @@ namespace Hollowmere.Sim
     {
       if (h.Class.Key == "sword")
       {
-        h.Momentum = (int)Math.Min(5 + h.Perks.Momentum, h.Momentum + 1);
-        h.CalmFor = 0;
-        Float(h.X, h.Y - 34, "Momentum " + h.Momentum, "#ff8a5a");
+        if (Knows(h, "Perfect Cut") && h.Momentum >= FullMomentum(h) && Ready(h, "Perfect Cut", 8)) RefreshSkills(h, 1e9f);
+        GainMomentum(h);
       }
       else if (h.Class.Key == "thief")
       {
@@ -95,37 +90,23 @@ namespace Hollowmere.Sim
         Earn(h, loot, "Thief's loot");
         Float(h.X, h.Y - 34, "+" + loot + " loot", "#ffe28a");
       }
-    }
-
-    /// <summary>The burst itself has no attacker, so it can't pile up new hexes, but the Hexwright gets the kills.</summary>
-    void BurstHexes(Hero h, Monster middle)
-    {
-      middle.Hexes = 0;
-      float damage = DamageOf(h) * (1.2f + h.Perks.HexBlast), x = middle.X, y = middle.Y;
-      Burst(x, y, 50, "#b080ff");
-      Float(x, y - middle.Radius - 14, "Hex!", "#d7b8ff");
-      foreach (var m in Monsters) if (!m.Dead && m.Distance(x, y) < 45 + m.Radius) Hit(m, damage, null, h);
-    }
-
-    void Starfall(Hero h, Entity at)
-    {
-      float damage = DamageOf(h) * (2 + h.Perks.Starfall), x = at.X, y = at.Y;
-      Burst(x, y, 70, "#ffffff");
-      Sound("boom", x, y);
-      Float(x, y - at.Radius - 16, "Starfall!", "#ffffff");
-      foreach (var m in Monsters) if (!m.Dead && m.Distance(x, y) < 70 + m.Radius) Hit(m, damage, h);
+      AfterKill(h, m);
     }
 
     static bool Mad(Monster m, float now) => m.MadUntil > now;
 
     /// <summary>A mad monster turns on its own kind. Leaders resist half the time.</summary>
-    void Madden(Monster m, float seconds)
+    void Madden(Monster m, float seconds, Hero by = null)
     {
-      if (m.Dead || m.Type.Leader && Rng.Chance(.5f)) return;
+      bool broken = Knows(by, "Broken Loyalty");
+      if (m.Dead || m.Turncoat || m.Type.Leader && !broken && Rng.Chance(.5f)) return;
       m.MadUntil = Math.Max(m.MadUntil, Time + seconds);
+      m.MadBy = by;
       m.Foe = null;
       m.ThinkIn = 0;
       Float(m.X, m.Y - m.Radius - 10, "Mad!", "#ff5aff");
+      if (broken && m.Type.Leader && Ready(by, "Broken Loyalty", 20))
+        foreach (var o in Monsters) if (o != m && !o.Type.Leader && o.Type.Family == m.Type.Family && o.Distance(m) < 120) Madden(o, 2, by);
     }
 
     /// <summary>Below this share of its health a Stonewarden no longer takes damage for others.</summary>
@@ -139,6 +120,7 @@ namespace Hollowmere.Sim
       if (warden == null) return damage;
       float share = damage * Math.Min(.6f, .25f + warden.Perks.Guard);
       float taken = share * (1 - warden.Feels(EffectKind.Shield, Time));
+      taken = TakeForOthers(warden, taken, source);
       NoteDamage(warden, source, taken);
       warden.Hp -= taken;
       warden.Flash = .12f;
@@ -155,7 +137,7 @@ namespace Hollowmere.Sim
       var foe = h.Foe;
       if (foe == null || foe.Dead) return;
       float gap = h.Distance(foe) - foe.Radius - h.Radius;
-      bool bow = Is(h, "Assassin") ? gap > 230 || h.HpShare < .35f : gap >= (Is(h, "Shadowshot") ? 14 : 60);
+      bool bow = Is(h, "Assassin") ? gap > 230 || h.HpShare < .35f && !h.Ambush : gap >= (Is(h, "Shadowshot") ? 14 : 60);
       if (bow != h.Bow && h.WeaponSwapIn <= 0) { h.Bow = bow; h.WeaponSwapIn = .8f; Refresh(h); }
       if (h.Bow && Is(h, "Shadowshot") && foe is Monster m && m.Foe == h && gap < 45)
       {
@@ -169,7 +151,8 @@ namespace Hollowmere.Sim
     {
       if (h.Bow) return h.Subclass?.BowAttack ?? 1;
       float knife = h.Subclass?.KnifeAttack ?? 1;
-      if (!(foe is Monster m) || m.Foe == h) return knife;
+      if (!(foe is Monster m) || m.Foe == h && !h.Ambush) return knife;
+      h.BackstabAt = Time;
       Float(m.X, m.Y - m.Radius - 12, "Backstab!", "#e8e0ff");
       return knife * (1.6f + h.Perks.Backstab);
     }
@@ -184,7 +167,7 @@ namespace Hollowmere.Sim
       if (h == giver) return true;
       int given = 0;
       foreach (var o in Heroes) if (!o.Dead && o != giver) given += o.MutatedBy.FindAll(by => by == giver).Count;
-      return given < MutationsGiven;
+      return given < (Is(giver, "Abyssal Maw") ? 4 : MutationsGiven);
     }
 
     /// <summary>Every so often a Deepcaller changes itself or an ally nearby, whoever has changed least. It lasts for good.</summary>
@@ -204,13 +187,14 @@ namespace Hollowmere.Sim
     {
       var fresh = new List<Mutation>();
       foreach (var m in GameData.Mutations.Values) if (!h.Mutations.Contains(m)) fresh.Add(m);
-      var gift = Rng.Pick(fresh);
+      var gift = h == giver ? Rng.Pick(fresh) : PickGift(giver, h, fresh);
       h.Mutations.Add(gift);
       if (h != giver) h.MutatedBy.Add(giver);
       AddSkill(h, h != giver && Is(giver, "Abyssal Maw") ? gift.Strong : gift.Skill);
       float share = h.HpShare;
       Refresh(h);
       h.Hp = Math.Min(h.MaxHp, h.MaxHp * (share + .1f));
+      if (h != giver) SharedFlesh(giver, h);
       Burst(h.X, h.Y, 24, "#7ac8b8");
       Float(h.X, h.Y - 36, "Mutation: " + gift.Name, "#7ac8b8");
       Say(h, gift.Says);
@@ -222,22 +206,31 @@ namespace Hollowmere.Sim
     int PetsOf(Hero h, string kind = null)
     {
       int n = 0;
-      foreach (var p in Pets) if (!p.Dead && p.Owner == h && (kind == null || p.Type.Key == kind)) n++;
+      foreach (var p in Pets) if (!p.Dead && p.Owner == h && (kind == null ? p.Until <= 0 : p.Type.Key == kind)) n++;
       return n;
     }
 
     public static int PetLimit(Hero h) => h.Class.Key == "grave" ? (int)Math.Min(9, 1 + h.Level / 4 + h.Perks.Summons + (Is(h, "Bonecaller") ? 2 : 0))
       : h.Class.Key == "grove" ? (int)Math.Min(7, 1 + h.Level / 10 + h.Perks.Summons + (Is(h, "Packcaller") ? 2 : 0)) : 0;
 
-    void AddPet(Hero h, string kind, float x, float y)
+    Pet AddPet(Hero h, string kind, float x, float y)
     {
-      var t = GameData.Pets[kind];
-      var p = new Pet { Id = nextId++, Kingdom = h.Kingdom, Type = t, Owner = h, X = x, Y = y, Radius = t.Radius, Attack = t.Attack + t.AttackPerLevel * h.Level, Range = t.Range, AttackEvery = t.Cooldown, Speed = t.Speed, Cooldown = .5f };
-      p.MaxHp = p.Hp = MathF.Round(t.Hp + t.HpPerLevel * h.Level);
+      var p = new Pet { Id = nextId++, Kingdom = h.Kingdom, Owner = h, X = x, Y = y, Cooldown = .5f };
+      Shape(p, kind);
       Pets.Add(p);
       Puff(x, y);
       Sound("cast", x, y);
-      Float(x, y - 18, t.Name + "!", "#9aff9a");
+      return p;
+    }
+
+    /// <summary>Makes a summon one of this kind, unhurt.</summary>
+    void Shape(Pet p, string kind)
+    {
+      var t = p.Type = GameData.Pets[kind];
+      p.Radius = t.Radius; p.Range = t.Range; p.AttackEvery = t.Cooldown; p.Speed = t.Speed;
+      p.Attack = t.Attack + t.AttackPerLevel * p.Owner.Level;
+      p.MaxHp = p.Hp = MathF.Round(t.Hp + t.HpPerLevel * p.Owner.Level);
+      Float(p.X, p.Y - 18, t.Name + "!", "#9aff9a");
     }
 
     void CallBeasts(Hero h, float dt)
@@ -245,6 +238,7 @@ namespace Hollowmere.Sim
       if ((h.SummonIn -= dt) > 0 || h.Foe == null || h.Foe.Dead || PetsOf(h) >= PetLimit(h)) return;
       h.SummonIn = 20;
       string kind = !Is(h, "Packcaller") ? "wolf" : PetsOf(h, "treant") < 1 + h.Level / 15 && Rng.Chance(.4f) ? "treant" : "direwolf";
+      if (kind == "direwolf" && Knows(h, "Great Alpha") && PetsOf(h, "alpha") == 0) kind = "alpha";
       float a = Rng.Range(0, MathF.PI * 2);
       AddPet(h, kind, h.X + Maths.Cos(a) * 18, h.Y + Maths.Sin(a) * 12);
       if (Rng.Chance(.5f)) Say(h, Rng.Chance(.5f) ? "Come, friend of the wood!" : "The forest answers.");
@@ -271,15 +265,17 @@ namespace Hollowmere.Sim
       p.Moving = false;
       p.Flash -= dt; p.Cooldown -= dt; p.ThinkIn -= dt;
       var owner = p.Owner;
-      if (owner.Dead) { p.Dead = true; Puff(p.X, p.Y); return; }
+      if (owner.Dead || p.Until > 0 && p.Until <= Time) { p.Dead = true; Puff(p.X, p.Y); return; }
       Rot(p, dt);
-      if (p.Dead) return;
+      if (p.Dead || p.Type.Key == "decoy") return;
       Entity anchor = owner.Inside && owner.Home != null && !owner.Home.Dead ? (Entity)owner.Home : owner;
-      if (p.Foe != null && (p.Foe.Dead || p.Foe is Unit gone && gone.Inside || p.Foe is Building b && b.Ruin || p.Foe.Distance(anchor) > 260)) p.Foe = null;
+      if (p.Foe != null && (p.Foe.Dead || p.Foe is Unit gone && gone.Inside || p.Foe is Building b && b.Ruin || p.Foe.Distance(anchor) > 260 || p.Foe is Monster turned && turned.Turncoat)) p.Foe = null;
+      if (Is(owner, "Packcaller") && !owner.Inside && owner.Foe is Unit quarry && !quarry.Dead && quarry.Distance(owner) < 260) p.Foe = quarry; // the pack runs as one
+      if (p.Type.Key == "deathknight") Provoke(p);
       if (p.ThinkIn <= 0)
       {
         p.ThinkIn = Rng.Range(.4f, .7f);
-        if (p.Foe == null) p.Foe = !owner.Inside && owner.Foe != null && (owner.Foe is Monster || Hostile(p.Kingdom, owner.Foe)) && !owner.Foe.Dead ? owner.Foe : OrRival(Nearest(Monsters, anchor, 150, m => p.Kingdom.Seen(m.X, m.Y)), p.Kingdom, anchor, 150);
+        if (p.Foe == null) p.Foe = !owner.Inside && owner.Foe != null && (owner.Foe is Monster || Hostile(p.Kingdom, owner.Foe)) && !owner.Foe.Dead ? owner.Foe : OrRival(Nearest(Monsters, anchor, 150, m => !m.Turncoat && p.Kingdom.Seen(m.X, m.Y)), p.Kingdom, anchor, 150);
       }
       if (p.Foe != null) { Fight(p, p.Foe, p.Speed, dt); return; }
       float a = p.Id * 1.7f, reach = anchor == owner ? 26 : anchor.Radius + 16, x = anchor.X + Maths.Cos(a) * reach, y = anchor.Y + Maths.Sin(a) * reach * .6f;
@@ -290,6 +286,7 @@ namespace Hollowmere.Sim
     void ChangeShape(Hero h, float dt)
     {
       bool wild = Is(h, "Wildshaper");
+      if (h.Form == BeastForm.Stag || wild && TurnsStag(h)) return;
       bool close = Nearest(Monsters, h, wild ? 110 : 80) != null || Hostile(h.Kingdom, h.Foe) && h.Distance(h.Foe) < 80 + h.Foe.Radius;
       h.FormIn -= dt;
       if (close && h.HpShare > .25f)
@@ -299,6 +296,7 @@ namespace Hollowmere.Sim
         if (h.Form == want || h.FormIn > 0) return;
         Become(want, 2);
         Float(h.X, h.Y - 30, want == BeastForm.Panther ? "Panther form" : wild ? "Dire bear form" : "Bear form", "#c8a070");
+        if (wild) ChangeStrikes(h);
       }
       else if (h.Form != BeastForm.None)
       {

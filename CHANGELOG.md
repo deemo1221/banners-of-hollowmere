@@ -2,6 +2,18 @@
 
 All notable changes to Banners of Hollowmere, newest first. Each entry matches a published build.
 
+## Unity 0.8.0 — Every subclass fights its own way
+The hero redesign from `pending ideas/subclass-redesign.md`, all of it at once. The browser game is unchanged and keeps its old subclasses. Older Unity saves still load: heroes keep their level and get the new skill in place of the old one. Everyone in an online game needs 0.8.0.
+- **A subclass now changes its class's signature at level 10.** A Bulwark builds Momentum from the hits it takes, a Stormcaller's hexes jump between monsters, a Mindwarden turns mad monsters into guards for its friends, and so on for 22 subclasses.
+- **The Player replaces the Pallid Mask.** They perform for a crowd of monsters: Act I slows it to a crawl, Act II repeats part of the damage heroes dealt it. A Tragedian repeats more. Cassilda's Voice sings, which heals heroes and keeps them from being frightened.
+- **The Fallen Star replaces the Starseer.** A melee knight who leaps over the front row onto archers, casters and healers, stuns them and shines. A Meteor Knight lands harder each time. An Evening Guard shines longer and draws the crowd onto itself.
+- **113 new skills.** The flat damage and health passives made way for shields, parries, pools, traps, decoys, a stag, a Death Knight and more. The Abyssal Maw's skills now support the party with mutations that wear off.
+- **On the map and in the hero panel:** shields, shows, songs, starlight, turncoats, pools, cracked ground, craters and rune circles are drawn, and the panel shows what is left of a shield and when the next show or leap comes. No new pictures yet: the Player, the Fallen Star, the stag, the Great Alpha, the Death Knight and the decoy borrow existing ones.
+- **Balance:** 14 subclasses got more health or damage than first planned, after thousands of simulated party fights. Over 80 computer-played games each, the redesign won 7 and 0.7.6 won 10, with about 3.5 lairs left on average both times. That gap is small enough to be chance.
+- **Fixed:** a kill made by the arrow or rot of a hero who had already fallen counted for the class but not for the hero in recordings.
+- **Tests:** `TwistTests.cs` covers every twist and new skill.
+- README updated.
+
 ## Unity 0.7.6 and 0.96.3 — Heroes drink on the run and buy better gear
 Both changes are in both versions. Older Unity saves still load, but everyone in an online game needs 0.7.6.
 - **Hurt heroes drink tonics on the run.** A hero falling back or fleeing below half health drinks a Healing or Greater Tonic if a monster or watchtower can still reach it. Before, no hero ever drank on the way home, and about 1 in 5 hero deaths in test games were heroes walking home with a tonic unused. A hero nobody is after keeps its tonic, since resting heals for next to nothing.

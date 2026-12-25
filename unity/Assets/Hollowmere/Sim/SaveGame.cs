@@ -314,7 +314,7 @@ namespace Hollowmere.Sim
           if (form < 0)
           {
             string path = r.ReadString();
-            if (!atPath.TryGetValue(path, out objects[i])) throw new InvalidDataException("The save is from another version of the game, which had " + path + ".");
+            if (!atPath.TryGetValue(NewPath(path, out bool gone), out objects[i]) && !gone) throw new InvalidDataException("The save is from another version of the game, which had " + path + ".");
             continue;
           }
           kinds[i] = forms[form];
@@ -323,7 +323,21 @@ namespace Hollowmere.Sim
           if (type != null) objects[i] = kinds[i].Shape == Shape.Array ? Array.CreateInstance(type.GetElementType(), lengths[i]) : Activator.CreateInstance(type, true);
         }
         for (int i = 0; i < objects.Length; i++) if (kinds[i] != null) Fill(objects[i], kinds[i], lengths[i]);
-        return (World)objects[0];
+        var world = (World)objects[0];
+        world.AfterLoading();
+        return world;
+      }
+
+      /// <summary>Where a skill or subclass is now that an older version had there. Gone when a part of it, such as its ability, has nothing to match it any more.</summary>
+      static string NewPath(string path, out bool gone)
+      {
+        gone = false;
+        if (atPath.ContainsKey(path)) return path;
+        foreach (var pair in GameData.Moved)
+          if (path == pair.Key || path.StartsWith(pair.Key + "/", StringComparison.Ordinal)) { gone = path != pair.Key; return pair.Value + path.Substring(pair.Key.Length); }
+        // a skill that kept its name but lost its ability or passive
+        gone = path.StartsWith("SubclassSkills/", StringComparison.Ordinal) && (path.EndsWith("/Ability", StringComparison.Ordinal) || path.EndsWith("/Passive", StringComparison.Ordinal));
+        return path;
       }
 
       static Type Find(string name) => name == "" ? null : typeof(World).Assembly.GetType(typeof(World).Namespace + "." + name);
