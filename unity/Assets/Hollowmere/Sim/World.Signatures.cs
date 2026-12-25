@@ -180,7 +180,7 @@ namespace Hollowmere.Sim
       int fewest = int.MaxValue;
       foreach (var o in able) fewest = Math.Min(fewest, o.Mutations.Count);
       Mutate(h, Rng.Pick(able.FindAll(o => o.Mutations.Count == fewest)));
-      h.MutateIn = 40 / (1 + h.Perks.MutationRate);
+      h.MutateIn = 40;
     }
 
     /// <summary>For good or for a while.</summary>

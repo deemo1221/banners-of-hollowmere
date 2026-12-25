@@ -279,6 +279,31 @@ public class TwistTests
     Assert.DoesNotContain(growth.Learned, archer.Skills);
   }
 
+  [Fact]
+  public void ADeepcallerGrowsTougherOnceItIsBadlyHurt()
+  {
+    var (w, h) = Start("Leviathan Spawn", "Desperate Growth");
+    var foe = w.Place("bone", 615, 600);
+    h.Hp = h.MaxHp * .7f;
+    w.Hurts(foe, h, h.MaxHp * .05f);
+    Assert.Empty(h.Growths); // not hurt enough yet
+    h.Hp = h.MaxHp * .5f;
+    w.Hurts(foe, h, h.MaxHp * .05f);
+    var growth = Assert.Single(h.Growths);
+    Assert.Contains(growth.Mutation.Key, new[] { "plates", "shell", "scales", "maw" });
+    Assert.InRange(h.HpShare, .59f, .65f);
+    foe.StunnedUntil = 1e9f;
+    w.Wait(15.5f, () => { w.Hold(h, 600, 600); h.StunnedUntil = 0; });
+    Assert.Empty(h.Growths);
+    h.Hp = h.MaxHp * .4f;
+    w.Hurts(foe, h, 1);
+    Assert.Empty(h.Growths); // once every 30 seconds
+    w.Wait(15, () => { w.Hold(h, 600, 600); h.StunnedUntil = 0; });
+    h.Hp = h.MaxHp * .4f;
+    w.Hurts(foe, h, 1);
+    Assert.Single(h.Growths);
+  }
+
   /// <summary>Whatever the dice say, a lasting mutation is never one the hero already carries for a while.</summary>
   [Fact]
   public void NobodyGetsAMutationForGoodThatTheyAlreadyHaveForAWhile()

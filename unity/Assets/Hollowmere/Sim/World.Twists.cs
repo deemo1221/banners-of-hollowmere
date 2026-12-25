@@ -337,6 +337,7 @@ namespace Hollowmere.Sim
       var m = source as Monster;
       if (Is(h, "Bulwark")) TakeItIn(h, source as Unit);
       if (m != null && !m.Dead && Shining(h) && Knows(h, "Still Burning")) Wound(m, damage * .2f, h);
+      if (h.HpShare < .5f && Knows(h, DesperateGrowth)) GrowTough(h);
       if (h.HpShare >= .3f) return;
       if (h.Growths.Count > 0) CastOff(h);
       if (Knows(h, "My Voice Is Dead")) FallSilent(h);

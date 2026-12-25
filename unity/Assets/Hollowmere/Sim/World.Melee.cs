@@ -157,13 +157,14 @@ namespace Hollowmere.Sim
     }
 
     /// <summary>Gives a hero a mutation that wears off again. False if it has two of those or none is left to give.</summary>
-    bool Lend(Hero giver, Hero h, float seconds)
+    bool Lend(Hero giver, Hero h, float seconds, string[] rather = null)
     {
       if (h.Growths.Count >= 2) return false;
       var fresh = new List<Mutation>();
       foreach (var m in GameData.Mutations.Values) if (!Has(h, m)) fresh.Add(m);
       if (fresh.Count == 0) return false;
-      var gift = PickGift(giver, h, fresh);
+      var wanted = rather == null ? fresh : fresh.FindAll(m => Array.IndexOf(rather, m.Key) >= 0);
+      var gift = wanted == fresh || wanted.Count == 0 ? PickGift(giver, h, fresh) : Rng.Pick(wanted);
       var growth = new Growth { Mutation = gift, Learned = new LearnedSkill { Skill = gift.Strong, Cooldown = Rng.Range(1, 4) }, Until = Time + seconds };
       h.Growths.Add(growth);
       h.Skills.Add(growth.Learned);
@@ -172,6 +173,17 @@ namespace Hollowmere.Sim
       Float(h.X, h.Y - 36, gift.Name, "#7ac8b8");
       SharedFlesh(giver, h);
       return true;
+    }
+
+    const string DesperateGrowth = "Desperate Growth";
+    static readonly string[] Toughening = { "plates", "shell", "scales", "maw" };
+
+    /// <summary>A badly hurt Deepcaller's body answers with a mutation of its own. It waits while there is no room for one.</summary>
+    void GrowTough(Hero h)
+    {
+      if (Running(h, DesperateGrowth) || !Lend(h, h, 15, Toughening)) return;
+      SetTimer(h, DesperateGrowth, 30);
+      Mend(h, h.MaxHp * .15f, h);
     }
 
     /// <summary>New numbers, but the same share of health.</summary>

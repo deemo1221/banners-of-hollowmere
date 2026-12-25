@@ -150,6 +150,7 @@ const SWAPS = {
 const CLASS_SWAPS = {
   tide: { 'Moon Phases': ['Moon Phases', { p: { tide: .4, tideh: 5 }, text: 'Passive: tides heal and slow 40% more, and each healing hit restores 5 more health' }] },
   deep: {
+    'Unstable Flesh': ['Desperate Growth', T('When it falls below half health it grows a mutation that makes it tougher for 15s and heals 15%. Once every 30s')],
     'Ink Cloud': ['Ink Cloud', { a: { t: 'curse', cd: 12, r: 70, wither: .25, chill: .25, d: 5 }, text: 'Clouds the monsters around its foe with ink: they deal 25% less damage and are slowed by 25% for 5s (every 12s)' }],
   },
 };

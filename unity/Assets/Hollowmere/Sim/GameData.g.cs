@@ -285,7 +285,7 @@ namespace Hollowmere.Sim
       },
       ["deep"] = new[]
       {
-        new[] { new Skill { Name = "Brine Hide", Passive = new Perks { Armor = 0.1f, Hp = 1.05f }, Description = "Passive: +10% armor, +5% health" }, new Skill { Name = "Pressure of the Deep", Passive = new Perks { Attack = 1.15f }, Description = "Passive: +15% damage" }, new Skill { Name = "Unstable Flesh", Passive = new Perks { MutationRate = 0.4f }, Description = "Passive: +40% mutation rate" } },
+        new[] { new Skill { Name = "Brine Hide", Passive = new Perks { Armor = 0.1f, Hp = 1.05f }, Description = "Passive: +10% armor, +5% health" }, new Skill { Name = "Pressure of the Deep", Passive = new Perks { Attack = 1.15f }, Description = "Passive: +15% damage" }, new Skill { Name = "Desperate Growth", Description = "When it falls below half health it grows a mutation that makes it tougher for 15s and heals 15%. Once every 30s" } },
         new[] { new Skill { Name = "Tentacle Lash", Color = "#7ac8b8", Ability = new Ability { Kind = AbilityKind.Strike, Mana = 25, Every = 3.5f, Power = 1.9f, Stun = 0.8f }, Description = "Hits for 190% damage, stunning for 0.8s (25 mana, every 3.5s)" }, new Skill { Name = "Grasp of the Deep", Color = "#2f6a6a", Ability = new Ability { Kind = AbilityKind.Area, Mana = 40, Every = 6, Radius = 70, Power = 1, Slow = 0.4f }, Description = "Strikes everything around it for 100% damage; slows by 40% for 4s (40 mana, every 6s)" }, new Skill { Name = "Ink Cloud", Color = "#1a2a2a", Ability = new Ability { Kind = AbilityKind.Curse, Mana = 40, Every = 6, Radius = 70, Wither = 0.25f, Chill = 0.25f, Lasts = 5 }, Description = "Clouds the monsters around its foe with ink: they deal 25% less damage and are slowed by 25% for 5s (40 mana, every 6s)" } },
       },
       ["void"] = new[]
@@ -737,6 +737,7 @@ namespace Hollowmere.Sim
       ["SubclassSkills/Mindwarden/0/Iron Sanity"] = "SubclassSkills/Mindwarden/0/Calm Mind",
       ["SubclassSkills/Mindwarden/1/Lucid"] = "SubclassSkills/Mindwarden/1/Mind Link",
       ["SubclassSkills/Mindwarden/2/Unbroken Mind"] = "SubclassSkills/Mindwarden/2/Two Puppets",
+      ["Skills/deep/0/Unstable Flesh"] = "Skills/deep/0/Desperate Growth",
     };
     /// <summary>Gold and work to raise a temple to a level.</summary>
     public static readonly int[] TempleCost = { 0, 0, 250, 500 };
