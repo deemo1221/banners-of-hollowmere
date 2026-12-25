@@ -123,7 +123,10 @@ namespace Hollowmere.Sim
       switch (killer)
       {
         case null: return "Died of their wounds";
-        case Monster m: return "Slain by " + AOrAn(m.Name) + (m.Level > 1 ? " (level " + m.Level + ")" : "");
+        case Monster m:
+          string name = AOrAn(m.Name);
+          if (m.Level == 1) return "Slain by " + name;
+          return "Slain by " + (name.EndsWith(")") ? name.Substring(0, name.Length - 1) + ", " : name + " (") + "level " + m.Level + ")"; // a Fetchling (Thief, level 2)
         case Lair l: return "Slain by " + AOrAn(l.Name);
         case Hero rival when h.Kingdom != rival.Kingdom: return "Slain by " + rival.Name + " of " + rival.Kingdom.Name;
         case Hero rival: return "Killed by " + rival.Name + " in a feud";

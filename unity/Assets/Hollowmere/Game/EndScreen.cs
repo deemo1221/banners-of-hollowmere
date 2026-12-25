@@ -13,7 +13,7 @@ namespace Hollowmere.Game
     static readonly float[] LedgerAt = { 0, 270, 450, 520, 600 };
     const float Row = 32, Rail = 14;
 
-    static readonly Color Fallen = Look.Hex("#ff9a7a");
+    static readonly Color Fallen = Look.Hex("#ff9a7a"), Patch = Look.Hex("#6f5a42");
 
     World world;
     Kingdom kingdom;
@@ -56,6 +56,14 @@ namespace Hollowmere.Game
 
     static Texture2D Face(HeroClass c) => Art.Texture("h_" + c.Key + "_base");
     static Texture2D Face(Hero h) => h.Subclass == null ? Face(h.Class) : Art.Texture("h_" + h.Class.Key + (h.Subclass == h.Class.Subclasses[0] ? "_s1" : "_s2"));
+
+    /// <summary>A picture on a lighter patch, because some heroes and monsters are nearly black.</summary>
+    static void Framed(Rect r, Texture picture)
+    {
+      if (picture == null) return;
+      Look.Shape(r, Patch, 5);
+      Look.Picture(r, picture);
+    }
 
     // ---------- overview ----------
 
@@ -107,9 +115,10 @@ namespace Hollowmere.Game
     static void Line(Rect r, Texture picture, string first, string second, string figure, bool labelled = false)
     {
       Look.Shape(r, Look.Shade, 6);
-      Look.Picture(new Rect(r.x + 6, r.y + 3, 36, 36), picture);
-      Look.Text(new Rect(r.x + 52, r.y + (labelled ? 18 : 2), r.width - 60, 21), labelled ? second : first, 17, Look.Ink, TextAnchor.MiddleLeft, Lettering.Bold, false);
-      Look.Text(new Rect(r.x + 52, r.y + (labelled ? 2 : 21), r.width - 60, 18), labelled ? first : second, 14, Look.Dim, TextAnchor.MiddleLeft, Lettering.Regular, false);
+      float x = picture == null ? r.x + 10 : r.x + 52;
+      Framed(new Rect(r.x + 6, r.y + 3, 36, 36), picture);
+      Look.Text(new Rect(x, r.y + (labelled ? 18 : 2), r.width - 60, 21), labelled ? second : first, 17, Look.Ink, TextAnchor.MiddleLeft, Lettering.Bold, false);
+      Look.Text(new Rect(x, r.y + (labelled ? 2 : 21), r.width - 60, 18), labelled ? first : second, 14, Look.Dim, TextAnchor.MiddleLeft, Lettering.Regular, false);
       Look.Text(new Rect(r.x, r.y, r.width - 10, r.height), figure, 16, Look.Gold, TextAnchor.MiddleRight, Lettering.Regular, false);
     }
 
@@ -146,7 +155,7 @@ namespace Hollowmere.Game
         if (line.yMax < 0 || line.y > list.height) continue;
         var (picture, name, figures) = row(i);
         if (i % 2 == 0) Look.Shape(line, Look.Shade, 4);
-        Look.Picture(new Rect(6, line.y + 2, 28, 28), picture);
+        Framed(new Rect(6, line.y + 2, 28, 28), picture);
         Look.Text(new Rect(42, line.y, first - 42, Row), name, 16, Look.Ink, TextAnchor.MiddleLeft, Lettering.Regular, false);
         for (int c = 0; c < figures.Length; c++) Look.Text(new Rect(first + c * column, line.y, column, Row), figures[c].ToString(), 16, figures[c] == 0 ? Look.Dim : Look.Ink, TextAnchor.MiddleRight, Lettering.Regular, false);
       }
@@ -190,8 +199,8 @@ namespace Hollowmere.Game
       float wide = r.width - Rail;
       for (int c = 0; c < LedgerColumns.Length; c++)
       {
-        float end = c + 1 < LedgerAt.Length ? LedgerAt[c + 1] : wide;
-        var head = new Rect(r.x + LedgerAt[c], r.y, end - LedgerAt[c] - 6, 28);
+        float end = c + 1 < LedgerAt.Length ? LedgerAt[c + 1] - 6 : wide;
+        var head = new Rect(r.x + LedgerAt[c], r.y, end - LedgerAt[c], 28);
         if (Look.Plate(head, sortBy == c)) SortBy(c);
         Look.Text(new Rect(head.x + 8, head.y, head.width - 8, head.height), LedgerColumns[c], 15, sortBy == c ? Color.white : Look.Ink, TextAnchor.MiddleLeft, Lettering.Medium, false);
       }
@@ -204,7 +213,7 @@ namespace Hollowmere.Game
         var row = ledger[i];
         var h = row.Hero;
         if (i % 2 == 0) Look.Shape(line, Look.Shade, 4);
-        Look.Picture(new Rect(6, line.y + 2, 28, 28), Face(h));
+        Framed(new Rect(6, line.y + 2, 28, 28), Face(h));
         Cell(0, h.Name, Look.Ink, 42);
         Cell(1, h.Title, Look.Ink);
         Cell(2, h.Level.ToString(), Look.Ink);
