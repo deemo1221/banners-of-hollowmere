@@ -58,9 +58,9 @@ namespace Hollowmere.Sim
           break;
         case "tide":
           bool both = h.BothTidesUntil > Time;
-          if (both || !HighTide(h)) { Affect(m, EffectKind.Chill, Math.Min(.5f, .3f * (1 + h.Perks.Tide * .5f)), 2.5f, h); DrowningGrip(h, m); }
+          if (both || !HighTide(h)) { Affect(m, EffectKind.Chill, Math.Min(.5f, .3f * (1 + h.Perks.Tide)), 2.5f, h); DrowningGrip(h, m); }
           if (!both && !HighTide(h)) break;
-          float heal = damage * .25f * (1 + h.Perks.Tide);
+          float heal = damage * .25f * (1 + h.Perks.Tide) + h.Perks.TideHeal;
           foreach (var o in Heroes) if (!o.Dead && !o.Inside && o.Kingdom == h.Kingdom && o.Distance(h) < 80) o.Hp = Math.Min(o.MaxHp, o.Hp + heal);
           break;
         case "void":

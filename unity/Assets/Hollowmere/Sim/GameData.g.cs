@@ -260,7 +260,7 @@ namespace Hollowmere.Sim
       },
       ["tide"] = new[]
       {
-        new[] { new Skill { Name = "Tidal Grace", Passive = new Perks { Heal = 1.15f, MagicResist = 0.05f }, Description = "Passive: +15% healing, +5% magic resist" }, new Skill { Name = "Ebb and Flow", Passive = new Perks { Interval = 0.9f }, Description = "Passive: +10% attack speed" }, new Skill { Name = "Moon Phases", Passive = new Perks { Tide = 0.4f }, Description = "Passive: +40% tide power" } },
+        new[] { new Skill { Name = "Tidal Grace", Passive = new Perks { Heal = 1.15f, MagicResist = 0.05f }, Description = "Passive: +15% healing, +5% magic resist" }, new Skill { Name = "Ebb and Flow", Passive = new Perks { Interval = 0.9f }, Description = "Passive: +10% attack speed" }, new Skill { Name = "Moon Phases", Passive = new Perks { Tide = 0.4f, TideHeal = 10 }, Description = "Passive: tides heal and slow 40% more, and each healing hit restores 10 more health" } },
         new[] { new Skill { Name = "Riptide", Color = "#6ac8ff", Ability = new Ability { Kind = AbilityKind.Strike, Mana = 25, Every = 3.5f, Power = 1.8f, Stun = 1 }, Description = "Hits for 180% damage, stunning for 1s (25 mana, every 3.5s)" }, new Skill { Name = "Healing Rain", Color = "#9fdcff", Ability = new Ability { Kind = AbilityKind.HealGroup, Mana = 40, Every = 6, Radius = 150, HealAmount = 30 }, Description = "Heals hurt allies nearby for 30 (40 mana, every 6s)" }, new Skill { Name = "Undertow", Color = "#3a7ab8", Ability = new Ability { Kind = AbilityKind.Area, Mana = 40, AtFoe = true, Every = 6, Radius = 60, Power = 1, Slow = 0.4f }, Description = "Blasts the target area for 100% damage; slows by 40% for 4s (40 mana, every 6s)" } },
       },
       ["star"] = new[]

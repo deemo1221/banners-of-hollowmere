@@ -580,6 +580,32 @@ public class TwistTests
   // ---------- Tidecallers ----------
 
   [Fact]
+  public void MoonPhasesMakesTidesSlowAndHealTheFullFortyPercentMoreAndTenOnTop()
+  {
+    (float Slow, float Healed, float Damage) Tides(params string[] skills)
+    {
+      var (w, h) = Start("Moonwell", skills);
+      var foe = w.Place("giant", 700, 600);
+      foe.StunnedUntil = 1e9f;
+      foe.Hp = foe.MaxHp = 1e5f;
+      while (w.HighTide(h)) w.Wait(.1f, () => w.Hold(h, 600, 600));
+      w.Hurts(h, foe, 40);
+      float slow = foe.Feels(EffectKind.Chill, w.Time);
+      while (!w.HighTide(h)) w.Wait(.1f, () => w.Hold(h, 600, 600));
+      h.Hp = 20;
+      float before = foe.Hp;
+      w.Hurts(h, foe, 40);
+      return (slow, h.Hp - 20, before - foe.Hp);
+    }
+    var plain = Tides();
+    var moon = Tides("Moon Phases");
+    Close(.3f, plain.Slow);
+    Close(.42f, moon.Slow);
+    Close(plain.Damage * .25f, plain.Healed);
+    Close(moon.Damage * .35f + 10, moon.Healed);
+  }
+
+  [Fact]
   public void AStormtidePullsAtLowTideAndPushesAtHighTide()
   {
     foreach (bool high in new[] { false, true })
