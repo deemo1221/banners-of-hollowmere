@@ -95,7 +95,7 @@ public class RecordingTests : IDisposable
   }
 
   [Theory]
-  [InlineData("vale", 3)] [InlineData("ember", 5)] [InlineData("gloom", 6)]
+  [InlineData("vale", 3)] [InlineData("ember", 5)] [InlineData("gloom", 36)]
   public void EveryCoinIsAccountedFor(string region, int seed)
   {
     var w = NewGame(seed, region);

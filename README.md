@@ -786,14 +786,14 @@ Damage grows as the game goes on. These are the numbers at the start.
 | Starward (browser only) | **Star Bind** | 50%, stun 3 s | 120%, slow 60% for 5 s |
 | Starward (browser only) | **Starfall Shield** | 200%, stun 1.5 s | 240%, slow 40% for 4 s |
 | Goblins | **Smoke Bomb** | 20%, stun 1.5 s | 60%, slow 35% for 4 s |
-| Bog Hulks | **Swamp Grasp** | 40%, stun 2 s | 80%, slow 40% for 4 s |
+| Bog Hulks | **Swamp Grasp** | 40%, stun 2 s | 50%, slow 40% for 4 s |
 | Bog Hulks | **Quagmire** | 30%, stun 2.5 s | 70%, slow 50% for 4 s |
-| Bog Hulks | **Earthquake** | 100%, stun 1 s | 120%, slow 30% for 4 s |
+| Bog Hulks | **Earthquake** | 100%, stun 1 s | 100%, slow 30% for 4 s |
 | Wraiths | **Wail** | 50%, stun 1.2 s | 80%, slow 30% for 4 s |
 | Frost | **Avalanche** | 40%, stun 2.2 s | 90%, slow 50% for 4 s |
-| Frost | **Blizzard** | 160%, stun 1 s | 180%, slow 40% for 4 s |
+| Frost | **Blizzard** | 160%, stun 1 s | 110%, slow 40% for 4 s |
 | Spiders | **Web Shot** | 30%, stun 2 s | 70%, slow 50% for 4 s |
-| Spiders | **Cocoon** | 50%, stun 3 s | 110%, slow 60% for 4 s |
+| Spiders | **Cocoon** | 50%, stun 3 s | 70%, slow 50% for 4 s |
 | Undead | **Dread Aura** | 20%, stun 1.5 s | 60%, slow 30% for 4 s |
 | Fetch | **Hollow Grin** | 30%, stun 1.2 s | 60%, slow 30% for 4 s |
 | Ossuary | **Grave Dust** | 40%, stun 1.5 s | 80%, slow 40% for 4 s |
@@ -879,6 +879,67 @@ Base values at level 1, before region Power and game-time scaling.
 | Oathless Rider | Wanderer | 220 | 15 | 1.2 s | Melee | 78 | 40% / 10% | — |
 | Dirgehound | Wanderer | 50 | 6 | 0.9 s | Melee | 88 | 10% / 0% | — |
 | Cairnback | Wanderer | 1200 | 40 | 2 s | Melee | 24 | 60% / 30% | — |
+
+### Monster skills in fights
+
+Since Unity 0.8.3 and browser 0.96.5, the 47 harshest monster skills are weaker, in both versions. The measure is how much a skill lowers a hero party's chance to win when every monster in the pack knows it, over 500 arranged party fights for each skill. These cost a party about 20 to 40 points before, and cost 12 to 18 now. A change of 4 points or less can be chance.
+
+Damage, healing and bonuses went down. Eruption, Necrotic Wave, Pestilence and Firebomb also reach less far, and Eruption, Shatter, Swallow, Soul Reap, Soul Rend and Rib Snap come less often. A monster gets one skill at each of levels 1, 3, 5 and 7, so not every monster has these.
+
+<details>
+<summary>All 47 skills, before and after</summary>
+
+| Monsters | Skill | Before | Now | Cost to a party, in points |
+| --- | --- | --- | --- | --- |
+| Imps, level 7 | **Eruption** | Strikes everything around it for 180% damage (every 18s) | Strikes everything around it for 80% damage (every 24s) | 40 → 14 |
+| Undead, level 7 | **Necrotic Wave** | Blasts the target area for 160% damage (every 14s) | Blasts the target area for 75% damage (every 14s) | 36 → 15 |
+| Rats, level 7 | **Pestilence** | Strikes everything around it for 120% damage (every 14s) | Strikes everything around it for 70% damage (every 14s) | 35 → 13 |
+| Undead, level 7 | **Soul Reap** | Hits for 350% damage (every 12s) | Hits for 140% damage (every 14s) | 33 → 15 |
+| Imps, level 5 | **Firebomb** | Blasts the target area for 120% damage (every 12s) | Blasts the target area for 60% damage (every 12s) | 31 → 15 |
+| Rats, level 7 | **Gnawing Horde** | Fires 4 shots at different foes for 100% each (every 10s) | Fires 4 shots at different foes for 60% each (every 10s) | 30 → 14 |
+| Hounds, level 7 | **Throat Bite** | Hits for 280% damage; +100% damage to foes below 30% health (every 12s) | Hits for 125% damage; +50% damage to foes below 30% health (every 12s) | 29 → 16 |
+| Fetch, level 7 | **Shatter Mirror** | Blasts the target area for 180% damage (every 18s) | Blasts the target area for 100% damage (every 18s) | 29 → 14 |
+| Frost, level 5 | **Shatter** | Hits for 280% damage (every 12s) | Hits for 120% damage (every 14s) | 29 → 16 |
+| Bog Hulks, level 7 | **Swallow** | Hits for 400% damage (every 16s) | Hits for 180% damage (every 20s) | 29 → 16 |
+| Spiders, level 7 | **Neurotoxin** | Hits for 320% damage (every 14s) | Hits for 150% damage (every 14s) | 29 → 15 |
+| Frost, level 7 | **Blizzard** | Blasts the target area for 180% damage; slows by 40% for 4s (every 20s) | Blasts the target area for 110% damage; slows by 40% for 4s (every 20s) | 28 → 17 |
+| Wraiths, level 7 | **Pyre** | Blasts the target area for 200% damage (every 18s) | Blasts the target area for 120% damage (every 18s) | 28 → 17 |
+| Wraiths, level 7 | **Soul Rend** | Hits for 350% damage (every 14s) | Hits for 160% damage (every 16s) | 28 → 13 |
+| Spiders, level 7 | **Cocoon** | Blasts the target area for 110% damage; slows by 60% for 4s (every 20s) | Blasts the target area for 70% damage; slows by 50% for 4s (every 20s) | 28 → 17 |
+| Ossuary, level 7 | **Charnel Maw** | Hits for 340% damage (every 14s) | Hits for 160% damage (every 14s) | 28 → 13 |
+| Cairnback, level 1 | **Ancient Moss** | +0.5% health regen per second | +0.3% health regen per second | 28 → 18 |
+| Undead, level 5 | **Bone Spear** | Fires 2 shots at different foes for 140% each (every 9s) | Fires 2 shots at different foes for 90% each (every 9s) | 27 → 15 |
+| Fetch, level 3 | **Mock Strike** | Hits for 200% damage (every 9s) | Hits for 110% damage (every 9s) | 27 → 14 |
+| Rider, level 7 | **Undying Vow** | +30% health, +10% armor | +15% health, +5% armor | 27 → 16 |
+| Ossuary, level 3 | **Rib Snap** | Hits for 180% damage (every 9s) | Hits for 110% damage (every 11s) | 26 → 15 |
+| Spiders, level 3 | **Pounce** | Hits for 200% damage (every 10s) | Hits for 110% damage (every 10s) | 26 → 16 |
+| Goblins, level 7 | **Gang Up** | Blasts the target area for 150% damage (every 10s) | Blasts the target area for 100% damage (every 10s) | 26 → 15 |
+| Imps, level 3 | **Fire Spit** | Fires 2 shots at different foes for 90% each (every 8s) | Fires 2 shots at different foes for 50% each (every 8s) | 25 → 14 |
+| Ossuary, level 7 | **Ossuary Bulk** | +30% health, +10% armor | +17% health, +5% armor | 25 → 16 |
+| Bog Hulks, level 7 | **Primordial** | +30% health, +1% health regen per second | +15% health, +0.6% health regen per second | 24 → 14 |
+| Hounds, level 3 | **Hamstring** | Hits for 140% damage; slows by 35% for 4s (every 9s) | Hits for 80% damage; slows by 25% for 4s (every 9s) | 24 → 16 |
+| Fetch, level 7 | **Perfect Copy** | +30% damage, +20% health | +18% damage, +12% health | 24 → 16 |
+| Frost, level 7 | **Permafrost** | +30% health, +10% armor | +20% health, +5% armor | 24 → 17 |
+| Spiders, level 7 | **Queen's Brood** | +30% health, +15% attack speed | +20% health, +10% attack speed | 24 → 15 |
+| Frost, level 5 | **Winter's Fury** | +25% damage | +14% damage | 24 → 16 |
+| Wraiths, level 3 | **Ember Volley** | Fires 3 shots at different foes for 80% each (every 9s) | Fires 3 shots at different foes for 50% each (every 9s) | 24 → 15 |
+| Cairnback, level 7 | **Old as Stone** | +30% health | +15% health | 23 → 12 |
+| Imps, level 7 | **Hellfire Pact** | Allies nearby get +40% damage and 20% less damage taken for 8s (every 22s) | Allies nearby get +30% damage and 15% less damage taken for 8s (every 22s) | 23 → 15 |
+| Ossuary, level 3 | **Grave Gorge** | Below 40% health, heals 30% of max health (every 25s) | Below 40% health, heals 18% of max health (every 25s) | 23 → 16 |
+| Rider, level 7 | **Oathbreaker** | Hits for 340% damage; +100% damage to foes below 30% health (every 14s) | Hits for 200% damage; +50% damage to foes below 30% health (every 14s) | 23 → 17 |
+| Fetch, level 7 | **Usurp** | Hits for 300% damage (every 14s) | Hits for 200% damage (every 14s) | 23 → 14 |
+| Frost, level 3 | **Ice Shards** | Fires 3 shots at different foes for 70% each (every 9s) | Fires 3 shots at different foes for 50% each (every 9s) | 22 → 16 |
+| Rats, level 1 | **Scurry** | +20% speed | +12% speed | 22 → 15 |
+| Bog Hulks, level 3 | **Belly Flop** | Strikes everything around it for 90% damage (every 10s) | Strikes everything around it for 65% damage (every 10s) | 22 → 16 |
+| Bog Hulks, level 3 | **Swamp Grasp** | Strikes everything around it for 80% damage; slows by 40% for 4s (every 14s) | Strikes everything around it for 50% damage; slows by 40% for 4s (every 14s) | 22 → 13 |
+| Bog Hulks, level 1 | **Bog Regrowth** | +1% health regen per second | +0.7% health regen per second | 21 → 13 |
+| Hounds, level 7 | **Grey Pack** | +25% health, +10% damage | +17% health, +7% damage | 20 → 16 |
+| Rats, level 3 | **Plague Cloud** | Strikes everything around it for 60% damage (every 9s) | Strikes everything around it for 35% damage (every 9s) | 20 → 14 |
+| Rats, level 7 | **King's Decree** | Allies nearby get +40% damage and 20% less damage taken for 8s (every 22s) | Allies nearby get +30% damage and 15% less damage taken for 8s (every 22s) | 19 → 13 |
+| Rider, level 3 | **Lance Charge** | Hits for 200% damage; knocks foes back (every 9s) | Hits for 160% damage; knocks foes back (every 9s) | 19 → 17 |
+| Bog Hulks, level 7 | **Earthquake** | Strikes everything around it for 120% damage; slows by 30% for 4s (every 20s) | Strikes everything around it for 100% damage; slows by 30% for 4s (every 20s) | 18 → 15 |
+
+</details>
 
 ## Lairs
 
@@ -1116,7 +1177,7 @@ The Heroes' Graveyard lists every fallen hero with their class, level, the day t
 
 ## Unity version (PC)
 
-`unity/` holds the Unity version of the game, for PC only. The browser game stays the main one. You build a town, hire heroes, post bounties and destroy every lair on any of the four maps, alone or with up to three friends, and you can save and load solo games. Unity 0.2.0 added shops and items, 0.3.0 skills, class signatures and god powers, 0.4.0 friendships, parties, loyalty and taverns, 0.5.0 goblin villages, places and wanderers in the wilds, and day and night, 0.6.0 saved games, the Heroes' Graveyard, decorations and villagers, 0.7.0 [multiplayer](#multiplayer), 0.7.1 painted pictures for the Guild Hall, Statue, Tavern, decorations and places in the wilds, 0.7.2 painted townsfolk, trees, shots, items and god powers, with [animations](#animations) for everything on the map, and 0.7.3 a [screen that looks like the browser version's](#the-screen), with levels beside the health bars. 0.7.5 [records every game](#recorded-games) for balancing. 0.8.0 is the [hero redesign](#hero-subclasses): every subclass fights in its own way, and the Player and the Fallen Star replace the Pallid Mask and the Starseer. The browser game does not have that yet. 0.8.1 [reworks two skills](#hero-subclasses) that hurt their own party. 0.8.2 [makes every stun hit one target](#stuns-hit-one-target).
+`unity/` holds the Unity version of the game, for PC only. The browser game stays the main one. You build a town, hire heroes, post bounties and destroy every lair on any of the four maps, alone or with up to three friends, and you can save and load solo games. Unity 0.2.0 added shops and items, 0.3.0 skills, class signatures and god powers, 0.4.0 friendships, parties, loyalty and taverns, 0.5.0 goblin villages, places and wanderers in the wilds, and day and night, 0.6.0 saved games, the Heroes' Graveyard, decorations and villagers, 0.7.0 [multiplayer](#multiplayer), 0.7.1 painted pictures for the Guild Hall, Statue, Tavern, decorations and places in the wilds, 0.7.2 painted townsfolk, trees, shots, items and god powers, with [animations](#animations) for everything on the map, and 0.7.3 a [screen that looks like the browser version's](#the-screen), with levels beside the health bars. 0.7.5 [records every game](#recorded-games) for balancing. 0.8.0 is the [hero redesign](#hero-subclasses): every subclass fights in its own way, and the Player and the Fallen Star replace the Pallid Mask and the Starseer. The browser game does not have that yet. 0.8.1 [reworks two skills](#hero-subclasses) that hurt their own party. 0.8.2 [makes every stun hit one target](#stuns-hit-one-target). 0.8.3 [weakens the harshest monster skills](#monster-skills-in-fights).
 
 ![A town in the Unity version, with the title strip, the framed map, the side panel and the toolbar. Drawn by the game's own code, but outside Unity](models/unity-browser-look.png)
 
@@ -1189,7 +1250,7 @@ There are no touch controls and no phone layout.
 
 ### What is in it
 
-The numbers for buildings, monsters, lairs and regions are the browser game's, copied from 0.96.1 and still the same in 0.96.4. So are the classes', apart from the [hero redesign](#hero-subclasses) of Unity 0.8.0. In the game so far: the four regions with their eight lairs, fog, Keep tiers 1 to 3, faiths, all 13 classes with their guilds and temples, subclasses, ability scores, personalities, Watchtowers with archers, the Shrine of Renewal, houses that grow and get rebuilt, sewer grates, peasants, guards and tax collectors, bounties, the 0.96.0 class habits and bounty decisions, shops and items, skills, class signatures with their summoned beasts and skeletons, god powers, friendships and brawls, parties and the Guild Hall, loyalty and the Statue of the Crown, taverns, thieves robbing the town, monster behaviours, levels and evolving, goblin villages with their warbands and the War Leader, wandering bands and rare wanderers, places in the wilds, day and night, the Heroes' Graveyard, decorations and villagers, saved games, multiplayer, lair raids, the shared kill rewards, sound, and the win and lose screens.
+The numbers for buildings, monsters, lairs and regions are the browser game's, copied from 0.96.1 and still the same in 0.96.5. So are the classes', apart from the [hero redesign](#hero-subclasses) of Unity 0.8.0. In the game so far: the four regions with their eight lairs, fog, Keep tiers 1 to 3, faiths, all 13 classes with their guilds and temples, subclasses, ability scores, personalities, Watchtowers with archers, the Shrine of Renewal, houses that grow and get rebuilt, sewer grates, peasants, guards and tax collectors, bounties, the 0.96.0 class habits and bounty decisions, shops and items, skills, class signatures with their summoned beasts and skeletons, god powers, friendships and brawls, parties and the Guild Hall, loyalty and the Statue of the Crown, taverns, thieves robbing the town, monster behaviours, levels and evolving, goblin villages with their warbands and the War Leader, wandering bands and rare wanderers, places in the wilds, day and night, the Heroes' Graveyard, decorations and villagers, saved games, multiplayer, lair raids, the shared kill rewards, sound, and the win and lose screens.
 
 **Shops and items** follow the browser game:
 
@@ -1472,7 +1533,7 @@ Each character is one picture (heroes and monsters have a second one for their a
 
 ### Multiplayer
 
-2 to 4 players, each with a kingdom of their own on the same map. One player hosts on their PC and the others join it by its address. There are no accounts, no servers and no costs, and nothing goes through anyone else's computer. Everyone needs the same version of the game. Unity 0.7.4 changed the rules, so it can't play online with 0.7.3 or older. 0.7.5 and 0.7.4 can play together. 0.7.6, 0.8.0, 0.8.1 and 0.8.2 each changed the rules again, so everyone needs 0.8.2.
+2 to 4 players, each with a kingdom of their own on the same map. One player hosts on their PC and the others join it by its address. There are no accounts, no servers and no costs, and nothing goes through anyone else's computer. Everyone needs the same version of the game. Unity 0.7.4 changed the rules, so it can't play online with 0.7.3 or older. 0.7.5 and 0.7.4 can play together. 0.7.6, 0.8.0, 0.8.1, 0.8.2 and 0.8.3 each changed the rules again, so everyone needs 0.8.3.
 
 **Two ways to win,** chosen by the host in the lobby:
 
@@ -1540,7 +1601,7 @@ Since 0.7.5 the Unity version writes every game you play to a folder called **`r
 python3 tools/replay/report.py unity/Builds/Windows/replay > report.md
 ```
 
-It covers results, openings, orders, where the town's gold comes from, every class and subclass, leveling, purses, purchases, hero deaths and monsters. `--version 0.8.2` and `--region vale` pick some of the games. It warns when versions are mixed, since balance changes between them would blur together. A game you stopped and loaded again counts once.
+It covers results, openings, orders, where the town's gold comes from, every class and subclass, leveling, purses, purchases, hero deaths and monsters. `--version 0.8.3` and `--region vale` pick some of the games. It warns when versions are mixed, since balance changes between them would blur together. A game you stopped and loaded again counts once.
 
 **Playing a recording again.** A recording holds the seed and every order, so the game can be run again in seconds without Unity (needs the .NET 8 SDK), also after changing numbers in `GameData.g.cs`:
 
