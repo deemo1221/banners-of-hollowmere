@@ -2,6 +2,12 @@
 
 All notable changes to Banners of Hollowmere, newest first. Each entry matches a published build.
 
+## Unity 0.9.15 — More room for the heroes on a bounty's page
+Unity only. Saves still load, and 0.9.15 can play online with 0.9.8 to 0.9.14.
+- **The list of heroes** on a bounty's page has more than twice the room, so you see who is going without scrolling. The event log makes way for it while the page is open, and the parts above it are smaller.
+- **The target's health bar** now stands at the top, under its name.
+- README updated.
+
 ## Unity 0.9.14 — Click a bounty's banner to open its page
 Unity only. Saves still load, and 0.9.14 can play online with 0.9.8 to 0.9.13.
 - **A page for each bounty,** opened by a click on its banner, in the way of the reward flags of Majesty: the banner in a frame with its gold, buttons to add 50, 100, 200 or 400 gold, and a list of the heroes who are going. Click a hero there to see where they are.

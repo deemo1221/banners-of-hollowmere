@@ -316,6 +316,7 @@ namespace Hollowmere.Game
       DrawMiniMap(new Rect(x, ledger.y + 8, width, MiniHeight));
       var words = new Rect(x, ledger.yMax - LogHeight - 4, width, LogHeight);
       float top = ledger.y + 8 + MiniHeight + 6;
+      if (ShownBounty != null) { DrawDetails(new Rect(x, top, width, ledger.yMax - 6 - top)); return; } // the heroes going for it need the room of the log
       DrawDetails(new Rect(x, top, width, words.y - 12 - top));
       Look.Fill(new Rect(x, words.y - 7, width, 1), Look.Line);
       DrawLog(words);

@@ -22,22 +22,22 @@ namespace Hollowmere.Game
 
       Title(BountyTitle(b), b.Target != null ? "On " + An(b.Target) : "On a spot to be scouted");
 
+      if (b.Target != null && Map.Visible(b.Target)) HealthLine(b.Target);
+
       // the banner in a frame, with its gold beside it
-      const float frame = 124, banner = 58;
+      const float frame = 106, banner = 50;
       var r = new Rect(0, line + 2, wide, frame);
       Look.Box(r, new Color(0, 0, 0, .22f), Look.Gold, 8);
-      Look.Picture(new Rect(r.x + 14, r.y + 9, banner, frame - 18), Art.Texture(Art.BountyName(b)));
+      Look.Picture(new Rect(r.x + 14, r.y + 7, banner, frame - 14), Art.Texture(Art.BountyName(b)));
       float x = r.x + banner + 30, room = r.xMax - x - 8;
-      Look.Text(new Rect(x, r.y + 16, room, 18), "Reward", 14, Look.Dim, TextAnchor.MiddleLeft, Lettering.Regular, false);
-      Look.Text(new Rect(x, r.y + 33, room, 32), b.Reward + " gold", 25, Look.Gold, TextAnchor.MiddleLeft, Lettering.Title, false);
-      Look.Text(new Rect(x, r.y + 70, room, 18), HeroCount(heroes.Count) + " going", 15, heroes.Count > 0 ? Look.Ink : Look.Dim, TextAnchor.MiddleLeft, Lettering.Bold, false);
-      Look.Text(new Rect(x, r.y + 89, room, 18), "Posted " + Clock(World.Time - b.PostedAt) + " ago", 14, Look.Dim, TextAnchor.MiddleLeft, Lettering.Regular, false);
-      line += frame + 10;
+      Look.Text(new Rect(x, r.y + 8, room, 18), "Reward", 14, Look.Dim, TextAnchor.MiddleLeft, Lettering.Regular, false);
+      Look.Text(new Rect(x, r.y + 24, room, 32), b.Reward + " gold", 25, Look.Gold, TextAnchor.MiddleLeft, Lettering.Title, false);
+      Look.Text(new Rect(x, r.y + 59, room, 18), HeroCount(heroes.Count) + " going", 15, heroes.Count > 0 ? Look.Ink : Look.Dim, TextAnchor.MiddleLeft, Lettering.Bold, false);
+      Look.Text(new Rect(x, r.y + 78, room, 18), "Posted " + Clock(World.Time - b.PostedAt) + " ago", 14, Look.Dim, TextAnchor.MiddleLeft, Lettering.Regular, false);
+      line += frame + 9;
 
       if (!Kingdom.Lost)
       {
-        Look.Text(new Rect(0, line, wide, 18), "Add gold", 14, Look.Dim, TextAnchor.MiddleLeft, Lettering.Regular, false);
-        line += 21;
         const float gap = 4;
         float width = (wide - gap * (Rewards.Length - 1)) / Rewards.Length;
         for (int i = 0; i < Rewards.Length; i++)
@@ -46,12 +46,6 @@ namespace Hollowmere.Game
       }
       if (Act(b.Target != null ? "Show target" : "Show spot")) Map.LookAt(b.AtX, b.AtY);
       if (!Kingdom.Lost && Act("Cancel bounty")) Send(CommandKind.CancelBounty, target: b.Id);
-
-      if (b.Target != null && Map.Visible(b.Target))
-      {
-        Heading(b.Target.Name);
-        HealthLine(b.Target);
-      }
 
       Heading(heroes.Count == 0 ? "Heroes" : "Heroes (" + heroes.Count + ")");
       if (heroes.Count == 0) Write("Nobody is going for it yet. Heroes take a while to make up their minds, and more gold tempts more of them.", true);
