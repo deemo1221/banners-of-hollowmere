@@ -4,7 +4,7 @@ All notable changes to Banners of Hollowmere, newest first. Each entry matches a
 
 ## Unity 0.9.15 — More room for the heroes on a bounty's page
 Unity only. Saves still load, and 0.9.15 can play online with 0.9.8 to 0.9.14.
-- **The list of heroes** on a bounty's page has more than twice the room, so you see who is going without scrolling. The event log makes way for it while the page is open, and the parts above it are smaller.
+- **The list of heroes** on a bounty's page has more room: three heroes show in full without scrolling, where only the top of the first did before. The event log makes way for it while the page is open, and the parts above it are smaller.
 - **The target's health bar** now stands at the top, under its name.
 - README updated.
 
