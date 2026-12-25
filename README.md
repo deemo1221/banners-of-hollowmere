@@ -1369,6 +1369,20 @@ A Wildshaper still pulls monsters onto itself when it turns into a dire bear.
 | High: each hit heals heroes within 80 px | 25% of the damage | 35% of the damage, plus 10 health | 35% of the damage |
 | Low: each hit slows the foe for 2.5 s | 30% | 42% | 36% |
 
+**Desperate Growth** takes the place of Unstable Flesh, a Deepcaller skill from level 1, since Unity 0.9.5. The browser game still has Unstable Flesh.
+
+| Skill | What it does | Extra fights won out of 100, at level 4 |
+| --- | --- | --- |
+| **Desperate Growth** (new) | When a hit leaves the Deepcaller below half health, it heals 10% of its health and grows a Lamprey Husk for 30 s. Once every 60 s, for no mana. | 3.0 |
+| Unstable Flesh (removed) | Lasting mutations came 40% faster | 0.2 |
+| Brine Hide | +10% armor, +5% health | 3.0 |
+| Pressure of the Deep | +15% damage | 3.6 |
+
+- **Lamprey Husk** is a mutation that only this skill grows. It gives a shield worth 15% of the Deepcaller's health and 15% life steal. When the shield breaks, the life steal stays until the 30 s are over. Nobody gets a husk by chance, and a Deepcaller can't give it to others.
+- It comes on top of the two temporary mutations a hero can get from an Abyssal Maw. Shed Flesh doesn't throw it off, but Communion of Flesh counts it as a mutation.
+- It makes a Leviathan Spawn look a little bigger while it lasts, but doesn't lengthen its reach.
+- The last column compares each skill with one that does nothing, in 2,400 arranged party fights each. The margin is about 1 either way.
+
 <details>
 <summary>All 113 new skills</summary>
 
@@ -1689,7 +1703,7 @@ Each character is one picture (heroes and monsters have a second one for their a
 
 ### Multiplayer
 
-2 to 4 players, each with a kingdom of their own on the same map. One player hosts on their PC and the others join it by its address. There are no accounts, no servers and no costs, and nothing goes through anyone else's computer. Everyone needs the same version of the game. Unity 0.7.4 changed the rules, so it can't play online with 0.7.3 or older. 0.7.5 and 0.7.4 can play together. 0.7.6, 0.8.0, 0.8.1, 0.8.2, 0.8.3, 0.8.4, 0.9.0, 0.9.1, 0.9.2, 0.9.3 and 0.9.4 each changed the rules again, so everyone needs 0.9.4.
+2 to 4 players, each with a kingdom of their own on the same map. One player hosts on their PC and the others join it by its address. There are no accounts, no servers and no costs, and nothing goes through anyone else's computer. Everyone needs the same version of the game. Unity 0.7.4 changed the rules, so it can't play online with 0.7.3 or older. 0.7.5 and 0.7.4 can play together. 0.7.6, 0.8.0, 0.8.1, 0.8.2, 0.8.3, 0.8.4, 0.9.0, 0.9.1, 0.9.2, 0.9.3, 0.9.4 and 0.9.5 each changed the rules again, so everyone needs 0.9.5.
 
 **Two ways to win,** chosen by the host in the lobby:
 

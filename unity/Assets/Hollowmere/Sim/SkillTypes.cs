@@ -12,7 +12,7 @@ namespace Hollowmere.Sim
     public float FlatAttack, FlatHp, Range, Armor, MagicResist, Dodge, LifeSteal, Crit, Regen, Nerve, Vision;
     public int MainStat, Con, Dex, AllStats;
     /// <summary>These strengthen a class's own signature.</summary>
-    public float Backstab, Momentum, HexBlast, Mark, Radiance, Tide, Guard, MutationRate, Madness, Summons, Affliction, BeastForm;
+    public float Backstab, Momentum, HexBlast, Mark, Radiance, Tide, Guard, Madness, Summons, Affliction, BeastForm;
     /// <summary>Health that each hit of a Tidecaller restores at high tide, on top of its share of the damage.</summary>
     public float TideHeal;
     /// <summary>A ring that blasts the wearer's target.</summary>
@@ -25,7 +25,7 @@ namespace Hollowmere.Sim
       Regen += p.Regen; Nerve += p.Nerve; Vision += p.Vision;
       MainStat += p.MainStat; Con += p.Con; Dex += p.Dex; AllStats += p.AllStats;
       Backstab += p.Backstab; Momentum += p.Momentum; HexBlast += p.HexBlast; Mark += p.Mark; Radiance += p.Radiance; Tide += p.Tide; Guard += p.Guard;
-      MutationRate += p.MutationRate; Madness += p.Madness; Summons += p.Summons; Affliction += p.Affliction; BeastForm += p.BeastForm; TideHeal += p.TideHeal;
+      Madness += p.Madness; Summons += p.Summons; Affliction += p.Affliction; BeastForm += p.BeastForm; TideHeal += p.TideHeal;
       Blast = p.Blast ?? Blast;
     }
 

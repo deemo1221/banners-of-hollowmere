@@ -3,7 +3,7 @@
 import fs from 'fs';
 import path from 'path';
 import vm from 'vm';
-import { redesign, PET_LOOKS } from './redesign.mjs';
+import { redesign, PET_LOOKS, OWN_MUTATIONS } from './redesign.mjs';
 import { pace, paced } from './pace.mjs';
 
 const ROOT = path.resolve(path.dirname(new URL(import.meta.url).pathname), '../..');
@@ -118,7 +118,7 @@ const from = src.indexOf('const PL={'), describe = vm.runInNewContext(`${src.sli
 
 /* Fields are translated by name, and one that is not listed here stops the script, so a new kind of skill can't be dropped by accident. */
 const PERKS = { atk: 'Attack', hp: 'Hp', cd: 'Interval', spd: 'Speed', heal: 'Heal', rng: 'Range', ar: 'Armor', mr: 'MagicResist', dodge: 'Dodge', ls: 'LifeSteal', crit: 'Crit', regen: 'Regen', brave: 'Nerve', vis: 'Vision',
-  stab: 'Backstab', mom: 'Momentum', hexd: 'HexBlast', mark: 'Mark', rad: 'Radiance', tide: 'Tide', tideh: 'TideHeal', guard: 'Guard', mutr: 'MutationRate', mad: 'Madness', cap: 'Summons', affp: 'Affliction', formp: 'BeastForm' };
+  stab: 'Backstab', mom: 'Momentum', hexd: 'HexBlast', mark: 'Mark', rad: 'Radiance', tide: 'Tide', tideh: 'TideHeal', guard: 'Guard', mad: 'Madness', cap: 'Summons', affp: 'Affliction', formp: 'BeastForm' };
 const KINDS = { strike: 'Strike', cleave: 'Area', curse: 'Curse', volley: 'Volley', selfheal: 'HealSelf', shield: 'Shield', buff: 'Buff', gheal: 'HealGroup', save: 'Save', taunt: 'Taunt', blink: 'Leap', special: 'Special' };
 const ABILITY = { cd: 'Every', r: 'Radius', m: 'Power', st: 'Stun', n: 'Shots', w: 'Below', f: 'Heals', dr: 'DamageCut', d: 'Lasts', atk: 'AttackUp', a: 'HealAmount', rot: 'Rot', wither: 'Wither', frail: 'Frailty', chill: 'Chill',
   kb: 'KnockBack', slow: 'Slow', sd: 'EffectLasts', bleed: 'Bleed', expose: 'Expose', daze: 'Daze', fear: 'Fear', exec: 'Finisher' };
@@ -190,6 +190,8 @@ ${dict('Skills', 'Skill[][]', SK, (k, t) => pool(t, k in HC))}
     /// <summary>What a subclass can learn at levels 10, 15 and 20.</summary>
 ${dict('SubclassSkills', 'Skill[][]', SUBSK, (k, t) => pool(t, true))}
 ${dict('Mutations', 'Mutation', MUTS, mutation)}
+    /// <summary>Mutations that a skill of the same hero grows for a while. A Deepcaller never gives these by chance.</summary>
+${dict('OwnMutations', 'Mutation', OWN_MUTATIONS, mutation)}
 ${dict('Pets', 'PetType', PETS, pet)}
 ${dict('Powers', 'PowerType', powers, power)}
     /// <summary>Where things went that an older version had, as paths in this class. SaveGame looks here.</summary>

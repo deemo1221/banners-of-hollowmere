@@ -2,6 +2,17 @@
 
 All notable changes to Banners of Hollowmere, newest first. Each entry matches a published build.
 
+## Unity 0.9.5 — Desperate Growth replaces Unstable Flesh
+Unity only. Older Unity saves still load, but everyone in an online game needs 0.9.5.
+- **Unstable Flesh is gone.** This level 1 Deepcaller skill gave mutations 40% faster. In arranged party fights it won no more than a skill that does nothing.
+- **Desperate Growth takes its place:** when a hit leaves a Deepcaller below half health, it heals 10% of its health and grows a **Lamprey Husk** for 30 seconds. Once every 60 seconds, for no mana.
+- **Lamprey Husk is a new mutation** that only this skill grows. It gives a shield worth 15% of the Deepcaller's health and 15% life steal. When the shield breaks, the life steal stays until the 30 seconds are over.
+- **In 2,400 arranged party fights at level 4** the party won 3.0 more out of 100 with it than with a skill that does nothing. Brine Hide also gives 3.0 more and Pressure of the Deep 3.6.
+- **Older saves:** a Deepcaller who knew Unstable Flesh knows Desperate Growth instead.
+- **Tests:** two new ones in `TwistTests.cs`.
+- **The playable game in `unity/Play` is rebuilt** and holds everything from 0.9.1 to 0.9.5.
+- README updated.
+
 ## Unity 0.9.4 — Stronger Moon Phases
 Unity only. Older Unity saves still load, but everyone in an online game needs 0.9.4.
 - **The Tidecaller's Moon Phases slows the full 40% more:** foes hit at low tide are slowed by 42%, up from 36%. Without the skill it is 30%. The slow got only half the bonus before.

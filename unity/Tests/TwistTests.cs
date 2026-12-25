@@ -279,6 +279,57 @@ public class TwistTests
     Assert.DoesNotContain(growth.Learned, archer.Skills);
   }
 
+  [Fact]
+  public void ABadlyHurtDeepcallerGrowsALampreyHusk()
+  {
+    var (w, h) = Start("Leviathan Spawn", "Desperate Growth", "Shed Flesh");
+    var foe = w.Place("bone", 615, 600);
+    foe.StunnedUntil = 1e9f;
+    void Pass(float seconds) => w.Wait(seconds, () => { w.Hold(h, 600, 600); h.StunnedUntil = 0; });
+    h.Hp = h.MaxHp * .7f;
+    w.Hurts(foe, h, h.MaxHp * .05f);
+    Assert.Empty(h.Growths); // not hurt enough yet
+    foreach (var key in new[] { "fin", "lure" }) h.Growths.Add(new Growth { Mutation = GameData.Mutations[key], Learned = new LearnedSkill { Skill = GameData.Mutations[key].Strong }, Until = w.Time + 10 });
+    h.Hp = h.MaxHp * .49f;
+    w.Hurts(foe, h, 1);
+    var husk = Assert.Single(h.Growths, g => g.Mutation.Key == "husk"); // even with two lent mutations
+    Assert.Contains(husk.Learned, h.Skills);
+    Close(h.MaxHp * .15f, Assert.Single(h.Wards).Left);
+    Close(.15f, h.Perks.LifeSteal);
+    Assert.InRange(h.HpShare, .57f, .59f);
+    Pass(11);
+    h.Hp = h.MaxHp * .2f; h.Wards.Clear();
+    w.Hurts(foe, h, 1);
+    Assert.Single(h.Growths); // Shed Flesh leaves the husk alone
+    Pass(20);
+    Assert.Empty(h.Growths);
+    Assert.Equal(0, h.Perks.LifeSteal);
+    h.Hp = h.MaxHp * .4f;
+    w.Hurts(foe, h, 1);
+    Assert.Empty(h.Growths); // once every 60 seconds
+    Pass(30);
+    h.Hp = h.MaxHp * .4f;
+    w.Hurts(foe, h, 1);
+    Assert.Single(h.Growths);
+  }
+
+  [Fact]
+  public void NobodyGetsAHuskByChanceAndItSurvivesASave()
+  {
+    Assert.DoesNotContain("husk", GameData.Mutations.Keys);
+    var (w, h) = Start("Leviathan Spawn", "Desperate Growth");
+    var foe = w.Place("bone", 615, 600);
+    h.Hp = h.MaxHp * .4f;
+    w.Hurts(foe, h, 1);
+    var to = new MemoryStream();
+    SaveGame.Write(w, to);
+    to.Position = 0;
+    var copy = SaveGame.Read(to).Heroes.Single();
+    Assert.Same(GameData.OwnMutations["husk"], Assert.Single(copy.Growths).Mutation);
+    Assert.Contains(copy.Growths[0].Learned, copy.Skills);
+    Close(h.Wards[0].Left, Assert.Single(copy.Wards).Left);
+  }
+
   /// <summary>Whatever the dice say, a lasting mutation is never one the hero already carries for a while.</summary>
   [Fact]
   public void NobodyGetsAMutationForGoodThatTheyAlreadyHaveForAWhile()
