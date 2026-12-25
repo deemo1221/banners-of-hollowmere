@@ -9,7 +9,7 @@ using System.Text;
 namespace Hollowmere.Sim
 {
   /// <summary>Which version of the game this is. Goes up with every release, and recordings carry it.</summary>
-  public static class Release { public const string Version = "0.9.15"; }
+  public static class Release { public const string Version = "0.9.16"; }
 
   /// <summary>
   /// Writes one game down as it is played, one JSON object on each line, for looking at balance and at how people play.

@@ -7,6 +7,8 @@ namespace Hollowmere.Sim
   public sealed partial class World
   {
     const float CrossbowRange = 150, RestHeal = .12f / 1.7f;
+    /// <summary>How far away heroes answer sewer vermin and the risen dead, and how close a monster has to be to fight it however many are on it.</summary>
+    const float VerminCall = 250, ElbowRoom = 90;
     static readonly string[] AllStats = { "str", "dex", "con", "int", "wis", "cha" };
 
     // ---------- numbers ----------
@@ -489,6 +491,12 @@ namespace Hollowmere.Sim
       return s >= 2 * StrengthAt(m, h.Kingdom);
     }
 
+    /// <summary>Whether a hero takes on a monster close by. It leaves one that others have well in hand, unless that one is after it or right beside it.</summary>
+    bool Joins(Hero h, Monster m) => h.Foe == m || m.Foe == h || h.Distance(m) <= ElbowRoom || !Covered(h, m);
+
+    /// <summary>Whether a monster in town is worth crossing the town for. Rats from the sewers and the risen dead come all the time, so only heroes close by see to them.</summary>
+    static bool CallsHeroes(Hero h, Monster m) => m.Home?.Type.Town == true ? h.Distance(m) <= VerminCall : m.Raiding || m.Hunting != null;
+
     bool MayLeave(Hero h)
     {
       var k = h.Kingdom;
@@ -512,10 +520,11 @@ namespace Hollowmere.Sim
       // fighting, or something close enough to fight
       if ((h.Foe is Monster || h.Foe is Unit && Hostile(k, h.Foe)) && Rng.Chance(.12f) && WantsToFlee(h, h.Foe)) { RunFrom(h, h.Foe); return; }
       var threat = CloseThreat(h, notice);
+      if (threat is Monster closest && !Joins(h, closest)) threat = Nearest(Monsters, h, notice, m => !m.Turncoat && k.Seen(m.X, m.Y) && (m.Foe == h || !Covered(h, m)));
       if (threat == null)
       {
         float duty = (420 + 300 * Nerve(h)) * h.Personality.Duty * habits.Duty;
-        threat = OrRival(Nearest(Monsters, h, duty, m => (m.Raiding || m.Hunting != null || m.Home?.Type.Town == true) && !m.Turncoat && k.Seen(m.X, m.Y) && NearBuilding(m.X, m.Y, 220) && !(habits.Cover && Covered(h, m))),
+        threat = OrRival(Nearest(Monsters, h, duty, m => CallsHeroes(h, m) && !m.Turncoat && k.Seen(m.X, m.Y) && NearBuilding(m.X, m.Y, 220) && !Covered(h, m)),
           k, h, duty, u => !(habits.Cover && Covered(h, u)) && Buildings.Exists(b => b.Kingdom == k && !b.Dead && b.Distance(u) < b.Radius + 220));
       }
       if (threat != null)

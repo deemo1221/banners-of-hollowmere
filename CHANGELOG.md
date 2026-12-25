@@ -2,6 +2,16 @@
 
 All notable changes to Banners of Hollowmere, newest first. Each entry matches a published build.
 
+## Unity 0.9.16 — Heroes don't all run to the same fight
+Unity only. Older Unity saves still load, but everyone in an online game needs 0.9.16.
+- **Why they crowded together:** sewer rats and the undead from the Heroes' Graveyard counted as raiders, so a single rat called heroes from up to 800 px away. A bigger town has more of them, so late in the game most heroes stood in one crowd in town.
+- **Rats, roaches and the risen dead** now only call heroes within 250 px. All other raiders still call them from afar.
+- **A fight that is well in hand is left alone:** a hero no longer joins once the heroes on a monster are twice as strong as it is, unless the monster is after them or within 90 px. Before, only Pathfinders and Thieves did this, and only from afar.
+- **In 96 full test games before and 96 after,** from minute 20 on, half or more of the heroes stood in one crowd 20% of the time instead of 73%, and 39% of them were away from town instead of 10%.
+- **The game gets easier:** the computer player won 42 of 96 games instead of 21 and lost 25 heroes a game instead of 34. It lost 54 games instead of 59, but 36 instead of 29 in the first 20 minutes.
+- **Tests:** the new `HeroCrowdTests.cs`.
+- README updated.
+
 ## Unity 0.9.15 — More room for the heroes on a bounty's page
 Unity only. Saves still load, and 0.9.15 can play online with 0.9.8 to 0.9.14.
 - **The list of heroes** on a bounty's page has more room: three heroes show in full without scrolling, where only the top of the first did before. The event log makes way for it while the page is open, and the parts above it are smaller.
