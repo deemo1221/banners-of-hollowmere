@@ -78,7 +78,7 @@ namespace Hollowmere.Sim
       bool magic = DealsMagic(u);
       Sound(magic ? "cast" : "bow", u.X, u.Y);
       var hero = u as Hero;
-      Shoot(u, foe, damage, magic, hero == null ? 0 : hero.Class.Splash * (hero.Subclass?.Splash ?? 1));
+      Shoot(u, foe, damage, magic, hero == null ? 0 : SplashOf(hero));
       if (hero?.Subclass?.TwoTargets == true)
       {
         var second = Nearest(Monsters, foe, 120, m => !m.Turncoat);
@@ -111,9 +111,10 @@ namespace Hollowmere.Sim
       if (Hit(p.Target, p.Damage, p.Source)) { if (p.Ability != null) Extras((Unit)p.Source, p.Target, p.Ability); else Landed(p.Source, p.Target); }
       if (p.Splash <= 0) return;
       Puff(p.Target.X, p.Target.Y);
-      foreach (var m in Monsters) if (m != p.Target && !m.Dead && !m.Turncoat && m.Distance(p.Target) < p.Splash) Hit(m, p.Damage * .5f, p.Source, side: true);
+      float share = SplashShare(p.Source as Hero);
+      foreach (var m in Monsters) if (m != p.Target && !m.Dead && !m.Turncoat && m.Distance(p.Target) < p.Splash) Hit(m, p.Damage * share, p.Source, side: true);
       if (Is(p.Source as Hero, "Stormtide")) Surge((Hero)p.Source, p.Target, p.Splash);
-      if (Rivalry && p.Source.Kingdom != null) foreach (var o in RivalFighters(p.Source.Kingdom)) if (o != p.Target && o.Distance(p.Target) < p.Splash) Hit(o, p.Damage * .5f, p.Source);
+      if (Rivalry && p.Source.Kingdom != null) foreach (var o in RivalFighters(p.Source.Kingdom)) if (o != p.Target && o.Distance(p.Target) < p.Splash) Hit(o, p.Damage * share, p.Source);
     }
 
     /// <summary>
@@ -139,6 +140,7 @@ namespace Hollowmere.Sim
         damage *= (1 - unit.Feels(EffectKind.Guard, Time)) * (1 - unit.Feels(EffectKind.Shield, Time));
         damage *= 1 + unit.Feels(EffectKind.Frailty, Time);
         if (source is Hero || source is Pet) damage *= 1 + Marked(source, unit);
+        if (target is Pet minion && Knows(minion.Owner, "Command the Dead")) damage *= .6f;
       }
       if (target is Hero h)
       {

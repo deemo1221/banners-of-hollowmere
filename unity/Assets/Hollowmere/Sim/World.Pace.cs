@@ -52,10 +52,10 @@ namespace Hollowmere.Sim
 
     static void RefillMana(Unit u, int wisdom, bool fighting, float dt) => u.Mana = Math.Min(u.MaxMana, u.Mana + .1f * Math.Max(0, wisdom) * (fighting ? 1 : CalmRefill) * dt);
 
-    static bool CanHeal(Unit u) => u.Cooldown <= 0 && u.Mana >= HealMana;
+    static bool CanHeal(Unit u, bool free = false) => u.Cooldown <= 0 && (free || u.Mana >= HealMana);
 
     /// <summary>A regular heal is an action too.</summary>
-    void SpendHeal(Unit u) { u.Mana = Math.Max(0, u.Mana - HealMana); u.Cooldown = TurnOf(u); }
+    void SpendHeal(Unit u, bool free = false) { if (!free) u.Mana = Math.Max(0, u.Mana - HealMana); u.Cooldown = TurnOf(u); }
 
     /// <summary>Whether it has anything to spend mana on. The screen shows no mana bar otherwise.</summary>
     public static bool UsesMana(Unit u) => (u is Hero h ? h.Class.Heal : u is Monster m ? m.Type.Heal : 0) > 0 || u.Skills.Exists(s => s.Skill.Ability?.Mana > 0);

@@ -700,7 +700,7 @@ namespace Hollowmere.Sim
       }
       h.Retreating = false;
 
-      if (h.Class.Heal > 0 && h.Form == BeastForm.None && (h.HealIn -= dt) <= 0 && CanHeal(h) && HealAround(h)) { h.HealIn = 2.2f; SpendHeal(h); }
+      if (h.Class.Heal > 0 && h.Form == BeastForm.None && (h.HealIn -= dt) <= 0 && CanHeal(h, HealsFree(h)) && HealAround(h)) { h.HealIn = 2.2f; SpendHeal(h, HealsFree(h)); }
       if (h.Foe != null && (h.Foe.Dead || h.Foe is Monster turned && turned.Turncoat || h.Distance(h.Foe) > 420 || Hostile(h.Kingdom, h.Foe) && (h.Foe is Unit gone && gone.Inside || h.Foe is Building b && b.Ruin))) h.Foe = null;
       if (h.Goal?.Kind is GoalKind.Shop or GoalKind.Tavern && !((Building)h.Goal.About).Standing) { h.Goal = null; h.ThinkIn = 0; } // destroyed on the way there
       if (h.ThinkIn <= 0) { h.ThinkIn = Rng.Range(1.2f, 2) * h.Personality.Slow; Think(h); if (h.FearFor > 0) return; }
@@ -730,10 +730,10 @@ namespace Hollowmere.Sim
       float lowest = healer.Foe != null ? .8f : .92f; // in a fight a scratch isn't worth an action
       foreach (var o in Heroes) if (Healable(healer, o) && o.HpShare < lowest) { lowest = o.HpShare; worst = o; }
       if (worst == null) return false;
-      float amount = HealOf(healer);
       foreach (var o in Heroes)
       {
         if (o != worst && !(healer.Subclass?.HealsAll == true && Healable(healer, o) && o.Hp < o.MaxHp)) continue;
+        float amount = HealFor(healer, o);
         NoteHealing(healer, o, amount);
         Soothe(healer, o, amount);
         o.Hp = Math.Min(o.MaxHp, o.Hp + amount);

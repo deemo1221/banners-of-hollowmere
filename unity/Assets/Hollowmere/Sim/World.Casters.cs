@@ -24,14 +24,15 @@ namespace Hollowmere.Sim
       float damage = Blow(h) * (1.2f + h.Perks.HexBlast);
       if (Is(h, "Stormcaller")) { Arc(h, middle, damage); return; }
       middle.Hexes = 0;
-      bool runes = Is(h, "Runeward"), silences = Knows(h, "Rune of Silence");
+      bool runes = Is(h, "Runeward"), silences = Knows(h, "Rune of Silence"), jails = Knows(h, "Rune Prison");
       if (runes) damage *= .6f;
       float x = middle.X, y = middle.Y;
       Burst(x, y, 50, "#b080ff");
       Float(x, y - middle.Radius - 14, "Hex!", "#d7b8ff");
       foreach (var m in Monsters)
-        if (!m.Dead && !m.Turncoat && m.Distance(x, y) < 45 + m.Radius) { Hit(m, damage, null, h); if (silences) Affect(m, EffectKind.Silence, 1, 3, h); }
+        if (!m.Dead && !m.Turncoat && m.Distance(x, y) < 45 + m.Radius) { Hit(m, damage, null, h); if (silences) Affect(m, EffectKind.Silence, 1, 3, h); if (jails) Affect(m, EffectKind.Chill, .6f, 4, h); }
       if (!runes) return;
+      if (Knows(h, "Sigil Shield")) Shelter(h, "Sigil Shield", damage * 2, damage * 4, 8, h);
       var hurt = Company(h, 140);
       hurt.Sort((a, b) => a.HpShare != b.HpShare ? a.HpShare.CompareTo(b.HpShare) : a.Id.CompareTo(b.Id));
       for (int i = 0; i < 2 && i < hurt.Count; i++) { Shelter(hurt[i], WardRunes, damage * .5f, damage * .5f, 6, h); Burst(hurt[i].X, hurt[i].Y, 22, "#6ad8d0"); }
@@ -43,11 +44,16 @@ namespace Hollowmere.Sim
       if (!Ready(from, "Arc Hexes", 1)) return;
       from.Hexes = 0;
       h.Bursts++;
-      bool conducts = Knows(h, "Conductor");
+      bool conducts = Knows(h, "Conductor"), storm = Knows(h, "Lightning Storm");
       Bolt(from, damage);
-      var jumps = Monsters.FindAll(m => m != from && !m.Dead && !m.Turncoat && m.Distance(from) < 100 + m.Radius);
+      if (h.Bursts % 2 == 0 && !from.Dead && Knows(h, "Sky Bolt"))
+      {
+        Burst(from.X, from.Y, 30, "#ffffff");
+        Hit(from, Blow(h) * 3, null, h);
+      }
+      var jumps = Monsters.FindAll(m => m != from && !m.Dead && !m.Turncoat && m.Distance(from) < (storm ? 150 : 100) + m.Radius);
       jumps.Sort((a, b) => { int near = a.Distance(from).CompareTo(b.Distance(from)); return near != 0 ? near : a.Id.CompareTo(b.Id); });
-      for (int i = 0; i < 3 && i < jumps.Count; i++)
+      for (int i = 0; i < (storm ? 6 : 3) && i < jumps.Count; i++)
       {
         Bolt(jumps[i], damage * .7f / 1.2f);
         AddHex(h, jumps[i]);
@@ -97,7 +103,9 @@ namespace Hollowmere.Sim
     void MarkPrey(Hero h, Monster prey)
     {
       Affect(prey, EffectKind.Mark, .2f + h.Perks.Mark, 6, h);
-      if (Is(h, "Thornwarden")) Affect(prey, EffectKind.Chill, .2f, 6, h);
+      if (!Is(h, "Thornwarden")) return;
+      Affect(prey, EffectKind.Chill, .2f, 6, h);
+      if (Knows(h, "Thicket")) Affect(prey, EffectKind.Wither, .12f, 6, h);
     }
 
     /// <summary>How much more damage a hero or summon deals this target because of a mark. A Deadeye has a bonus of its own for its prey.</summary>
@@ -112,6 +120,15 @@ namespace Hollowmere.Sim
     {
       if (foe != before) h.KillOrder = Math.Max(.3f, before != null && before.Dead ? h.KillOrder / 2 : 0);
       else h.KillOrder = Math.Min(1, h.KillOrder + (Knows(h, "Bounty Hunter") && Bounties.Exists(b => !b.Done && b.Target == foe) ? .2f : .1f));
+    }
+
+    /// <summary>What a Deadeye's arrow does to others once it lands.</summary>
+    void ArrowLands(Hero h, Entity foe)
+    {
+      if (Knows(h, "Ricochet")) Lash(h, foe, 1, 100, Blow(h) * .4f);
+      if (!Knows(h, "Explosive Arrow") || ++h.Attacks % 4 != 0) return;
+      Burst(foe.X, foe.Y, 60, "#ffb060");
+      HitAround(h, foe.X, foe.Y, 60, Blow(h));
     }
 
     float DeadeyeAim(Hero h, Entity foe)
@@ -170,6 +187,10 @@ namespace Hollowmere.Sim
       }
     }
 
+    /// <summary>How far a hero's shots splash, and the share of the damage that does.</summary>
+    static float SplashOf(Hero h) => h.Class.Splash * (h.Subclass?.Splash ?? 1) * (Knows(h, "Tsunami") ? 4 / 3f : 1);
+    static float SplashShare(Hero h) => Knows(h, "Tsunami") ? .75f : .5f;
+
     void DrowningGrip(Hero h, Monster m)
     {
       if (!Knows(h, "Drowning Grip") || Running(m, "Drowning Grip") || ++m.Grips < 3) return;
@@ -208,7 +229,7 @@ namespace Hollowmere.Sim
     float PackSpirit(Pet p)
     {
       var h = p.Owner;
-      if (!Is(h, "Packcaller")) return 1;
+      if (!Is(h, "Packcaller")) return Knows(h, "Command the Dead") ? 1.6f : 1;
       float fury = Math.Max(0, h.Feels(EffectKind.Fury, Time) - p.Feels(EffectKind.Fury, Time)); // its own fury counts in DamageOf
       return h.Perks.Attack * (1 + fury) * (h.Form == BeastForm.Bear ? 1.3f : 1);
     }
@@ -236,7 +257,8 @@ namespace Hollowmere.Sim
         h.X = foe.X + (h.X - foe.X) / d * gap; h.Y = foe.Y + (h.Y - foe.Y) / d * gap;
         h.LastAttack = Time;
         Burst(foe.X, foe.Y, 24, "#c8a070");
-        Hit(foe, DamageOf(h) * 1.5f, h);
+        bool pounces = Knows(h, "Pounce");
+        if (Hit(foe, DamageOf(h) * (pounces ? 2 : 1.5f), h) && pounces) Stun(foe, 1, h);
       }
       else if (h.Form == BeastForm.Bear && Ready(h, "Bear roar", 8))
       {
@@ -282,9 +304,26 @@ namespace Hollowmere.Sim
 
     void PetFell(Pet p)
     {
+      if (p.Type.Key != "decoy" && !p.Owner.Dead && Knows(p.Owner, "Spirit Swarm")) FreeSpirit(p);
       if (p.Type.Key == "deathknight") SetTimer(p.Owner, Vow, 15);
       if (p.Type.Key != "decoy" && Is(p.Owner, "Bonecaller") && !p.Owner.Dead && p.Owner.Distance(p) < 120 && Knows(p.Owner, "Bone Armor"))
         Shelter(p.Owner, "Bone Armor", p.Owner.MaxHp * .06f, p.Owner.MaxHp * .18f, 20, p.Owner);
+    }
+
+    /// <summary>The spirit of a fallen beast strikes back, and another beast answers sooner.</summary>
+    void FreeSpirit(Pet p)
+    {
+      Burst(p.X, p.Y, 40, "#9aff9a");
+      Lash(p.Owner, p, 5, 100, Blow(p.Owner) * 1.3f);
+      p.Owner.SummonIn = Math.Max(0, p.Owner.SummonIn - 10);
+    }
+
+    /// <summary>Every third bolt is a spear. Returns how much harder it hits.</summary>
+    float BoneSpear(Hero h, Entity foe)
+    {
+      if (!Knows(h, "Bone Spear") || ++h.Attacks % 3 != 0) return 1;
+      ShootThrough(h, foe);
+      return 2;
     }
 
     /// <summary>The first bone knight is raised to a Death Knight. After it falls it comes back by itself.</summary>
@@ -383,6 +422,7 @@ namespace Hollowmere.Sim
       m.Foe = null; m.Goal = null; m.ThinkIn = 0; m.FleeFor = 0;
       foreach (var o in Heroes) if (o.Foe == m) o.Foe = null;
       Float(m.X, m.Y - m.Radius - 10, "Turncoat!", "#b488ff");
+      if (Knows(h, "Mass Calm")) foreach (var o in Company(h, 180)) Mend(o, o.MaxHp * .1f, h);
     }
 
     void ComeToSenses(Monster m)

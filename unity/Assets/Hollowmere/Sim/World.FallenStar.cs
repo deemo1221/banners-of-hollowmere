@@ -105,6 +105,7 @@ namespace Hollowmere.Sim
         if (o == f.To) Stun(o, stun, h); else Affect(o, EffectKind.Chill, .4f, 3, h);
         if (dazzles) Affect(o, EffectKind.Blind, .25f, 4, h);
       }
+      if (Knows(h, "Skyfall")) Skyfall(h);
       if (Knows(h, "Crater")) Leave(h, PatchKind.Crater, f.X, f.Y, 45, 4);
       if (Knows(h, "Gentle Landing")) foreach (var o in Company(h, 100)) Shelter(o, "Gentle Landing", o.MaxHp * .1f, o.MaxHp * .1f, 6, h);
       bool guard = Is(h, "Evening Guard");
@@ -113,6 +114,19 @@ namespace Hollowmere.Sim
       Blaze(h, guard ? 8 : 5);
       if (!f.To.Dead && !(f.To is Hero friend && Friendly(friend.Kingdom, h.Kingdom))) h.Foe = f.To;
       else if (f.To.Dead && !f.Second && Knows(h, "Second Fall")) { SetTimer(h, "Second Fall", 3); SetTimer(h, FallingStar, 0); }
+    }
+
+    /// <summary>Small stars that come down with it on up to three archers, casters and healers.</summary>
+    void Skyfall(Hero h)
+    {
+      int left = 3;
+      foreach (var m in MonstersIn(h.X, h.Y, 200))
+      {
+        if (m.Dead || m.Turncoat || !InBackRow(m.Type)) continue;
+        Burst(m.X, m.Y, 24, "#fff0b0");
+        Hit(m, Blow(h) * 1.2f, h, side: true, magic: true);
+        if (--left == 0) return;
+      }
     }
 
     void BurnTheWay(Hero h, Flight f, float flown)
@@ -195,21 +209,6 @@ namespace Hollowmere.Sim
       return true;
     }
 
-    bool Skyfall(Hero h)
-    {
-      if (h.Foe == null) return false;
-      var targets = Monsters.FindAll(m => !m.Dead && !m.Turncoat && InBackRow(m.Type) && m.Distance(h) < 200);
-      if (targets.Count == 0) return false;
-      for (int i = 0; i < 3; i++)
-      {
-        var m = targets[i % targets.Count];
-        if (m.Dead) continue;
-        Burst(m.X, m.Y, 24, "#fff0b0");
-        Hit(m, Blow(h) * 1.2f, h, magic: true);
-      }
-      return true;
-    }
-
     /// <summary>It waits for the last action it can take while it shines.</summary>
     bool Supernova(Hero h)
     {
@@ -227,15 +226,6 @@ namespace Hollowmere.Sim
       if (h.Foe == null || Nearest(Monsters, h, 120, m => m.Foe != h && !m.Turncoat) == null) return false;
       Burst(h.X, h.Y, 120, color);
       Provoke(h, 120);
-      return true;
-    }
-
-    bool SingVesper(Hero h, string color)
-    {
-      var near = Company(h, 120);
-      if (!near.Exists(o => o.HpShare < .75f)) return false;
-      Burst(h.X, h.Y, 120, color);
-      foreach (var o in near) { Mend(o, o.MaxHp * .08f, h); FreeFromSlows(o); o.FearFor = 0; }
       return true;
     }
 

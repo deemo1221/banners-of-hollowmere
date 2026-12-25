@@ -126,7 +126,7 @@ public class PaceTests
     Assert.All(all, s => Assert.Contains((s.Ability.Mana > 0 ? s.Ability.Mana.ToString() : "no") + " mana, every ", s.Description));
     string[] utility = all.Where(s => s.Ability.Utility).Select(s => s.Name).ToArray();
     foreach (var name in new[] { "Blink", "Trapdoor", "Evening Bell", "Stone Wall", "Taunting Roar", "Resurrection", "Phase Shift" }) Assert.Contains(name, utility);
-    foreach (var name in new[] { "Fireburst", "Second Wind", "Vesper", "Healing Rain" }) Assert.DoesNotContain(name, utility);
+    foreach (var name in new[] { "Fireburst", "Second Wind", "Star Shard", "Healing Rain" }) Assert.DoesNotContain(name, utility);
   }
 
   static readonly AbilityKind[] LowHealth = { AbilityKind.HealSelf, AbilityKind.Shield, AbilityKind.Save };
@@ -140,7 +140,7 @@ public class PaceTests
   }
 
   [Theory]
-  [InlineData("Mountainheart", "Immovable", .3f)] [InlineData("Runeward", "Sigil Shield", .48f)] [InlineData("Dawnkeeper", "Resurrection", 1)] [InlineData("Cassilda's Voice", "Last Verse", .38f)]
+  [InlineData("Mountainheart", "Immovable", .3f)] [InlineData("Mountainheart", "Stoneskin", .45f)] [InlineData("Dawnkeeper", "Resurrection", 1)] [InlineData("Cassilda's Voice", "Last Verse", .38f)]
   public void AnEmergencySkillWorksWithoutMana(string subclass, string skill, float share)
   {
     var (w, h, foe) = Start(subclass, skill);

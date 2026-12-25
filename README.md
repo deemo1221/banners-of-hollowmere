@@ -755,7 +755,7 @@ There are three shops, each with 3 tiers. To put an item on sale, the shop must 
 
 Since Unity 0.8.2 and browser 0.96.4, **a stun only ever hits one target**. Every skill, god power and slam that used to stun a whole area now deals area damage and slows instead, for heroes and monsters alike. A slowed unit still fights back, it only moves slower. New skills should follow the same rule unless their description says otherwise.
 
-- **Still stuns, one target at a time:** Pinning Arrow, Riptide, Boulder Toss, Entangle, Tentacle Lash, Sunder, Shove Back, Crippling Shot (the Deadeye's), Sun Hammer, Righteous Charge, Seismic Punch, Meteor Fist, Psychic Lance, Pounce, Two Puppets, the Deep Hunger god power and, in the browser game, Yellow Sign, Disarm and the ice monsters' charge.
+- **Still stuns, one target at a time:** Pinning Arrow, Riptide, Boulder Toss, Entangle, Tentacle Lash, Sunder, Shove Back, Crippling Shot (the Deadeye's), Sun Hammer, Righteous Charge, Seismic Punch, Meteor Fist, Psychic Lance, Pounce, Two Puppets, the Deep Hunger god power and, in the browser game, Yellow Sign, Disarm and the ice monsters' charge. In Unity, Sunder no longer stuns since 0.9.6, when it became a [passive](#hero-subclasses).
 - **The Fallen Star's landing** stuns only the monster it leaps onto. Others caught in it are slowed by 40% for 3 seconds.
 - **The Cairnback's Ground Slam** does as much damage as its normal hit (80% before) and slows by 40% for 3 seconds, in place of a 1.5 second stun.
 - **God powers:** Blinding Noon, Falling Star, Tremor, Grasping Roots and Drowning Dream hurt and slow ([the numbers](#the-five-god-powers)).
@@ -820,6 +820,8 @@ Damage grows as the game goes on. These are the numbers at the start.
 | Ossuary | **Grave Dust** | 40%, stun 1.5 s | 80%, slow 40% for 4 s |
 | Cairnback | **Mountain Step** | 150%, stun 1 s | 170%, slow 30% for 4 s |
 | Rider | **Trample** | 110%, stun 1 s | 130%, slow 30% for 4 s |
+
+Bulwark Slam, Rune Prison, Blinding Dawn, Landslide, Shockwave and Undertow Grip are level 15 skills. In Unity they became [passives](#hero-subclasses) in 0.9.6, so their numbers here are the browser game's.
 
 </details>
 
@@ -1307,7 +1309,7 @@ The numbers for buildings, monsters, lairs and regions are the browser game's, c
 - In a fight, a hero drinks a potion only when it thinks that turns a loss into a win. Clever heroes judge this better. A badly hurt hero falling back or fleeing drinks a tonic when something is still after it, though about 1 time in 10 it forgets (since 0.7.6). Rations are eaten between fights, knives and fire flasks are thrown, a Bravery Draught is drunk instead of fleeing, and an Elixir of Life brings its owner back once.
 - Weapons and armor of tier 2 and 3 change how a hero looks, until they reach level 10 and take a subclass. Shops look better with each tier.
 
-**Skills** are learned at levels 1, 5, 10, 15 and 20. A hero gets one at random from its class's list, and from level 10 on from its subclass's. Monsters learn theirs at levels 1, 3, 5 and 7. There are 468 in all. Most have the browser game's effects, and 113 came with the hero redesign. Since 0.9.0 they cost [mana](#mana), apart from heroes' [emergency skills](#emergency-skills) since 0.9.3, and most take the place of an attack. Some are always on. The rest are used by themselves: hard strikes, blasts, volleys, curses, shields, heals, taunts, battle cries and leaps. They can leave rot (hurts over time), wither (weaker attacks), frailty (takes more damage) or chill (slower). When several of one kind overlap, the strongest counts, and a weaker one that lasts longer takes over when it ends. The same goes for shields, marks and boosts from skills and god powers. An attack that misses does nothing else either, and Resurrection is kept for heroes.
+**Skills** are learned at levels 1, 5, 10, 15 and 20. A hero gets one at random from its class's list, and from level 10 on from its subclass's. Monsters learn theirs at levels 1, 3, 5 and 7. There are 468 in all. Most have the browser game's effects, 113 came with the hero redesign, and the ones heroes learn at level 15 are [all passives](#hero-subclasses) since 0.9.6. Since 0.9.0 they cost [mana](#mana), apart from heroes' [emergency skills](#emergency-skills) since 0.9.3, and most take the place of an attack. Some are always on. The rest are used by themselves: hard strikes, blasts, volleys, curses, shields, heals, taunts, battle cries and leaps. They can leave rot (hurts over time), wither (weaker attacks), frailty (takes more damage) or chill (slower). When several of one kind overlap, the strongest counts, and a weaker one that lasts longer takes over when it ends. The same goes for shields, marks and boosts from skills and god powers. An attack that misses does nothing else either, and Resurrection is kept for heroes.
 
 **Class signatures** make each class play its own way:
 
@@ -1353,14 +1355,72 @@ Since Unity 0.8.0 a subclass changes how its class's signature works, right at l
 | **Voidseer** | Outer Herald | **Spreading Madness:** Monsters struck by a mad one may go mad too. |
 |  | Mindwarden | **Turncoat:** A monster it drives mad guards the most hurt hero nearby for 8 seconds. |
 
-The flat damage and health bonuses that most subclasses used to get from passives are gone. 113 new skills take their place, most of them always on, and each does something you can see in a fight. The other active skills are the browser game's, except for two that Unity 0.8.1 reworked because heroes fought worse with them than without:
+The flat damage and health bonuses that most subclasses used to get from passives are gone. 113 new skills take their place, most of them always on, and each does something you can see in a fight. The active skills besides those are the browser game's, except for one that Unity 0.8.1 reworked because heroes fought worse with it than without:
 
 | Who | Skill | In Unity since 0.8.1 | Before, and still in the browser game |
 | --- | --- | --- | --- |
-| Wildshaper, level 15 | **Savage Roar** | Monsters within 100 px of its foe deal 20% less damage for 5 s (40 mana, every 6s) | Pulled every monster within 140 px onto itself (every 12 s) |
 | Deepcaller, level 5 | **Ink Cloud** | Monsters within 70 px of its foe deal 25% less damage and are slowed by 25% for 5 s (40 mana, every 6s) | Jumped 110 px away when a monster got close (every 12 s) |
 
 A Wildshaper still pulls monsters onto itself when it turns into a dire bear.
+
+**Level 15 is always a passive** since Unity 0.9.6. Until then 45 of the 78 skills that heroes learn at level 15 were active ones that cost mana or waited for low health. Now each of them is always on and builds on what makes its subclass special: a Blademaster's cuts, a Quakefist's slams, a Moonwell's pools, a Mindwarden's turncoats. They cost no mana and take no action, so a hero keeps attacking and has more mana left for the others, such as the level 20 skill. The other 33 were passives already and have not changed. The browser game still has the active ones.
+
+<details>
+<summary>The 45 new passives, and what they did before</summary>
+
+| Subclass | Skill | Now | Before 0.9.6 |
+| --- | --- | --- | --- |
+| Blademaster | **Bladestorm** | Its swings always cut every foe within 75 for 30% damage, and for 70% at full Momentum | Strikes everything around it for 220% damage (40 mana, every 7s) |
+| Blademaster | **Sunder** | Each hit in a row on one foe opens its guard: it takes 4% more damage from everyone for 4s, up to 20% | Hits for 300% damage, stunning for 1s (40 mana, every 5s) |
+| Bulwark | **Bulwark Slam** | Every third hit it takes, it slams its shield down: 60% damage within 60, and slows by 40% for 2s. At most once every 3s | Strikes everything around it for 150% damage; slows by 40% for 4s (40 mana, every 6s) |
+| Bulwark | **Brace** | Below 50% health its Momentum protects it twice as well: 8% less damage for each stack | Below 50% health, takes 60% less damage for 5s (no mana, every 25s, between attacks) |
+| Stormcaller | **Lightning Storm** | Arcs jump to 6 more foes instead of 3, and reach half again as far | Blasts the target area for 200% damage (60 mana, every 8s) |
+| Stormcaller | **Sky Bolt** | Every second burst also calls a bolt from the sky onto its target for 300% damage | Hits for 320% damage (40 mana, every 5s) |
+| Runeward | **Rune Prison** | A burst slows the monsters it hits by 60% for 4s | Blasts the target area for 120% damage; slows by 60% for 5s (60 mana, every 8s) |
+| Runeward | **Sigil Shield** | Every burst also draws a sigil on the Runeward itself: a shield twice as strong as the burst's damage for 8s, and two can add up | Below 50% health, takes 50% less damage for 6s (no mana, every 25s, between attacks) |
+| Deadeye | **Ricochet** | Its arrows bounce to one more foe within 100 for 40% damage | Fires 3 shots at different foes for 160% each (40 mana, every 5s) |
+| Deadeye | **Explosive Arrow** | Every fourth arrow explodes for 100% damage to everything within 60 | Blasts the target area for 200% damage (40 mana, every 7s) |
+| Thornwarden | **Thicket** | Monsters it marks deal 12% less damage | Allies nearby get 25% less damage taken for 6s (60 mana, every 11s) |
+| Thornwarden | **Splinter Shot** | Its arrows splinter: 25% damage to everything within 45 of the target | Blasts the target area for 160% damage (40 mana, every 6s) |
+| Dawnkeeper | **Sunrise** | Its healing is 50% stronger on heroes below half health | Heals hurt allies nearby for 80 (60 mana, every 10s) |
+| Dawnkeeper | **Blinding Dawn** | Radiance blinds every monster inside it: they miss 15% of their attacks | Strikes everything around it for 110% damage; slows by 40% for 4s (40 mana, every 7s) |
+| Battle Friar | **Solar Flare** | Radiance burns 10% hotter for each monster inside it, up to 50% | Strikes everything around it for 170% damage (40 mana, every 7s) |
+| Battle Friar | **Righteous Charge** | Its first hit on a new foe deals double damage and stuns for 1s. At most once every 6s | Hits for 300% damage, stunning for 1.5s (40 mana, every 6s) |
+| Stormtide | **Tsunami** | Its waves splash a third wider, for 75% damage instead of 50% | Blasts the target area for 220% damage (60 mana, every 9s) |
+| Stormtide | **Hailstorm** | At low tide every hit also rains hail on 2 more foes within 100 for 60% damage | Fires 6 shots at different foes for 110% each (40 mana, every 6s) |
+| Moonwell | **Full Moon** | At high tide its healing is 40% stronger and costs no mana | Heals hurt allies nearby for 80 (60 mana, every 10s) |
+| Moonwell | **Moonbeam** | Moonlight burns monsters standing in its pools for 40% damage per second | Hits for 260% damage (40 mana, every 5s) |
+| Mountainheart | **Landslide** | While its shell holds, its hits also strike everything within 60 for 60% damage and slow it by 30% for 2s | Strikes everything around it for 180% damage; slows by 40% for 4s (40 mana, every 7s) |
+| Mountainheart | **Cairn Guard** | While its shell holds, heroes within 120 take 12% less damage | Allies nearby get 30% less damage taken for 6s (60 mana, every 11s) |
+| Quakefist | **Shockwave** | Slams reach 90 instead of 60, hit half again as hard and slow by 30% for 3s | Strikes everything around it for 210% damage; slows by 30% for 4s (40 mana, every 7s) |
+| Quakefist | **Boulder Smash** | Slams hit the foe it is fighting for 250% extra damage | Hits for 340% damage (40 mana, every 6s) |
+| Leviathan Spawn | **Sunken Shield** | Takes 10% less damage for each mutation it carries, up to 40% | Below 50% health, takes 55% less damage for 6s (no mana, every 25s, between attacks) |
+| Leviathan Spawn | **Undertow Grip** | Its swings slow everything they hit by 35% and weaken it by 10% for 2s | Strikes everything around it for 120% damage; slows by 60% for 4s (60 mana, every 8s) |
+| Abyssal Maw | **Devour** | Attacks deal 50% more damage to foes below 40% health, and each kill heals it by 8% | Hits for 350% damage (40 mana, every 6s) |
+| Abyssal Maw | **Spawning Tide** | Gift of the Deep changes two heroes at once instead of one | Every hero within 160 gets a temporary mutation for 12s (60 mana, every 9s) |
+| Outer Herald | **Unmaking** | Monsters it drives mad come undone: they take 40% more damage from everyone while the madness lasts | Hits for 360% damage (40 mana, every 6s) |
+| Outer Herald | **Void Tendrils** | Each hit also lashes 2 more foes within 100 for 30% damage, and can drive them mad too | Fires 6 shots at different foes for 120% each (40 mana, every 6s) |
+| Mindwarden | **Mass Calm** | Each time it turns a monster, heroes within 180 heal 10% of their health | Heals hurt allies nearby for 50 (60 mana, every 9s) |
+| Mindwarden | **Thoughtwall** | While it holds a turncoat, it and heroes within 140 take 20% less damage | Below 50% health, takes 55% less damage for 6s (no mana, every 25s, between attacks) |
+| Bonecaller | **Command the Dead** | Its minions deal 60% more damage and take 40% less | Allies nearby get +30% damage and 20% less damage taken for 8s (60 mana, every 10s) |
+| Bonecaller | **Bone Spear** | Every third bolt is a spear of bone: it deals double damage and passes through every monster in its path | Fires 4 shots at different foes for 120% each (40 mana, every 5s) |
+| Plaguebringer | **Pestilence** | Its hits also infect every monster within 60 of the target with 60% as much rot, and slow them all by 20% for 4s | Curses foes in an area with rot (100% damage per second), grave chill (−35% speed) for 8s (40 mana, every 7s) |
+| Packcaller | **Hunt Together** | While it fights, it and its friends and beasts within 180 deal 10% more damage and take 5% less | Allies nearby get +35% damage and 15% less damage taken for 8s (60 mana, every 11s) |
+| Packcaller | **Spirit Swarm** | When one of its beasts falls, its spirit strikes up to 5 foes within 100 for 130% damage, and the next beast comes 10s sooner | Fires 5 shots at different foes for 100% each (40 mana, every 5s) |
+| Wildshaper | **Savage Roar** | As a panther or bear, its growl unnerves monsters within 100: they deal 12% less damage | Its roar weakens monsters around its foe: they deal 20% less damage for 5s (40 mana, every 6s) |
+| Wildshaper | **Pounce** | As a panther it leaps at its foe again every 8s. Each leap hits for 200% damage instead of 150% and stuns for 1s | Hits for 350% damage, stunning for 1s (40 mana, every 6s) |
+| Assassin | **Death Mark** | A backstab marks its victim for death: it takes 25% more damage from everyone for 5s | Hits for 200% damage; exposes (+30% damage taken) for 5s (40 mana, every 6s) |
+| Assassin | **Throat Slit** | Its knife deals double damage to foes below 35% health | Hits for 300% damage; +100% damage to foes below 30% health (40 mana, every 7s) |
+| Shadowshot | **Repeating Crossbow** | Every third bolt is followed by two more at other foes nearby, for 60% damage each. A lone foe takes one of them | Fires 5 shots at different foes for 100% each (40 mana, every 6s) |
+| Shadowshot | **Crippling Shot** | Its bolts slow by 50% for 4s, which keeps foes at a distance | Hits for 160% damage; slows by 50% for 3s (40 mana, every 5s) |
+| Meteor Knight | **Skyfall** | Its landing calls small stars onto up to 3 archers, casters and healers within 200, for 120% damage each | Calls three small stars onto archers, casters and healers within 200, for 120% damage each (60 mana, every 9s) |
+| Evening Guard | **Vesper** | While it shines, heroes within 120 regain 1% health per second and shake off slows and fear | Heals heroes within 120 by 8% of their health and frees them from slows and fear (60 mana, every 8s) |
+
+</details>
+
+- **Names:** all 45 kept their names, so a hero from an older save has the new version of the skill it knew.
+- **Strength:** in 1,600 arranged party fights for each skill at level 19, the party won 3.9 more out of 100 on average with one of these passives than with a skill that does nothing. The active skills they replace gave 3.1. The margin for a single skill is about 2 either way. Against its own old version, 14 passives are clearly stronger, 7 clearly weaker and 24 about the same. The biggest gains are Blinding Dawn (from 0 to 8), Sunrise (0 to 7) and Moonbeam (1 to 6). The biggest losses are Lightning Storm (10 to 3), Rune Prison (9 to 3) and Command the Dead (6 to 2). Sunken Shield shows only 1, because these fights start without the mutations it counts.
+- **Raised in 0.9.7:** Boulder Smash, Landslide, Sunken Shield, Throat Slit, Crippling Shot, Sky Bolt, Rune Prison, Hailstorm, Spirit Swarm, Command the Dead, Pestilence and Mass Calm each scored under 2 in 0.9.6. Their numbers went up a little, and their average from 1.5 to 2.1. The table above has the new numbers.
 
 **Moon Phases,** a Tidecaller skill from level 1, is stronger since Unity 0.9.4:
 
@@ -1419,7 +1479,7 @@ A Wildshaper still pulls monsters onto itself when it turns into a dire bear.
 | Abyssal Maw | **Tailored Gift** | Its gifts suit the hero: shell or plates for melee, a tentacle or a lure for ranged |
 | Abyssal Maw | **Shed Flesh** | A hero nearby who drops below 30% health casts off a temporary mutation, healing 25%. Foes around them take 100% damage and are slowed by 40% for 3s. Once every 20s for each hero |
 | Abyssal Maw | **One Flesh** | Heroes within 160 share the bonuses of its own lasting mutations at half strength |
-| Abyssal Maw | **Spawning Tide** | Every hero within 160 gets a temporary mutation for 12s (60 mana, every 9s) |
+| Abyssal Maw | **Spawning Tide** | Gift of the Deep changes two heroes at once instead of one |
 | Abyssal Maw | **Communion of Flesh** | Heals each hurt hero within 160 by 8% of their health for each mutation they carry (60 mana, every 12.5s) |
 | Assassin | **Open Wounds** | Backstabs leave a wound that bleeds for 25% damage per second over 4s |
 | Assassin | **Clean Getaway** | After a kill with a backstab every monster loses track of it, and it can vanish again at once |
@@ -1473,7 +1533,7 @@ A Wildshaper still pulls monsters onto itself when it turns into a dire bear.
 | Meteor Knight | **Shock Wave** | Hits everything within 60 for 160% damage. While it shines this counts as 3 hits toward the next landing (40 mana, every 5s) |
 | Meteor Knight | **White Heat** | While shining, its sword ignores half of a monster's armor |
 | Meteor Knight | **Feed the Fire** | Each kill while shining keeps it shining 1.5s longer, up to 6s a leap |
-| Meteor Knight | **Skyfall** | Calls three small stars onto archers, casters and healers within 200, for 120% damage each (60 mana, every 9s) |
+| Meteor Knight | **Skyfall** | Its landing calls small stars onto up to 3 archers, casters and healers within 200, for 120% damage each |
 | Meteor Knight | **Second Fall** | Killing the monster it lands on lets it leap once more within 3s |
 | Meteor Knight | **Blaze of Glory** | A landing with the full 100% bonus reaches twice as far |
 | Meteor Knight | **Supernova** | At the end of its shine it lets out all its light at once, for 350% damage within 90 (60 mana, every 15s) |
@@ -1482,7 +1542,7 @@ A Wildshaper still pulls monsters onto itself when it turns into a dire bear.
 | Evening Guard | **Evening Bell** | Makes monsters within 120 attack it, even while it is dim (40 mana, every 15s, between attacks) |
 | Evening Guard | **Come to My Light** | It can leap to a hero below 30% health instead of a monster |
 | Evening Guard | **Dying Light** | When its light runs out, monsters within 80 are slowed by 40% for 3s |
-| Evening Guard | **Vesper** | Heals heroes within 120 by 8% of their health and frees them from slows and fear (60 mana, every 8s) |
+| Evening Guard | **Vesper** | While it shines, heroes within 120 regain 1% health per second and shake off slows and fear |
 | Evening Guard | **Last Star Standing** | A killing blow makes it shine for 6s at 1 health instead, once every 3 minutes |
 | Evening Guard | **Nightfall** | At night it takes 20% less damage between leaps |
 | Evening Guard | **North Star** | Plants its light in the ground for 8s. Heroes within 100 of it take 20% less damage and can't be frightened (60 mana, every 15s) |
@@ -1531,7 +1591,7 @@ These work between actions, at most one a second. They keep their full wait and 
 | Kind | Hero skills | Monster skills |
 | --- | --- | --- |
 | Escapes | Blink, Fold Space, Smoke Bomb, Tumble, Trapdoor | Phase Shift, Blink Fire, Burrow, Shadow Step |
-| Shields on themselves | Stone Wall, Bone Shield, Brace, Sigil Shield, Stoneskin, Immovable, Sunken Shield, Thoughtwall, Bone Wall, Thick Hide | Wraithform, Ice Tomb, Unholy Bulwark, Reflection, Ossify, Cairn Ward, Iron Will |
+| Shields on themselves | Stone Wall, Bone Shield, Stoneskin, Immovable, Bone Wall, Thick Hide | Wraithform, Ice Tomb, Unholy Bulwark, Reflection, Ossify, Cairn Ward, Iron Will |
 | Drawing enemies in | Taunting Roar, Challenge, Granite Taunt, Abyss Roar, Evening Bell | None |
 | Saving a falling ally | Resurrection, Eclipse Rite | None |
 
@@ -1546,11 +1606,11 @@ These work between actions, at most one a second. They keep their full wait and 
 
 ##### Emergency skills
 
-Since Unity 0.9.3 a hero pays no mana for a skill that waits until someone's health is low. Before, each cost 60, and the fight that hurt the hero had often used it up. When they go off and how long they wait has not changed. There are 18:
+Since Unity 0.9.3 a hero pays no mana for a skill that waits until someone's health is low. Before, each cost 60, and the fight that hurt the hero had often used it up. When they go off and how long they wait has not changed. There are 14, and there were 18 until four of the shields became [level 15 passives](#hero-subclasses) in 0.9.6:
 
 | Kind | Skills |
 | --- | --- |
-| Shields below 35% to 55% health | Stone Wall, Bone Shield, Brace, Sigil Shield, Stoneskin, Immovable, Sunken Shield, Thoughtwall, Bone Wall, Thick Hide |
+| Shields below 35% to 55% health | Stone Wall, Bone Shield, Stoneskin, Immovable, Bone Wall, Thick Hide |
 | Heals on themselves below 35% to 40% health | Second Wind, Unyielding, Endless Regrowth, Primal Regeneration, Marrow Feast |
 | Saving an ally below 25% health | Resurrection, Eclipse Rite |
 | Healing the party when two heroes are below 40% health | Last Verse |
@@ -1703,7 +1763,7 @@ Each character is one picture (heroes and monsters have a second one for their a
 
 ### Multiplayer
 
-2 to 4 players, each with a kingdom of their own on the same map. One player hosts on their PC and the others join it by its address. There are no accounts, no servers and no costs, and nothing goes through anyone else's computer. Everyone needs the same version of the game. Unity 0.7.4 changed the rules, so it can't play online with 0.7.3 or older. 0.7.5 and 0.7.4 can play together. 0.7.6, 0.8.0, 0.8.1, 0.8.2, 0.8.3, 0.8.4, 0.9.0, 0.9.1, 0.9.2, 0.9.3, 0.9.4 and 0.9.5 each changed the rules again, so everyone needs 0.9.5.
+2 to 4 players, each with a kingdom of their own on the same map. One player hosts on their PC and the others join it by its address. There are no accounts, no servers and no costs, and nothing goes through anyone else's computer. Everyone needs the same version of the game. Unity 0.7.4 changed the rules, so it can't play online with 0.7.3 or older. 0.7.5 and 0.7.4 can play together. 0.7.6, 0.8.0, 0.8.1, 0.8.2, 0.8.3, 0.8.4, 0.9.0, 0.9.1, 0.9.2, 0.9.3, 0.9.4, 0.9.5, 0.9.6 and 0.9.7 each changed the rules again, so everyone needs 0.9.7.
 
 **Two ways to win,** chosen by the host in the lobby:
 
@@ -1787,7 +1847,7 @@ It says whether the game went as recorded. **A game recorded in the Unity build 
 - `Assets/Hollowmere/Net`: hosting and joining, also without Unity. `World.Realms.cs` in `Sim` holds the rules for several kingdoms on one map.
 - `Assets/Hollowmere/Game`: the map, interface, menus and sound. `Look` holds the colours, typefaces, buttons and panels. `Hud` handles input and what is drawn over the map, `Hud.Frame.cs` the title strip, toolbar and side panel, and `Hud.Details.cs` the pages in the side panel. The ground and sounds are made in code. `Art` picks the picture for everything, `MapView` draws and moves the map, `LivelySpots` lists where smoke, flames, sparkles and mist go in each picture, `MovingParts` moves flags, eyes and sails, `Gait` says how each creature walks, `PowerPicture` says how each god power moves, `Motes` draws the specks, and `Recordings` finds the replay folder.
 - `Assets/Hollowmere/Editor`: sets up the project and makes the Windows build.
-- `Tests`: tests for the rules, run without Unity with `dotnet test unity/Tests` (needs the .NET 8 SDK). They cover building, hiring, prices, tax, bounties, refused commands, shops, gear, skills, signatures, every god power, friendships, brawls, parties, loyalty, taverns, robbery, villages, warbands, the War Leader, wanderers, places, day and night, graveyards, decorations, villagers, saving and loading, winning, losing, repeatable games, what happens when skills, god powers, heroes and monsters meet (`InteractionTests.cs`), what each subclass does to its class's signature and what its new skills do (`TwistTests.cs`), what heroes do about tonics, escape skills and better gear (`HeroErrandTests.cs`), attack rates, mana, utility skills, carry weight, potion slots and Charisma (`PaceTests.cs`), and recordings (`RecordingTests.cs`): that they don't change the game, account for every coin, continue after a load and can be played again. They play three games of up to 35 minutes on each map. They also play allied and rival matches, and whole online games between copies on one PC: full lobbies, a slow and uneven line, a cut line and coming back, a PC that drifts apart, a wrong version and nonsense messages.
+- `Tests`: tests for the rules, run without Unity with `dotnet test unity/Tests` (needs the .NET 8 SDK). They cover building, hiring, prices, tax, bounties, refused commands, shops, gear, skills, signatures, every god power, friendships, brawls, parties, loyalty, taverns, robbery, villages, warbands, the War Leader, wanderers, places, day and night, graveyards, decorations, villagers, saving and loading, winning, losing, repeatable games, what happens when skills, god powers, heroes and monsters meet (`InteractionTests.cs`), what each subclass does to its class's signature and what its new skills do (`TwistTests.cs`), the level 15 passives (`PassiveTests.cs`), what heroes do about tonics, escape skills and better gear (`HeroErrandTests.cs`), attack rates, mana, utility skills, carry weight, potion slots and Charisma (`PaceTests.cs`), and recordings (`RecordingTests.cs`): that they don't change the game, account for every coin, continue after a load and can be played again. They play three games of up to 35 minutes on each map. They also play allied and rival matches, and whole online games between copies on one PC: full lobbies, a slow and uneven line, a cut line and coming back, a PC that drifts apart, a wrong version and nonsense messages.
 - `tools/replay`: `report.py` makes tables from [recorded games](#recorded-games), and the small program beside it plays them again.
 - `tools/unity/export-data.mjs` copies the browser game's tables into `GameData.g.cs` and lays the hero redesign over them, which `tools/unity/redesign.mjs` holds: change the numbers of a Unity subclass there. It also adds the speeds, mana costs, monster scores and weights from `tools/unity/pace.mjs`, and `World.Pace.cs` holds the rules that use them. `tools/unity/export-sprites.py` (needs Pillow and numpy) copies its pictures and removes the green rim that grass left around buildings and lairs. `tools/unity/cut-sheets.py` (needs Pillow, numpy and scipy) cuts everything that was painted for the Unity version, 137 pictures, out of the sheets in `art/painted/sheets`. To replace one, change its sheet and run that script and the next one. `tools/unity/cut-moving-parts.py` cuts flags, eyes, suns, moons and floating rocks out of the finished pictures, so they can move, and writes `MovingParts.g.cs`. After changing `index.html`, run all four again, in this order, because the second one empties the picture folder: `node tools/unity/export-data.mjs && python3 tools/unity/export-sprites.py && python3 tools/unity/cut-sheets.py && python3 tools/unity/cut-moving-parts.py`.
 

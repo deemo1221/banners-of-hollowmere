@@ -24,7 +24,9 @@ namespace Hollowmere.Sim
     void FlowingBlade(Hero h, Entity foe)
     {
       if (h.Streak % 3 == 0) GainMomentum(h);
-      if (h.Momentum >= FullMomentum(h)) HitAround(h, h.X, h.Y, 45, Blow(h) * .4f, foe);
+      if (Knows(h, "Sunder")) Affect(foe, EffectKind.Frailty, Math.Min(.2f, .04f * h.Streak), 4, h);
+      bool full = h.Momentum >= FullMomentum(h), storm = Knows(h, "Bladestorm");
+      if (full || storm) HitAround(h, h.X, h.Y, storm ? 75 : 45, Blow(h) * (!storm ? .4f : full ? .7f : .3f), foe);
     }
 
     /// <summary>Only blows from arm's length can be parried.</summary>
@@ -41,11 +43,22 @@ namespace Hollowmere.Sim
     void TakeItIn(Hero h, Unit attacker)
     {
       h.HitsTaken++;
-      if (h.HitsTaken % 3 == 0) GainMomentum(h);
+      if (h.HitsTaken % 3 == 0)
+      {
+        GainMomentum(h);
+        if (Knows(h, "Bulwark Slam") && Ready(h, "Bulwark Slam", 3))
+        {
+          Burst(h.X, h.Y, 60, "#ffe28a");
+          foreach (var o in HitAround(h, h.X, h.Y, 60, Blow(h) * .6f)) Affect(o, EffectKind.Chill, .4f, 2, h);
+        }
+      }
       if (h.HitsTaken % 4 != 0 || attacker == null || attacker.Dead || h.Distance(attacker) > 60 || !Knows(h, "Shove Back")) return;
       if (!(attacker is Monster big && Heavy(big))) Push(attacker, h.X, h.Y, 25);
       Stun(attacker, .8f, h);
     }
+
+    /// <summary>The share of damage each stack of a Bulwark's Momentum takes off.</summary>
+    static float Firmness(Hero h) => h.HpShare < .5f && Knows(h, "Brace") ? .08f : .04f;
 
     void UpdateBulwark(Hero h)
     {
@@ -71,6 +84,16 @@ namespace Hollowmere.Sim
     void KeepShell(Hero h)
     {
       if (h.Foe != null) foreach (var w in h.Wards) if (w.From == Shell) w.Until = Time + 8;
+    }
+
+    bool HasShell(Hero h) => h.Wards.Exists(w => w.From == Shell && w.Until > Time);
+
+    /// <summary>With Landslide its blows shake loose stone from the shell.</summary>
+    void Landslide(Hero h, Entity foe)
+    {
+      if (!Knows(h, "Landslide") || !HasShell(h)) return;
+      Affect(foe, EffectKind.Chill, .3f, 2, h);
+      foreach (var o in HitAround(h, h.X, h.Y, 60, Blow(h) * .6f, foe)) Affect(o, EffectKind.Chill, .3f, 2, h);
     }
 
     void ShellBreaks(Hero h)
@@ -112,21 +135,24 @@ namespace Hollowmere.Sim
 
     void Slam(Hero h)
     {
-      float damage = Blow(h) * .6f + h.Stored * .5f;
+      bool wide = Knows(h, "Shockwave"), smash = Knows(h, "Boulder Smash");
+      float damage = (Blow(h) * .6f + h.Stored * .5f) * (wide ? 1.5f : 1);
+      float reach = wide ? 90 : 60;
       h.Stored = 0;
-      Burst(h.X, h.Y, 60, "#e8c890");
+      Burst(h.X, h.Y, reach, "#e8c890");
       Sound("boom", h.X, h.Y);
       bool breaker = Knows(h, "Lairbreaker");
       int struck = 0;
       foreach (var o in FoesOf(h))
       {
-        if (o.Dead || o.Distance(h) > 60 + o.Radius) continue;
+        if (o.Dead || o.Distance(h) > reach + o.Radius) continue;
         var lair = o as Lair;
-        if (!Hit(o, damage * (breaker && lair != null ? 2 : 1), h, side: true)) continue;
+        if (!Hit(o, damage * (breaker && lair != null ? 2 : 1) + (smash && o == h.StreakOn ? Blow(h) * 2.5f : 0), h, side: true)) continue;
+        if (wide) Affect(o, EffectKind.Chill, .3f, 3, h);
         if (breaker && lair != null) lair.SpawnIn = Math.Max(lair.SpawnIn, 6);
         if (o is Monster) struck++;
       }
-      if (Knows(h, "Cracked Ground")) Leave(h, PatchKind.BrokenGround, h.X, h.Y, 60, 5);
+      if (Knows(h, "Cracked Ground")) Leave(h, PatchKind.BrokenGround, h.X, h.Y, reach, 5);
       if (Knows(h, "Rolling Quake")) RefreshSkills(h, Math.Min(2.5f, .5f * struck));
     }
 
@@ -134,6 +160,15 @@ namespace Hollowmere.Sim
 
     /// <summary>How much further a Leviathan reaches with each mutation.</summary>
     const float LeviathanReach = 10;
+
+    /// <summary>Its swings hit everything within reach.</summary>
+    void Sweep(Hero h, Entity foe)
+    {
+      var struck = HitAround(h, h.X, h.Y, h.Range + h.Radius, Blow(h) * .35f, foe);
+      if (!Knows(h, "Undertow Grip")) return;
+      struck.Add(foe);
+      foreach (var o in struck) { Affect(o, EffectKind.Chill, .35f, 2, h); Affect(o, EffectKind.Wither, .1f, 2, h); }
+    }
 
     void UpdateLeviathan(Hero h)
     {
@@ -223,9 +258,15 @@ namespace Hollowmere.Sim
     void GiftOfTheDeep(Hero maw)
     {
       if (Running(maw, "Gift of the Deep")) return;
-      Hero least = null;
-      foreach (var o in Company(maw, 160)) if (Lent(o).Count < 2 && (least == null || Lent(o).Count < Lent(least).Count)) least = o;
-      if (least != null && Lend(maw, least, 25)) SetTimer(maw, "Gift of the Deep", 5);
+      var near = Company(maw, 160);
+      for (int left = Knows(maw, "Spawning Tide") ? 2 : 1; left > 0; left--)
+      {
+        Hero least = null;
+        foreach (var o in near) if (Lent(o).Count < 2 && (least == null || Lent(o).Count < Lent(least).Count)) least = o;
+        if (least == null) return;
+        if (Lend(maw, least, 25)) SetTimer(maw, "Gift of the Deep", 5);
+        near.Remove(least);
+      }
     }
 
     /// <summary>A hero close to falling throws off a temporary mutation if an Abyssal Maw near it knows how.</summary>
@@ -249,15 +290,6 @@ namespace Hollowmere.Sim
       h.FleshOf = maw;
       h.FleshCount = count;
       Reshape(h);
-    }
-
-    bool SpawningTide(Hero h)
-    {
-      if (h.Foe == null) return false;
-      bool any = false;
-      foreach (var o in Company(h, 160)) any |= Lend(h, o, 12);
-      if (any) Burst(h.X, h.Y, 160, "#7ac8b8");
-      return any;
     }
 
     bool Communion(Hero h)
@@ -291,6 +323,7 @@ namespace Hollowmere.Sim
       h.HiddenUntil = 0;
       if (h.Bow) return;
       h.Ambush = false;
+      if (h.BackstabAt == Time && Knows(h, "Death Mark")) Affect(foe, EffectKind.Frailty, .25f, 5, h);
       if (h.BackstabAt == Time && Knows(h, "Open Wounds")) Affect(foe, EffectKind.Rot, DamageOf(h) * .25f, 4, h);
     }
 
@@ -309,7 +342,10 @@ namespace Hollowmere.Sim
 
     void BoltLands(Hero h, Entity foe)
     {
-      if (Knows(h, "Pinned Shadow") && ++h.Attacks % 5 == 0) Affect(foe, EffectKind.Chill, 1, 1.5f, h);
+      h.Attacks++;
+      if (Knows(h, "Crippling Shot")) Affect(foe, EffectKind.Chill, .5f, 4, h);
+      if (h.Attacks % 3 == 0 && Knows(h, "Repeating Crossbow") && Lash(h, foe, 2, 120, Blow(h) * .6f) == 0) Hit(foe, Blow(h) * .6f, h, side: true);
+      if (h.Attacks % 5 == 0 && Knows(h, "Pinned Shadow")) Affect(foe, EffectKind.Chill, 1, 1.5f, h);
       if (!(foe is Monster m) || h.Distance(m) <= 120 || !Knows(h, "Loose Purse") || Running(m, "Loose Purse")) return;
       SetTimer(m, "Loose Purse", 1e9f);
       float loot = MathF.Round(Rng.Range(3, 8));
@@ -343,6 +379,8 @@ namespace Hollowmere.Sim
     {
       float light = DamageOf(h) * .6f * (1 + h.Perks.Radiance) * strength, reach = RadianceReach(h), burned = 0;
       bool zeal = Is(h, "Battle Friar"), brands = Knows(h, "Sunbrand");
+      if (Knows(h, "Solar Flare")) light *= 1 + .1f * Math.Min(5, Monsters.FindAll(m => !m.Dead && !m.Turncoat && m.Distance(h) < reach).Count);
+      if (Knows(h, "Blinding Dawn")) foreach (var m in Monsters) if (!m.Dead && !m.Turncoat && m.Distance(h) < reach) Affect(m, EffectKind.Blind, .15f, 1.2f, h);
       foreach (var m in Monsters)
       {
         if (m.Dead || m.Turncoat || !zeal && !Undead(m)) continue;
@@ -360,6 +398,16 @@ namespace Hollowmere.Sim
           NoteHealing(h, o, o.MaxHp * .01f);
           o.Hp = Math.Min(o.MaxHp, o.Hp + o.MaxHp * .01f);
         }
+    }
+
+    /// <summary>What a Battle Friar's mace does besides its damage.</summary>
+    void MaceLands(Hero h, Entity foe)
+    {
+      if (Knows(h, "Sunbrand")) SetTimer(foe, "Sunbrand", 5);
+      if (h.Streak > 1 || !(foe is Unit) || foe.Dead || !Knows(h, "Righteous Charge") || !Ready(h, "Righteous Charge", 6)) return;
+      Burst(foe.X, foe.Y, 24, "#ffe28a");
+      Stun(foe, 1, h);
+      Hit(foe, Blow(h), h, side: true);
     }
 
     void UpdateBattleFriar(Hero h)
