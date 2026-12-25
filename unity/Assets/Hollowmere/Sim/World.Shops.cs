@@ -79,8 +79,8 @@ namespace Hollowmere.Sim
       return low;
     }
 
-    /// <summary>The most useful thing on sale that this hero can afford, or null.</summary>
-    ItemType Wants(Hero h)
+    /// <summary>The most useful thing on sale that this hero can afford, or null. Gear is weapons, armor, shields and rings.</summary>
+    ItemType Wants(Hero h, bool gearOnly = false)
     {
       ItemType best = null;
       float bestValue = 0, purse = (h.Gold - 5) * Math.Min(1, h.Personality.Shopping);
@@ -88,6 +88,7 @@ namespace Hollowmere.Sim
       var k = h.Kingdom;
       foreach (var item in GameData.Items.Values)
       {
+        if (gearOnly && item.Slot == null) continue;
         if (!k.Researched.Contains(item.Key) || k.ShopTiers[item.Shop] < item.Tier || PriceFor(h, item) > purse || !ShopOpen(k, item.Shop)) continue;
         float value;
         if (item.Slot == "ring")
@@ -115,11 +116,33 @@ namespace Hollowmere.Sim
     {
       var item = Wants(h);
       if (item == null) return false;
-      var shop = Nearest(Buildings, h, 1e9f, b => b.Kingdom == h.Kingdom && b.Type.Key == item.Shop && b.Standing);
+      GoBuy(h, item, ShopFor(h, item));
+      return true;
+    }
+
+    /// <summary>How close to the shop a hero must be to drop what it is doing for better gear. Further out it finishes there first.</summary>
+    const float FetchReach = 600;
+
+    /// <summary>In and around town better gear comes before bounties, adventures and following a party, and once on the way to a shop a hero
+    /// finishes the trip. Only monsters, a friend in a fight, a robbery or a drink come first.</summary>
+    bool FetchGear(Hero h)
+    {
+      if (h.Foe != null || h.Goal?.Kind == GoalKind.Rob || h.Goal?.Kind == GoalKind.Tavern) return false;
+      if (h.Goal?.Kind == GoalKind.Shop && ((Building)h.Goal.About).Standing) return true;
+      var item = Wants(h, gearOnly: true);
+      var shop = item == null ? null : ShopFor(h, item);
+      if (shop == null || h.Distance(shop) >= FetchReach) return false;
+      GoBuy(h, item, shop);
+      return true;
+    }
+
+    Building ShopFor(Hero h, ItemType item) => Nearest(Buildings, h, 1e9f, b => b.Kingdom == h.Kingdom && b.Type.Key == item.Shop && b.Standing);
+
+    void GoBuy(Hero h, ItemType item, Building shop)
+    {
       Go(h, shop.X, shop.Y + shop.Radius, GoalKind.Shop, shop);
       h.Goal.Item = item;
       Say(h, "Off to the " + shop.Name + " for " + WithArticle(item) + ".");
-      return true;
     }
 
     /// <summary>The town keeps a cut of every sale, at the nearest Marketplace if there is one. Collectors carry it to the Keep.</summary>
@@ -257,6 +280,34 @@ namespace Hollowmere.Sim
       }
     }
     static readonly string[] Tonics = { "tonic", "gtonic" };
+
+    /// <summary>How often a hero on the run is too frightened to think of its tonic, and for how many seconds.</summary>
+    const float ForgetTonic = .1f, ForgetFor = 15;
+
+    /// <summary>A badly hurt hero on the run drinks a tonic if something is still after it, though now and then one forgets.
+    /// Otherwise it keeps the tonic: resting heals for next to nothing.</summary>
+    void DrinkOnTheRun(Hero h, float dt)
+    {
+      if ((h.ItemIn -= dt) > 0) return;
+      h.ItemIn = .5f;
+      if (h.HpShare >= .5f || !Chased(h)) return;
+      if (Carried(h, "tonic") + Carried(h, "gtonic") == 0) return;
+      if (Rng.Chance(ForgetTonic)) { h.ItemIn = ForgetFor; return; }
+      foreach (string key in Tonics)
+      {
+        if (!Use(h, key)) continue;
+        Heal(h, GameData.Items[key].Power, GameData.Items[key].Name);
+        Say(h, "Not today! Bottoms up.");
+        h.ItemIn = 2;
+        return;
+      }
+    }
+
+    /// <summary>Is a monster, a rival or a goblin watchtower close enough to keep hurting this hero?</summary>
+    bool Chased(Hero h) =>
+      Monsters.Exists(m => !m.Dead && m.Foe == h && m.Distance(h) < m.Range + m.Radius + h.Radius + 60) ||
+      Heroes.Exists(o => !o.Dead && o.Foe == h && Hostile(h.Kingdom, o) && o.Distance(h) < o.Range + o.Radius + h.Radius + 60) ||
+      Lairs.Exists(l => !l.Dead && IsTower(l) && l.Distance(h) < TowerReach);
 
     void Heal(Hero h, float share, string label)
     {
