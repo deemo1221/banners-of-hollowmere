@@ -192,7 +192,8 @@ namespace Hollowmere.Sim
       var p = h.Party;
       if (Follows(h)) { FollowLeader(h, p, notice); return true; }
       if (p.Leader != h || p.State != PartyState.Gathering || h.Foe != null || !(GuildHall(h.Kingdom) is Building hall)) return false;
-      if (h.Distance(hall) > hall.Radius + 50) Go(h, hall.X, hall.Y + hall.Radius + 20, GoalKind.Party, hall); else h.Goal = null;
+      if (FetchGear(h)) { }
+      else if (h.Distance(hall) > hall.Radius + 50) Go(h, hall.X, hall.Y + hall.Radius + 20, GoalKind.Party, hall); else h.Goal = null;
       var threat = CloseThreat(h, notice);
       if (threat != null && !WantsToFlee(h, threat)) h.Foe = threat;
       return true;
@@ -217,6 +218,7 @@ namespace Hollowmere.Sim
         return;
       }
       h.Bounty = null;
+      if (FetchGear(h)) return;
       if (p.State == PartyState.Gathering && GuildHall(h.Kingdom) is Building hall) Go(h, hall.X + Rng.Range(-40, 40), hall.Y + hall.Radius + Rng.Range(10, 40), GoalKind.Party, hall);
       else if (h.Distance(leader) > 45 || Rng.Chance(.3f)) Go(h, leader.X + Rng.Range(-40, 40), leader.Y + Rng.Range(-40, 40), GoalKind.Party, leader);
     }

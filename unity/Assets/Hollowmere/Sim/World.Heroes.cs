@@ -514,6 +514,7 @@ namespace Hollowmere.Sim
 
       // helping someone nearby
       if (HelpFriend(h, habits)) return;
+      if (FetchGear(h)) return;
       if (h.Following != null && FollowFriend(h)) return;
       if (LooksForTrouble(h)) return;
 
@@ -661,6 +662,7 @@ namespace Hollowmere.Sim
       if (h.FearFor > 0)
       {
         h.FearFor -= dt;
+        DrinkOnTheRun(h, dt);
         float dx = h.X - h.FearX, dy = h.Y - h.FearY, d = Math.Max(1, MathF.Sqrt(dx * dx + dy * dy)), home = Math.Max(1, h.Distance(keep));
         if (d > 300) h.FearFor = 0;
         else Step(h, h.X + dx / d * 40 + (keep.X - h.X) / home * 30, h.Y + dy / d * 40 + (keep.Y - h.Y) / home * 30, h.Speed * 1.15f, dt);
@@ -672,6 +674,7 @@ namespace Hollowmere.Sim
         var home = h.Home != null && h.Home.Standing ? h.Home : keep;
         h.Foe = null; h.Goal = null;
         if (!h.Retreating) { h.Retreating = true; Say(h, "Too hurt! Falling back."); }
+        DrinkOnTheRun(h, dt);
         if (h.Distance(home) >= home.Radius + 6) { Step(h, home.X, home.Y, h.Speed * 1.1f, dt); return; }
         h.Inside = true;
         h.X = home.X; h.Y = home.Y + home.Radius + 4;

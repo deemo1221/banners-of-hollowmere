@@ -1,6 +1,6 @@
 # Banners of Hollowmere: game context for AI models
 
-This is the reference that AI models read before they propose anything for the game, most often through the AI council dashboard (`dashboard/dashboard.html`). It describes every mechanic and concept that exists in the game as of **0.96.2**, how they fit together, and the design rules behind them.
+This is the reference that AI models read before they propose anything for the game, most often through the AI council dashboard (`dashboard/dashboard.html`). It describes every mechanic and concept that exists in the game as of **0.96.3**, how they fit together, and the design rules behind them.
 
 **What it's for:** proposals have to build on what is really in the game. If an idea needs a mechanic that isn't listed here, it is a **new mechanic**. Say so plainly, and the proposal has to add it. Never write code or design text that assumes it already exists.
 
@@ -294,11 +294,11 @@ Each hero re-thinks every 1.2 to 2 s and takes the **first** of these that appli
 
 1. **Rest** in its guild until full (about 7% per second).
 2. **Flee** from what scared it, drifting toward the Keep.
-3. **Retreat to heal** below 45% − 25% × nerve health. Sellswords and Stonewardens also have a 40% chance per second to fall back below 30%. Pure melee heroes take 35% less damage while falling back.
+3. **Retreat to heal** below 45% − 25% × nerve health. Sellswords and Stonewardens also have a 40% chance per second to fall back below 30%. Pure melee heroes take 35% less damage while falling back. While retreating or fleeing below half health, a hero drinks a tonic if something can still reach it; 1 time in 10 it forgets for 15 s.
 4. **Heal** a hurt ally (healers). Healers won't heal heroes they hate.
 5. **Fight** the nearest visible monster within its alert radius (90 + 110 × nerve px), or monsters raiding town. A hero gives up a chase past 420 px. Next it targets Goblin Watchtowers in range. It runs the flee test before taking a new foe.
 6. **Follow its bounty**, or pick the best one on offer. With nothing on, it may loaf.
-7. **Shop** for an affordable upgrade.
+7. **Shop** for an affordable upgrade. Within 600 px of the shop, better gear (not consumables) comes before step 6 and before following a party leader.
 8. **Visit the Tavern** if it has spare gold.
 9. **Attack a lair or hunt a monster** it thinks it can beat. Goblin Watchtowers look 1.8× as appealing.
 10. **Visit places in the wilds**, **scout** unexplored land (chances per class in `CAI`) or **patrol** to a spot outside town.
@@ -347,7 +347,7 @@ Then the rules that feed those decisions:
 
 ## Shops and items
 
-There are three shops, each with 3 tiers. To put an item on sale, the shop must be at its tier and the item must be **researched**: pay its research cost and wait 15 + 15 × tier seconds, one item per shop type at a time. The Healing Tonic is researched for free at the start. Heroes buy with their own gold, picking the best upgrade they can afford, with a CHA discount. **Consumables are used automatically**, only when they would turn a loss into a win. Heroes carry up to 2 of each (Spendthrift heroes 3). Gear shows on the hero model.
+There are three shops, each with 3 tiers. To put an item on sale, the shop must be at its tier and the item must be **researched**: pay its research cost and wait 15 + 15 × tier seconds, one item per shop type at a time. The Healing Tonic is researched for free at the start. Heroes buy with their own gold, picking the best upgrade they can afford, with a CHA discount. **Consumables are used automatically**, only when they would turn a loss into a win, or as a tonic on the run (see [How heroes think](#how-heroes-think-hero-ai)). Heroes carry up to 2 of each (Spendthrift heroes 3). Gear shows on the hero model.
 
 | Shop | Tier 1 | Tier 2 | Tier 3 |
 |---|---|---|---|
