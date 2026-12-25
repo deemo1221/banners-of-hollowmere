@@ -25,9 +25,12 @@ public class TwistTests
     Assert.Equal(names.OrderBy(n => n), pools.Keys.OrderBy(n => n));
     Assert.All(pools.Values, tiers => Assert.All(tiers, t => Assert.Equal(3, t.Length)));
     var special = pools.Values.Concat(GameData.Skills.Values).SelectMany(t => t).SelectMany(t => t).Where(s => s.Ability?.Kind == AbilityKind.Special).ToList();
-    Assert.Equal(17, special.Count);
+    Assert.Equal(14, special.Count);
     foreach (var s in special) { var (w, h) = Start("Tragedian"); w.Uses(h, s.Name); } // throws if nobody wrote it
   }
+
+  [Fact]
+  public void EveryLevelFifteenSkillIsAPassive() => Assert.All(GameData.SubclassSkills.Values.SelectMany(tiers => tiers[1]), s => Assert.True(s.Ability == null, s.Name + " is not a passive"));
 
   [Fact]
   public void EverySkillWithoutNumbersIsKnownToTheRules()
@@ -353,7 +356,7 @@ public class TwistTests
     var friend = w.Stand("sword", 650, 600);
     var foe = w.Place("bone", 665, 600);
     h.Foe = foe;
-    Assert.True(w.Uses(h, "Spawning Tide"));
+    Assert.True(w.Lends(h, friend, 12) && w.Lends(h, h, 12));
     Assert.Single(friend.Growths);
     Assert.Single(h.Growths);
     friend.Hp = friend.MaxHp * .31f;
@@ -779,15 +782,18 @@ public class TwistTests
   }
 
   [Fact]
-  public void SavageRoarWeakensMonstersAndDoesNotPullThem()
+  public void SavageRoarWeakensMonstersAroundABeastAndDoesNotPullThem()
   {
-    var (w, h) = Start("Wildshaper");
+    var (w, h) = Start("Wildshaper", "Savage Roar");
     var friend = w.Raise("Bulwark", 700, 600);
     Monster near = w.Place("bone", 620, 600), beside = w.Place("bone", 690, 600), far = w.Place("bone", 900, 600);
     h.Foe = near; beside.Foe = friend;
     float before = w.Might1(beside);
-    w.Uses(h, "Savage Roar");
-    Close(before * .8f, w.Might1(beside));
+    w.Auras();
+    Assert.Equal(before, w.Might1(beside));
+    h.Form = BeastForm.Panther;
+    w.Auras();
+    Close(before * .88f, w.Might1(beside));
     Assert.Same(friend, beside.Foe);
     Assert.Equal(0, far.Feels(EffectKind.Wither, w.Time));
   }
@@ -1268,8 +1274,6 @@ public class TwistTests
     Assert.True(w.Uses(h, "Shock Wave"));
     Close(.3f, h.LandingBonus);
     var archer = w.Place("bonearcher", 700, 600);
-    Assert.True(w.Uses(h, "Skyfall"));
-    Assert.True(Lost(archer) > 0);
     Assert.True(w.Uses(h, "Star Shard"));
     Assert.True(archer.Feels(EffectKind.Silence, w.Time) > 0);
     Assert.False(w.Uses(h, "Supernova"));
@@ -1309,10 +1313,6 @@ public class TwistTests
     w.Hurts(foe, h, 1e6f);
     Assert.Equal((false, 1f), (h.Dead, h.Hp));
     Assert.True(h.ShineUntil > w.Time + 5);
-    friend.Hp = friend.MaxHp * .5f; friend.FearFor = 3;
-    Assert.True(w.Uses(h, "Vesper"));
-    Close(.58f, friend.HpShare);
-    Assert.Equal(0, friend.FearFor);
     foe.Foe = friend; h.Foe = foe;
     Assert.True(w.Uses(h, "Evening Bell"));
     Assert.Same(h, foe.Foe);
@@ -1407,5 +1407,16 @@ namespace Hollowmere.Sim
     public bool Lends(Hero by, Hero h, float seconds) => Lend(by, h, seconds);
     public void Seen(Hero h, float x, float y) => h.Kingdom.Reveal(x, y, 9, Time);
     public float Might1(Unit u) => DamageOf(u);
+    public float Blow1(Unit u) => Blow(u);
+    public void Auras() { aurasIn = 0; UpdateAuras(); }
+    public void Ground() { groundIn = 0; UpdateGround(); }
+    public void Slams(Hero h) => Slam(h);
+    public void Shells(Hero h) => Shelter(h, Shell, h.MaxHp, h.MaxHp, 8, h);
+    public void Bursts(Hero h, Monster m) => BurstHexes(h, m);
+    public void Pools(Hero h, bool high) => FillPool(h, high);
+    public void HealsAround(Hero h) => HealAround(h);
+    public void Changes(Hero h) => ChangeStrikes(h);
+    /// <summary>Lets time pass without anything happening until this Tidecaller's tide is high or low.</summary>
+    public void Tide(Hero h, bool high) { while (HighTide(h) != high) Time += 1; }
   }
 }

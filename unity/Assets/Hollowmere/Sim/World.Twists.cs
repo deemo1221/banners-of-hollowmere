@@ -67,6 +67,16 @@ namespace Hollowmere.Sim
       return struck;
     }
 
+    /// <summary>Strikes up to this many other foes, those closest to a target first. Returns how many there were.</summary>
+    int Lash(Hero h, Entity around, int most, float reach, float damage)
+    {
+      var others = FoesOf(h).FindAll(o => o != around && o is Unit && o.Distance(around) < reach + o.Radius);
+      others.Sort((a, b) => { int near = a.Distance(around).CompareTo(b.Distance(around)); return near != 0 ? near : a.Id.CompareTo(b.Id); });
+      int n = Math.Min(most, others.Count);
+      for (int i = 0; i < n; i++) { Burst(others[i].X, others[i].Y, 14, HeroSkillColor); Hit(others[i], damage, h, side: true); }
+      return n;
+    }
+
     /// <summary>Damage that no armor stops, credited to a hero.</summary>
     void Wound(Monster m, float damage, Hero h)
     {
@@ -161,6 +171,8 @@ namespace Hollowmere.Sim
       groundIn = GroundEvery;
       foreach (var p in Patches.ToArray())
       {
+        if ((p.Kind == PatchKind.HighPool || p.Kind == PatchKind.LowPool) && Knows(p.By, "Moonbeam"))
+          foreach (var m in MonstersIn(p.X, p.Y, p.Radius)) if (!m.Turncoat) Affect(m, EffectKind.Rot, DamageOf(p.By) * .4f, 1, p.By);
         switch (p.Kind)
         {
           case PatchKind.BrokenGround: foreach (var m in MonstersIn(p.X, p.Y, p.Radius)) Affect(m, EffectKind.Chill, .3f, GroundEvery + .2f, p.By); break;
@@ -196,6 +208,17 @@ namespace Hollowmere.Sim
         if (h.Dead || h.Inside) continue;
         if (Knows(h, "Daybreak")) foreach (var m in MonstersIn(h.X, h.Y, 140)) m.DaylitUntil = Time + hold;
         if (Knows(h, "Trailblazer")) foreach (var o in Company(h, 150)) o.TrailUntil = Time + hold;
+        if ((h.Form == BeastForm.Panther || h.Form == BeastForm.Bear) && Knows(h, "Savage Roar")) foreach (var m in MonstersIn(h.X, h.Y, 100)) if (!m.Turncoat) Affect(m, EffectKind.Wither, .12f, hold, h);
+        if (h.Foe != null && Knows(h, "Hunt Together"))
+          foreach (var o in FriendsOf(h)) if (o.Distance(h) < 180) { Affect(o, EffectKind.Fury, .1f, hold, h); Affect(o, EffectKind.Guard, .05f, hold, h); }
+        if (Shining(h) && Knows(h, "Vesper"))
+          foreach (var o in Company(h, 120))
+          {
+            NoteHealing(h, o, o.MaxHp * .01f);
+            o.Hp = Math.Min(o.MaxHp, o.Hp + o.MaxHp * .01f);
+            FreeFromSlows(o);
+            o.FearFor = 0;
+          }
         ShareFlesh(h);
       }
       SpreadPlague();
@@ -261,6 +284,9 @@ namespace Hollowmere.Sim
       {
         case "Shadowshot": return h.Bow ? LongShot(h, foe) : 1;
         case "Deadeye": return DeadeyeAim(h, foe);
+        case "Bonecaller": return BoneSpear(h, foe);
+        case "Assassin": return !h.Bow && foe.HpShare < .3f && Knows(h, "Throat Slit") ? 2 : 1;
+        case "Abyssal Maw": return foe.HpShare < .4f && Knows(h, "Devour") ? 1.5f : 1;
         default: return 1;
       }
     }
@@ -279,12 +305,18 @@ namespace Hollowmere.Sim
       {
         case "Blademaster": FlowingBlade(h, foe); break;
         case "Quakefist": if (++h.Attacks % 4 == 0) Slam(h); break;
-        case "Leviathan Spawn": HitAround(h, h.X, h.Y, h.Range + h.Radius, Blow(h) * .35f, foe); break;
+        case "Leviathan Spawn": Sweep(h, foe); break;
+        case "Mountainheart": Landslide(h, foe); break;
         case "Assassin": StrikeFromHiding(h, foe); break;
         case "Shadowshot": if (h.Bow) BoltLands(h, foe); break;
-        case "Battle Friar": if (Knows(h, "Sunbrand")) SetTimer(foe, "Sunbrand", 5); break;
-        case "Deadeye": TakeAim(h, foe, before); break;
-        case "Thornwarden": if (foe is Monster prey) MarkPrey(h, prey); break;
+        case "Battle Friar": MaceLands(h, foe); break;
+        case "Deadeye": TakeAim(h, foe, before); ArrowLands(h, foe); break;
+        case "Thornwarden":
+          if (foe is Monster prey) MarkPrey(h, prey);
+          if (Knows(h, "Splinter Shot")) HitAround(h, foe.X, foe.Y, 45, Blow(h) * .25f, foe);
+          break;
+        case "Stormtide": if (Knows(h, "Hailstorm") && (!HighTide(h) || h.BothTidesUntil > Time)) Lash(h, foe, 2, 100, Blow(h) * .45f); break;
+        case "Outer Herald": if (Knows(h, "Void Tendrils")) Lash(h, foe, 2, 100, Blow(h) * .3f); break;
         case "Meteor Knight": if (Shining(h)) StokeLanding(h, 1); break;
       }
     }
@@ -295,6 +327,7 @@ namespace Hollowmere.Sim
       switch (h.Subclass?.Name)
       {
         case "Assassin": GetAway(h); break;
+        case "Abyssal Maw": if (Knows(h, "Devour")) Mend(h, h.MaxHp * .08f, h); break;
         case "Stormtide": if (Knows(h, "Storm Tide")) h.BothTidesUntil = Time + 3; break;
         case "Wildshaper": if (h.Form == BeastForm.Panther && Knows(h, "Scent of Blood")) Mend(h, h.MaxHp * .1f, h); break;
         case "Meteor Knight": FeedTheFire(h); break;
@@ -316,7 +349,10 @@ namespace Hollowmere.Sim
     /// <summary>What is left of a blow after everything that softens it: twists, crusts, a loyal beast and shields.</summary>
     float Endure(Hero h, float damage, Entity source)
     {
-      if (Is(h, "Bulwark")) damage *= 1 - .04f * h.Momentum;
+      if (Is(h, "Bulwark")) damage *= 1 - Firmness(h) * h.Momentum;
+      if (Knows(h, "Sunken Shield")) damage *= 1 - .08f * Math.Min(4, h.Mutations.Count + h.Growths.Count);
+      if (Heroes.Exists(o => !o.Dead && !o.Inside && o.Distance(h) < 140 && Friendly(o.Kingdom, h.Kingdom) && Knows(o, "Thoughtwall") && Monsters.Exists(m => !m.Dead && m.Turncoat && m.MadBy == o))) damage *= .8f;
+      if (Heroes.Exists(o => !o.Dead && !o.Inside && o.Distance(h) < 120 && Friendly(o.Kingdom, h.Kingdom) && Knows(o, "Cairn Guard") && HasShell(o))) damage *= .88f;
       if (Shining(h)) damage *= .6f;
       else if (Dark >= .5f && Knows(h, "Nightfall")) damage *= .8f;
       if (Heroes.Exists(o => !o.Dead && o.Distance(h) < 100 && Shining(o) && Friendly(o.Kingdom, h.Kingdom) && Knows(o, "Lantern"))) damage *= .9f;
@@ -359,7 +395,7 @@ namespace Hollowmere.Sim
     }
 
     /// <summary>Not slowed, stunned or pushed by anything.</summary>
-    bool Unshaken(Hero h) => Knows(h, "Unmoved") && h.Wards.Exists(w => w.From == Shell && w.Until > Time) || Hears(h, "Strange Moons");
+    bool Unshaken(Hero h) => Knows(h, "Unmoved") && HasShell(h) || Hears(h, "Strange Moons");
 
     /// <summary>Not frightened by anything.</summary>
     bool Steady(Hero h) => h.Show != null || Shining(h) || Hears(h) || Within(h, PatchKind.NorthStar, p => Friendly(p.By.Kingdom, h.Kingdom)) || Knower(h, "Calm Mind", 140) != null;
@@ -397,6 +433,16 @@ namespace Hollowmere.Sim
 
     // ---------- healing ----------
 
+    /// <summary>A Moonwell with Full Moon heals for free at high tide.</summary>
+    bool HealsFree(Hero h) => Knows(h, "Full Moon") && HighTide(h);
+
+    /// <summary>A hero's regular heal for one friend.</summary>
+    float HealFor(Hero healer, Hero o)
+    {
+      float more = o.HpShare < .5f && Knows(healer, "Sunrise") ? 1.5f : HealsFree(healer) ? 1.4f : 1;
+      return MathF.Round(HealOf(healer) * more);
+    }
+
     /// <summary>What else a hero's healing does. Called before the health goes up.</summary>
     void Soothe(Hero healer, Hero o, float amount)
     {
@@ -433,7 +479,6 @@ namespace Hollowmere.Sim
     {
       switch (skill)
       {
-        case "Spawning Tide": return SpawningTide(h);
         case "Communion of Flesh": return Communion(h);
         case "Cue": return Cue(h);
         case "Prompter": return Prompt(h);
@@ -445,10 +490,8 @@ namespace Hollowmere.Sim
         case "Star Shard": return ThrowShard(h);
         case "Burn Bright": return BurnBright(h);
         case "Shock Wave": return ShockWave(h, color);
-        case "Skyfall": return Skyfall(h);
         case "Supernova": return Supernova(h);
         case "Evening Bell": return RingBell(h, color);
-        case "Vesper": return SingVesper(h, color);
         case "North Star": return PlantStar(h);
         default: throw new InvalidOperationException("Nobody has written what the skill " + skill + " does.");
       }

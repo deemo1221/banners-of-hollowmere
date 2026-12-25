@@ -70,6 +70,13 @@ namespace Hollowmere.Sim
           bool plague = Is(h, "Plaguebringer");
           float power = AfflictionPower(h), weaker = Math.Min(.6f, .2f * power);
           Affect(m, EffectKind.Rot, damage * (plague ? .4f : .25f) * power, plague ? 6 : 4, h);
+          if (!side && Knows(h, "Pestilence"))
+            foreach (var o in MonstersIn(m.X, m.Y, 60))
+            {
+              if (o.Turncoat) continue;
+              if (o != m) Affect(o, EffectKind.Rot, damage * .2f * power, 6, h);
+              Affect(o, EffectKind.Chill, .15f, 4, h);
+            }
           if (Rng.Chance(plague ? .5f : .25f)) Affect(m, EffectKind.Wither, weaker, 4, h);
           if (plague && Rng.Chance(.35f)) Affect(m, EffectKind.Frailty, weaker, 4, h);
           if (plague && Rng.Chance(.35f)) Affect(m, EffectKind.Chill, Math.Min(.6f, .25f * power), 4, h);
@@ -104,6 +111,7 @@ namespace Hollowmere.Sim
       m.MadBy = by;
       m.Foe = null;
       m.ThinkIn = 0;
+      if (Knows(by, "Unmaking")) Affect(m, EffectKind.Frailty, .4f, seconds, by);
       Float(m.X, m.Y - m.Radius - 10, "Mad!", "#ff5aff");
       if (broken && m.Type.Leader && Ready(by, "Broken Loyalty", 20))
         foreach (var o in Monsters) if (o != m && !o.Type.Leader && o.Type.Family == m.Type.Family && o.Distance(m) < 120) Madden(o, 2, by);
@@ -296,6 +304,7 @@ namespace Hollowmere.Sim
       {
         h.CalmFor = 0;
         var want = wild && h.HpShare > .6f ? BeastForm.Panther : BeastForm.Bear;
+        if (h.Form == want && want == BeastForm.Panther && Knows(h, "Pounce")) ChangeStrikes(h); // it waits for its own leap to be ready
         if (h.Form == want || h.FormIn > 0) return;
         Become(want, 2);
         Float(h.X, h.Y - 30, want == BeastForm.Panther ? "Panther form" : wild ? "Dire bear form" : "Bear form", "#c8a070");

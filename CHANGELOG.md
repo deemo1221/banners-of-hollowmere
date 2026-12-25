@@ -2,6 +2,15 @@
 
 All notable changes to Banners of Hollowmere, newest first. Each entry matches a published build.
 
+## Unity 0.9.6 — Level 15 skills are all passives
+Unity only. Older Unity saves still load, but everyone in an online game needs 0.9.6.
+- **Every level 15 skill of a hero is a passive.** 45 of the 78 were active before. The new ones cost no mana, take no action and build on their subclass: Bladestorm widens a Blademaster's cuts, Moonbeam makes a Moonwell's pools burn, Thoughtwall protects heroes while a Mindwarden holds a turncoat. The README lists all 45, before and after.
+- **All 45 kept their names.** A hero from an older save has the new version of the skill it knew.
+- **Four low-health shields are gone from the emergency skills:** Brace, Sigil Shield, Sunken Shield and Thoughtwall. 14 are left.
+- **In 400 arranged party fights each at level 19** the party won 3.6 more out of 100 on average with one of these passives than with a skill that does nothing. The active skills they replace gave 2.7.
+- **Tests:** the new `PassiveTests.cs` covers each new passive, and `TwistTests.cs` checks that no level 15 skill is active.
+- README updated.
+
 ## Unity 0.9.5 — Desperate Growth replaces Unstable Flesh
 Unity only. Older Unity saves still load, but everyone in an online game needs 0.9.5.
 - **Unstable Flesh is gone.** This level 1 Deepcaller skill gave mutations 40% faster. In arranged party fights it won no more than a skill that does nothing.
