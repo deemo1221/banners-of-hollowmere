@@ -260,6 +260,25 @@ namespace Hollowmere.Sim
     /// <summary>How far a hero counts as going after a bounty: whoever took it fully, friends and party members trailing them half.</summary>
     float GoesFor(Hero o, Bounty b) => o.Bounty == b ? 1 : o.Following?.Bounty == b || Follows(o) && o.Party.Leader.Bounty == b ? .5f : 0;
 
+    /// <summary>How many heroes are on their way to a bounty or fighting for it, with the friends and party members who come along. Not those who are
+    /// resting, hurt and heading home, or running away. It is for the screen, so it changes nothing: Feeling and Follows may roll a first impression,
+    /// and one player's screen must not do that to a game others share.</summary>
+    public int HeroesOn(Bounty b)
+    {
+      int count = 0;
+      foreach (var h in Heroes) if (Going(h) && LedBy(h) is Hero lead && lead.Bounty == b && Going(lead)) count++;
+      return count;
+    }
+    /// <summary>Whose bounty a hero goes after: its own, or else that of the friend or party leader it trails.</summary>
+    static Hero LedBy(Hero h)
+    {
+      if (h.Bounty != null) return h;
+      if (h.Following != null) return h.Following;
+      if (h.Party == null || h.Party.State == PartyState.InTown) return null;
+      return h.Bonds.TryGetValue(h.Party.Leader.Id, out float feeling) && feeling < -10 ? null : h.Party.Leader;
+    }
+    static bool Going(Hero h) => !h.Dead && !h.Inside && !h.Retreating && h.FearFor <= 0;
+
     /// <summary>At most half the heroes, and never fewer than two, are out after bounties beyond the town at once.</summary>
     bool TooManyOut(Bounty b)
     {

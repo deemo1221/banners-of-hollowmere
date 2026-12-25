@@ -316,13 +316,24 @@ namespace Hollowmere.Game
     }
     const int BubblesAtOnce = 4;
 
-    /// <summary>A banner over the one to be killed, or standing on the spot to be scouted, with the reward below it.</summary>
+    /// <summary>A banner over the one to be killed, or standing on the spot to be scouted, with the reward and the number of heroes going for it below.</summary>
     void BountyMarker(Bounty b)
     {
       const float width = 32, height = 58;
-      var r = Tag(b.AtX, b.AtY - (b.Target != null ? b.Target.Radius * 2 + 24 : 0), b.Reward + "g", 15, Color.black, Look.Gold);
-      if (r.width > 0) Look.Picture(new Rect(r.center.x - width / 2, r.y - height - 1.5f + 1.5f * Mathf.Sin(World.Time * 2.5f + b.Id), width, height), Art.Texture(Art.BountyName(b)));
+      int going = World.HeroesOn(b);
+      string reward = b.Reward + "g", heroes = HeroCount(going);
+      var p = Spot(b.AtX, b.AtY - (b.Target != null ? b.Target.Radius * 2 + 24 : 0));
+      if (p.x < -200 || p.y < -50 || p.x > Look.Width + 200 || p.y > Look.Height + 50) return;
+      float left = Look.WidthOf(reward, 15, Lettering.Bold) + 14, right = Look.WidthOf(heroes, 14, Lettering.Medium) + 14;
+      var r = new Rect(p.x - (left + right) / 2, p.y - 11, left + right, 22);
+      Look.Shape(r, Look.Wood, 6);
+      Look.Shape(new Rect(r.x, r.y, left, r.height), Look.Gold, 6);
+      Look.Text(new Rect(r.x, r.y, left, r.height), reward, 15, Color.black, TextAnchor.MiddleCenter, Lettering.Bold, false);
+      Look.Text(new Rect(r.x + left, r.y, right, r.height), heroes, 14, going > 0 ? Look.Ink : Look.Dim, TextAnchor.MiddleCenter, Lettering.Medium, false);
+      Look.Picture(new Rect(r.center.x - width / 2, r.y - height - 1.5f + 1.5f * Mathf.Sin(World.Time * 2.5f + b.Id), width, height), Art.Texture(Art.BountyName(b)));
     }
+
+    static string HeroCount(int heroes) => heroes == 0 ? "no heroes" : heroes == 1 ? "1 hero" : heroes + " heroes";
 
     /// <summary>Newer text keeps its spot and pushes older text up, and all of it keeps clear of what heroes say, so lines never cover each other. Seen from far away only words are shown.</summary>
     void DrawFloaters()
