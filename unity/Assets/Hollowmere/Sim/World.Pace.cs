@@ -58,7 +58,7 @@ namespace Hollowmere.Sim
     void SpendHeal(Unit u) { u.Mana = Math.Max(0, u.Mana - HealMana); u.Cooldown = TurnOf(u); }
 
     /// <summary>Whether it has anything to spend mana on. The screen shows no mana bar otherwise.</summary>
-    public static bool UsesMana(Unit u) => (u is Hero h ? h.Class.Heal : u is Monster m ? m.Type.Heal : 0) > 0 || u.Skills.Exists(s => s.Skill.Ability != null);
+    public static bool UsesMana(Unit u) => (u is Hero h ? h.Class.Heal : u is Monster m ? m.Type.Heal : 0) > 0 || u.Skills.Exists(s => s.Skill.Ability?.Mana > 0);
 
     // ---------- Strength ----------
 

@@ -126,15 +126,15 @@ const fields = (o, names, what) => Object.entries(o).map(([k, v]) => {
   if (!names[k]) throw new Error(`${what} uses "${k}", which the Unity version does not know yet`);
   return [names[k], num(+(+v).toFixed(4))];
 });
-const skill = ([n, d]) => {
+const skill = ([n, d], hero) => {
   if (d.a && !KINDS[d.a.t]) throw new Error(`${n} is a "${d.a.t}" skill, which the Unity version does not know yet`);
-  const now = d.a && paced(n, d.a, d.text ?? describe(d)), { t, at, ...rest } = now?.ability || {};
+  const now = d.a && paced(n, d.a, d.text ?? describe(d), hero), { t, at, ...rest } = now?.ability || {};
   return make('Skill', [['Name', str(n)], ['Color', SKFX[n] ? str(SKFX[n][1].slice(0, 7)) : undefined], ['Passive', d.p && make('Perks', fields(d.p, PERKS, n))],
-    ['Ability', now && make('Ability', [['Kind', `AbilityKind.${KINDS[t]}`], ['Mana', num(now.mana)], ['Utility', now.utility ? 'true' : undefined], ['AtFoe', at === 'foe' ? 'true' : undefined], ...fields(rest, ABILITY, n)])],
+    ['Ability', now && make('Ability', [['Kind', `AbilityKind.${KINDS[t]}`], ['Mana', n0(now.mana)], ['Utility', now.utility ? 'true' : undefined], ['AtFoe', at === 'foe' ? 'true' : undefined], ...fields(rest, ABILITY, n)])],
     ['Description', str(now?.text ?? d.text ?? describe(d))]]);
 };
-const pool = tiers => `new[]\n      {\n${tiers.map(t => `        new[] { ${t.map(skill).join(', ')} },`).join('\n')}\n      }`;
-const mutation = (k, m) => make('Mutation', [['Key', str(k)], ['Name', str(m.n)], ['Says', str(m.say)], ['Skill', skill([m.n, m.d(1)])], ['Strong', skill([m.n, m.d(1.25)])]]);
+const pool = (tiers, hero) => `new[]\n      {\n${tiers.map(t => `        new[] { ${t.map(s => skill(s, hero)).join(', ')} },`).join('\n')}\n      }`;
+const mutation = (k, m) => make('Mutation', [['Key', str(k)], ['Name', str(m.n)], ['Says', str(m.say)], ['Skill', skill([m.n, m.d(1)], true)], ['Strong', skill([m.n, m.d(1.25)], true)]]);
 const PET_SIZE = JSON.parse(src.match(/PH=(\{wolf:[^}]*\})/)[1].replace(/(\w+):/g, '"$1":').replace(/:\./g, ':0.'));
 const pet = (k, p) => make('PetType', [['Key', str(k)], ['Name', str(p.n)], ['Hp', num(p.hp)], ['HpPerLevel', num(p.hpL)], ['Attack', num(p.atk)], ['AttackPerLevel', num(p.atkL)], ['Cooldown', num(p.cd)], ['Speed', num(p.spd)], ['Range', num(p.rng)],
   ['Radius', num(p.r)], ['Armor', n0(p.ar)], ['MagicResist', n0(p.mr)], ['SpriteSize', num(+(PET_LOOKS[k] ? PET_SIZE[PET_LOOKS[k][0]] * PET_LOOKS[k][1] : PET_SIZE[k]).toFixed(4))]]);
@@ -186,9 +186,9 @@ ${WILDK.map(o => `      ${wanderer(o)},`).join('\n')}
 ${dict('Personalities', 'Personality', PERS, persona)}
 ${dict('Items', 'ItemType', ITEMS, item)}
     /// <summary>What each hero class and monster family can learn: a list for every tier, of which it gets one skill at random.</summary>
-${dict('Skills', 'Skill[][]', SK, (k, t) => pool(t))}
+${dict('Skills', 'Skill[][]', SK, (k, t) => pool(t, k in HC))}
     /// <summary>What a subclass can learn at levels 10, 15 and 20.</summary>
-${dict('SubclassSkills', 'Skill[][]', SUBSK, (k, t) => pool(t))}
+${dict('SubclassSkills', 'Skill[][]', SUBSK, (k, t) => pool(t, true))}
 ${dict('Mutations', 'Mutation', MUTS, mutation)}
 ${dict('Pets', 'PetType', PETS, pet)}
 ${dict('Powers', 'PowerType', powers, power)}

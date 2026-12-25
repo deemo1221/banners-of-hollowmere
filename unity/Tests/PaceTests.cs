@@ -122,11 +122,32 @@ public class PaceTests
   public void EveryAbilityHasItsPrice()
   {
     var all = GameData.Skills.Values.Concat(GameData.SubclassSkills.Values).SelectMany(p => p).SelectMany(p => p).Where(s => s.Ability != null).ToList();
-    Assert.All(all, s => Assert.Contains(s.Ability.Mana, new[] { 25f, 40f, 60f }));
-    Assert.All(all, s => Assert.Contains(s.Ability.Mana + " mana, every ", s.Description));
+    Assert.All(all, s => Assert.Contains(s.Ability.Mana, new[] { 0f, 25f, 40f, 60f }));
+    Assert.All(all, s => Assert.Contains((s.Ability.Mana > 0 ? s.Ability.Mana.ToString() : "no") + " mana, every ", s.Description));
     string[] utility = all.Where(s => s.Ability.Utility).Select(s => s.Name).ToArray();
     foreach (var name in new[] { "Blink", "Trapdoor", "Evening Bell", "Stone Wall", "Taunting Roar", "Resurrection", "Phase Shift" }) Assert.Contains(name, utility);
     foreach (var name in new[] { "Fireburst", "Second Wind", "Vesper", "Healing Rain" }) Assert.DoesNotContain(name, utility);
+  }
+
+  static readonly AbilityKind[] LowHealth = { AbilityKind.HealSelf, AbilityKind.Shield, AbilityKind.Save };
+
+  [Fact]
+  public void OnlyTheEmergencySkillsOfHeroesAreFree()
+  {
+    foreach (var pool in GameData.Skills.Concat(GameData.SubclassSkills))
+      foreach (var s in pool.Value.SelectMany(t => t).Where(s => s.Ability != null))
+        Assert.Equal((!GameData.Skills.ContainsKey(pool.Key) || GameData.Heroes.ContainsKey(pool.Key)) && (LowHealth.Contains(s.Ability.Kind) || s.Name == "Last Verse"), s.Ability.Mana == 0);
+  }
+
+  [Theory]
+  [InlineData("Mountainheart", "Immovable", .3f)] [InlineData("Runeward", "Sigil Shield", .48f)] [InlineData("Dawnkeeper", "Resurrection", 1)] [InlineData("Cassilda's Voice", "Last Verse", .38f)]
+  public void AnEmergencySkillWorksWithoutMana(string subclass, string skill, float share)
+  {
+    var (w, h, foe) = Start(subclass, skill);
+    var friend = w.Stand("sword", 640, 600);
+    h.MaxMana = h.Mana = 0;
+    w.Wait(.2f, () => { h.Foe = foe; h.ThinkIn = friend.ThinkIn = 9; h.FearFor = 0; h.Mana = 0; if (h.Skills[0].Cooldown <= 0) { h.Hp = h.MaxHp * share; friend.Hp = friend.MaxHp * .2f; } });
+    Assert.True(h.Skills[0].Cooldown > 5);
   }
 
   [Fact]
@@ -136,6 +157,7 @@ public class PaceTests
     Assert.False(World.UsesMana(w.Stand("sword", 600, 600)));
     Assert.True(World.UsesMana(w.Stand("friar", 600, 600)));
     Assert.True(World.UsesMana(w.Raise("Runeward", 600, 600, "Fireburst")));
+    Assert.False(World.UsesMana(w.Raise("Mountainheart", 600, 600, "Immovable")));
   }
 
   // ---------- utility skills ----------

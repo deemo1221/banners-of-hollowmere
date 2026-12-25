@@ -1202,7 +1202,7 @@ The Heroes' Graveyard lists every fallen hero with their class, level, the day t
 
 ## Unity version (PC)
 
-`unity/` holds the Unity version of the game, for PC only. The browser game stays the main one. You build a town, hire heroes, post bounties and destroy every lair on any of the four maps, alone or with up to three friends, and you can save and load solo games. Unity 0.2.0 added shops and items, 0.3.0 skills, class signatures and god powers, 0.4.0 friendships, parties, loyalty and taverns, 0.5.0 goblin villages, places and wanderers in the wilds, and day and night, 0.6.0 saved games, the Heroes' Graveyard, decorations and villagers, 0.7.0 [multiplayer](#multiplayer), 0.7.1 painted pictures for the Guild Hall, Statue, Tavern, decorations and places in the wilds, 0.7.2 painted townsfolk, trees, shots, items and god powers, with [animations](#animations) for everything on the map, and 0.7.3 a [screen that looks like the browser version's](#the-screen), with levels beside the health bars. 0.7.5 [records every game](#recorded-games) for balancing. 0.8.0 is the [hero redesign](#hero-subclasses): every subclass fights in its own way, and the Player and the Fallen Star replace the Pallid Mask and the Starseer. The browser game does not have that yet. 0.8.1 [reworks two skills](#hero-subclasses) that hurt their own party. 0.8.2 [makes every stun hit one target](#stuns-hit-one-target). 0.8.3 [weakens the harshest monster skills](#monster-skills-in-fights). 0.8.4 lets heroes [use their escape skills on the run](#escape-skills-on-the-run). 0.9.0 gives fights [a set pace, mana, carry weight and potion slots](#the-pace-of-fights). The version before it, 0.8.4, is kept in [`old versions/`](old%20versions/README.md). 0.9.1 fixes two bugs: heroes got the same mutation twice, and kept walking to a shop that had been destroyed.
+`unity/` holds the Unity version of the game, for PC only. The browser game stays the main one. You build a town, hire heroes, post bounties and destroy every lair on any of the four maps, alone or with up to three friends, and you can save and load solo games. Unity 0.2.0 added shops and items, 0.3.0 skills, class signatures and god powers, 0.4.0 friendships, parties, loyalty and taverns, 0.5.0 goblin villages, places and wanderers in the wilds, and day and night, 0.6.0 saved games, the Heroes' Graveyard, decorations and villagers, 0.7.0 [multiplayer](#multiplayer), 0.7.1 painted pictures for the Guild Hall, Statue, Tavern, decorations and places in the wilds, 0.7.2 painted townsfolk, trees, shots, items and god powers, with [animations](#animations) for everything on the map, and 0.7.3 a [screen that looks like the browser version's](#the-screen), with levels beside the health bars. 0.7.5 [records every game](#recorded-games) for balancing. 0.8.0 is the [hero redesign](#hero-subclasses): every subclass fights in its own way, and the Player and the Fallen Star replace the Pallid Mask and the Starseer. The browser game does not have that yet. 0.8.1 [reworks two skills](#hero-subclasses) that hurt their own party. 0.8.2 [makes every stun hit one target](#stuns-hit-one-target). 0.8.3 [weakens the harshest monster skills](#monster-skills-in-fights). 0.8.4 lets heroes [use their escape skills on the run](#escape-skills-on-the-run). 0.9.0 gives fights [a set pace, mana, carry weight and potion slots](#the-pace-of-fights). The version before it, 0.8.4, is kept in [`old versions/`](old%20versions/README.md). 0.9.1 fixes two bugs: heroes got the same mutation twice, and kept walking to a shop that had been destroyed. 0.9.3 makes heroes' [emergency skills](#emergency-skills) free of mana.
 
 ![A town in the Unity version, with the title strip, the framed map, the side panel and the toolbar. Drawn by the game's own code, but outside Unity](models/unity-browser-look.png)
 
@@ -1307,7 +1307,7 @@ The numbers for buildings, monsters, lairs and regions are the browser game's, c
 - In a fight, a hero drinks a potion only when it thinks that turns a loss into a win. Clever heroes judge this better. A badly hurt hero falling back or fleeing drinks a tonic when something is still after it, though about 1 time in 10 it forgets (since 0.7.6). Rations are eaten between fights, knives and fire flasks are thrown, a Bravery Draught is drunk instead of fleeing, and an Elixir of Life brings its owner back once.
 - Weapons and armor of tier 2 and 3 change how a hero looks, until they reach level 10 and take a subclass. Shops look better with each tier.
 
-**Skills** are learned at levels 1, 5, 10, 15 and 20. A hero gets one at random from its class's list, and from level 10 on from its subclass's. Monsters learn theirs at levels 1, 3, 5 and 7. There are 468 in all. Most have the browser game's effects, and 113 came with the hero redesign. Since 0.9.0 they cost [mana](#mana), and most take the place of an attack. Some are always on. The rest are used by themselves: hard strikes, blasts, volleys, curses, shields, heals, taunts, battle cries and leaps. They can leave rot (hurts over time), wither (weaker attacks), frailty (takes more damage) or chill (slower). When several of one kind overlap, the strongest counts, and a weaker one that lasts longer takes over when it ends. The same goes for shields, marks and boosts from skills and god powers. An attack that misses does nothing else either, and Resurrection is kept for heroes.
+**Skills** are learned at levels 1, 5, 10, 15 and 20. A hero gets one at random from its class's list, and from level 10 on from its subclass's. Monsters learn theirs at levels 1, 3, 5 and 7. There are 468 in all. Most have the browser game's effects, and 113 came with the hero redesign. Since 0.9.0 they cost [mana](#mana), apart from heroes' [emergency skills](#emergency-skills) since 0.9.3, and most take the place of an attack. Some are always on. The rest are used by themselves: hard strikes, blasts, volleys, curses, shields, heals, taunts, battle cries and leaps. They can leave rot (hurts over time), wither (weaker attacks), frailty (takes more damage) or chill (slower). When several of one kind overlap, the strongest counts, and a weaker one that lasts longer takes over when it ends. The same goes for shields, marks and boosts from skills and god powers. An attack that misses does nothing else either, and Resurrection is kept for heroes.
 
 **Class signatures** make each class play its own way:
 
@@ -1422,7 +1422,7 @@ A Wildshaper still pulls monsters onto itself when it turns into a dire bear.
 | Cassilda's Voice | **Black Stars** | The audience's attacks miss a quarter of the time, and 40% of the time at night |
 | Cassilda's Voice | **Unsung** | The first hero who would die during Act I stays at 1 health until it ends |
 | Cassilda's Voice | **Cloud Waves** | The song reaches heroes within 200, and mends buildings there by 1% per second |
-| Cassilda's Voice | **Last Verse** | When 2 or more heroes within 160 are below 40% health, heals every hero there by 25% (60 mana, every 15s) |
+| Cassilda's Voice | **Last Verse** | When 2 or more heroes within 160 are below 40% health, heals every hero there by 25% (no mana, every 15s) |
 | Dawnkeeper | **Purifying Light** | Its heals also remove one affliction, such as rot or a slow |
 | Dawnkeeper | **Warm Glow** | Radiance also restores 1% health per second to every hero inside it |
 | Dawnkeeper | **Daybreak** | Monsters within 140 lose their night bonus. By day, Radiance reaches 140 |
@@ -1505,7 +1505,7 @@ When its turn comes, a hero or monster uses a skill if one is ready, useful and 
 
 ##### Utility skills
 
-These work between actions, at most one a second. They cost mana and keep their full wait.
+These work between actions, at most one a second. They keep their full wait and cost mana, apart from heroes' [emergency skills](#emergency-skills).
 
 | Kind | Hero skills | Monster skills |
 | --- | --- | --- |
@@ -1520,8 +1520,23 @@ These work between actions, at most one a second. They cost mana and keep their 
 - **Wisdom** sets how fast it comes back: 0.1 a second per point in a fight, and five times that outside one. Resting at the guild and gaining a level fill it up.
 - **Costs** go by how long a skill waited before: 25 mana for up to 9 s, 40 for 10 to 15 s, and 60 for 16 s or more. A regular heal costs 10.
 - **Waits** are half of what they were for every skill that takes an action.
-- **Free:** plain attacks, always-on skills and class signatures. Whoever runs out keeps making plain attacks.
+- **Free:** plain attacks, always-on skills, class signatures and, since 0.9.3, heroes' [emergency skills](#emergency-skills). Whoever runs out keeps making plain attacks.
 - **Before level 5** most heroes have nothing to spend mana on, because every class's first skill is always on. Their mana bar stays hidden until they do.
+
+##### Emergency skills
+
+Since Unity 0.9.3 a hero pays no mana for a skill that waits until someone's health is low. Before, each cost 60, and the fight that hurt the hero had often used it up. When they go off and how long they wait has not changed. There are 18:
+
+| Kind | Skills |
+| --- | --- |
+| Shields below 35% to 55% health | Stone Wall, Bone Shield, Brace, Sigil Shield, Stoneskin, Immovable, Sunken Shield, Thoughtwall, Bone Wall, Thick Hide |
+| Heals on themselves below 35% to 40% health | Second Wind, Unyielding, Endless Regrowth, Primal Regeneration, Marrow Feast |
+| Saving an ally below 25% health | Resurrection, Eclipse Rite |
+| Healing the party when two heroes are below 40% health | Last Verse |
+
+Monsters still pay for theirs, such as Ice Tomb and Marrow Mend. A hero who is fleeing or falling back can't use these skills, only [escape skills](#escape-skills-on-the-run). That is why the skills that wait for 35% health are still rare in real games.
+
+In 14,400 arranged party fights where nobody runs away, these skills went off 0.56 times a fight instead of 0.33, and the party won 5 more fights out of 100. In 1,080 full games before and after, they went off 42% more often. The test player won 192 games with the change and 204 without it, and about as many heroes died, which is no more than chance.
 
 ##### Strength: carry weight and potion slots
 
@@ -1667,7 +1682,7 @@ Each character is one picture (heroes and monsters have a second one for their a
 
 ### Multiplayer
 
-2 to 4 players, each with a kingdom of their own on the same map. One player hosts on their PC and the others join it by its address. There are no accounts, no servers and no costs, and nothing goes through anyone else's computer. Everyone needs the same version of the game. Unity 0.7.4 changed the rules, so it can't play online with 0.7.3 or older. 0.7.5 and 0.7.4 can play together. 0.7.6, 0.8.0, 0.8.1, 0.8.2, 0.8.3, 0.8.4, 0.9.0, 0.9.1 and 0.9.2 each changed the rules again, so everyone needs 0.9.2.
+2 to 4 players, each with a kingdom of their own on the same map. One player hosts on their PC and the others join it by its address. There are no accounts, no servers and no costs, and nothing goes through anyone else's computer. Everyone needs the same version of the game. Unity 0.7.4 changed the rules, so it can't play online with 0.7.3 or older. 0.7.5 and 0.7.4 can play together. 0.7.6, 0.8.0, 0.8.1, 0.8.2, 0.8.3, 0.8.4, 0.9.0, 0.9.1, 0.9.2 and 0.9.3 each changed the rules again, so everyone needs 0.9.3.
 
 **Two ways to win,** chosen by the host in the lobby:
 
