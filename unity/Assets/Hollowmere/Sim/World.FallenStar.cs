@@ -19,7 +19,9 @@ namespace Hollowmere.Sim
     void UpdateStar(Hero h)
     {
       if (h.Lit && !Shining(h)) GoDim(h);
-      if (h.Flight == null && h.Foe != null && !Running(h, FallingStar) && !h.Retreating && h.FearFor <= 0) TryToLeap(h);
+      if (h.Flight != null || Running(h, FallingStar)) return;
+      if (OnTheRun(h)) LeapToSafety(h);
+      else if (h.Foe != null) TryToLeap(h);
     }
 
     // ---------- the leap ----------
@@ -36,6 +38,16 @@ namespace Hollowmere.Sim
       if (!second && Time - h.FightFrom < 3 && !(h.Foe is Unit busy && busy.Foe is Unit other && other != h)) return;
       var target = LeapTarget(h);
       if (target != null) Leap(h, target, true, second);
+    }
+
+    /// <summary>On the run it doesn't drop onto an enemy. It leaps to the nearest friend with no monster around, and lands without a blow or a shine.</summary>
+    void LeapToSafety(Hero h)
+    {
+      if (Nearest(Monsters, h, 45, m => !m.Turncoat) == null) return;
+      var friend = Nearest(Heroes, h, LeapReach(h), o => !o.Inside && o.Distance(h) > 90 && Friendly(o.Kingdom, h.Kingdom) && Nearest(Monsters, o, 90, m => !m.Turncoat) == null);
+      if (friend == null) return;
+      SetTimer(h, FallingStar, LeapEvery);
+      Leap(h, friend, false);
     }
 
     /// <summary>Healers first, then archers and casters, then whoever it is fighting. Two Fallen Stars don't pick the same one from the back row.</summary>

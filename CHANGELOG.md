@@ -2,6 +2,14 @@
 
 All notable changes to Banners of Hollowmere, newest first. Each entry matches a published build.
 
+## Unity 0.8.4 and 0.96.6 — Escape skills work on the run
+Both changes are in both versions. Older Unity saves still load, but everyone in an online game needs 0.8.4.
+- **Heroes who are fleeing or falling back use their escape skills.** Before, they could only run and drink tonics. Now Blink, Fold Space, Smoke Bomb, Tumble and the Shadowshot's Decoy (Unity), and Ink Cloud, Fade Away and Twinkle (browser), get them away from an enemy within 45 px. No other skill is used or recharges on the run.
+- **A Fallen Star on the run leaps to safety** (Unity): to the nearest friendly hero with no monster around, without a blow and without shining. It never leaps at an enemy while it runs.
+- **Balance:** 76 of 540 computer-played games were won, against 74 before, and hero deaths didn't change by more than chance. It happens about once every two games, because the skill is usually still recharging from the fight.
+- **Tests:** new ones in both versions for fleeing and falling back.
+- README and GAME_CONTEXT.md updated.
+
 ## Unity 0.8.3 and 0.96.5 — Weaker monster skills
 Both changes are in both versions. Older Unity saves still load, but everyone in an online game needs 0.8.3.
 - **The 47 harshest monster skills are weaker.** Each lowered a hero party's chance to win by about 20 to 40 points when the whole pack knew it, and now lowers it by 12 to 18. Eruption went from 40 to 14, Necrotic Wave from 36 to 15 and Pestilence from 35 to 13. The README lists every one, before and after.

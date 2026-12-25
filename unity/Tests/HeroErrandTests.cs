@@ -2,7 +2,7 @@ using System.Linq;
 using Hollowmere.Sim;
 using Xunit;
 
-/// <summary>Hurt heroes drink on the run, and heroes who can afford better gear go and get it.</summary>
+/// <summary>Hurt heroes drink and use their escape skills on the run, and heroes who can afford better gear go and get it.</summary>
 public class HeroErrandTests
 {
   // ---------- tonics ----------
@@ -36,6 +36,72 @@ public class HeroErrandTests
     var hero = w.Stand("path", 600, 600);
     var foe = w.Place("bone", 580, 600);
     for (int i = 0; i < 40; i++) Assert.False(Drinks(w, hero, foe, "tonic", false, chased: false));
+  }
+
+  // ---------- escape skills ----------
+
+  /// <summary>A hero on the run who knows these skills, with a stunned monster at its heels.</summary>
+  static (World w, Hero hero, Monster foe) OnTheRun(string subclass, bool scared, params string[] skills)
+  {
+    var w = World.Empty();
+    var hero = w.Raise(subclass, 600, 600, skills);
+    var foe = w.Place("bone", 580, 600);
+    foe.StunnedUntil = 1e9f;
+    foreach (var s in hero.Skills) s.Cooldown = 0;
+    hero.ThinkIn = 9; hero.FearX = 560; hero.FearY = 600;
+    if (scared) hero.FearFor = 3; else { hero.Hp = hero.MaxHp * .1f; hero.Retreating = true; }
+    return (w, hero, foe);
+  }
+
+  [Theory]
+  [InlineData("Runeward", "Blink")] [InlineData("Shadowshot", "Tumble")] [InlineData("Shadowshot", "Smoke Bomb")] [InlineData("Shadowshot", "Decoy")]
+  public void HeroesOnTheRunLeapAwayFromWhoeverIsClose(string subclass, string skill)
+  {
+    foreach (bool scared in new[] { true, false })
+    {
+      var (w, hero, foe) = OnTheRun(subclass, scared, skill);
+      w.Wait(.1f);
+      Assert.True(hero.Distance(foe) > 110, skill + (scared ? " while fleeing" : " while hurt"));
+      Assert.True(scared ? hero.FearFor > 0 : hero.Retreating);
+      foe.X = hero.X - 20; foe.Y = hero.Y;
+      w.Wait(.1f);
+      Assert.True(hero.Distance(foe) < 50); // not again so soon
+    }
+  }
+
+  [Fact]
+  public void NoOtherSkillWorksOrRechargesOnTheRun()
+  {
+    var (w, hero, foe) = OnTheRun("Runeward", true, "Fireburst", "Blink");
+    hero.Skills[0].Cooldown = 5;
+    w.Wait(1);
+    Assert.Equal(5, hero.Skills[0].Cooldown);
+    Assert.Equal(foe.MaxHp, foe.Hp);
+  }
+
+  [Theory]
+  [InlineData(true)] [InlineData(false)]
+  public void AFallenStarOnTheRunLeapsToASafeFriendWithoutAFight(bool scared)
+  {
+    var (w, hero, foe) = OnTheRun("Evening Guard", scared);
+    var beset = w.Stand("sword", 600, 720);
+    var safe = w.Stand("sword", 780, 600);
+    w.Place("bone", 600, 740).StunnedUntil = 1e9f;
+    w.Wait(.04f, () => beset.ThinkIn = safe.ThinkIn = 9);
+    Assert.Same(safe, hero.Flight.To);
+    w.Wait(.6f, () => beset.ThinkIn = safe.ThinkIn = hero.ThinkIn = 9);
+    Assert.True(hero.Flight == null && hero.Distance(foe) > 120);
+    Assert.True(hero.ShineUntil <= w.Time && foe.Hp == foe.MaxHp);
+    Assert.True(hero.Timers["Falling Star"] > w.Time + 10);
+  }
+
+  [Fact]
+  public void AFallenStarOnTheRunNeverLeapsAtAnEnemy()
+  {
+    var (w, hero, _) = OnTheRun("Evening Guard", true);
+    w.Wait(1);
+    Assert.Null(hero.Flight);
+    Assert.False(hero.Timers?.ContainsKey("Falling Star") ?? false);
   }
 
   // ---------- shopping ----------
