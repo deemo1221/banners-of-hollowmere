@@ -215,7 +215,7 @@ namespace Hollowmere.Sim
       DropGrowth(h, h.Growths[0]);
       Mend(h, h.MaxHp * .25f, maw);
       Burst(h.X, h.Y, 60, "#7ac8b8");
-      foreach (var m in MonstersIn(h.X, h.Y, 60)) Stun(m, 1);
+      foreach (var m in MonstersIn(h.X, h.Y, 60)) if (Hit(m, DamageOf(h), h, side: true)) Affect(m, EffectKind.Chill, .4f, 3, h);
     }
 
     /// <summary>Keeps up whose lasting mutations a hero shares.</summary>
@@ -317,7 +317,7 @@ namespace Hollowmere.Sim
     }
 
     /// <summary>Radiance, once a second. It burns undead and wraiths, and a Battle Friar's burns everything else half as much.</summary>
-    void Shine(Hero h, float strength = 1, float stun = 0)
+    void Shine(Hero h, float strength = 1, float slow = 0)
     {
       float light = DamageOf(h) * .6f * (1 + h.Perks.Radiance) * strength, reach = RadianceReach(h), burned = 0;
       bool zeal = Is(h, "Battle Friar"), brands = Knows(h, "Sunbrand");
@@ -329,7 +329,7 @@ namespace Hollowmere.Sim
         float before = m.Hp;
         if (!Hit(m, light * (Undead(m) ? 1 : .5f) * (branded ? 2 : 1), h, side: true)) continue;
         burned += Math.Max(0, before - Math.Max(0, m.Hp));
-        if (stun > 0) Stun(m, stun, h);
+        Affect(m, EffectKind.Chill, slow, 4, h);
       }
       if (zeal && burned > 0 && MostHurt(h, 140) is Hero worst) Mend(worst, burned * .25f, h);
       if (Knows(h, "Warm Glow"))
@@ -345,7 +345,7 @@ namespace Hollowmere.Sim
       if (h.Foe == null || !Knows(h, "Noonday") || Nearest(Monsters, h, RadianceReach(h), m => !m.Turncoat) == null || !Ready(h, "Noonday", 8)) return;
       Burst(h.X, h.Y, RadianceReach(h), "#ffe28a");
       Float(h.X, h.Y - 34, "Noonday", HeroSkillColor);
-      Shine(h, 3, 1);
+      Shine(h, 3, .4f);
     }
   }
 }

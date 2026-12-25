@@ -49,11 +49,28 @@ test('weak rot does not keep a strong one alive', async () => {
   assert.ok(r.slice(11).every(d => d > 3 && d < 8), `${r}`);
 });
 
-test('a Pathfinder neither weakens nor wakes monsters in the Drowning Dream', async () => {
+test('a Pathfinder does not weaken the Drowning Dream', async () => {
   const r = await play(`const h=H('path',1500,1500),m=M('bone',1540,1500);h.foe=m;const t0=took(m,h);cast('drowned',2,1540,1500);h.sigT=0;sigTick(h,.05);
-   const a=took(m,h)/t0;use(h,'Pinning Arrow');return [a,m.stun]`);
+   const a=took(m,h)/t0;use(h,'Pinning Arrow');return [a,effv(m,'chill')]`);
   assert.ok(Math.abs(r[0] - 1.6) < .01, `mark ${r[0]}`);
-  assert.equal(r[1], 7);
+  assert.equal(r[1], .6);
+});
+
+test('no skill stuns an area', async () => {
+  const r = await play(`const out=[];for(const T of [SK,SUBSK])for(const pools of Object.values(T))for(const p of pools)for(const [n,d] of p)if(d.a&&d.a.st&&d.a.t!=='strike')out.push(n);
+   for(const k in MUTS)if(MUTS[k].d){const d=MUTS[k].d(1);if(d.a&&d.a.st&&d.a.t!=='strike')out.push(MUTS[k].n)}return out`);
+  assert.deepEqual(r, []);
+});
+
+for (const [temple, i, slow] of [['friary', 1, .5], ['observatory', 1, .4], ['earthhall', 1, .5], ['grove', 1, .6], ['drowned', 2, .6]]) test(`area power ${i + 1} of ${temple} hurts and slows without stunning`, async () => {
+  const r = await play(`const pair=[M('rat',1490,1500),M('bone',1520,1500)];cast('${temple}',${i},1500,1500);return pair.map(m=>[m.hp<m.maxhp,effv(m,'chill'),m.stun||0])`);
+  assert.deepEqual(r, [[true, slow, 0], [true, slow, 0]]);
+});
+
+test('a Cairnback slam slows everyone near it and stuns nobody', async () => {
+  const r = await play(`const h=H('sword',1540,1500),f=H('path',1460,1500),m=M('cairnback',1500,1500);h.P.dodge=f.P.dodge=-9;const seen=[0,0];let stun=0;
+   wait(4,()=>{m.x=m.y=1500;for(const [i,o] of [h,f].entries()){stun=Math.max(stun,o.stun||0);o.hp=o.maxhp=1e6;o.fear=null;o.x=i?1460:1540;o.y=1500;seen[i]=Math.max(seen[i],effv(o,'chill'))}m.foe=h});return [seen,stun]`);
+  assert.deepEqual(r, [[.4, .4], 0]);
 });
 
 test('what misses does nothing else either', async () => {

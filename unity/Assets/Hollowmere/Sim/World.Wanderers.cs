@@ -133,7 +133,7 @@ namespace Hollowmere.Sim
           m.LastAttack = Time;
           Burst(m.X, m.Y, m.Radius + 60, "#c8b890");
           Float(m.X, m.Y - m.Radius - 20, "Ground Slam!", "#ffb27a");
-          foreach (var o in near) if (Hit(o, DamageOf(m) * .8f, m) && !o.Dead) Stun(o, 1.5f, m);
+          foreach (var o in near) if (Hit(o, DamageOf(m), m)) Affect(o, EffectKind.Chill, .4f, 3, m);
         }
       }
       if (m.Foe != null && InReach(m, m.Foe, 0) && m.Cooldown <= 0) { m.Cooldown = m.AttackEvery; Attack(m, m.Foe); }

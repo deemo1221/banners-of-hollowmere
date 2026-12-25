@@ -62,7 +62,7 @@ const SWAPS = {
   'Abyssal Maw': {
     'Rows of Teeth': ['Shared Flesh', T('Every mutation it gives also heals that hero for 12% of their health')],
     'Frenzy of the Deep': ['Tailored Gift', T('Its gifts suit the hero: shell or plates for melee, a tentacle or a lure for ranged')],
-    'Blood in the Water': ['Shed Flesh', T('A hero nearby who drops below 30% health casts off a temporary mutation, healing 25% and stunning foes around them for 1s. Once every 20s for each hero')],
+    'Blood in the Water': ['Shed Flesh', T('A hero nearby who drops below 30% health casts off a temporary mutation, healing 25%. Foes around them take 100% damage and are slowed by 40% for 3s. Once every 20s for each hero')],
     'Maw of the Sleeper': ['One Flesh', T('Heroes within 160 share the bonuses of its own lasting mutations at half strength')],
     'Feeding Frenzy': ['Spawning Tide', S(18, 'Every hero within 160 gets a temporary mutation for 12s')],
     'Thrashing Horror': ['Communion of Flesh', S(25, 'Heals each hurt hero within 160 by 8% of their health for each mutation they carry')],
@@ -84,7 +84,7 @@ const SWAPS = {
   'Battle Friar': {
     Zeal: ['Sunbrand', T('Its mace brands the target for 5s. Radiance burns a branded monster twice as hard, from up to 200 away')],
     'Crusader Plate': ["Martyr's Fire", T('Radiance widens as it gets hurt, up to 150 at 30% health')],
-    'Avatar of Light': ['Noonday', T('Every 8s in a fight Radiance flares for triple damage and stuns for 1s')],
+    'Avatar of Light': ['Noonday', T('Every 8s in a fight Radiance flares for triple damage and slows by 40% for 4s')],
   },
   Stormcaller: {
     'Static Charge': ['Conductor', T('Arcs hit slowed monsters 50% harder')],
@@ -166,7 +166,7 @@ const FALLEN_STAR = {
 };
 const SIGNATURES = {
   pallid: ['The Two Acts', 'Every 16s it performs for up to 6 monsters. Act I leaves them slow and distracted for 5s. Act II repeats 35% of the damage heroes dealt them.'],
-  star: ['Falling Star', 'Every 12s it leaps onto a monster behind the front row, for 180% magic damage and a stun. Then it shines for 5s and takes 40% less damage.'],
+  star: ['Falling Star', 'Every 12s it leaps onto a monster behind the front row, for 180% magic damage. That monster is stunned for 1s, and others caught in the landing are slowed by 40% for 3s. Then it shines for 5s and takes 40% less damage.'],
   friar: ['Radiance', 'Burns nearby undead and wraiths every second.'],
 };
 const PLAYER_SKILLS = [
@@ -175,14 +175,14 @@ const PLAYER_SKILLS = [
     ['Trapdoor', S(14, 'When a monster gets close, it drops out of sight and comes up 110 away')]],
 ];
 const FALLEN_STAR_SKILLS = [
-  [['Still Burning', T('Monsters that hit it while it shines take 20% of the damage back')], ['Long Fall', T('It leaps 60 further, and a landing from over 200 away stuns for 2s')], ['Dazzle', T('Monsters caught in the landing miss a quarter of their attacks for 4s')]],
+  [['Still Burning', T('Monsters that hit it while it shines take 20% of the damage back')], ['Long Fall', T('It leaps 60 further, and a landing from over 200 away stuns the monster it leaps onto for 2s')], ['Dazzle', T('Monsters caught in the landing miss a quarter of their attacks for 4s')]],
   [['Rise Again', T('It leaps back to the nearest hero when its light runs out')], ['Star Shard', S(8, 'Hits an archer, caster or healer within 160 for 180% damage and interrupts its skills')],
     ['Burn Bright', S(14, 'When dim with monsters close by, it spends 10% of its health to shine for 3s more')]],
 ];
 const NEW_POOLS = {
   "Cassilda's Voice": [
     [['Lost Carcosa', T('Heroes heal for 10% of the damage they deal to the audience')], ['The Hyades Shall Sing', T('The song goes on for 4s after Act I ends')], ["Camilla's Answer", S(12, 'Heals the most hurt hero within 160 by 15% of their health and frees them from slows')]],
-    [['My Voice Is Dead', T('Falling below 30% health silences the song and stuns monsters within 120 for 2s. Once every 30s')], ['Strange Moons', T("Heroes who hear the song can't be stunned or slowed")], ['Black Stars', T("The audience's attacks miss a quarter of the time, and 40% of the time at night")]],
+    [['My Voice Is Dead', T('Falling below 30% health silences the song. Monsters within 120 take 150% damage and are slowed by 50% for 4s. Once every 30s')], ['Strange Moons', T("Heroes who hear the song can't be stunned or slowed")], ['Black Stars', T("The audience's attacks miss a quarter of the time, and 40% of the time at night")]],
     [['Unsung', T('The first hero who would die during Act I stays at 1 health until it ends')], ['Cloud Waves', T('The song reaches heroes within 200, and mends buildings there by 1% per second')], ['Last Verse', S(30, 'When 2 or more heroes within 160 are below 40% health, heals every hero there by 25%')]],
   ],
   Tragedian: [

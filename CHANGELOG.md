@@ -2,6 +2,18 @@
 
 All notable changes to Banners of Hollowmere, newest first. Each entry matches a published build.
 
+## Unity 0.8.2 and 0.96.4 — Stuns hit one target
+Both changes are in both versions. Older Unity saves still load, but everyone in an online game needs 0.8.2.
+- **A stun only ever hits one target now.** Every skill that stunned an area, 41 in all for heroes and monsters, does more damage and slows by 30% to 60% instead. A slowed unit still fights back. The README lists each one, before and after.
+- **Five god powers** hurt and slow in place of a stun: Blinding Noon, Falling Star, Tremor, Grasping Roots and Drowning Dream, which no longer puts monsters to sleep.
+- **The Fallen Star's landing** stuns only the monster it leaps onto and slows the others. **Noonday**, **Shed Flesh** and **My Voice Is Dead** slow instead of stunning, and the last two now do damage.
+- **The Cairnback's Ground Slam** hits a little harder and slows for 3 seconds in place of a 1.5 second stun.
+- **Browser only:** the Ink Burst mutation slows, and a Deepcaller who drags in several shooters stuns only the nearest.
+- Single-target stuns such as Pinning Arrow, Entangle and Meteor Fist are unchanged. So are skills that hold a monster's feet for a moment, since it can still attack.
+- **Balance:** 59 of 540 computer-played games were won, against 54 in 0.8.1, so difficulty is about the same. In arranged party fights the changed hero skills raise a party's chance to win by 7 points on average (11 before, 4 for all other skills), and none makes it worse beyond what chance explains. The changed monster skills lower it by 16 points on average (25 before). Web Shot, one of the two worst, went from 44 to 15.
+- **Tests:** no skill may stun an area, in either version, plus each god power, passive and the slam.
+- README and GAME_CONTEXT.md updated.
+
 ## Unity 0.8.1 — Savage Roar and Ink Cloud help the party
 Heroes fought worse with these two skills than with no skill at all. The browser game is unchanged. Older Unity saves still load, and heroes who know either skill get the new version. Everyone in an online game needs 0.8.1.
 - **Savage Roar** (Wildshaper, level 15) weakens the monsters around its foe: they deal 20% less damage for 5 seconds. Before, it pulled every monster nearby onto a hero who could not take the hits. Turning into a dire bear still pulls monsters onto it.

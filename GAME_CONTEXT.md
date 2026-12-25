@@ -1,6 +1,6 @@
 # Banners of Hollowmere: game context for AI models
 
-This is the reference that AI models read before they propose anything for the game, most often through the AI council dashboard (`dashboard/dashboard.html`). It describes every mechanic and concept that exists in the game as of **0.96.3**, how they fit together, and the design rules behind them.
+This is the reference that AI models read before they propose anything for the game, most often through the AI council dashboard (`dashboard/dashboard.html`). It describes every mechanic and concept that exists in the game as of **0.96.4**, how they fit together, and the design rules behind them.
 
 **What it's for:** proposals have to build on what is really in the game. If an idea needs a mechanic that isn't listed here, it is a **new mechanic**. Say so plainly, and the proposal has to add it. Never write code or design text that assumes it already exists.
 
@@ -162,13 +162,13 @@ At Keep tier 2 the game pauses and the player picks a faith. They can also pick 
 
 | Temple | Level 1 | Level 2 | Level 3 |
 |---|---|---|---|
-| Temple of the Sun | Dawn's Mercy (area heal 30%) | Blinding Noon (3 s stun, sears undead) | Solar Lance (small-area scorch) |
+| Temple of the Sun | Dawn's Mercy (area heal 30%) | Blinding Noon (area damage, most to undead, 50% slow 5 s) | Solar Lance (small-area scorch) |
 | Temple of the Moon | Moonlit Path (reveal, even in fog) | Undertow (drag to centre, chill) | High Tide (12 s: heals heroes, batters monsters) |
-| Star Observatory | Starsight (reveal, mark: +25% damage taken, 12 s) | Falling Star (delayed crush and daze) | Constellation (heroes +60% damage, 20 s) |
-| Hall of the Mountain | Stoneskin (heroes −30% damage taken, 10 s) | Tremor (knockdown and damage) | Mountain's Mend (fully repair buildings, raise ruins) |
-| Sacred Grove | Bloom (heal 25%, cure afflictions) | Grasping Roots (hold 4 s) | Thornstorm (12 s shredding, slowing whirl) |
+| Star Observatory | Starsight (reveal, mark: +25% damage taken, 12 s) | Falling Star (delayed crush, 40% slow 4 s) | Constellation (heroes +60% damage, 20 s) |
+| Hall of the Mountain | Stoneskin (heroes −30% damage taken, 10 s) | Tremor (area damage, 50% slow 5 s) | Mountain's Mend (fully repair buildings, raise ruins) |
+| Sacred Grove | Bloom (heal 25%, cure afflictions) | Grasping Roots (area damage, 60% slow 8 s) | Thornstorm (12 s shredding, slowing whirl) |
 | Ossuary of the Last Rite | Grave Whisper (monsters flee home, or away from heroes who are near that spot) | Soul Harvest (kill the badly wounded, drain the rest) | Deathless (heroes can't die, 12 s) |
-| Drowned Chapel | Brine Surge (hurl monsters away) | Deep Hunger (tear 40% from the strongest monster) | Drowning Dream (sleep 7 s, +60% damage taken, 10 s) |
+| Drowned Chapel | Brine Surge (hurl monsters away) | Deep Hunger (tear 40% from the strongest monster) | Drowning Dream (area damage, 60% slow and +60% damage taken, 10 s) |
 | Spire of the Outer Dark | Whispers (up to 5 monsters turn on each other) | Unmaking (one monster loses half its remaining health) | Star-Eater (7 s devouring rift) |
 | Court of the Pallid King | Royal Decree (heroes stop fleeing, +20% damage, 10 s) | King's Bargain (one hero gains a level) | Masque of Blood (heroes heal 50% of damage dealt, 20 s) |
 
@@ -275,7 +275,7 @@ A class pool has only two tiers, for levels 1 and 5. Every hero has a subclass f
 - **Grovekeeper:** 1 minion + 1 per 10 levels (Packcaller +2), at most 7. It calls one every 20 s while fighting: Spirit Wolves, and for Packcallers Dire Wolves and Treants.
 - **Gravebinder:** 1 + 1 per 4 levels (Bonecaller +2), at most 9. It raises the nearest monster corpse within 230 px every 2.5 s (corpses last 30 s): Skeletons, and for Bonecallers Skeleton Archers (from ranged monsters) and Bone Knights (from big ones).
 - **How minions behave:** they follow their summoner and fight its foe, wait outside the guild while it rests, and die with the summoner. Their kills count for the summoner.
-- **Deepcaller mutations** (permanent, on itself and nearby allies): Barnacle Plates (armor), Extra Tentacle (faster attacks), Dorsal Fin (speed), Anglerfish Lure (crits), Chitin Shell (health), Hungry Maw (life steal), Scaled Skin (magic resist), Many Eyes (dodge), Ink Burst (an active area stun). Leviathan Spawn holds one extra mutation, and Abyssal Maw's mutations are 25% stronger.
+- **Deepcaller mutations** (permanent, on itself and nearby allies): Barnacle Plates (armor), Extra Tentacle (faster attacks), Dorsal Fin (speed), Anglerfish Lure (crits), Chitin Shell (health), Hungry Maw (life steal), Scaled Skin (magic resist), Many Eyes (dodge), Ink Burst (active area damage and slow). Leviathan Spawn holds one extra mutation, and Abyssal Maw's mutations are 25% stronger.
 
 ## How heroes think (hero AI)
 
@@ -361,7 +361,7 @@ These 27 items are the whole list (`IT`). The README lists their prices and effe
 
 - **Armor** reduces physical damage and **magic resist** reduces magic damage, by their percentage, up to 85%. There are exactly two damage types: physical and magic.
 - **Dodge** avoids a hit and every effect that comes with it, **critical hits** deal double damage, and **life steal** heals the attacker.
-- **Skill effects** (work on heroes and monsters alike): slow, bleed, weaken, expose, knockback, drag, daze, terrify, drain, chain, execute, shields, haste, stun. Gravebinders add **afflictions** (curses and rot) that Bloom cures.
+- **Skill effects** (work on heroes and monsters alike): slow, bleed, weaken, expose, knockback, drag, daze, terrify, drain, chain, execute, shields, haste, stun. **A stun only ever hits one target** (since 0.96.4): anything that hits an area does damage, with a slow at most. Gravebinders add **afflictions** (curses and rot) that Bloom cures.
 - **Overlapping effects:** boosts, damage cuts, shields, marks and afflictions each keep their own strength and end (`layEff`, `eff`). Of several of one kind the strongest counts and the next takes over when it ends. They don't add up. A new stun never shortens a longer one.
 - **Resurrection** (Dawnkeeper) never picks a minion.
 - Ranged attackers fire projectiles, and splash hits everything nearby.
@@ -464,7 +464,7 @@ One system (`S.hdir`) measures hero strength and the town's defence. Its figures
   - **Ossuary Crawler** eats corpses to heal and level, and becomes an Ossuary Wyrm at level 5.
   - **Oathless Rider** challenges the highest-level hero it can see. It is the only monster with threat memory, and it rides off to recover.
   - **Dirgehounds** (3 to 4) track a hero by scent. Their howl calls wanderers within 500 px.
-  - **Cairnback** is a huge, slow beast that only fights back, stuns with slams, and pays spoils like a lair.
+  - **Cairnback** is a huge, slow beast that only fights back, hurts and slows with slams, and pays spoils like a lair.
 
 ## Places in the wilds
 

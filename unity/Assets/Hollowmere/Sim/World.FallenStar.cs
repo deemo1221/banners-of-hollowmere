@@ -90,7 +90,7 @@ namespace Hollowmere.Sim
       bool dazzles = Knows(h, "Dazzle");
       foreach (var o in HitAround(h, f.X, f.Y, radius, DamageOf(h) * 1.8f * (1 + bonus), magic: true))
       {
-        Stun(o, stun, h);
+        if (o == f.To) Stun(o, stun, h); else Affect(o, EffectKind.Chill, .4f, 3, h);
         if (dazzles) Affect(o, EffectKind.Blind, .25f, 4, h);
       }
       if (Knows(h, "Crater")) Leave(h, PatchKind.Crater, f.X, f.Y, 45, 4);
