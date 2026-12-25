@@ -241,13 +241,13 @@ Every temple can cast three spells from its god. You pay gold for each cast, and
 
 | Temple | Level 1 | Level 2 | Level 3 |
 |---|---|---|---|
-| Temple of the Sun | **Dawn's Mercy** (200 gold, every 45 s): Warm dawn light heals every hero in the area for 30% of their health. | **Blinding Noon** (450 gold, every 75 s): A flash of noon light stuns every monster in the area for 3 seconds and sears the undead. | **Solar Lance** (900 gold, every 120 s): A pillar of sunlight crashes down and scorches every monster in a small area. |
+| Temple of the Sun | **Dawn's Mercy** (200 gold, every 45 s): Warm dawn light heals every hero in the area for 30% of their health. | **Blinding Noon** (450 gold, every 75 s): A flash of noon light burns every monster in the area, the undead most of all, and slows them by 50% for 5 seconds. | **Solar Lance** (900 gold, every 120 s): A pillar of sunlight crashes down and scorches every monster in a small area. |
 | Temple of the Moon | **Moonlit Path** (120 gold, every 30 s): Moonlight reveals a wide stretch of land, even under the fog. | **Undertow** (420 gold, every 75 s): A rushing tide drags monsters to the middle of the area and chills them so they move slowly. | **High Tide** (850 gold, every 120 s): The sea rises for 12 seconds: heroes standing in it heal, monsters in it are battered. |
-| Star Observatory | **Starsight** (150 gold, every 40 s): Reveals the area and marks every monster in it, so heroes deal them 25% more damage for 12 seconds. | **Falling Star** (480 gold, every 75 s): Calls down a star that lands a moment later, crushing and dazing monsters where it falls. | **Constellation** (900 gold, every 120 s): The stars align over the heroes in the area: they deal 60% more damage for 20 seconds. |
-| Hall of the Mountain | **Stoneskin** (200 gold, every 45 s): Heroes in the area grow a skin of stone and take 30% less damage for 10 seconds. | **Tremor** (450 gold, every 75 s): The ground heaves: monsters in the area are knocked off their feet and hurt. | **Mountain's Mend** (850 gold, every 150 s): The earth itself rebuilds the town: every building in the area is fully repaired and ruins rise again. |
-| Sacred Grove | **Bloom** (180 gold, every 45 s): Flowers burst open around the heroes in the area, healing 25% of their health and curing their afflictions. | **Grasping Roots** (420 gold, every 75 s): Roots burst from the ground and hold every monster in the area in place for 4 seconds. | **Thornstorm** (850 gold, every 120 s): A whirl of thorns rages for 12 seconds, shredding and slowing every monster inside. |
+| Star Observatory | **Starsight** (150 gold, every 40 s): Reveals the area and marks every monster in it, so heroes deal them 25% more damage for 12 seconds. | **Falling Star** (480 gold, every 75 s): Calls down a star that lands a moment later, crushing monsters where it falls and slowing them by 40% for 4 seconds. | **Constellation** (900 gold, every 120 s): The stars align over the heroes in the area: they deal 60% more damage for 20 seconds. |
+| Hall of the Mountain | **Stoneskin** (200 gold, every 45 s): Heroes in the area grow a skin of stone and take 30% less damage for 10 seconds. | **Tremor** (450 gold, every 75 s): The ground heaves, hurting monsters in the area and slowing them by 50% for 5 seconds. | **Mountain's Mend** (850 gold, every 150 s): The earth itself rebuilds the town: every building in the area is fully repaired and ruins rise again. |
+| Sacred Grove | **Bloom** (180 gold, every 45 s): Flowers burst open around the heroes in the area, healing 25% of their health and curing their afflictions. | **Grasping Roots** (420 gold, every 75 s): Roots burst from the ground, tearing at every monster in the area and slowing them by 60% for 8 seconds. | **Thornstorm** (850 gold, every 120 s): A whirl of thorns rages for 12 seconds, shredding and slowing every monster inside. |
 | Ossuary of the Last Rite | **Grave Whisper** (200 gold, every 45 s): Voices of the dead whisper to the monsters in the area, and they flee home in terror. | **Soul Harvest** (480 gold, every 80 s): Reaps the souls in the area: badly wounded monsters die at once, the rest are drained. | **Deathless** (950 gold, every 150 s): Death turns away from the heroes in the area: for 12 seconds nothing can kill them. |
-| Drowned Chapel | **Brine Surge** (200 gold, every 45 s): A wave of black brine bursts outward, hurling monsters away from the spot and stinging them. | **Deep Hunger** (480 gold, every 80 s): A great tentacle rises and seizes the strongest monster in the area, tearing away 40% of its health. | **Drowning Dream** (900 gold, every 130 s): Monsters in the area sink into the Sleeper's dream: they sleep for 7 seconds and take 60% more damage from heroes for 10 seconds. |
+| Drowned Chapel | **Brine Surge** (200 gold, every 45 s): A wave of black brine bursts outward, hurling monsters away from the spot and stinging them. | **Deep Hunger** (480 gold, every 80 s): A great tentacle rises and seizes the strongest monster in the area, tearing away 40% of its health. | **Drowning Dream** (900 gold, every 130 s): Monsters in the area sink into the Sleeper's dream: it hurts them, and for 10 seconds they are slowed by 60% and take 60% more damage from heroes. |
 | Spire of the Outer Dark | **Whispers** (220 gold, every 45 s): Whispers from the Outer Dark drive up to five monsters in the area mad, and they turn on each other. | **Unmaking** (500 gold, every 80 s): Click a monster: the void unmakes half of whatever health it has left. | **Star-Eater** (900 gold, every 130 s): Opens a hungry rift for 7 seconds that drags monsters toward its heart and devours them. |
 | Court of the Pallid King | **Royal Decree** (200 gold, every 45 s): The Pallid King commands courage: heroes in the area stop running and fight 20% harder for 10 seconds. | **King's Bargain** (550 gold, every 90 s): Click a hero: the King grants them a whole level of experience at once. | **Masque of Blood** (900 gold, every 130 s): Heroes in the area join the King's masque: for 20 seconds they heal 50% of the damage they deal. |
 
@@ -730,6 +730,78 @@ There are three shops, each with 3 tiers. To put an item on sale, the shop must 
 - Ranged attackers fire projectiles, and splash attacks hit everything nearby.
 - Units push gently apart, so a crowd spreads around its target instead of stacking into one pile.
 
+### Stuns hit one target
+
+Since Unity 0.8.2 and browser 0.96.4, **a stun only ever hits one target**. Every skill, god power and slam that used to stun a whole area now deals area damage and slows instead, for heroes and monsters alike. A slowed unit still fights back, it only moves slower. New skills should follow the same rule unless their description says otherwise.
+
+- **Still stuns, one target at a time:** Pinning Arrow, Riptide, Boulder Toss, Entangle, Tentacle Lash, Sunder, Shove Back, Crippling Shot (the Deadeye's), Sun Hammer, Righteous Charge, Seismic Punch, Meteor Fist, Psychic Lance, Pounce, Two Puppets, the Deep Hunger god power and, in the browser game, Yellow Sign, Disarm and the ice monsters' charge.
+- **The Fallen Star's landing** stuns only the monster it leaps onto. Others caught in it are slowed by 40% for 3 seconds.
+- **The Cairnback's Ground Slam** does as much damage as its normal hit (80% before) and slows by 40% for 3 seconds, in place of a 1.5 second stun.
+- **God powers:** Blinding Noon, Falling Star, Tremor, Grasping Roots and Drowning Dream hurt and slow ([the numbers](#the-five-god-powers)).
+- **Unity's own passives:** Noonday, Shed Flesh and My Voice Is Dead slow, and the last two now do damage too.
+- **Browser only:** the Ink Burst mutation went from 50% damage and a 1.5 second stun to 90% and a 40% slow. When a Deepcaller drags several shooters in at once, only the nearest is stunned.
+
+#### The five god powers
+
+Damage grows as the game goes on. These are the numbers at the start.
+
+| Power | Before | Now |
+| --- | --- | --- |
+| **Blinding Noon** | Stun 3 s, 120 damage to undead | 100 damage (220 to undead), slow 50% for 5 s |
+| **Falling Star** | 260 damage, stun 1.5 s | 320 damage, slow 40% for 4 s |
+| **Tremor** | 60 damage, stun 2.5 s | 150 damage, slow 50% for 5 s |
+| **Grasping Roots** | Stun 4 s | 80 damage, slow 60% for 8 s |
+| **Drowning Dream** | Sleep 7 s, +60% damage taken for 10 s | 120 damage, slow 60% and +60% damage taken for 10 s |
+
+<details>
+<summary>All 41 skills that changed, with their damage</summary>
+
+| Who | Skill | Before | Now |
+| --- | --- | --- | --- |
+| Tidecaller | **Undertow** | 60%, stun 1.5 s | 100%, slow 40% for 4 s |
+| Stonewarden | **Tremor** | 90%, stun 1 s | 120%, slow 30% for 4 s |
+| Deepcaller | **Grasp of the Deep** | 60%, stun 1.5 s | 100%, slow 40% for 4 s |
+| Voidseer | **Madness** | 40%, stun 2 s | 90%, slow 50% for 4 s |
+| Sun Friar | **Lantern Flash** | 30%, stun 2 s | 90%, slow 40% for 4 s |
+| Bulwark | **Bulwark Slam** | 120%, stun 1.5 s | 150%, slow 40% for 4 s |
+| Stormcaller | **Thunderclap** | 130%, stun 1 s | 160%, slow 30% for 4 s |
+| Stormcaller | **Tempest** | 320%, stun 1.5 s | 360%, slow 40% for 4 s |
+| Runeward | **Rune Prison** | 40%, stun 3 s | 120%, slow 60% for 5 s |
+| Runeward | **Rune Burst** | 240%, stun 1.5 s | 280%, slow 40% for 4 s |
+| Thornwarden | **Snare Trap** | 50%, stun 2 s | 100%, slow 50% for 4 s |
+| Thornwarden | **Strangleroot** | 150%, stun 3 s | 220%, slow 60% for 5 s |
+| Dawnkeeper | **Blinding Dawn** | 50%, stun 2 s | 110%, slow 40% for 4 s |
+| Stormtide | **Undertow Pull** | 60%, stun 2 s | 110%, slow 50% for 4 s |
+| Stormtide | **Drowning Deep** | 300%, stun 2 s | 350%, slow 50% for 4 s |
+| Mountainheart | **Landslide** | 140%, stun 1.5 s | 180%, slow 40% for 4 s |
+| Quakefist | **Shockwave** | 180%, stun 1 s | 210%, slow 30% for 4 s |
+| Quakefist | **Cataclysm** | 300%, stun 2 s | 350%, slow 40% for 4 s |
+| Leviathan Spawn | **Crushing Coil** | 120%, stun 1.5 s | 160%, slow 40% for 4 s |
+| Leviathan Spawn | **Undertow Grip** | 60%, stun 2.5 s | 120%, slow 60% for 4 s |
+| Leviathan Spawn | **Depths Rise** | 260%, stun 2 s | 310%, slow 50% for 4 s |
+| Outer Herald | **Shriek** | 50%, stun 2 s | 110%, slow 40% for 4 s |
+| Mindwarden | **Psychic Storm** | 200%, stun 2 s | 250%, slow 50% for 4 s |
+| Packcaller | **Stampede** | 240%, stun 1 s | 270%, slow 30% for 4 s |
+| Astromancer (browser only) | **Gravity Well** | 40%, stun 2.5 s | 100%, slow 60% for 4 s |
+| Starward (browser only) | **Star Bind** | 50%, stun 3 s | 120%, slow 60% for 5 s |
+| Starward (browser only) | **Starfall Shield** | 200%, stun 1.5 s | 240%, slow 40% for 4 s |
+| Goblins | **Smoke Bomb** | 20%, stun 1.5 s | 60%, slow 35% for 4 s |
+| Bog Hulks | **Swamp Grasp** | 40%, stun 2 s | 80%, slow 40% for 4 s |
+| Bog Hulks | **Quagmire** | 30%, stun 2.5 s | 70%, slow 50% for 4 s |
+| Bog Hulks | **Earthquake** | 100%, stun 1 s | 120%, slow 30% for 4 s |
+| Wraiths | **Wail** | 50%, stun 1.2 s | 80%, slow 30% for 4 s |
+| Frost | **Avalanche** | 40%, stun 2.2 s | 90%, slow 50% for 4 s |
+| Frost | **Blizzard** | 160%, stun 1 s | 180%, slow 40% for 4 s |
+| Spiders | **Web Shot** | 30%, stun 2 s | 70%, slow 50% for 4 s |
+| Spiders | **Cocoon** | 50%, stun 3 s | 110%, slow 60% for 4 s |
+| Undead | **Dread Aura** | 20%, stun 1.5 s | 60%, slow 30% for 4 s |
+| Fetch | **Hollow Grin** | 30%, stun 1.2 s | 60%, slow 30% for 4 s |
+| Ossuary | **Grave Dust** | 40%, stun 1.5 s | 80%, slow 40% for 4 s |
+| Cairnback | **Mountain Step** | 150%, stun 1 s | 170%, slow 30% for 4 s |
+| Rider | **Trample** | 110%, stun 1 s | 130%, slow 30% for 4 s |
+
+</details>
+
 ## Monsters
 
 Each monster family has its own behaviour, skills and look.
@@ -754,7 +826,7 @@ Each monster family has its own behaviour, skills and look.
 | Family | Behaviour |
 |---|---|
 | Gnarlings | Pack fighters. Hexers heal, the Warchief first, and a Warchief boosts damage. Each goblin goes for the nearest enemy with room: at most 4 gang up on one target at first, and one more may join every 3 s. If the nearest is full it takes the next nearest, and if every one is full it waits for a gap. Villages grow and send warbands (see [Goblin villages](#goblin-villages-and-the-war-leader)). |
-| Bog Hulks | **Lie in ambush.** An idle hulk within 180 px of its mire's edge, calm for 4 s and above 60% health, submerges: you only see ripples, and heroes can't see or target it. It surfaces when hit or called for help, or **lunges** at the nearest enemy within 70 px of it or within 140 px of the mire's edge, closing at 2.5× speed with +60% damage on its first hit. Hulks hit hard, regenerate, and fall back to heal when their nerve breaks, then go back to lurking. A hungry hulk sometimes leaves to smash a house. Their ground-slam skills (Belly Flop, Earthquake) hurt and stun a crowd but no longer one-shot mid-level heroes. |
+| Bog Hulks | **Lie in ambush.** An idle hulk within 180 px of its mire's edge, calm for 4 s and above 60% health, submerges: you only see ripples, and heroes can't see or target it. It surfaces when hit or called for help, or **lunges** at the nearest enemy within 70 px of it or within 140 px of the mire's edge, closing at 2.5× speed with +60% damage on its first hit. Hulks hit hard, regenerate, and fall back to heal when their nerve breaks, then go back to lurking. A hungry hulk sometimes leaves to smash a house. Their ground-slam skills (Belly Flop, Earthquake) hurt a crowd, and Earthquake slows it, but no longer one-shot mid-level heroes. |
 | Ash Wraiths | Strike from range and hunt the weakest hero. They no longer back away from attackers. During **ash storms** every wraith hunts your heroes. |
 | Frost Trolls | Charge from range, knocking foes down. They never retreat and rage below half health. A hungry troll sometimes smashes a house. |
 | Rime Wisps | Drift in flocks, slow heroes with frost bolts and burst when they die. When a fighter gets within 45 px a wisp blinks to the side of a flock-mate (one at least 110 px from that fighter), or straight back if there is none. During **blizzards** they hunt your heroes. |
@@ -943,7 +1015,7 @@ Five kinds of monster belong to no lair and can appear in every region from the 
 | **Ossuary Crawler** | 1–2 | Eats corpses to heal and level up, and follows battles from about 160 px away to find them. Falls back when its nerve breaks. At level 5 it becomes an **Ossuary Wyrm** that spits bone. Favoured in Emberscar and Gloomweald. |
 | **Oathless Rider** | 1 (two at most) | Challenges the highest-level hero it can see and rides it down, shoving off anyone who interferes. It grows angrier when its prey escapes. It is the only monster with **threat memory**: it keeps a tally of the damage each attacker dealt it (halving every 8 s), and turns on whoever leads that tally if they have outdone its prey by 1.5× and dealt over 12% of its health. Below 40% health it **rides off to recover** (4% health a second, at most once every 45 s), then returns for the same hero, angrier. Favoured in Hollowmere Vale and Emberscar. |
 | **Dirgehounds** | 3–4 | Track heroes by their scent trail, even out of sight, and run straight at their target. The tracked hero comes first: once it is within 260 px the whole pack goes for it, even past a nearer hero. Their howl calls every wanderer within 500 px. Favoured in Hollowmere Vale and Frostfang Reach. |
-| **Cairnback** | 1 (one at a time) | A huge stone-shelled beast that walks long circles around the map and only fights back. It stuns everything nearby with ground slams, and killing it pays **spoils like a lair**. |
+| **Cairnback** | 1 (one at a time) | A huge stone-shelled beast that walks long circles around the map and only fights back. Its ground slams hurt and slow everything nearby, and killing it pays **spoils like a lair**. |
 
 ## Places in the wilds
 
@@ -1044,7 +1116,7 @@ The Heroes' Graveyard lists every fallen hero with their class, level, the day t
 
 ## Unity version (PC)
 
-`unity/` holds the Unity version of the game, for PC only. The browser game stays the main one. You build a town, hire heroes, post bounties and destroy every lair on any of the four maps, alone or with up to three friends, and you can save and load solo games. Unity 0.2.0 added shops and items, 0.3.0 skills, class signatures and god powers, 0.4.0 friendships, parties, loyalty and taverns, 0.5.0 goblin villages, places and wanderers in the wilds, and day and night, 0.6.0 saved games, the Heroes' Graveyard, decorations and villagers, 0.7.0 [multiplayer](#multiplayer), 0.7.1 painted pictures for the Guild Hall, Statue, Tavern, decorations and places in the wilds, 0.7.2 painted townsfolk, trees, shots, items and god powers, with [animations](#animations) for everything on the map, and 0.7.3 a [screen that looks like the browser version's](#the-screen), with levels beside the health bars. 0.7.5 [records every game](#recorded-games) for balancing. 0.8.0 is the [hero redesign](#hero-subclasses): every subclass fights in its own way, and the Player and the Fallen Star replace the Pallid Mask and the Starseer. The browser game does not have that yet. 0.8.1 [reworks two skills](#hero-subclasses) that hurt their own party.
+`unity/` holds the Unity version of the game, for PC only. The browser game stays the main one. You build a town, hire heroes, post bounties and destroy every lair on any of the four maps, alone or with up to three friends, and you can save and load solo games. Unity 0.2.0 added shops and items, 0.3.0 skills, class signatures and god powers, 0.4.0 friendships, parties, loyalty and taverns, 0.5.0 goblin villages, places and wanderers in the wilds, and day and night, 0.6.0 saved games, the Heroes' Graveyard, decorations and villagers, 0.7.0 [multiplayer](#multiplayer), 0.7.1 painted pictures for the Guild Hall, Statue, Tavern, decorations and places in the wilds, 0.7.2 painted townsfolk, trees, shots, items and god powers, with [animations](#animations) for everything on the map, and 0.7.3 a [screen that looks like the browser version's](#the-screen), with levels beside the health bars. 0.7.5 [records every game](#recorded-games) for balancing. 0.8.0 is the [hero redesign](#hero-subclasses): every subclass fights in its own way, and the Player and the Fallen Star replace the Pallid Mask and the Starseer. The browser game does not have that yet. 0.8.1 [reworks two skills](#hero-subclasses) that hurt their own party. 0.8.2 [makes every stun hit one target](#stuns-hit-one-target).
 
 ![A town in the Unity version, with the title strip, the framed map, the side panel and the toolbar. Drawn by the game's own code, but outside Unity](models/unity-browser-look.png)
 
@@ -1117,7 +1189,7 @@ There are no touch controls and no phone layout.
 
 ### What is in it
 
-The numbers for buildings, monsters, lairs and regions are the browser game's, copied from 0.96.1 and still the same in 0.96.3. So are the classes', apart from the [hero redesign](#hero-subclasses) of Unity 0.8.0. In the game so far: the four regions with their eight lairs, fog, Keep tiers 1 to 3, faiths, all 13 classes with their guilds and temples, subclasses, ability scores, personalities, Watchtowers with archers, the Shrine of Renewal, houses that grow and get rebuilt, sewer grates, peasants, guards and tax collectors, bounties, the 0.96.0 class habits and bounty decisions, shops and items, skills, class signatures with their summoned beasts and skeletons, god powers, friendships and brawls, parties and the Guild Hall, loyalty and the Statue of the Crown, taverns, thieves robbing the town, monster behaviours, levels and evolving, goblin villages with their warbands and the War Leader, wandering bands and rare wanderers, places in the wilds, day and night, the Heroes' Graveyard, decorations and villagers, saved games, multiplayer, lair raids, the shared kill rewards, sound, and the win and lose screens.
+The numbers for buildings, monsters, lairs and regions are the browser game's, copied from 0.96.1 and still the same in 0.96.4. So are the classes', apart from the [hero redesign](#hero-subclasses) of Unity 0.8.0. In the game so far: the four regions with their eight lairs, fog, Keep tiers 1 to 3, faiths, all 13 classes with their guilds and temples, subclasses, ability scores, personalities, Watchtowers with archers, the Shrine of Renewal, houses that grow and get rebuilt, sewer grates, peasants, guards and tax collectors, bounties, the 0.96.0 class habits and bounty decisions, shops and items, skills, class signatures with their summoned beasts and skeletons, god powers, friendships and brawls, parties and the Guild Hall, loyalty and the Statue of the Crown, taverns, thieves robbing the town, monster behaviours, levels and evolving, goblin villages with their warbands and the War Leader, wandering bands and rare wanderers, places in the wilds, day and night, the Heroes' Graveyard, decorations and villagers, saved games, multiplayer, lair raids, the shared kill rewards, sound, and the win and lose screens.
 
 **Shops and items** follow the browser game:
 
@@ -1143,7 +1215,7 @@ The numbers for buildings, monsters, lairs and regions are the browser game's, c
 Since Unity 0.8.0 a subclass changes how its class's signature works, right at level 10, so two heroes of one class fight differently. Two classes are new designs that only the Unity version has. They keep their guilds, their gods and, for now, the pictures of the classes they replace:
 
 - **The Player** (was the Pallid Mask) is an actor at the Court of the Pallid King. Every 16 seconds they perform for up to 6 monsters. In Act I the audience is slowed to a crawl, and so are its attacks and skills. Act II repeats part of the damage heroes dealt it.
-- **The Fallen Star** (was the Starseer) is a melee knight from the Star Observatory. Every 12 seconds they leap over the front row onto an archer, caster or healer, stun it, and shine for a while, taking less damage.
+- **The Fallen Star** (was the Starseer) is a melee knight from the Star Observatory. Every 12 seconds they leap over the front row onto an archer, caster or healer, stun it, slow the others caught in the landing, and shine for a while, taking less damage.
 
 | Class | Subclass | What it does to the class signature |
 | --- | --- | --- |
@@ -1195,7 +1267,7 @@ A Wildshaper still pulls monsters onto itself when it turns into a dire bear.
 | Player | **Prompter** | The skills of the nearest hero in a fight are ready 3s sooner (every 14s) |
 | Player | **Trapdoor** | When a monster gets close, it drops out of sight and comes up 110 away (every 14s) |
 | Fallen Star | **Still Burning** | Monsters that hit it while it shines take 20% of the damage back |
-| Fallen Star | **Long Fall** | It leaps 60 further, and a landing from over 200 away stuns for 2s |
+| Fallen Star | **Long Fall** | It leaps 60 further, and a landing from over 200 away stuns the monster it leaps onto for 2s |
 | Fallen Star | **Dazzle** | Monsters caught in the landing miss a quarter of their attacks for 4s |
 | Fallen Star | **Rise Again** | It leaps back to the nearest hero when its light runs out |
 | Fallen Star | **Star Shard** | Hits an archer, caster or healer within 160 for 180% damage and interrupts its skills (every 8s) |
@@ -1217,7 +1289,7 @@ A Wildshaper still pulls monsters onto itself when it turns into a dire bear.
 | Leviathan Spawn | **Kraken Arms** | Every 10s it pulls the 2 nearest ranged monsters within 200 into melee |
 | Abyssal Maw | **Shared Flesh** | Every mutation it gives also heals that hero for 12% of their health |
 | Abyssal Maw | **Tailored Gift** | Its gifts suit the hero: shell or plates for melee, a tentacle or a lure for ranged |
-| Abyssal Maw | **Shed Flesh** | A hero nearby who drops below 30% health casts off a temporary mutation, healing 25% and stunning foes around them for 1s. Once every 20s for each hero |
+| Abyssal Maw | **Shed Flesh** | A hero nearby who drops below 30% health casts off a temporary mutation, healing 25%. Foes around them take 100% damage and are slowed by 40% for 3s. Once every 20s for each hero |
 | Abyssal Maw | **One Flesh** | Heroes within 160 share the bonuses of its own lasting mutations at half strength |
 | Abyssal Maw | **Spawning Tide** | Every hero within 160 gets a temporary mutation for 12s (every 18s) |
 | Abyssal Maw | **Communion of Flesh** | Heals each hurt hero within 160 by 8% of their health for each mutation they carry (every 25s) |
@@ -1238,7 +1310,7 @@ A Wildshaper still pulls monsters onto itself when it turns into a dire bear.
 | Cassilda's Voice | **Lost Carcosa** | Heroes heal for 10% of the damage they deal to the audience |
 | Cassilda's Voice | **The Hyades Shall Sing** | The song goes on for 4s after Act I ends |
 | Cassilda's Voice | **Camilla's Answer** | Heals the most hurt hero within 160 by 15% of their health and frees them from slows (every 12s) |
-| Cassilda's Voice | **My Voice Is Dead** | Falling below 30% health silences the song and stuns monsters within 120 for 2s. Once every 30s |
+| Cassilda's Voice | **My Voice Is Dead** | Falling below 30% health silences the song. Monsters within 120 take 150% damage and are slowed by 50% for 4s. Once every 30s |
 | Cassilda's Voice | **Strange Moons** | Heroes who hear the song can't be stunned or slowed |
 | Cassilda's Voice | **Black Stars** | The audience's attacks miss a quarter of the time, and 40% of the time at night |
 | Cassilda's Voice | **Unsung** | The first hero who would die during Act I stays at 1 health until it ends |
@@ -1249,7 +1321,7 @@ A Wildshaper still pulls monsters onto itself when it turns into a dire bear.
 | Dawnkeeper | **Daybreak** | Monsters within 140 lose their night bonus. By day, Radiance reaches 140 |
 | Battle Friar | **Sunbrand** | Its mace brands the target for 5s. Radiance burns a branded monster twice as hard, from up to 200 away |
 | Battle Friar | **Martyr's Fire** | Radiance widens as it gets hurt, up to 150 at 30% health |
-| Battle Friar | **Noonday** | Every 8s in a fight Radiance flares for triple damage and stuns for 1s |
+| Battle Friar | **Noonday** | Every 8s in a fight Radiance flares for triple damage and slows by 40% for 4s |
 | Stormcaller | **Conductor** | Arcs hit slowed monsters 50% harder |
 | Stormcaller | **Ride the Lightning** | When a monster gets close it flashes away and marks every foe it left behind. Once every 12s |
 | Stormcaller | **Gathering Storm** | After 10 bursts in one fight a storm strikes marked monsters for 60% damage twice a second for 6s |
@@ -1400,7 +1472,7 @@ Each character is one picture (heroes and monsters have a second one for their a
 
 ### Multiplayer
 
-2 to 4 players, each with a kingdom of their own on the same map. One player hosts on their PC and the others join it by its address. There are no accounts, no servers and no costs, and nothing goes through anyone else's computer. Everyone needs the same version of the game. Unity 0.7.4 changed the rules, so it can't play online with 0.7.3 or older. 0.7.5 and 0.7.4 can play together. 0.7.6, 0.8.0 and 0.8.1 each changed the rules again, so everyone needs 0.8.1.
+2 to 4 players, each with a kingdom of their own on the same map. One player hosts on their PC and the others join it by its address. There are no accounts, no servers and no costs, and nothing goes through anyone else's computer. Everyone needs the same version of the game. Unity 0.7.4 changed the rules, so it can't play online with 0.7.3 or older. 0.7.5 and 0.7.4 can play together. 0.7.6, 0.8.0, 0.8.1 and 0.8.2 each changed the rules again, so everyone needs 0.8.2.
 
 **Two ways to win,** chosen by the host in the lobby:
 
@@ -1468,7 +1540,7 @@ Since 0.7.5 the Unity version writes every game you play to a folder called **`r
 python3 tools/replay/report.py unity/Builds/Windows/replay > report.md
 ```
 
-It covers results, openings, orders, where the town's gold comes from, every class and subclass, leveling, purses, purchases, hero deaths and monsters. `--version 0.8.1` and `--region vale` pick some of the games. It warns when versions are mixed, since balance changes between them would blur together. A game you stopped and loaded again counts once.
+It covers results, openings, orders, where the town's gold comes from, every class and subclass, leveling, purses, purchases, hero deaths and monsters. `--version 0.8.2` and `--region vale` pick some of the games. It warns when versions are mixed, since balance changes between them would blur together. A game you stopped and loaded again counts once.
 
 **Playing a recording again.** A recording holds the seed and every order, so the game can be run again in seconds without Unity (needs the .NET 8 SDK), also after changing numbers in `GameData.g.cs`:
 
@@ -1516,7 +1588,7 @@ It says whether the game went as recorded. **A game recorded in the Unity build 
   - `hero-skills.test.mjs`: heroes can learn every skill in the class and subclass pools, and a level 20 hero has five skills.
   - `every-kill-pays.test.mjs`: every kill pays someone: god powers, guards and towers with no hero near, heroes who fell before their kill, minions (their bounties too), feuds, lairs, and every kind of kill on the monster side.
   - `hex-burst.test.mjs`: monsters killed by a hex burst pay the Hexwright gold, kills and bounties, and their experience is split with nearby heroes like any other kill. The burst's damage is the same as before.
-  - `interactions.test.mjs`: skills, god powers, heroes and monsters working on each other. Overlapping shields, boosts, marks, rot and stuns keep their own strength and time, a miss does nothing but miss, Grave Whisper drives hounds, Riders, Cairnbacks and monsters at their lair away from heroes, Resurrection skips minions, and a Stonewarden below 30% health doesn't guard others.
+  - `interactions.test.mjs`: skills, god powers, heroes and monsters working on each other. Overlapping shields, boosts, marks, rot and stuns keep their own strength and time, a miss does nothing but miss, no skill or god power stuns an area, Grave Whisper drives hounds, Riders, Cairnbacks and monsters at their lair away from heroes, Resurrection skips minions, and a Stonewarden below 30% health doesn't guard others.
   - `hero-errands.test.mjs`: hurt heroes falling back or fleeing usually drink a tonic when something is after them, sometimes forget, and keep it when nothing is. Better gear comes before a bounty near the shop but not far from it, and a party member leaves for it and comes back.
   - `kill-gold.test.mjs`: a monster's gold is split with heroes within 200 px, every coin is paid, and the killer always gets at least half and more than any helper.
   - `warchief-death.test.mjs`: when a Warchief or War Leader dies, his goblins deal 30% less damage for 15 s and leave one at a time over 20 s; a band routed for another reason still runs at once.

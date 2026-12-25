@@ -91,7 +91,7 @@ namespace Hollowmere.Sim
       switch (power.Key)
       {
         case "dawnsmercy": foreach (var h in heroes) { Thank(h); Mend(h, h.MaxHp * .3f); } break;
-        case "blindingnoon": foreach (var m in monsters) { Stun(m, 3); if (Undead(m)) Smite(m, 120, k); } break;
+        case "blindingnoon": foreach (var m in monsters) { Smite(m, Undead(m) ? 220 : 100, k); Affect(m, EffectKind.Chill, .5f, 5); } break;
         case "solarlance": foreach (var m in monsters) Smite(m, Undead(m) ? 600 : 400, k); break;
 
         case "moonlitpath": k.Reveal(x, y, 13, Time); break;
@@ -101,13 +101,13 @@ namespace Hollowmere.Sim
         case "hightide": Linger(12); break;
 
         case "starsight": k.Reveal(x, y, 11, Time); foreach (var m in monsters) Affect(m, EffectKind.Mark, .25f, 12); break;
-        case "fallingstar": Sound("boom", x, y); foreach (var m in monsters) { Smite(m, 260, k); Stun(m, 1.5f); } break;
+        case "fallingstar": Sound("boom", x, y); foreach (var m in monsters) { Smite(m, 320, k); Affect(m, EffectKind.Chill, .4f, 4); } break;
         case "constellation": foreach (var h in heroes) Inspire(h, .6f, 20); break;
 
         case "stoneskin":
           foreach (var h in heroes) { Thank(h); Affect(h, EffectKind.Shield, .3f, 10); }
           break;
-        case "tremor": foreach (var m in monsters) { Stun(m, 2.5f); Smite(m, 60, k); } break;
+        case "tremor": foreach (var m in monsters) { Smite(m, 150, k); Affect(m, EffectKind.Chill, .5f, 5); } break;
         case "mountainsmend":
           foreach (var b in Buildings)
           {
@@ -119,7 +119,7 @@ namespace Hollowmere.Sim
           break;
 
         case "bloom": foreach (var h in heroes) { Thank(h); Mend(h, h.MaxHp * .25f); Cure(h); } break;
-        case "graspingroots": foreach (var m in monsters) Stun(m, 4); break;
+        case "graspingroots": foreach (var m in monsters) { Smite(m, 80, k); Affect(m, EffectKind.Chill, .6f, 8); } break;
         case "thornstorm": Linger(12); break;
 
         case "gravewhisper": foreach (var m in monsters) if (!m.Type.Leader || Rng.Chance(.5f)) Frighten(m, 6); break;
@@ -135,7 +135,7 @@ namespace Hollowmere.Sim
           Hurt(strongest, strongest.MaxHp * .4f, k);
           Stun(strongest, 3);
           break;
-        case "drowningdream": foreach (var m in monsters) { Stun(m, 7); Affect(m, EffectKind.Mark, .6f, 10); Float(m.X, m.Y - m.Radius - 10, "Zzz", power.Color); } break;
+        case "drowningdream": foreach (var m in monsters) { Smite(m, 120, k); Affect(m, EffectKind.Chill, .6f, 10); Affect(m, EffectKind.Mark, .6f, 10); Float(m.X, m.Y - m.Radius - 10, "Dreaming", power.Color); } break;
 
         case "whispers": for (int i = 0; i < monsters.Count && i < 5; i++) Madden(monsters[i], 6); break;
         case "unmaking": Hurt((Monster)target, target.Hp * .5f, k); break;

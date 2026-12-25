@@ -64,6 +64,30 @@ public class InteractionTests
     }
   }
 
+  // ---------- stuns ----------
+
+  [Fact]
+  public void NoSkillStunsAnArea()
+  {
+    foreach (var skill in GameData.Skills.Values.Concat(GameData.SubclassSkills.Values).SelectMany(pools => pools).SelectMany(pool => pool))
+      Assert.False(skill.Ability is { Stun: > 0 } a && a.Kind != AbilityKind.Strike, skill.Name);
+  }
+
+  [Theory]
+  [InlineData("blindingnoon", .5f)] [InlineData("fallingstar", .4f)] [InlineData("tremor", .5f)] [InlineData("graspingroots", .6f)] [InlineData("drowningdream", .6f)]
+  public void AGodPowerHurtsAndSlowsAnAreaWithoutStunning(string power, float slow)
+  {
+    var w = World.Empty();
+    var pair = new[] { w.Place("rat", 590, 600), w.Place("bone", 620, 600) };
+    w.Cast(power, 600, 600);
+    foreach (var m in pair)
+    {
+      Assert.True(m.Hp < m.MaxHp);
+      Assert.Equal(slow, m.Feels(EffectKind.Chill, w.Time));
+      Assert.True(m.StunnedUntil <= w.Time);
+    }
+  }
+
   // ---------- missing ----------
 
   [Fact]

@@ -176,7 +176,7 @@ namespace Hollowmere.Sim
       if (h.Show != null) EndShow(h);
       Burst(h.X, h.Y, 120, "#d8c8f0");
       Float(h.X, h.Y - 34, "My Voice Is Dead", HeroSkillColor);
-      foreach (var m in MonstersIn(h.X, h.Y, 120)) Stun(m, 2, h);
+      foreach (var m in MonstersIn(h.X, h.Y, 120)) if (Hit(m, DamageOf(h) * 1.5f, h, side: true)) Affect(m, EffectKind.Chill, .5f, 4, h);
     }
 
     // ---------- between performances ----------

@@ -293,7 +293,9 @@ public class TwistTests
     w.Hurts(foe, friend, friend.MaxHp * .06f);
     Assert.Empty(friend.Growths);
     Assert.True(friend.HpShare > .5f);
-    Assert.True(foe.StunnedUntil > w.Time);
+    Assert.True(Lost(foe) > 0);
+    Assert.Equal(.4f, foe.Feels(EffectKind.Chill, w.Time));
+    Assert.True(foe.StunnedUntil <= w.Time);
     h.Mutations.Add(GameData.Mutations["shell"]);
     float before = friend.MaxHp;
     w.Wait(1.1f, () => { w.Hold(h, 600, 600); w.Hold(friend, 650, 600); });
@@ -418,7 +420,8 @@ public class TwistTests
     h.Foe = bone; h.ThinkIn = 9; h.Hp = h.MaxHp;
     beast.StunnedUntil = 0;
     w.Wait(.04f);
-    Assert.True(beast.StunnedUntil > w.Time); // Noonday
+    Assert.Equal(.4f, beast.Feels(EffectKind.Chill, w.Time)); // Noonday
+    Assert.True(beast.StunnedUntil <= w.Time);
   }
 
   // ---------- Hexwrights ----------
@@ -1074,7 +1077,8 @@ public class TwistTests
     Assert.True(h.Distance(foe) > 110);
     h.Hp = h.MaxHp * .31f;
     w.Hurts(foe, h, h.MaxHp * .05f);
-    Assert.True(foe.StunnedUntil > w.Time == h.Distance(foe) < 126);
+    Assert.Equal(h.Distance(foe) < 126 ? .5f : 0, foe.Feels(EffectKind.Chill, w.Time));
+    Assert.True(foe.StunnedUntil <= w.Time);
   }
 
   // ---------- the Fallen Star ----------
@@ -1139,12 +1143,13 @@ public class TwistTests
     w.Slay(h, "rat", 610, 600);
     Close(until + 1.5f, h.ShineUntil);
     w.Leaps(h, foe);
-    foe.StunnedUntil = 0;
+    foe.StunnedUntil = wide.StunnedUntil = 0;
     w.Wait(.8f, () => { h.ThinkIn = 9; h.Foe = null; });
     Assert.Equal(0, h.LandingBonus);
     Assert.True(Lost(foe) > World.AttackOf(h) * 2.5f);
     Assert.True(Lost(way) > 0 && way.Feels(EffectKind.Rot, w.Time) > 0);
-    Assert.True(Lost(wide) > 0);
+    Assert.True(Lost(wide) > 0 && wide.StunnedUntil <= w.Time);
+    Assert.Equal(.4f, wide.Feels(EffectKind.Chill, w.Time));
     Assert.Equal(.25f, foe.Feels(EffectKind.Blind, w.Time));
     Assert.True(foe.StunnedUntil > w.Time + 1.2f);
     Assert.Contains(w.Patches, p => p.Kind == PatchKind.Crater);
