@@ -4,7 +4,7 @@ A fantasy kingdom sim with **indirect control**, played in the browser. You buil
 
 The whole game is a single HTML file. Heroes, monsters and buildings are hand-painted models embedded in the page. The ground, trees and effects are drawn in code, and every sound is synthesized live.
 
-**Play:** open `index.html` in any modern browser, on a computer or a phone, or visit this repository's GitHub Pages site. A first playable [Unity version for PC](#unity-version-pc) is in `unity/`.
+**Play:** open `index.html` in any modern browser, on a computer or a phone, or visit this repository's GitHub Pages site. The [Unity version for PC](#unity-version-pc) is in `unity/`, and a ready-to-play Windows game is in [`unity/Play`](unity/Play): [how to play it](#playing-it).
 
 ![Hollowmere mid-game: the Crown Keep, guild halls, shops, a watchtower and the houses sprawling around them](models/screenshot-town.png)
 
@@ -1204,7 +1204,27 @@ The Heroes' Graveyard lists every fallen hero with their class, level, the day t
 
 ![A town in the Unity version, with the title strip, the framed map, the side panel and the toolbar. Drawn by the game's own code, but outside Unity](models/unity-browser-look.png)
 
-### Opening it
+### Playing it
+
+You don't need Unity to play. The built Windows game is in [`unity/Play`](unity/Play), and you need Windows, 64-bit.
+
+1. On this repository's page on GitHub choose **Code > Download ZIP**, then right-click the downloaded file and choose **Extract All**. The game doesn't start from inside the ZIP.
+2. Open the folder `unity`, then `Play`, and double-click **`Banners of Hollowmere.exe`**.
+3. Windows may say it protected your PC, because the game isn't signed by a registered publisher. Choose **More info > Run anyway**.
+
+Keep everything in `Play` together: the `.exe` needs the files beside it. To move the game elsewhere, move the whole folder. [Saves](#menus) are kept apart from it, so a newer download finds them again.
+
+`unity/Play/version.txt` says which version it is. The folder is rebuilt with every new Unity version. To rebuild it, run this on a Windows PC with Unity 6.3, while the project is not open in Unity:
+
+```
+powershell -ExecutionPolicy Bypass -File tools\unity\publish-play.ps1
+```
+
+It builds the game, copies it to `unity/Play` and leaves out recorded games. If the build fails, the old game stays. `CLAUDE.md` tells Claude to do this in every pull request that changes the Unity version.
+
+### Opening it in Unity
+
+Only needed to change the game.
 
 1. Install **Unity 6.3 LTS** from Unity Hub, with **Windows Build Support**. Any 6.3 version works. If Hub says the exact one is missing, pick the one you have.
 2. In Unity Hub choose **Add > Add project from disk** and pick the `unity` folder of this repository. The first opening takes a few minutes.
@@ -1687,7 +1707,7 @@ Give your public address only to people you trust, and turn the rule off when yo
 
 Since 0.7.5 the Unity version writes every game you play to a folder called **`replay`** beside the game, so you can hand your games to Claude and ask about balance or about how you play.
 
-- **Where:** next to the `.exe`, so `unity/Builds/Windows/replay` for a build made with the menu, and `unity/replay` when you press Play in the editor. If the game may not write there, it uses a `replay` folder beside the saves. **Settings > Open the replay folder** always opens the right one. Git ignores both, so recordings are not published with the code.
+- **Where:** next to the `.exe`, so `unity/Play/replay` for the [ready-made game](#playing-it), `unity/Builds/Windows/replay` for a build made with the menu, and `unity/replay` when you press Play in the editor. If the game may not write there, it uses a `replay` folder beside the saves. **Settings > Open the replay folder** always opens the right one. Git ignores all of these, so recordings are not published with the code.
 - **What:** one `.jsonl` file for each game, named after the date, time and region, such as `2026-12-24_18-30-05_vale.jsonl`. It grows while you play, so a crash loses at most the last line. Half an hour is roughly 150 to 300 KB. A match you leave before giving an order or playing a minute leaves no file.
 - **Off switch:** Settings > Games are recorded. It counts from the next game on.
 - **Loading a save** starts a new file that names the one it goes on from. Keep both.

@@ -2,6 +2,12 @@
 
 All notable changes to Banners of Hollowmere, newest first. Each entry matches a published build.
 
+## Playable Windows game in the repository
+No change to either game.
+- **`unity/Play` holds the built Unity game, 0.9.0.** Download the repository, extract it and start `Banners of Hollowmere.exe`. Unity isn't needed.
+- **It is rebuilt with every Unity version.** `tools/unity/publish-play.ps1` builds the game and fills the folder, and the new `CLAUDE.md` makes that part of every pull request that changes the Unity version.
+- README updated.
+
 ## Unity 0.9.0 — Set attack rates, mana and carry weight
 Unity only; the browser game is unchanged. Older Unity saves still load, but everyone in an online game needs 0.9.0. The version before this one, Unity 0.8.4, is kept in `old versions/`, with how to go back to it.
 - **Heroes and monsters do one thing at a time.** Each class acts every 1.2, 1.5 or 1.8 seconds, and a skill or a regular heal takes the place of an attack. Hits are bigger to match, so plain attacks do about the same damage per second.
