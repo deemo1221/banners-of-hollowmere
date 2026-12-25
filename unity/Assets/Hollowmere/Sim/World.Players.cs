@@ -155,7 +155,7 @@ namespace Hollowmere.Sim
 
     void ChooseFaith(Kingdom k, string faith)
     {
-      if (k.Faith != null || k.KeepTier < 2 || faith == null || !GameData.Faiths.TryGetValue(faith, out var f)) return;
+      if (!k.AwaitsFaith || faith == null || !GameData.Faiths.TryGetValue(faith, out var f)) return;
       k.Faith = faith;
       Log(k, "Hollowmere now follows " + f.Name + ".");
       Sound("level", 0, 0, k);
