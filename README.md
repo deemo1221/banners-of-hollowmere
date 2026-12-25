@@ -901,6 +901,8 @@ Base values at level 1, before region Power and game-time scaling.
 | Dirgehound | Wanderer | 50 | 6 | 0.9 s | Melee | 88 | 10% / 0% | — |
 | Cairnback | Wanderer | 1200 | 40 | 2 s | Melee | 24 | 60% / 30% | — |
 
+**The Ash Revenant is weaker in the Unity version** (since 0.9.2): 160 health, 12 damage and 40% armor, instead of 190, 15 and 50%. In 540 test games it caused 21% of all hero deaths before and 14% now, and still kills more heroes in the Emberwaste than anything else. It keeps what makes it a revenant: it strikes from range 120, is fast, dodges 1 attack in 5, hunts the weakest hero, joins ash storms, learns the same skills and is still weak to magic (15% resistance). The gold and experience for killing one are the same.
+
 ### Monster skills in fights
 
 The waits below are the browser game's. Since Unity 0.9.0 most skills there wait half as long but cost [mana](#mana).
@@ -1294,7 +1296,7 @@ There are no touch controls and no phone layout.
 
 ### What is in it
 
-The numbers for buildings, monsters, lairs and regions are the browser game's, copied from 0.96.1 and still the same in 0.96.6. So are the classes', apart from the [hero redesign](#hero-subclasses) of Unity 0.8.0 and the [attack rates, mana and weights](#the-pace-of-fights) of 0.9.0. In the game so far: the four regions with their eight lairs, fog, Keep tiers 1 to 3, faiths, all 13 classes with their guilds and temples, subclasses, ability scores, personalities, Watchtowers with archers, the Shrine of Renewal, houses that grow and get rebuilt, sewer grates, peasants, guards and tax collectors, bounties, the 0.96.0 class habits and bounty decisions, shops and items, skills, class signatures with their summoned beasts and skeletons, god powers, friendships and brawls, parties and the Guild Hall, loyalty and the Statue of the Crown, taverns, thieves robbing the town, monster behaviours, levels and evolving, goblin villages with their warbands and the War Leader, wandering bands and rare wanderers, places in the wilds, day and night, the Heroes' Graveyard, decorations and villagers, saved games, multiplayer, lair raids, the shared kill rewards, sound, and the win and lose screens.
+The numbers for buildings, monsters, lairs and regions are the browser game's, copied from 0.96.1 and still the same in 0.96.6. So are the classes', apart from the [hero redesign](#hero-subclasses) of Unity 0.8.0 and the [attack rates, mana and weights](#the-pace-of-fights) of 0.9.0. The one monster with other numbers is the [Ash Revenant](#monster-stats), which is weaker since Unity 0.9.2. In the game so far: the four regions with their eight lairs, fog, Keep tiers 1 to 3, faiths, all 13 classes with their guilds and temples, subclasses, ability scores, personalities, Watchtowers with archers, the Shrine of Renewal, houses that grow and get rebuilt, sewer grates, peasants, guards and tax collectors, bounties, the 0.96.0 class habits and bounty decisions, shops and items, skills, class signatures with their summoned beasts and skeletons, god powers, friendships and brawls, parties and the Guild Hall, loyalty and the Statue of the Crown, taverns, thieves robbing the town, monster behaviours, levels and evolving, goblin villages with their warbands and the War Leader, wandering bands and rare wanderers, places in the wilds, day and night, the Heroes' Graveyard, decorations and villagers, saved games, multiplayer, lair raids, the shared kill rewards, sound, and the win and lose screens.
 
 **Shops and items** follow the browser game:
 
@@ -1665,7 +1667,7 @@ Each character is one picture (heroes and monsters have a second one for their a
 
 ### Multiplayer
 
-2 to 4 players, each with a kingdom of their own on the same map. One player hosts on their PC and the others join it by its address. There are no accounts, no servers and no costs, and nothing goes through anyone else's computer. Everyone needs the same version of the game. Unity 0.7.4 changed the rules, so it can't play online with 0.7.3 or older. 0.7.5 and 0.7.4 can play together. 0.7.6, 0.8.0, 0.8.1, 0.8.2, 0.8.3, 0.8.4, 0.9.0 and 0.9.1 each changed the rules again, so everyone needs 0.9.1.
+2 to 4 players, each with a kingdom of their own on the same map. One player hosts on their PC and the others join it by its address. There are no accounts, no servers and no costs, and nothing goes through anyone else's computer. Everyone needs the same version of the game. Unity 0.7.4 changed the rules, so it can't play online with 0.7.3 or older. 0.7.5 and 0.7.4 can play together. 0.7.6, 0.8.0, 0.8.1, 0.8.2, 0.8.3, 0.8.4, 0.9.0, 0.9.1 and 0.9.2 each changed the rules again, so everyone needs 0.9.2.
 
 **Two ways to win,** chosen by the host in the lobby:
 

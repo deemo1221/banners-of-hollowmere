@@ -2,6 +2,14 @@
 
 All notable changes to Banners of Hollowmere, newest first. Each entry matches a published build.
 
+## Unity 0.9.2 — A weaker Ash Revenant
+Unity only. Older Unity saves still load, but everyone in an online game needs 0.9.2.
+- **The Ash Revenant has lower stats:** 160 health (was 190), 12 damage (was 15) and 40% armor (was 50%).
+- **It is still the same monster.** Its range, speed, dodge, magic resistance, skills, ash storms, hunt for the weakest hero, and the gold and experience for killing it are unchanged.
+- **In 540 test games** it killed 39 heroes for every 100 revenants lost (was 77), about as many as a Rime Specter at 49. It caused 14% of hero deaths (was 21%). In the Emberwaste the test player won 62 of 135 games (was 35). The other maps changed little.
+- **Tests:** a new one in `PaceTests.cs`.
+- README updated.
+
 ## Unity 0.9.1 — No double mutations, no trips to destroyed shops
 Unity only. Older Unity saves still load, but everyone in an online game needs 0.9.1.
 - **A hero never gets a mutation it already has.** A Deepcaller could give a lasting mutation that the hero already carried for a while from an Abyssal Maw, so the hero had it twice. Now it gives a different one.

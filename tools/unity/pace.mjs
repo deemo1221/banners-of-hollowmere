@@ -23,6 +23,11 @@ const MONSTERS = {
   fetch: [QUICK, 12, 10, 10], crawler: [QUICK, 10, 8, 12], wyrm: [QUICK, 8, 10, 12], rider: [QUICK, 12, 10, 12], hound: [QUICK, 14, 6, 10], cairnback: [2.4, 10, 8, 10],
 };
 
+/* Monsters whose own numbers differ from the browser game's. */
+const TUNED = {
+  revenant: { hp: 160, atk: 12, ar: .4 },
+};
+
 /* Skills of these kinds, and the special ones named here, work between actions. */
 const UTILITY_KINDS = ['blink', 'shield', 'taunt', 'save'], UTILITY = ['Trapdoor', 'Evening Bell'];
 
@@ -32,7 +37,7 @@ const round = v => +v.toFixed(4);
 /* What Dexterity makes of the time between actions, as in World.Pace.cs. */
 const nimble = dex => Math.max(.6, 1 - .02 * (dex - 10));
 
-/** Adds the pace, the scores of monsters and the weights to the tables. A hit grows by as much as its owner slows down. */
+/** Adds the pace, the scores of monsters, the monster numbers of Unity's own and the weights to the tables. A hit grows by as much as its owner slows down. */
 export function pace({ HC, MT, ITEMS }) {
   for (const [k, c] of Object.entries(HC)) {
     if (!CLASSES[k]) throw new Error(`pace.mjs has no speed for the class ${k}`);
@@ -42,7 +47,7 @@ export function pace({ HC, MT, ITEMS }) {
   for (const [k, m] of Object.entries(MT)) {
     if (!MONSTERS[k]) throw new Error(`pace.mjs has no speed for the monster ${k}`);
     const [every, dex, int, wis] = MONSTERS[k];
-    Object.assign(m, { heft: round(every * nimble(dex) / m.cd), cd: every, dex, int, wis });
+    Object.assign(m, { heft: round(every * nimble(dex) / m.cd), cd: every, dex, int, wis }, TUNED[k]);
   }
   for (const i of Object.values(ITEMS)) if (WEIGHTS[i.slot]) i.weight = WEIGHTS[i.slot][i.tier - 1];
   ITEMS.haste.d = 'In a hard fight: acts up to 25% sooner for 15s';
