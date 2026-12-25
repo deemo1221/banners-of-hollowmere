@@ -1256,6 +1256,9 @@ Since 0.7.3 the Unity version is laid out and coloured like the browser version 
 - **Levels** stand to the left of the health bar, gold for heroes and orange for monsters. They show from level 2 on, even at full health when the bar itself is hidden, and disappear when you zoom far out.
 - **Mana** is a blue bar under the green one, in a hero's panel, in hero lists and on the map. On the map it shows while some mana is spent or the hero is selected. A selected monster shows its own. Whoever has nothing to spend mana on has no blue bar.
 - **Heroes on a bounty:** since 0.9.11 the label below a bounty's banner shows how many heroes are going for it, beside the reward, such as "200g 3 heroes". The panel of its target shows it too. It counts heroes who took the bounty and the friends and party members coming along, but not those who are resting, hurt and heading home, or running away.
+
+  ![A bounty on a goblin hut: the label below its banner reads 1600g 5 heroes, and the panel beside the map says the same](models/unity-bounty-count.png)
+
 - **Choosing a faith:** since 0.9.9 a card opens in the middle of the screen as soon as your Keep reaches tier 2, as in the browser game. A solo game pauses until you choose or press **Not yet**, and an online game goes on. After **Not yet** you can choose from the Keep's panel. The card takes no clicks for its first half second, so a click meant for the map can't choose for you.
 
 Text and lines are drawn at your screen's own resolution, so they stay sharp on any window size. The phone layout of the browser version is left out, because this version is for PC only.
@@ -1313,7 +1316,9 @@ Two things differ from the browser game:
 - **Attack and spawn speed** is one figure. It says how much faster than at the start lairs attack and spawn, and grows by 1 every 7 minutes. Rat swarms attack at the same pace all game. The browser game shows two speeds that always read ×1.
 - **Online** it shows your own heroes, and the monsters whose nearest Keep is yours. Total strength and the attacks count for the whole map. As rivals, it also shows the strength of rival heroes near your buildings.
 
-The read-out only watches. It changes nothing about how a game goes.
+The read-out only watches. It changes nothing about how a game goes. Since 0.9.11, notices at the top of the map appear beside it instead of over its corner.
+
+![The read-out over the map: a graph with a blue and a red line, and the figures of both directors below it](models/unity-read-out.png)
 
 ### What is in it
 
