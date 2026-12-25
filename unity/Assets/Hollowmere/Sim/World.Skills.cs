@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Linq;
 
 namespace Hollowmere.Sim
 {
@@ -120,22 +121,28 @@ namespace Hollowmere.Sim
 
     // ---------- using skills ----------
 
-    /// <summary>On the run a hero uses nothing but the skills that leap away from an enemy. The others don't recharge meanwhile.</summary>
+    /// <summary>
+    /// Free skills come first, then the one that costs the most mana. On the run a hero uses nothing but the skills that leap away from an enemy. The others don't recharge meanwhile.
+    /// </summary>
     void UseSkills(Unit u, float dt, bool onTheRun = false)
     {
-      // by index, because a kill can level the unit up and teach it another
-      for (int i = 0; i < u.Skills.Count && !u.Dead; i++)
+      foreach (var s in u.Skills) if (Usable(s)) s.Cooldown -= dt;
+      var ready = u.Skills.FindAll(s => Usable(s) && Ready(s));
+      if (ready.Count == 0) return;
+      foreach (var s in ready.OrderByDescending(s => s.Skill.Ability.Mana <= 0 ? float.MaxValue : s.Skill.Ability.Mana)) // of two that cost the same, the one learned first
       {
-        var s = u.Skills[i];
+        if (u.Dead) return;
         var a = s.Skill.Ability;
-        if (a == null || onTheRun && a.Kind != AbilityKind.Leap || (s.Cooldown -= dt) > 0) continue;
-        if (u.Mana < a.Mana || (a.Utility ? u.UtilityAgainAt > Time : u.Cooldown > 0)) continue;
+        if (!Ready(s) || !a.Utility && SavesMana(u, PriceOf(u, a))) continue;
         if (!Try(u, s.Skill)) { s.Cooldown = u.Foe != null && !a.Utility ? .1f : .5f; continue; }
         s.Cooldown = a.Every;
-        u.Mana = Math.Max(0, u.Mana - a.Mana);
+        u.Mana = Math.Max(0, u.Mana - PriceOf(u, a));
         if (a.Utility) u.UtilityAgainAt = Time + UtilityEvery; else u.Cooldown = TurnOf(u);
         Float(u.X, u.Y - u.Radius - 26, s.Skill.Name, u is Hero ? HeroSkillColor : MonsterSkillColor);
       }
+
+      bool Usable(LearnedSkill s) => s.Skill.Ability != null && (!onTheRun || s.Skill.Ability.Kind == AbilityKind.Leap);
+      bool Ready(LearnedSkill s) => s.Cooldown <= 0 && Affords(u, s.Skill.Ability) && (s.Skill.Ability.Utility ? u.UtilityAgainAt <= Time : u.Cooldown <= 0);
     }
 
     /// <summary>Uses the skill if this is the moment for it. False if it is not.</summary>

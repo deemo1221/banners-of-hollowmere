@@ -119,6 +119,91 @@ public class PaceTests
   }
 
   [Fact]
+  public void TheDearestReadySkillGoesFirst()
+  {
+    var (w, h, foe) = Start("Runeward", "Fireburst", "Grand Ward");
+    h.Skills[0].Cooldown = h.Skills[1].Cooldown = 0;
+    Fight(w, h, foe, .1f);
+    Assert.True(h.Skills[1].Cooldown > 1 && h.Skills[0].Cooldown <= 0);
+  }
+
+  [Theory]
+  [InlineData(70, 5, false)] // 45 left, and 5 seconds bring back 5
+  [InlineData(70, 16, true)] // 45 left, and 16 seconds bring back 16
+  [InlineData(86, 0, true)] // 61 left
+  public void ACheapSkillWaitsForADearerOne(float mana, float ready, bool used)
+  {
+    var (w, h, foe) = Start("Runeward", "Fireburst", "Grand Ward");
+    var (cheap, dear) = (h.Skills[0], h.Skills[1]);
+    float hp = foe.Hp;
+    h.Mana = mana;
+    dear.Cooldown = ready > 0 ? ready : .05f;
+    w.UseSkillsOnce(h, foe);
+    Assert.Equal(used, cheap.Cooldown > 1);
+    Assert.Equal(used ? mana - 25 : mana, h.Mana, 2);
+  }
+
+  [Theory]
+  [InlineData(100000, false)]
+  [InlineData(60, true)]
+  public void NobodySavesForASpellThatComesTooLate(float health, bool used)
+  {
+    var (w, h, foe) = Start("Runeward", "Fireburst", "Grand Ward");
+    h.Mana = 30; // 30 seconds from the big one
+    h.Skills[1].Cooldown = 0;
+    h.MaxHp = h.Hp = 100000;
+    foe.MaxHp = foe.Hp = health;
+    w.UseSkillsOnce(h, foe);
+    Assert.Equal(used, h.Skills[0].Cooldown > 1);
+  }
+
+  [Fact]
+  public void AHeroWhoSavesKeepsAttacking()
+  {
+    var (w, h, foe) = Start("Runeward", "Fireburst", "Grand Ward");
+    h.Skills[1].Cooldown = 9;
+    Fight(w, h, foe, 6, () => h.Mana = 40);
+    Assert.True(h.Skills[0].Cooldown <= 0);
+    Assert.True(foe.Hp < foe.MaxHp);
+  }
+
+  [Fact]
+  public void EscapesNeverWait()
+  {
+    var (w, h, foe) = Start("Runeward", "Blink", "Grand Ward");
+    h.Mana = 59;
+    h.Skills[1].Cooldown = 9;
+    w.UseSkillsOnce(h, foe);
+    Assert.True(h.Skills[0].Cooldown > 1);
+    Assert.Equal(19, h.Mana, 2);
+  }
+
+  [Fact]
+  public void FreeSkillsComeBeforeTheDearest()
+  {
+    var (w, h, foe) = Start("Blademaster", "Cleave", "Second Wind");
+    h.Hp = h.MaxHp * .2f;
+    w.UseSkillsOnce(h, foe);
+    Assert.True(h.Skills[1].Cooldown > 1 && h.Skills[0].Cooldown <= 0);
+  }
+
+  [Fact]
+  public void ASpellTooBigForAHeroTakesTheWholeBar()
+  {
+    var (w, h, foe) = Start("Runeward", "Fireburst", "Grand Ward");
+    h.Stats["int"] = 3;
+    w.Renew(h);
+    Assert.Equal(52, h.MaxMana);
+    h.Mana = 51;
+    w.UseSkillsOnce(h, foe);
+    Assert.Equal(51, h.Mana); // not full yet, and the cheap one waits too
+    h.Mana = h.MaxMana;
+    w.UseSkillsOnce(h, foe);
+    Assert.True(h.Skills[1].Cooldown > 1);
+    Assert.Equal(0, h.Mana);
+  }
+
+  [Fact]
   public void EveryAbilityHasItsPrice()
   {
     var all = GameData.Skills.Values.Concat(GameData.SubclassSkills.Values).SelectMany(p => p).SelectMany(p => p).Where(s => s.Ability != null).ToList();
@@ -284,6 +369,7 @@ namespace Hollowmere.Sim
       var t = GameData.Buildings[key];
       Buildings.Add(new Building { Id = nextId++, Kingdom = k, Type = t, X = 700, Y = 700, Radius = t.Radius, Done = true, MaxHp = 1000, Hp = 1000 });
     }
+    public void UseSkillsOnce(Hero h, Monster foe) { h.Foe = foe; foe.X = h.X + 20; UseSkills(h, .001f); }
     public ItemType Wish(Hero h) => Wants(h);
     public void Buys(Hero h, ItemType item) => Buy(h, ShopFor(h, item), item);
   }

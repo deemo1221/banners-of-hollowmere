@@ -82,7 +82,7 @@ namespace Hollowmere.Sim
   public sealed class Ability
   {
     public AbilityKind Kind;
-    /// <summary>What it costs. A hero's emergency skills, which wait for low health, are free. A utility skill works between actions. Every other skill takes one.</summary>
+    /// <summary>What it costs. A unit that can't hold this much pays with all its mana when full. A hero's emergency skills, which wait for low health, are free. A utility skill works between actions. Every other skill takes one.</summary>
     public float Mana;
     public bool Utility;
     public bool AtFoe;

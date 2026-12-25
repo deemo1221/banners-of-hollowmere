@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 
 namespace Hollowmere.Sim
 {
@@ -12,7 +13,10 @@ namespace Hollowmere.Sim
     const float UtilityEvery = 1;
     const float HealMana = 10, CalmRefill = 5;
     public const int FewestSlots = 2, MostSlots = 8;
-    const float PresenceReach = 160, MostPresence = .1f;
+    const float PresenceReach = 160, FightReach = 260;
+    /// <summary>Walking, misses and heals make a fight last about this many times as long as plain attacks alone would need.</summary>
+    const float FightDrag = 2;
+    const float MostPresence = .1f;
 
     // ---------- one action at a time ----------
 
@@ -50,7 +54,55 @@ namespace Hollowmere.Sim
       u.Mana = u.Mana < 0 ? u.MaxMana : Math.Min(u.Mana, u.MaxMana);
     }
 
-    static void RefillMana(Unit u, int wisdom, bool fighting, float dt) => u.Mana = Math.Min(u.MaxMana, u.Mana + .1f * Math.Max(0, wisdom) * (fighting ? 1 : CalmRefill) * dt);
+    /// <summary>Mana a second in a fight.</summary>
+    static float ManaRate(int wisdom) => .1f * Math.Max(0, wisdom);
+
+    static void RefillMana(Unit u, int wisdom, bool fighting, float dt) => u.Mana = Math.Min(u.MaxMana, u.Mana + ManaRate(wisdom) * (fighting ? 1 : CalmRefill) * dt);
+
+    /// <summary>
+    /// Whether spending this much now would leave too little for a dearer skill by the time that one is ready. Mana that comes back in the meantime counts.
+    /// Nobody saves for a skill that they can't use before the fight is over. Free skills, utility skills and regular heals never wait.
+    /// </summary>
+    bool SavesMana(Unit u, float cost)
+    {
+      if (cost <= 0) return false;
+      float rate = ManaRate(u is Hero h ? StatOf(h, "wis") : u is Monster m ? ScoreOf(m, m.Type.Wis) : 0), left = -1;
+      foreach (var s in u.Skills)
+      {
+        if (s.Skill.Ability == null) continue;
+        float price = PriceOf(u, s.Skill.Ability), recharge = Math.Max(0, s.Cooldown);
+        if (price <= cost || u.Mana - cost + rate * recharge >= price) continue;
+        if (u.Foe == null) return true;
+        if (left < 0) left = FightLeft(u);
+        if (Math.Max(recharge, rate > 0 ? (price - u.Mana) / rate : u.Mana >= price ? 0 : float.MaxValue) < left) return true;
+      }
+      return false;
+    }
+
+    /// <summary>Roughly how many seconds the fight around this unit will still last: until one side or the other is worn down.</summary>
+    float FightLeft(Unit u)
+    {
+      var foes = FoesOf(u).FindAll(Fighting);
+      if (u.Foe != null && !foes.Contains(u.Foe)) foes.Add(u.Foe);
+      var friends = new List<Entity>(FriendsOf(u).FindAll(Fighting));
+      if (!friends.Contains(u)) friends.Add(u);
+      return FightDrag * Math.Min(TimeToFell(foes, friends), TimeToFell(friends, foes));
+
+      bool Fighting(Entity e) => e is Unit o && o.Foe != null && !o.Inside && o.Distance(u) < FightReach && !(o is Townsman t && t.Role != TownRole.Guard);
+    }
+
+    float TimeToFell(List<Entity> targets, List<Entity> attackers)
+    {
+      float health = 0, rate = 0;
+      foreach (var t in targets) { Resist(t, out float armor, out float magic); health += t.Hp / Math.Max(.1f, 1 - (armor + magic) / 2); }
+      foreach (var a in attackers) if (a is Unit fighter) rate += DamageRate(fighter);
+      return rate <= 0 ? float.MaxValue : health / rate;
+    }
+
+    /// <summary>What a skill costs this unit: all its mana when full, if it can't hold as much as the skill needs.</summary>
+    static float PriceOf(Unit u, Ability a) => Math.Min(a.Mana, u.MaxMana);
+
+    public static bool Affords(Unit u, Ability a) => u.Mana >= PriceOf(u, a);
 
     static bool CanHeal(Unit u, bool free = false) => u.Cooldown <= 0 && (free || u.Mana >= HealMana);
 

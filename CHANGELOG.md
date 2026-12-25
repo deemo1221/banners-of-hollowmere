@@ -2,6 +2,16 @@
 
 All notable changes to Banners of Hollowmere, newest first. Each entry matches a published build.
 
+## Unity 0.9.8 — Heroes and monsters save mana for their biggest spell
+Unity only. Older Unity saves still load, but everyone in an online game needs 0.9.8.
+- **Biggest first:** when several skills are ready, the one that costs the most mana goes first. Free emergency skills still come before it.
+- **Saving up:** a cheaper skill is skipped if it would leave too little mana for a dearer one by the time that one is ready. The unit makes plain attacks meanwhile. Regular heals, escapes, taunts and shields never wait.
+- **Short fights:** nobody saves for a spell that would only be ready after the fight is over. The mana goes to the small skills instead.
+- **The whole bar:** a spell that costs more than a hero can hold takes all their mana instead, once the bar is full.
+- **In 3,744 arranged party fights** heroes cast their 60-mana spells 17% more often and monsters 33% more often, and the party won as often as before. In full games it was 6% and 20%.
+- **Tests:** new ones for each rule in `PaceTests.cs`.
+- README updated.
+
 ## Unity 0.9.7 — The 12 weakest level 15 passives are a little stronger
 Unity only. Older Unity saves still load, but everyone in an online game needs 0.9.7.
 - **Raised:** Boulder Smash (200% to 250% extra damage), Landslide (40% to 60% damage, 20% to 30% slow), Sunken Shield (8% to 10% less damage a mutation), Throat Slit (below 30% to below 35% health), Crippling Shot (40% slow for 3s to 50% for 4s), Sky Bolt (200% to 300% damage), Rune Prison (50% slow for 3s to 60% for 4s), Hailstorm (45% to 60% damage), Spirit Swarm (100% to 130% damage), Command the Dead (40% more damage and 30% less taken to 60% and 40%), Pestilence (half to 60% of the rot, 15% to 20% slow) and Mass Calm (8% to 10% healing).

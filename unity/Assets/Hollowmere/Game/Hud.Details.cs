@@ -493,7 +493,7 @@ namespace Hollowmere.Game
       {
         // a mutation that an Abyssal Maw lent wears off again
         var lent = (u as Hero)?.Growths.Find(g => g.Learned == s);
-        string when = lent != null ? "gone in " + Mathf.CeilToInt(lent.Until - World.Time) + "s" : s.Skill.Ability == null ? "always on" : s.Cooldown > 1 ? "again in " + Mathf.CeilToInt(s.Cooldown) + "s" : u.Mana < s.Skill.Ability.Mana ? "not enough mana" : "ready";
+        string when = lent != null ? "gone in " + Mathf.CeilToInt(lent.Until - World.Time) + "s" : s.Skill.Ability == null ? "always on" : s.Cooldown > 1 ? "again in " + Mathf.CeilToInt(s.Cooldown) + "s" : !Sim.World.Affords(u, s.Skill.Ability) ? "not enough mana" : "ready";
         SkillRow(s.Skill.Name, Look.Skill, when, s.Skill.Description);
       }
     }
