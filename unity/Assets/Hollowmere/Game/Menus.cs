@@ -145,7 +145,7 @@ namespace Hollowmere.Game
 
     void DrawSettings()
     {
-      const float width = 420, height = 270;
+      const float width = 420, height = 374;
       float x = (Look.Width - width) / 2, y = (Look.Height - height) / 2;
       Look.Card(new Rect(x, y, width, height));
       Look.Title(new Rect(x, y + 18, width, 44), "Settings", 28, Look.Gold);
@@ -154,7 +154,9 @@ namespace Hollowmere.Game
       sounds.Volume = Look.Slider(new Rect(x + 130, y + 84, 190, 30), sounds.Volume);
       Look.Text(new Rect(x + 330, y + 84, 60, 30), Mathf.RoundToInt(sounds.Volume * 100) + "%", 18, Look.Dim, TextAnchor.MiddleRight);
       if (Look.Button(new Rect(x + 30, y + 132, width - 60, 42), sounds.Muted ? "Sound is off" : "Sound is on", !sounds.Muted)) { sounds.Muted = !sounds.Muted; sounds.Play("coins", 1); }
-      if (Look.Button(new Rect(x + 30, y + 200, width - 60, 42), "Back") || EscapePressed()) { sounds.Save(); settings = false; }
+      if (Look.Button(new Rect(x + 30, y + 184, width - 60, 42), Recordings.On ? "Games are recorded" : "Games are not recorded", Recordings.On)) Recordings.On = !Recordings.On;
+      if (Look.Button(new Rect(x + 30, y + 236, width - 60, 42), "Open the replay folder")) Recordings.OpenFolder();
+      if (Look.Button(new Rect(x + 30, y + 304, width - 60, 42), "Back") || EscapePressed()) { sounds.Save(); settings = false; }
     }
 
     /// <summary>The region picked on the card, or null for a random one.</summary>

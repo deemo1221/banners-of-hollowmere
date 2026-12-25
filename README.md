@@ -1042,7 +1042,7 @@ The Heroes' Graveyard lists every fallen hero with their class, level, the day t
 
 ## Unity version (PC)
 
-`unity/` holds the Unity version of the game, for PC only. The browser game stays the main one. You build a town, hire heroes, post bounties and destroy every lair on any of the four maps, alone or with up to three friends, and you can save and load solo games. Unity 0.2.0 added shops and items, 0.3.0 skills, class signatures and god powers, 0.4.0 friendships, parties, loyalty and taverns, 0.5.0 goblin villages, places and wanderers in the wilds, and day and night, 0.6.0 saved games, the Heroes' Graveyard, decorations and villagers, 0.7.0 [multiplayer](#multiplayer), 0.7.1 painted pictures for the Guild Hall, Statue, Tavern, decorations and places in the wilds, 0.7.2 painted townsfolk, trees, shots, items and god powers, with [animations](#animations) for everything on the map, and 0.7.3 a [screen that looks like the browser version's](#the-screen), with levels beside the health bars.
+`unity/` holds the Unity version of the game, for PC only. The browser game stays the main one. You build a town, hire heroes, post bounties and destroy every lair on any of the four maps, alone or with up to three friends, and you can save and load solo games. Unity 0.2.0 added shops and items, 0.3.0 skills, class signatures and god powers, 0.4.0 friendships, parties, loyalty and taverns, 0.5.0 goblin villages, places and wanderers in the wilds, and day and night, 0.6.0 saved games, the Heroes' Graveyard, decorations and villagers, 0.7.0 [multiplayer](#multiplayer), 0.7.1 painted pictures for the Guild Hall, Statue, Tavern, decorations and places in the wilds, 0.7.2 painted townsfolk, trees, shots, items and god powers, with [animations](#animations) for everything on the map, and 0.7.3 a [screen that looks like the browser version's](#the-screen), with levels beside the health bars. 0.7.5 [records every game](#recorded-games) for balancing.
 
 ![A town in the Unity version, with the title strip, the framed map, the side panel and the toolbar. Drawn by the game's own code, but outside Unity](models/unity-browser-look.png)
 
@@ -1057,7 +1057,7 @@ The Heroes' Graveyard lists every fallen hero with their class, level, the day t
 
 - **Main menu:** Play (opens the map selection screen), [Multiplayer](#multiplayer), Load game (once there is a save), Settings and Quit.
 - **Pause menu (Esc):** Resume, Save game, Load game, Settings, Restart and Quit. The game stands still while it is open. Restart goes back to the map selection screen, and Quit closes the game. In an online game it has Resume, Settings, Leave the game and Quit, and the game goes on behind it.
-- **Settings:** sound only for now, with a volume slider and an on/off switch. Both are remembered.
+- **Settings:** a volume slider, a sound switch, a switch for [recording games](#recorded-games) and a button that opens the replay folder. They are remembered.
 - **Map selection:** the four regions, or a random one.
 - **Save game and Load game:** three slots and an autosave. Each shows when it was saved, the map, the day and clock, your heroes and the lairs left. Saving over a used slot asks for a second click. A loaded game starts paused.
 
@@ -1228,7 +1228,7 @@ Each character is one picture (heroes and monsters have a second one for their a
 
 ### Multiplayer
 
-2 to 4 players, each with a kingdom of their own on the same map. One player hosts on their PC and the others join it by its address. There are no accounts, no servers and no costs, and nothing goes through anyone else's computer. Everyone needs the same version of the game. Unity 0.7.4 changed the rules, so it can't play online with 0.7.3 or older.
+2 to 4 players, each with a kingdom of their own on the same map. One player hosts on their PC and the others join it by its address. There are no accounts, no servers and no costs, and nothing goes through anyone else's computer. Everyone needs the same version of the game. Unity 0.7.4 changed the rules, so it can't play online with 0.7.3 or older. 0.7.5 and 0.7.4 can play together.
 
 **Two ways to win,** chosen by the host in the lobby:
 
@@ -1266,13 +1266,54 @@ Give your public address only to people you trust, and turn the rule off when yo
 
 **How it works.** Every PC plays the same game from the same dice, and only the players' commands travel. The host collects them, puts them into numbered turns of a tenth of a second and sends those to everyone. Every three seconds of game time the PCs compare a fingerprint of their game. If one has drifted apart, the host sends the whole game (the same data as a save) and everyone carries on from that. The same is done for a player who comes back. Anything from the network is checked and limited in size before it is used, and a player can only give commands to their own kingdom. The connection is not encrypted, but it carries nothing except the names you type and the game itself. The limit of 4 players is one number (`MatchSetup.MaxPlayers`), and the design leaves room for 8.
 
+### Recorded games
+
+Since 0.7.5 the Unity version writes every game you play to a folder called **`replay`** beside the game, so you can hand your games to Claude and ask about balance or about how you play.
+
+- **Where:** next to the `.exe`, so `unity/Builds/Windows/replay` for a build made with the menu, and `unity/replay` when you press Play in the editor. If the game may not write there, it uses a `replay` folder beside the saves. **Settings > Open the replay folder** always opens the right one. Git ignores both, so recordings are not published with the code.
+- **What:** one `.jsonl` file for each game, named after the date, time and region, such as `2026-12-24_18-30-05_vale.jsonl`. It grows while you play, so a crash loses at most the last line. Half an hour is roughly 150 to 300 KB. A match you leave before giving an order or playing a minute leaves no file.
+- **Off switch:** Settings > Games are recorded. It counts from the next game on.
+- **Loading a save** starts a new file that names the one it goes on from. Keep both.
+- **Private:** nothing is sent anywhere. Online, each PC records the match for itself, with player numbers instead of names.
+
+**What is in a file.** Every line is one JSON object with the game second (`t`) and what happened (`e`). The first line explains the rest, so Claude can read a file without this page.
+
+| `e` | What it says |
+|---|---|
+| `game` | Version, region, seed, mode, and which recording it continues |
+| `order` | Everything you did: what, where, the gold it cost, or why the game refused it |
+| `minute` | Once a minute: gold, coffers, buildings, bounties, defence and attack, land explored, lairs left, monsters by kind, and each hero's level, purse, health and activity |
+| `hired`, `level`, `bought`, `robbery`, `fell` | Each hero's story. `fell` has the killer, both levels, who was near, and the gold that was lost |
+| `bounty paid`, `bounty returned`, `built`, `rebuilt`, `upgraded`, `archers posted`, `building lost`, `lair destroyed`, `news` | What happened around them. `news` is the big announcements, such as warbands |
+| `time` | When you paused or changed speed |
+| `totals` | Every ten minutes and at the end, counted since the game began. For each class: gold by source, spending by item, average purse and why it isn't spent, experience by source, time to each level, damage dealt and taken by monster, kills, deaths and time spent on each activity. For each monster: how many came, died and killed, and to whom. For the town: where its gold came from, went and got lost |
+| `hero` | At the end, every hero with stats, gear, skills and what became of them |
+| `end` | Won, lost or left, real playing time at each speed, and what you clicked on |
+
+**Asking Claude about them.** Give it one file for one game, or for many games make a page of tables first (needs Python 3):
+
+```
+python3 tools/replay/report.py unity/Builds/Windows/replay > report.md
+```
+
+It covers results, openings, orders, where the town's gold comes from, every class and subclass, leveling, purses, purchases, hero deaths and monsters. `--version 0.7.5` and `--region vale` pick some of the games. It warns when versions are mixed, since balance changes between them would blur together. A game you stopped and loaded again counts once.
+
+**Playing a recording again.** A recording holds the seed and every order, so the game can be run again in seconds without Unity (needs the .NET 8 SDK), also after changing numbers in `GameData.g.cs`:
+
+```
+dotnet run -c Release --project tools/replay -- <recording> <file for the new recording>
+```
+
+It says whether the game went as recorded. **A game recorded in the Unity build does not repeat exactly.** In the one tried, an 8-minute match, the re-run drifted from about minute 1 and clearly differed by minute 2. The likely cause, not proven, is tiny rounding differences between Unity and .NET. Games recorded by this tool do repeat exactly. So use the recording itself, and `report.py`, for what really happened, and don't read a re-run of a real game as what a balance change would have done to it.
+
 ### How the project is laid out
 
-- `Assets/Hollowmere/Sim`: the rules, in plain C# that does not use Unity. `World` is split by subject (`World.Heroes.cs`, `World.Monsters.cs` and so on), and each class's behaviour is a row of numbers in `Habits`.
+- `Assets/Hollowmere/Sim`: the rules, in plain C# that does not use Unity. `World` is split by subject (`World.Heroes.cs`, `World.Monsters.cs` and so on), and each class's behaviour is a row of numbers in `Habits`. `World.Records.cs` keeps the totals in `Tallies.cs`, and `Recorder.cs` writes the recordings. They only watch, and must never use the game's dice. `Release.Version` is the version written into recordings: raise it with every release.
 - `Assets/Hollowmere/Net`: hosting and joining, also without Unity. `World.Realms.cs` in `Sim` holds the rules for several kingdoms on one map.
-- `Assets/Hollowmere/Game`: the map, interface, menus and sound. `Look` holds the colours, typefaces, buttons and panels. `Hud` handles input and what is drawn over the map, `Hud.Frame.cs` the title strip, toolbar and side panel, and `Hud.Details.cs` the pages in the side panel. The ground and sounds are made in code. `Art` picks the picture for everything, `MapView` draws and moves the map, `LivelySpots` lists where smoke, flames, sparkles and mist go in each picture, `MovingParts` moves flags, eyes and sails, `Gait` says how each creature walks, `PowerPicture` says how each god power moves, and `Motes` draws the specks.
+- `Assets/Hollowmere/Game`: the map, interface, menus and sound. `Look` holds the colours, typefaces, buttons and panels. `Hud` handles input and what is drawn over the map, `Hud.Frame.cs` the title strip, toolbar and side panel, and `Hud.Details.cs` the pages in the side panel. The ground and sounds are made in code. `Art` picks the picture for everything, `MapView` draws and moves the map, `LivelySpots` lists where smoke, flames, sparkles and mist go in each picture, `MovingParts` moves flags, eyes and sails, `Gait` says how each creature walks, `PowerPicture` says how each god power moves, `Motes` draws the specks, and `Recordings` finds the replay folder.
 - `Assets/Hollowmere/Editor`: sets up the project and makes the Windows build.
-- `Tests`: tests for the rules, run without Unity with `dotnet test unity/Tests` (needs the .NET 8 SDK). They cover building, hiring, prices, tax, bounties, refused commands, shops, gear, skills, signatures, every god power, friendships, brawls, parties, loyalty, taverns, robbery, villages, warbands, the War Leader, wanderers, places, day and night, graveyards, decorations, villagers, saving and loading, winning, losing, repeatable games, and what happens when skills, god powers, heroes and monsters meet (`InteractionTests.cs`), and play three games of up to 35 minutes on each map. They also play allied and rival matches, and whole online games between copies on one PC: full lobbies, a slow and uneven line, a cut line and coming back, a PC that drifts apart, a wrong version and nonsense messages.
+- `Tests`: tests for the rules, run without Unity with `dotnet test unity/Tests` (needs the .NET 8 SDK). They cover building, hiring, prices, tax, bounties, refused commands, shops, gear, skills, signatures, every god power, friendships, brawls, parties, loyalty, taverns, robbery, villages, warbands, the War Leader, wanderers, places, day and night, graveyards, decorations, villagers, saving and loading, winning, losing, repeatable games, and what happens when skills, god powers, heroes and monsters meet (`InteractionTests.cs`), and recordings (`RecordingTests.cs`): that they don't change the game, account for every coin, continue after a load and can be played again. They play three games of up to 35 minutes on each map. They also play allied and rival matches, and whole online games between copies on one PC: full lobbies, a slow and uneven line, a cut line and coming back, a PC that drifts apart, a wrong version and nonsense messages.
+- `tools/replay`: `report.py` makes tables from [recorded games](#recorded-games), and the small program beside it plays them again.
 - `tools/unity/export-data.mjs` copies the browser game's tables into `GameData.g.cs`, and `tools/unity/export-sprites.py` (needs Pillow and numpy) copies its pictures and removes the green rim that grass left around buildings and lairs. `tools/unity/cut-sheets.py` (needs Pillow, numpy and scipy) cuts everything that was painted for the Unity version, 137 pictures, out of the sheets in `art/painted/sheets`. To replace one, change its sheet and run that script and the next one. `tools/unity/cut-moving-parts.py` cuts flags, eyes, suns, moons and floating rocks out of the finished pictures, so they can move, and writes `MovingParts.g.cs`. After changing `index.html`, run all four again, in this order, because the second one empties the picture folder: `node tools/unity/export-data.mjs && python3 tools/unity/export-sprites.py && python3 tools/unity/cut-sheets.py && python3 tools/unity/cut-moving-parts.py`.
 
 ## About this repository

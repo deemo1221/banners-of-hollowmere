@@ -109,7 +109,7 @@ namespace Hollowmere.Sim
         int each = (int)MathF.Round(HamletPay / (float)saviours.Count);
         foreach (var h in saviours)
         {
-          Earn(h, each);
+          Earn(h, each, "Freed hamlets");
           Float(h.X, h.Y - 34, "+" + each + " reward", "#ffe28a");
           Say(h, Rng.Pick(FreedLines));
         }
@@ -173,7 +173,7 @@ namespace Hollowmere.Sim
           p.Used = true;
           float xp = MathF.Round(XpNeeded(h) * Rng.Range(.4f, .6f));
           Float(h.X, h.Y - 34, "+" + MathF.Round(xp * 1.15f) + " xp", "#c8b8ff");
-          GainXp(h, xp);
+          GainXp(h, xp, why: "Libraries");
           Log(h.Kingdom, h.Name + " studied the old books of a sunken library.");
           Say(h, "So that is how it is done.");
           return;
@@ -184,7 +184,7 @@ namespace Hollowmere.Sim
           if (guardian != null) { h.Foe = guardian; return; }
           p.Used = true;
           float gold = MathF.Round((hoard ? Rng.Range(150, 300) : Rng.Range(60, 150)) * (1 + Time / 1800));
-          Earn(h, gold);
+          Earn(h, gold, "Ruins and hoards");
           Float(h.X, h.Y - 34, "+" + gold + "g", "#ffe28a");
           Log(h.Kingdom, h.Name + " found " + gold + " gold in " + (hoard ? "a barrow hoard." : "an old ruin."));
           Say(h, Rng.Pick(TreasureLines));

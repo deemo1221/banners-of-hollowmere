@@ -128,6 +128,8 @@ namespace Hollowmere.Sim
     // loyalty
     /// <summary>The loyalty it was hired with, and how it has moved since.</summary>
     public float LoyaltyBase, LoyaltyDrift;
+    /// <summary>Below 0 if nobody wrote it down.</summary>
+    public float HiredAt = -1;
     public Building Tavern;
     public float DrinkLeft, DrinkTime, DrinkAgainAt, RobAgainAt, Drank, Stolen;
     public override string Name => FullName;

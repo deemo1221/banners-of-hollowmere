@@ -179,7 +179,7 @@ namespace Hollowmere.Game
       }
       if (casting != null) { Cast(at); return; }
       var found = Map.Find(at);
-      if (!bountyTool) { Select(found); return; }
+      if (!bountyTool) { Select(found); World.Recorder?.Looked(found); return; }
       bool target = found is Monster || found is Lair || World.RivalTarget(Kingdom, found);
       Send(CommandKind.PostBounty, target: target ? found.Id : 0, x: at.x, y: at.y, amount: reward);
       if (!keepTool) bountyTool = false;

@@ -62,6 +62,7 @@ namespace Hollowmere.Sim
       Heroes.Add(h);
       home.Kingdom.Roll.Add(h);
       home.Kingdom.HeroesHired++;
+      NoteHired(h);
       return h;
     }
 
@@ -89,10 +90,13 @@ namespace Hollowmere.Sim
       if (h.Bow) { h.Range = CrossbowRange + (s?.BowRange ?? 0) + h.Perks.Range; h.AttackEvery *= s?.BowCooldown ?? 1.15f; }
     }
 
-    void GainXp(Hero h, float amount, bool exactly = false)
+    /// <summary>Why is only for the tallies.</summary>
+    void GainXp(Hero h, float amount, bool exactly = false, string why = "Other")
     {
       if (h.Dead) return;
-      h.Xp += exactly ? amount : amount * 1.15f;
+      if (!exactly) amount *= 1.15f;
+      h.Xp += amount;
+      Add(TallyOf(h).Xp, why, amount);
       while (h.Xp >= XpNeeded(h))
       {
         h.Xp -= XpNeeded(h);
@@ -111,21 +115,26 @@ namespace Hollowmere.Sim
         LearnAt(h, h.Level);
         Refresh(h);
         h.Hp = h.MaxHp;
+        NoteLevel(h);
         Float(h.X, h.Y - 30, "Level " + h.Level + "!", "#e8b94a");
         Sound("level", h.X, h.Y);
       }
     }
 
     /// <summary>A quarter of everything a hero earns goes into its guild's coffer.</summary>
-    void Earn(Hero h, float amount)
+    void Earn(Hero h, float amount, string why = "Other")
     {
       amount = MathF.Round(amount);
       if (amount <= 0) return;
       h.Earned += amount;
+      var tally = TallyOf(h);
+      Add(tally.Gold, why, amount);
       if (h.Home != null && !h.Home.Dead && h.Home.Type.Hero != null)
       {
         float cut = MathF.Round(amount * GuildTax);
         h.Home.Coffer += cut;
+        tally.GuildCut += cut;
+        NoteCoffer(h.Kingdom, "Guild cut", cut);
         amount -= cut;
       }
       h.Gold += amount;
@@ -347,7 +356,8 @@ namespace Hollowmere.Sim
         {
           if (h.Dead || h.Inside || h.Kingdom != b.Kingdom || h.Distance(b.X, b.Y) >= 34) continue;
           b.Done = true;
-          Earn(h, b.Reward);
+          Earn(h, b.Reward, "Scouting bounties");
+          NoteBounty(b, h);
           Float(h.X, h.Y - 28, "+" + b.Reward + " bounty", "#e8b94a");
           Log(b.Kingdom, h.Name + " scouted the marked land for " + b.Reward + " gold.");
           b.Kingdom.Reveal(b.X, b.Y, 6, Time);
@@ -665,7 +675,7 @@ namespace Hollowmere.Sim
         if (h.Distance(home) >= home.Radius + 6) { Step(h, home.X, home.Y, h.Speed * 1.1f, dt); return; }
         h.Inside = true;
         h.X = home.X; h.Y = home.Y + home.Radius + 4;
-        if (h.Gold >= 5) { h.Gold -= 5; home.Coffer += 5; }
+        if (h.Gold >= 5) { h.Gold -= 5; home.Coffer += 5; TallyOf(h).HealingFees += 5; NoteCoffer(h.Kingdom, "Healing fees", 5); }
         return;
       }
       h.Retreating = false;
@@ -702,11 +712,12 @@ namespace Hollowmere.Sim
       foreach (var o in Heroes)
       {
         if (o != worst && !(healer.Subclass?.HealsAll == true && Healable(healer, o) && o.Hp < o.MaxHp)) continue;
+        NoteHealing(healer, o, amount);
         o.Hp = Math.Min(o.MaxHp, o.Hp + amount);
         Warm(o, healer, 1.5f); Warm(healer, o, .3f);
         Float(o.X, o.Y - 22, "+" + amount, "#8fd06a");
       }
-      GainXp(healer, 3);
+      GainXp(healer, 3, why: "Healing");
     }
 
     /// <summary>Nobody heals a bitter enemy.</summary>

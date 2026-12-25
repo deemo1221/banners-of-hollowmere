@@ -6,6 +6,7 @@
 /UserSettings/
 /Build/
 /Builds/
+/replay/
 *.csproj
 *.sln
 *.slnx

@@ -157,10 +157,10 @@ namespace Hollowmere.Net
       while (turns.Count > 0 && turns.Peek().State != null)
       {
         var state = turns.Dequeue();
-        var events = World.Events;
+        var before = World;
         try { World = SaveGame.Read(new MemoryStream(state.State)); }
         catch (Exception e) when (Wire.Garbled(e)) { End("The host sent something this game doesn't understand."); return false; }
-        World.Events.AddRange(events);
+        before.HandOver(World);
         turn = state.Number;
       }
       if (turns.Count == 0) { if (closing != null) End(closing); return false; }

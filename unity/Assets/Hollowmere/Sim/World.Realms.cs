@@ -156,7 +156,7 @@ namespace Hollowmere.Sim
       else if (dead is Building b) gold = MathF.Floor(b.Coffer);
       ShareXp(hero, dead, dead is Building ? 60 : KillXp(dead));
       if (gold < 1) return;
-      Earn(hero, gold);
+      Earn(hero, gold, "Rivals");
       Float(dead.X, dead.Y - dead.Radius - 4, "+" + gold + "g", "#ffe28a");
     }
 

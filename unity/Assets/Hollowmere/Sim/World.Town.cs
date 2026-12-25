@@ -28,6 +28,7 @@ namespace Hollowmere.Sim
         b.BurnFor -= dt;
         if (b.Standing)
         {
+          NoteDamage(b, b.BurnedBy, b.MaxHp * .008f * dt);
           b.Hp -= b.MaxHp * .008f * dt;
           b.HurtAt = Time;
           if (b.Hp <= 0) { Die(b, b.BurnedBy); return; }
@@ -43,6 +44,7 @@ namespace Hollowmere.Sim
         if (b.Progress >= 1)
         {
           Log(b.Kingdom, b.Ruin ? "Peasants have rebuilt a " + b.Name + "." : "The " + b.Name + " is complete.");
+          NoteBuilt(b, b.Ruin ? "rebuilt" : "built");
           b.Done = true; b.Progress = 1; b.Ruin = false;
           Sound("done", b.X, b.Y);
         }
@@ -65,7 +67,9 @@ namespace Hollowmere.Sim
       if (b.Type.Tax > 0 && (b.TaxClock += dt) >= TaxEvery)
       {
         b.TaxClock -= TaxEvery;
+        float before = b.Coffer;
         b.Coffer = Math.Min(MaxCoffer, b.Coffer + MathF.Round(b.Type.Tax * TaxEvery));
+        NoteCoffer(b.Kingdom, "Tax: " + b.Type.Name, b.Coffer - before);
       }
       if (b.Type.Key == "shrine")
       {
@@ -101,6 +105,7 @@ namespace Hollowmere.Sim
       var k = b.Kingdom;
       var done = b.Order;
       b.Order = null;
+      NoteBuilt(b, done.Kind == WorkKind.Archers ? "archers posted" : "upgraded");
       Sound("done", b.X, b.Y);
       if (done.Kind == WorkKind.Archers)
       {
@@ -384,6 +389,7 @@ namespace Hollowmere.Sim
       if (c.Carrying == 0) return;
       k.Gold += c.Carrying;
       k.Banked += c.Carrying;
+      Add(k.Ledger.GoldIn, "Tax collectors", c.Carrying);
       Float(k.Keep.X, k.Keep.Y - 60, "+" + c.Carrying + " gold", "#ffe28a");
       Sound("coins", k.Keep.X, k.Keep.Y);
       c.Carrying = 0;

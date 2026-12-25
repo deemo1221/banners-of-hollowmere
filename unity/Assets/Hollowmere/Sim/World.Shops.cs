@@ -129,7 +129,10 @@ namespace Hollowmere.Sim
       if (!shop.Standing || h.Gold < price || !h.Kingdom.Researched.Contains(item.Key)) return;
       h.Gold -= price;
       var till = shop.Type.Key == "market" ? shop : Nearest(Buildings, shop, 1e9f, b => b.Kingdom == shop.Kingdom && b.Type.Key == "market" && b.Standing) ?? shop;
-      till.Coffer += MathF.Round(price * ShopCut);
+      float cut = MathF.Round(price * ShopCut);
+      till.Coffer += cut;
+      NoteCoffer(h.Kingdom, "Shop sales", cut);
+      NoteBought(h, item, price);
       Equip(h, item);
       Sound("coins", h.X, h.Y);
       Say(h, Rng.Chance(.5f) ? "Bought " + WithArticle(item) + "." : "Worth every coin.");

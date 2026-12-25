@@ -192,6 +192,7 @@ namespace Hollowmere.Sim
       h.LastAttack = Time;
       Resist(o, out float armor, out _);
       float damage = AttackOf(h) * .5f * Rng.Range(.8f, 1.2f) * (1 - armor * .5f);
+      NoteDamage(o, h, damage);
       o.Hp -= damage;
       o.Flash = .12f;
       Float(o.X + Rng.Range(-4, 4), o.Y - o.Radius - 8, MathF.Round(damage).ToString(), "#ffb86a");

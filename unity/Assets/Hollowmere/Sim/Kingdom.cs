@@ -37,6 +37,9 @@ namespace Hollowmere.Sim
     /// <summary>Strength at home, the strength wanted at home, and the monster strength attacking the town.</summary>
     public float Defence, DefenceWanted, Attack;
 
+    /// <summary>Where its gold came from and what its heroes did, for balancing.</summary>
+    public readonly Ledger Ledger = new Ledger();
+
     Kingdom() { }
 
     public Kingdom(int id)
