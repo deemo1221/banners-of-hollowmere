@@ -13,7 +13,7 @@ namespace Hollowmere.Sim
 
   /// <summary>
   /// Writes one game down as it is played, one JSON object on each line, for looking at balance and at how people play.
-  /// The seed and the orders are enough to play the same game again (tools/replay).
+  /// It holds the seed and the orders, so tools/replay can play it again, though a game recorded in Unity drifts under .NET.
   /// </summary>
   public sealed class Recorder
   {

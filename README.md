@@ -1298,13 +1298,13 @@ python3 tools/replay/report.py unity/Builds/Windows/replay > report.md
 
 It covers results, openings, orders, where the town's gold comes from, every class and subclass, leveling, purses, purchases, hero deaths and monsters. `--version 0.7.5` and `--region vale` pick some of the games. It warns when versions are mixed, since balance changes between them would blur together. A game you stopped and loaded again counts once.
 
-**Playing a recording again.** The same seed and orders give the same game, so a recorded game can be run again in seconds without Unity (needs the .NET 8 SDK), also after changing numbers in `GameData.g.cs`, to see what the change would have done to a real game:
+**Playing a recording again.** A recording holds the seed and every order, so the game can be run again in seconds without Unity (needs the .NET 8 SDK), also after changing numbers in `GameData.g.cs`:
 
 ```
 dotnet run -c Release --project tools/replay -- <recording> <file for the new recording>
 ```
 
-It says whether the game went as recorded. After a change it won't, and orders that no longer fit are refused, so read the result as a hint. This is tested between games run outside Unity. Whether a game recorded in the Unity build repeats exactly has not been checked yet.
+It says whether the game went as recorded. **A game recorded in the Unity build does not repeat exactly.** In the one tried, an 8-minute match, the re-run drifted from about minute 1 and clearly differed by minute 2. The likely cause, not proven, is tiny rounding differences between Unity and .NET. Games recorded by this tool do repeat exactly. So use the recording itself, and `report.py`, for what really happened, and don't read a re-run of a real game as what a balance change would have done to it.
 
 ### How the project is laid out
 

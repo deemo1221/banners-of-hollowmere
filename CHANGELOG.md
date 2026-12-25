@@ -7,7 +7,7 @@ The browser game is unchanged by this, and so are the rules: 24 computer-played 
 - **Every game is written to a folder called `replay`** beside the game, one file each: every order and what came of it, how the kingdom stands each minute, every hero's levels, purchases and death, and totals for each class and monster. It is meant for handing to Claude to look at balance and at how people play.
 - **Settings** has a switch for it (on at first) and a button that opens the folder.
 - **A loaded game** goes on in a new file that names the one it continues, and its totals carry on from the save.
-- **`tools/replay/report.py`** turns a folder of recordings into one page of tables. `tools/replay` can also play a recorded game again, with the same numbers or with changed ones.
+- **`tools/replay/report.py`** turns a folder of recordings into one page of tables. `tools/replay` can also play a recorded game again, but a game recorded in the Unity build drifts from the original after about a minute.
 - Nothing is sent anywhere, and other players' names are not written down.
 - **Tests:** `RecordingTests.cs` covers all of this, down to every coin being accounted for.
 - README updated.
