@@ -161,7 +161,7 @@ namespace Hollowmere.Sim
     {
       if (h.Growths.Count >= 2) return false;
       var fresh = new List<Mutation>();
-      foreach (var m in GameData.Mutations.Values) if (!h.Mutations.Contains(m) && !h.Growths.Exists(g => g.Mutation == m)) fresh.Add(m);
+      foreach (var m in GameData.Mutations.Values) if (!Has(h, m)) fresh.Add(m);
       if (fresh.Count == 0) return false;
       var gift = PickGift(giver, h, fresh);
       var growth = new Growth { Mutation = gift, Learned = new LearnedSkill { Skill = gift.Strong, Cooldown = Rng.Range(1, 4) }, Until = Time + seconds };

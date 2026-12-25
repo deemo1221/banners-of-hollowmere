@@ -702,6 +702,7 @@ namespace Hollowmere.Sim
 
       if (h.Class.Heal > 0 && h.Form == BeastForm.None && (h.HealIn -= dt) <= 0 && CanHeal(h) && HealAround(h)) { h.HealIn = 2.2f; SpendHeal(h); }
       if (h.Foe != null && (h.Foe.Dead || h.Foe is Monster turned && turned.Turncoat || h.Distance(h.Foe) > 420 || Hostile(h.Kingdom, h.Foe) && (h.Foe is Unit gone && gone.Inside || h.Foe is Building b && b.Ruin))) h.Foe = null;
+      if (h.Goal?.Kind is GoalKind.Shop or GoalKind.Tavern && !((Building)h.Goal.About).Standing) { h.Goal = null; h.ThinkIn = 0; } // destroyed on the way there
       if (h.ThinkIn <= 0) { h.ThinkIn = Rng.Range(1.2f, 2) * h.Personality.Slow; Think(h); if (h.FearFor > 0) return; }
       UseItems(h, dt);
       UseSkills(h, dt);

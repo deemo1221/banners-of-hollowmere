@@ -2,6 +2,13 @@
 
 All notable changes to Banners of Hollowmere, newest first. Each entry matches a published build.
 
+## Unity 0.9.1 — No double mutations, no trips to destroyed shops
+Unity only. Older Unity saves still load, but everyone in an online game needs 0.9.1.
+- **A hero never gets a mutation it already has.** A Deepcaller could give a lasting mutation that the hero already carried for a while from an Abyssal Maw, so the hero had it twice. Now it gives a different one.
+- **Heroes turn around when their shop is destroyed.** Before, they walked on to the ruin, often for more than five seconds. Now they give up at once and go to another shop, or do something else. The same goes for a tavern.
+- **Tests:** new ones for both in `TwistTests.cs` and `HeroErrandTests.cs`.
+- README updated.
+
 ## Playable Windows game in the repository
 No change to either game.
 - **`unity/Play` holds the built Unity game, 0.9.0.** Download the repository, extract it and start `Banners of Hollowmere.exe`. Unity isn't needed.

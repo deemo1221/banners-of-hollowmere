@@ -179,4 +179,47 @@ public class HeroErrandTests
     Assert.Same(foe, hero.Foe);
     Assert.Null(hero.Weapon);
   }
+
+  [Theory]
+  [InlineData(true)] [InlineData(false)]
+  public void AHeroGivesUpOnAShopDestroyedOnTheWay(bool ruin)
+  {
+    var (w, _, smithy) = Town();
+    var hero = w.Stand("path", smithy.X + 500, smithy.Y);
+    hero.Gold = 400;
+    w.Wait(3, w.Monsters.Clear);
+    Assert.Same(smithy, hero.Goal?.About);
+    if (ruin) smithy.Ruin = true; else smithy.Dead = true;
+    w.Wait(.2f);
+    Assert.NotSame(smithy, hero.Goal?.About);
+  }
+
+  [Fact]
+  public void AHeroGoesToAnotherShopWhenTheirsIsDestroyed()
+  {
+    var (w, _, smithy) = Town();
+    var hero = w.Stand("path", smithy.X + 450, smithy.Y);
+    hero.Gold = 400;
+    w.Wait(3, w.Monsters.Clear);
+    Assert.Same(smithy, hero.Goal?.About);
+    var other = Raise(w, "smithy", 700);
+    smithy.Ruin = true;
+    w.Wait(.2f, w.Monsters.Clear);
+    Assert.Same(other, hero.Goal?.About);
+  }
+
+  [Fact]
+  public void AHeroGivesUpOnATavernDestroyedOnTheWay()
+  {
+    var (w, _, _) = Town();
+    var tavern = Raise(w, "tavern", -200);
+    var hero = w.Stand("path", tavern.X - 500, tavern.Y);
+    hero.Goal = new Goal { X = tavern.X, Y = tavern.Y + tavern.Radius, Kind = GoalKind.Tavern, About = tavern };
+    hero.ThinkIn = 9;
+    w.Wait(.2f);
+    Assert.Same(tavern, hero.Goal?.About);
+    tavern.Ruin = true;
+    w.Wait(.2f);
+    Assert.NotSame(tavern, hero.Goal?.About);
+  }
 }
