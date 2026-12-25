@@ -11,6 +11,8 @@ namespace Hollowmere.Game
     const int CastsAtOnce = 40, LinksAtOnce = 60;
     /// <summary>Circles on the ground are drawn this much flatter than they are wide.</summary>
     const float Lying = .55f;
+    /// <summary>The strongest part of a skill colour is at least this bright.</summary>
+    const float Brightest = .75f;
     const float Turn = Mathf.PI * 2;
 
     sealed class Cast { public string Picture; public float X, Y, ToX, ToY, Radius, Size, Age, Lasts; public int Facing; public Color Color; }
@@ -22,7 +24,14 @@ namespace Hollowmere.Game
     {
       if (casts.Count >= CastsAtOnce || !InView(e.X, e.Y) && !InView(e.ToX, e.ToY)) return;
       string picture = e.Skill.Picture ?? UsualPicture(e.Skill.Ability);
-      if (picture != null) casts.Add(new Cast { Picture = picture, X = e.X, Y = e.Y, ToX = e.ToX, ToY = e.ToY, Radius = e.Radius, Size = e.Skill.PictureSize, Lasts = LastsFor(picture), Facing = e.ToX < e.X ? -1 : 1, Color = Look.Hex(e.Color) });
+      if (picture != null) casts.Add(new Cast { Picture = picture, X = e.X, Y = e.Y, ToX = e.ToX, ToY = e.ToY, Radius = e.Radius, Size = e.Skill.PictureSize, Lasts = LastsFor(picture), Facing = e.ToX < e.X ? -1 : 1, Color = Bright(Look.Hex(e.Color)) });
+    }
+
+    /// <summary>A dark colour would show as nothing but its rim.</summary>
+    static Color Bright(Color c)
+    {
+      float most = Mathf.Max(c.r, Mathf.Max(c.g, c.b));
+      return most >= Brightest || most <= 0 ? c : new Color(c.r * Brightest / most, c.g * Brightest / most, c.b * Brightest / most, c.a);
     }
 
     void ShowLink(GameEvent e)
@@ -104,6 +113,7 @@ namespace Hollowmere.Game
     {
       float dx = toX - x, dy = toY - y, length = Mathf.Sqrt(dx * dx + dy * dy);
       if (length < .1f) return;
+      thick *= SignSize;
       Stamp(stroke, (x + toX) / 2, (y + toY) / 2, length, EffectOrder, c, thick * 1.8f / length, Mathf.Atan2(-dy, dx) * Mathf.Rad2Deg); // the rim takes up the rest
     }
 
@@ -146,7 +156,7 @@ namespace Hollowmere.Game
           for (int i = 0; i < 3; i++) { float a = p * 12 + i * Turn / 3; Arc(x, y - 4, r * .9f, r * .5f, a, a + 1.2f, 3, c); }
           break;
         case "stars":
-          for (int i = 0; i < 6; i++) { float a = i * Turn / 6 + p * 3, away = 6 + p * 16; Cross(tx + Mathf.Cos(a) * away, ty - 8 + Mathf.Sin(a) * away * .6f, 3, c); }
+          for (int i = 0; i < 6; i++) { float a = i * Turn / 6 + p * 3, away = 9 + p * 18; Cross(tx + Mathf.Cos(a) * away, ty - 8 + Mathf.Sin(a) * away * .6f, 5, c); }
           break;
         case "heal":
           for (int i = 0; i < 10; i++)
@@ -156,7 +166,7 @@ namespace Hollowmere.Game
           }
           break;
         case "roar":
-          for (int i = 0; i < 3; i++) { float q = (p + i / 3f) % 1; Hoop(x, y - 6, r * q * size, Lying, Look.Alpha(c, shown * (1 - q))); }
+          for (int i = 0; i < 3; i++) { float q = (p + i / 3f) % 1; Hoop(x, y - 6, r * q * size, Lying, Look.Alpha(c, shown * (1 - q * q))); }
           break;
         case "smite":
         {
@@ -173,9 +183,9 @@ namespace Hollowmere.Game
           break;
         case "shield":
         {
-          float wide = 17 + Mathf.Sin(p * 20) * 1.5f;
-          Glow(x, y - 8, wide, Look.Alpha(c, shown * .3f));
-          Arc(x, y - 4, wide, wide, Mathf.PI, Turn, 2.5f, c);
+          float wide = 20 + Mathf.Sin(p * 20) * 1.5f;
+          Glow(x, y - 8, wide, Look.Alpha(c, shown * .45f));
+          Arc(x, y - 4, wide, wide, Mathf.PI, Turn, 3.5f, c);
           break;
         }
         case "shock":
@@ -183,8 +193,8 @@ namespace Hollowmere.Game
           for (int i = 0; i < 6; i++)
           {
             float a = i * Turn / 6 + .3f, midX = x + Mathf.Cos(a) * r * p * .5f, midY = y + 2 + Mathf.Sin(a) * r * p * .25f;
-            Line(x, y + 2, midX, midY, 1.6f, c);
-            Line(midX, midY, x + Mathf.Cos(a + .2f) * r * p, y + 2 + Mathf.Sin(a + .2f) * r * p * .5f, 1.6f, c);
+            Line(x, y + 2, midX, midY, 2.5f, c);
+            Line(midX, midY, x + Mathf.Cos(a + .2f) * r * p, y + 2 + Mathf.Sin(a + .2f) * r * p * .5f, 2.5f, c);
           }
           break;
         case "bolt":
@@ -230,8 +240,8 @@ namespace Hollowmere.Game
         }
         case "fan":
         {
-          float middle = Mathf.Atan2(ty - y, tx - x), away = 14 + p * 20;
-          for (int i = -2; i <= 2; i++) { float a = middle + i * .18f; Line(x + Mathf.Cos(a) * 8, y - 8 + Mathf.Sin(a) * 8, x + Mathf.Cos(a) * away, y - 8 + Mathf.Sin(a) * away, 1.8f, c); }
+          float middle = Mathf.Atan2(ty - y, tx - x), away = 18 + p * 30;
+          for (int i = -2; i <= 2; i++) { float a = middle + i * .18f; Line(x + Mathf.Cos(a) * 8, y - 8 + Mathf.Sin(a) * 8, x + Mathf.Cos(a) * away, y - 8 + Mathf.Sin(a) * away, 2.5f, c); }
           break;
         }
         case "dome":
@@ -240,7 +250,9 @@ namespace Hollowmere.Game
           Arc(x, y, r * .6f, r * .6f, Mathf.PI, Turn, 2, c);
           break;
         case "flash":
-          Glow(x, y - 6, r * (.3f + p), Look.Alpha(c, shown * (1 - p) * .8f));
+          Glow(x, y - 6, r * (.3f + p), Look.Alpha(c, shown * .8f));
+          Glow(x, y - 6, r * .35f, Look.Alpha(Color.white, shown * (1 - p)));
+          for (int i = 0; i < 8; i++) { float a = i * Turn / 8, near = r * (.25f + p * .3f), far = r * (.4f + p * .6f); Line(x + Mathf.Cos(a) * near, y - 6 + Mathf.Sin(a) * near * .7f, x + Mathf.Cos(a) * far, y - 6 + Mathf.Sin(a) * far * .7f, 2.5f, c); }
           break;
         case "nova":
           Glow(tx, ty, r * p * size, Look.Alpha(c, shown * .4f), Lying);

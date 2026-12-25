@@ -1278,7 +1278,7 @@ Since 0.9.12 the map shows the same signs as the browser game.
 | Yellow beads going round over someone | Stunned |
 | Lines | Who heals whom, what a Sun Friar burns, where lightning and ricochets jump, which corpse is raised, and whom a Deepcaller mutates or drags |
 
-Each kind of skill also has its own picture, such as a slash, a cloud, roots, falling light or a shield, in the colour of the skill. They come from the browser game. Skills that only Unity has get the picture that fits what they do. Signs grow a little when you zoom out and stay bright at night.
+Each kind of skill also has its own picture, such as a slash, a cloud, roots, falling light or a shield, in the colour of the skill. Dark colours are brightened, and strokes get thicker when you zoom out, so that every picture can be made out. They come from the browser game. Skills that only Unity has get the picture that fits what they do. Signs grow a little when you zoom out and stay bright at night.
 
 ### Controls
 
