@@ -78,7 +78,7 @@ namespace Hollowmere.Sim
       }
       if (b.Armed && (b.Cooldown -= dt) <= 0)
       {
-        var m = OrRival(Nearest(Monsters, b, 190), b.Kingdom, b, 190);
+        var m = OrRival(Nearest(Monsters, b, 190, o => !o.Turncoat), b.Kingdom, b, 190);
         if (m != null)
         {
           b.Cooldown = 1.1f;
@@ -283,7 +283,7 @@ namespace Hollowmere.Sim
       var k = g.Kingdom;
       bool tower = g.Post != null;
       var post = g.Post ?? k.Keep;
-      bool Near(Unit u) => k.Seen(u.X, u.Y) && (tower ? u.Distance(post) < 280 : InTown(k, u, 110));
+      bool Near(Unit u) => !(u is Monster ally && ally.Turncoat) && k.Seen(u.X, u.Y) && (tower ? u.Distance(post) < 280 : InTown(k, u, 110));
       if (g.Foe != null && (g.Foe.Dead || g.Foe is Unit gone && gone.Inside || (tower ? g.Foe.Distance(post) > 300 : !InTown(k, g.Foe, 170)))) g.Foe = null;
       if (g.ThinkIn <= 0)
       {

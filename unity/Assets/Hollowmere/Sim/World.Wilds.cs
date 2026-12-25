@@ -310,7 +310,7 @@ namespace Hollowmere.Sim
     /// <summary>The band heads for new ground.</summary>
     static void Settle(Monster m, Point p) { m.Goal = p; m.Band.X = p.X; m.Band.Y = p.Y; }
 
-    static Point AwayFrom(Monster m, Entity e, float distance)
+    static Point AwayFrom(Unit m, Entity e, float distance)
     {
       float a = Maths.Atan2(m.Y - e.Y, m.X - e.X);
       return new Point(Map.ClampX(m.X + Maths.Cos(a) * distance, 60), Map.ClampY(m.Y + Maths.Sin(a) * distance, 60));

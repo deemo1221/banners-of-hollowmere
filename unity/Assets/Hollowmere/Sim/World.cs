@@ -88,6 +88,8 @@ namespace Hollowmere.Sim
       foreach (var m in Monsters.ToArray()) if (!m.Dead) UpdateMonster(m, dt);
       foreach (var p in Projectiles.ToArray()) if (!p.Dead) UpdateProjectile(p, dt);
       UpdatePowers();
+      UpdateGround();
+      UpdateAuras();
       CheckScoutBounties();
       Separate(dt);
       RemoveDead();
@@ -172,7 +174,8 @@ namespace Hollowmere.Sim
 
     void Step(Unit u, float x, float y, float speed, float dt)
     {
-      speed *= 1 - u.Feels(EffectKind.Chill, Time);
+      speed *= (1 - u.Feels(EffectKind.Chill, Time)) * (1 - .7f * u.Feels(EffectKind.Rapt, Time));
+      if (u is Hero h) speed *= Stride(h);
       if (Dark > 0 && u is Monster m) speed *= InTheDark(NightOf(m).Speed);
       float dx = x - u.X, dy = y - u.Y, d = MathF.Sqrt(dx * dx + dy * dy);
       if (d < 1) return;

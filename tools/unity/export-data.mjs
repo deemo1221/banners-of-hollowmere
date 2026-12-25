@@ -3,6 +3,7 @@
 import fs from 'fs';
 import path from 'path';
 import vm from 'vm';
+import { redesign, PET_LOOKS } from './redesign.mjs';
 
 const ROOT = path.resolve(path.dirname(new URL(import.meta.url).pathname), '../..');
 const OUT = path.join(ROOT, 'unity/Assets/Hollowmere/Sim/GameData.g.cs');
@@ -108,14 +109,15 @@ function pushed(name) {
   return vm.runInNewContext(`[...${literal(name)},${more.join(',')}]`);
 }
 const SK = merged('SK', { Pa, Ac }), SUBSK = merged('SUBSK', { Pa, Ac }), SKFX = merged('SKFX'), MUTS = table('MUTS', { Pa, Ac }), PETS = table('PETS');
+const moved = redesign({ HC, SK, SUBSK, SIG, CAI, PETS });
 const SPELLS = table('SPELLS'), TEMPLE_UP = table('TEMPLE_UP'), TEMPLE_WORK = table('TEMPLE_WORK');
 /* The browser game's own wording for what a skill does. */
 const from = src.indexOf('const PL={'), describe = vm.runInNewContext(`${src.slice(from, src.indexOf('function aggr(', from))};skDesc`);
 
 /* Fields are translated by name, and one that is not listed here stops the script, so a new kind of skill can't be dropped by accident. */
 const PERKS = { atk: 'Attack', hp: 'Hp', cd: 'Interval', spd: 'Speed', heal: 'Heal', rng: 'Range', ar: 'Armor', mr: 'MagicResist', dodge: 'Dodge', ls: 'LifeSteal', crit: 'Crit', regen: 'Regen', brave: 'Nerve', vis: 'Vision',
-  stab: 'Backstab', mom: 'Momentum', hexd: 'HexBlast', mark: 'Mark', rad: 'Radiance', tide: 'Tide', star: 'Starfall', guard: 'Guard', mutr: 'MutationRate', mad: 'Madness', exe: 'Execute', cap: 'Summons', affp: 'Affliction', formp: 'BeastForm' };
-const KINDS = { strike: 'Strike', cleave: 'Area', curse: 'Curse', volley: 'Volley', selfheal: 'HealSelf', shield: 'Shield', buff: 'Buff', gheal: 'HealGroup', save: 'Save', taunt: 'Taunt', blink: 'Leap' };
+  stab: 'Backstab', mom: 'Momentum', hexd: 'HexBlast', mark: 'Mark', rad: 'Radiance', tide: 'Tide', guard: 'Guard', mutr: 'MutationRate', mad: 'Madness', cap: 'Summons', affp: 'Affliction', formp: 'BeastForm' };
+const KINDS = { strike: 'Strike', cleave: 'Area', curse: 'Curse', volley: 'Volley', selfheal: 'HealSelf', shield: 'Shield', buff: 'Buff', gheal: 'HealGroup', save: 'Save', taunt: 'Taunt', blink: 'Leap', special: 'Special' };
 const ABILITY = { cd: 'Every', r: 'Radius', m: 'Power', st: 'Stun', n: 'Shots', w: 'Below', f: 'Heals', dr: 'DamageCut', d: 'Lasts', atk: 'AttackUp', a: 'HealAmount', rot: 'Rot', wither: 'Wither', frail: 'Frailty', chill: 'Chill',
   kb: 'KnockBack', slow: 'Slow', sd: 'EffectLasts', bleed: 'Bleed', expose: 'Expose', daze: 'Daze', fear: 'Fear', exec: 'Finisher' };
 const fields = (o, names, what) => Object.entries(o).map(([k, v]) => {
@@ -126,20 +128,20 @@ const skill = ([n, d]) => {
   const { t, at, ...rest } = d.a || {};
   if (d.a && !KINDS[t]) throw new Error(`${n} is a "${t}" skill, which the Unity version does not know yet`);
   return make('Skill', [['Name', str(n)], ['Color', SKFX[n] ? str(SKFX[n][1].slice(0, 7)) : undefined], ['Passive', d.p && make('Perks', fields(d.p, PERKS, n))],
-    ['Ability', d.a && make('Ability', [['Kind', `AbilityKind.${KINDS[t]}`], ['AtFoe', at === 'foe' ? 'true' : undefined], ...fields(rest, ABILITY, n)])], ['Description', str(describe(d))]]);
+    ['Ability', d.a && make('Ability', [['Kind', `AbilityKind.${KINDS[t]}`], ['AtFoe', at === 'foe' ? 'true' : undefined], ...fields(rest, ABILITY, n)])], ['Description', str(d.text ?? describe(d))]]);
 };
 const pool = tiers => `new[]\n      {\n${tiers.map(t => `        new[] { ${t.map(skill).join(', ')} },`).join('\n')}\n      }`;
 const mutation = (k, m) => make('Mutation', [['Key', str(k)], ['Name', str(m.n)], ['Says', str(m.say)], ['Skill', skill([m.n, m.d(1)])], ['Strong', skill([m.n, m.d(1.25)])]]);
 const PET_SIZE = JSON.parse(src.match(/PH=(\{wolf:[^}]*\})/)[1].replace(/(\w+):/g, '"$1":').replace(/:\./g, ':0.'));
 const pet = (k, p) => make('PetType', [['Key', str(k)], ['Name', str(p.n)], ['Hp', num(p.hp)], ['HpPerLevel', num(p.hpL)], ['Attack', num(p.atk)], ['AttackPerLevel', num(p.atkL)], ['Cooldown', num(p.cd)], ['Speed', num(p.spd)], ['Range', num(p.rng)],
-  ['Radius', num(p.r)], ['Armor', n0(p.ar)], ['MagicResist', n0(p.mr)], ['SpriteSize', num(PET_SIZE[k])]]);
+  ['Radius', num(p.r)], ['Armor', n0(p.ar)], ['MagicResist', n0(p.mr)], ['SpriteSize', num(+(PET_LOOKS[k] ? PET_SIZE[PET_LOOKS[k][0]] * PET_LOOKS[k][1] : PET_SIZE[k]).toFixed(4))]]);
 const powerKey = n => n.toLowerCase().replace(/[^a-z]/g, '');
 const powers = Object.fromEntries(Object.entries(SPELLS).flatMap(([temple, list]) => list.map(p => [powerKey(p.n), { ...p, temple }])));
 const power = (k, p) => make('PowerType', [['Key', str(k)], ['Name', str(p.n)], ['Description', str(p.d)], ['Temple', str(p.temple)], ['Level', num(p.lv)], ['Cost', num(p.cost)], ['Every', num(p.cd)], ['Radius', num(p.r)], ['Color', str(p.c.slice(0, 7))],
   ['Target', p.tgt && `PowerTarget.${p.tgt === 'hero' ? 'Hero' : 'Monster'}`], ['ReachesFog', p.fog ? 'true' : undefined], ['Delay', n0(p.delay)]]);
 
 const buildOrder = table('BUILD');
-fs.writeFileSync(OUT, `// Generated by tools/unity/export-data.mjs from index.html ${version}. Do not edit by hand: change the table in index.html and run the script again.
+fs.writeFileSync(OUT, `// Generated by tools/unity/export-data.mjs from index.html ${version} and redesign.mjs. Do not edit by hand: change the table in one of those and run the script again.
 using System.Collections.Generic;
 
 namespace Hollowmere.Sim
@@ -187,6 +189,11 @@ ${dict('SubclassSkills', 'Skill[][]', SUBSK, (k, t) => pool(t))}
 ${dict('Mutations', 'Mutation', MUTS, mutation)}
 ${dict('Pets', 'PetType', PETS, pet)}
 ${dict('Powers', 'PowerType', powers, power)}
+    /// <summary>Where things went that an older version had, as paths in this class. SaveGame looks here.</summary>
+    public static readonly Dictionary<string, string> Moved = new Dictionary<string, string>
+    {
+${Object.entries(moved).map(([a, b]) => `      [${str(a)}] = ${str(b)},`).join('\n')}
+    };
     /// <summary>Gold and work to raise a temple to a level.</summary>
     public static readonly int[] TempleCost = { ${TEMPLE_UP.join(', ')} };
     public static readonly float[] TempleWork = { ${TEMPLE_WORK.join(', ')} };

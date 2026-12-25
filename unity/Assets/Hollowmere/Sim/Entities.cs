@@ -20,6 +20,8 @@ namespace Hollowmere.Sim
     public bool Dead;
     /// <summary>When gnarlings started ganging up on it.</summary>
     public float CrowdedSince;
+    /// <summary>Until when something about it lasts, or has to wait before it can happen again, by the name of the skill behind it. Null until it is needed.</summary>
+    public Dictionary<string, float> Timers;
     public abstract string Name { get; }
 
     public float Distance(Entity other) => MathF.Sqrt((other.X - X) * (other.X - X) + (other.Y - Y) * (other.Y - Y));
@@ -58,8 +60,9 @@ namespace Hollowmere.Sim
   /// <summary>
   /// Afflictions: rot hurts over time, wither weakens attacks, frailty raises damage taken, and chill slows.
   /// Then there are marks, which raise the damage heroes deal it, fury, which strengthens attacks, and guard and shield, which each cut damage taken.
+  /// Blind is the chance to miss, silence keeps it from using skills, and rapt monsters are watching a Player and do everything slowly.
   /// </summary>
-  public enum EffectKind { Rot, Wither, Frailty, Chill, Mark, Fury, Guard, Shield }
+  public enum EffectKind { Rot, Wither, Frailty, Chill, Mark, Fury, Guard, Shield, Blind, Silence, Rapt }
 
   public struct Effect { public EffectKind Kind; public float Value, Until; public Entity Source; }
 
@@ -108,6 +111,43 @@ namespace Hollowmere.Sim
     public float DeathlessUntil, BloodUntil;
     // class signatures
     public int Momentum, Attacks;
+    // subclasses
+    /// <summary>Shields that swallow a set amount of damage.</summary>
+    public readonly List<Ward> Wards = new List<Ward>();
+    /// <summary>Mutations that wear off again.</summary>
+    public readonly List<Growth> Growths = new List<Growth>();
+    /// <summary>When its last fight started, and when it last had a foe.</summary>
+    public float FightFrom, FoughtAt = -99;
+    /// <summary>What it struck last, how often in a row, and the target it last hid from.</summary>
+    public Entity StreakOn, Stalked;
+    public int Streak, HitsTaken, Crusts = 3, Bursts;
+    /// <summary>Quakefists: damage taken for others that the next slam lets out.</summary>
+    public float Stored;
+    /// <summary>Deadeyes: how much harder they hit the target they marked.</summary>
+    public float KillOrder;
+    /// <summary>Seconds without a step.</summary>
+    public float StillFor, WalkedThen;
+    /// <summary>Monsters can't see it until then. Ambush: the next knife strike is a backstab.</summary>
+    public float HiddenUntil, BackstabAt = -99;
+    public bool Ambush;
+    /// <summary>It is a statue until then, and wakes with a quarter of its health.</summary>
+    public float StoneUntil;
+    /// <summary>Tidecallers: both tides run until then, and which one ran last.</summary>
+    public float BothTidesUntil;
+    public bool WasHigh;
+    /// <summary>A Thornwarden's trails: it travels faster and can't be slowed until then.</summary>
+    public float TrailUntil;
+    /// <summary>The Abyssal Maw whose mutations it shares, and how many there were.</summary>
+    public Hero FleshOf;
+    public int FleshCount;
+    /// <summary>Players: the performance going on, and how long the song can still be heard. Bold: it has attacked or performed in this fight.</summary>
+    public Show Show;
+    public float SongUntil;
+    public bool Bold;
+    /// <summary>Fallen Stars: the leap they are in, how long they shine, and what the next landing gains.</summary>
+    public Flight Flight;
+    public float ShineUntil, ShineAdded, LandingBonus, HomewardUntil;
+    public bool Lit;
     public float SignatureIn, CalmFor, SummonIn = 4, MutateIn = -1, FormIn, WeaponSwapIn;
     /// <summary>Thieves only: the crossbow is out instead of the knife.</summary>
     public bool Bow;
@@ -160,7 +200,56 @@ namespace Hollowmere.Sim
     public string Title => char.ToUpperInvariant(Name[0]) + Name.Substring(1);
   }
 
-  public enum BeastForm { None, Bear, Panther }
+  public enum BeastForm { None, Bear, Panther, Stag }
+
+  /// <summary>A shield that takes a set amount of damage before it breaks.</summary>
+  public sealed class Ward
+  {
+    /// <summary>The skill or twist it comes from.</summary>
+    public string From;
+    public float Left, Until;
+    public Hero By;
+  }
+
+  public sealed class Growth
+  {
+    public Mutation Mutation;
+    public LearnedSkill Learned;
+    public float Until;
+  }
+
+  /// <summary>A Player's first act.</summary>
+  public sealed class Show
+  {
+    public float EndsAt;
+    public readonly List<Seat> Seats = new List<Seat>();
+    /// <summary>The hero the song keeps alive until the act ends.</summary>
+    public Hero Saved;
+  }
+
+  /// <summary>One monster in the audience, and what heroes did to it since the show began.</summary>
+  public sealed class Seat { public Monster Monster; public Hero By; public float Damage; }
+
+  /// <summary>What hurt a monster lately, for shows that count it too.</summary>
+  public struct Blow { public float At, Damage; }
+
+  /// <summary>A Fallen Star in the air. Without a blow it only travels.</summary>
+  public sealed class Flight
+  {
+    public Unit To;
+    public float FromX, FromY, X, Y, LeftAt, LandsAt;
+    public bool Strikes, Second;
+  }
+
+  public enum PatchKind { BrokenGround, HighPool, LowPool, RuneCircle, Crater, NorthStar }
+
+  /// <summary>Ground that a hero's skill changed for a while.</summary>
+  public sealed class Patch
+  {
+    public PatchKind Kind;
+    public Hero By;
+    public float X, Y, Radius, Until;
+  }
 
   /// <summary>A beast or skeleton. It fights beside its owner until one of them falls.</summary>
   public sealed class Pet : Unit
@@ -168,11 +257,21 @@ namespace Hollowmere.Sim
     public PetType Type;
     public Hero Owner;
     public float Attack;
+    public int Kills;
+    /// <summary>When it vanishes by itself, 0 if it does not.</summary>
+    public float Until;
     public override string Name => Type.Name;
   }
 
   /// <summary>Where a monster fell. Gravebinders raise skeletons from these.</summary>
-  public sealed class Corpse { public float X, Y, Until; public MonsterType Type; }
+  public sealed class Corpse
+  {
+    public float X, Y, Until;
+    public MonsterType Type;
+    /// <summary>The rot in it, and the Plaguebringer whose it is.</summary>
+    public float Rot, RotUntil;
+    public Hero RotBy;
+  }
 
   /// <summary>A god power at work: on its way down, or lasting on the ground.</summary>
   public sealed class PowerAtWork
@@ -213,6 +312,18 @@ namespace Hollowmere.Sim
     /// <summary>Hexes piled on it. The third one bursts.</summary>
     public int Hexes;
     public bool Raiding, Risen, Roams, RoleChosen;
+    /// <summary>The Voidseer who drove it mad, and whether it guards their side as a turncoat.</summary>
+    public Hero MadBy;
+    public bool Turncoat;
+    /// <summary>Its place in a Player's audience, and the Player who has a seat reserved for it.</summary>
+    public Seat Seat;
+    public Hero CuedBy;
+    /// <summary>Null unless someone keeps count.</summary>
+    public List<Blow> Blows;
+    /// <summary>Low-tide hits since a wave last held it.</summary>
+    public int Grips;
+    /// <summary>The night gives it nothing until then.</summary>
+    public float DaylitUntil;
     /// <summary>It flees out of fear, not to regroup. And it has nowhere to run to, so it just runs from whoever is near.</summary>
     public bool Frightened, Cornered;
     public Building Hunting;
@@ -337,6 +448,9 @@ namespace Hollowmere.Sim
     public float GrowIn, RebuildIn, ScoutsIn, WeighIn, RegroupUntil;
     /// <summary>Until then it raises new gnarlings slowly, because its warband was just beaten.</summary>
     public float LullUntil;
+    /// <summary>A Plaguebringer's rot eats it until then.</summary>
+    public float SickUntil;
+    public Hero SickBy;
     /// <summary>Its warband while that is out.</summary>
     public Warband Warband;
     /// <summary>Outbuildings: the village they belong to, their spot in it, and when they next do something.</summary>
