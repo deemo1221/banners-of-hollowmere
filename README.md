@@ -1419,7 +1419,7 @@ A Wildshaper still pulls monsters onto itself when it turns into a dire bear.
 </details>
 
 - **Names:** all 45 kept their names, so a hero from an older save has the new version of the skill it knew.
-- **Strength:** in 400 arranged party fights each at level 19, the party won 3.6 more out of 100 on average with one of these passives than with a skill that does nothing. The active skills they replace gave 2.7. The margin for a single skill is about 3 either way. The strongest are Savage Roar, Blinding Dawn and Explosive Arrow (about 8 each). Crippling Shot made no difference in these fights, where foes come at the party in a crowd.
+- **Strength:** in 1,600 arranged party fights for each skill at level 19, the party won 3.7 more out of 100 on average with one of these passives than with a skill that does nothing. The active skills they replace gave 3.1. The margin for a single skill is about 2 either way. Against its own old version, 14 passives are clearly stronger, 7 clearly weaker and 24 about the same. The biggest gains are Blinding Dawn (from 0 to 8), Sunrise (0 to 7) and Moonbeam (1 to 6). The biggest losses are Rune Prison (9 to 1), Lightning Storm (10 to 3) and Command the Dead (6 to 2).
 
 **Moon Phases,** a Tidecaller skill from level 1, is stronger since Unity 0.9.4:
 
