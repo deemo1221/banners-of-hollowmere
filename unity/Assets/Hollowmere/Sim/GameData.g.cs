@@ -285,7 +285,7 @@ namespace Hollowmere.Sim
       },
       ["deep"] = new[]
       {
-        new[] { new Skill { Name = "Brine Hide", Passive = new Perks { Armor = 0.1f, Hp = 1.05f }, Description = "Passive: +10% armor, +5% health" }, new Skill { Name = "Pressure of the Deep", Passive = new Perks { Attack = 1.15f }, Description = "Passive: +15% damage" }, new Skill { Name = "Desperate Growth", Description = "When it falls below half health it grows a mutation that makes it tougher for 15s and heals 15%. Once every 30s" } },
+        new[] { new Skill { Name = "Brine Hide", Passive = new Perks { Armor = 0.1f, Hp = 1.05f }, Description = "Passive: +10% armor, +5% health" }, new Skill { Name = "Pressure of the Deep", Passive = new Perks { Attack = 1.15f }, Description = "Passive: +15% damage" }, new Skill { Name = "Desperate Growth", Description = "When it falls below half health it heals 10% and grows a Lamprey Husk for 30s: a shield worth 15% of its health, and 15% life steal. Once every 60s" } },
         new[] { new Skill { Name = "Tentacle Lash", Color = "#7ac8b8", Ability = new Ability { Kind = AbilityKind.Strike, Mana = 25, Every = 3.5f, Power = 1.9f, Stun = 0.8f }, Description = "Hits for 190% damage, stunning for 0.8s (25 mana, every 3.5s)" }, new Skill { Name = "Grasp of the Deep", Color = "#2f6a6a", Ability = new Ability { Kind = AbilityKind.Area, Mana = 40, Every = 6, Radius = 70, Power = 1, Slow = 0.4f }, Description = "Strikes everything around it for 100% damage; slows by 40% for 4s (40 mana, every 6s)" }, new Skill { Name = "Ink Cloud", Color = "#1a2a2a", Ability = new Ability { Kind = AbilityKind.Curse, Mana = 40, Every = 6, Radius = 70, Wither = 0.25f, Chill = 0.25f, Lasts = 5 }, Description = "Clouds the monsters around its foe with ink: they deal 25% less damage and are slowed by 25% for 5s (40 mana, every 6s)" } },
       },
       ["void"] = new[]
@@ -574,6 +574,12 @@ namespace Hollowmere.Sim
       ["eyes"] = new Mutation { Key = "eyes", Name = "Many Eyes", Says = "I can see everything.", Skill = new Skill { Name = "Many Eyes", Passive = new Perks { Dodge = 0.1f }, Description = "Passive: +10% dodge" }, Strong = new Skill { Name = "Many Eyes", Passive = new Perks { Dodge = 0.125f }, Description = "Passive: +12.5% dodge" } },
       ["ink"] = new Mutation { Key = "ink", Name = "Ink Burst", Says = "Something sloshes inside me...", Skill = new Skill { Name = "Ink Burst", Ability = new Ability { Kind = AbilityKind.Area, Mana = 40, Every = 7, Radius = 70, Power = 0.9f, Slow = 0.4f }, Description = "Strikes everything around it for 90% damage; slows by 40% for 4s (40 mana, every 7s)" }, Strong = new Skill { Name = "Ink Burst", Ability = new Ability { Kind = AbilityKind.Area, Mana = 40, Every = 7, Radius = 70, Power = 1.125f, Slow = 0.4f }, Description = "Strikes everything around it for 112.5% damage; slows by 40% for 4s (40 mana, every 7s)" } },
       ["spines"] = new Mutation { Key = "spines", Name = "Venom Spines", Says = "Spines! I can shoot them!", Skill = new Skill { Name = "Venom Spines", Ability = new Ability { Kind = AbilityKind.Volley, Mana = 40, Every = 5, Shots = 3, Power = 1 }, Description = "Fires 3 shots at different foes for 100% each (40 mana, every 5s)" }, Strong = new Skill { Name = "Venom Spines", Ability = new Ability { Kind = AbilityKind.Volley, Mana = 40, Every = 5, Shots = 3, Power = 1.25f }, Description = "Fires 3 shots at different foes for 125% each (40 mana, every 5s)" } },
+    };
+
+    /// <summary>Mutations that a skill of the same hero grows for a while. A Deepcaller never gives these by chance.</summary>
+    public static readonly Dictionary<string, Mutation> OwnMutations = new Dictionary<string, Mutation>
+    {
+      ["husk"] = new Mutation { Key = "husk", Name = "Lamprey Husk", Says = "Bite, then! I bite back.", Skill = new Skill { Name = "Lamprey Husk", Passive = new Perks { LifeSteal = 0.15f }, Description = "Passive: +15% life steal. Grows with a shield worth 15% of its health" }, Strong = new Skill { Name = "Lamprey Husk", Passive = new Perks { LifeSteal = 0.15f }, Description = "Passive: +15% life steal. Grows with a shield worth 15% of its health" } },
     };
 
     public static readonly Dictionary<string, PetType> Pets = new Dictionary<string, PetType>

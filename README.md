@@ -1373,14 +1373,14 @@ A Wildshaper still pulls monsters onto itself when it turns into a dire bear.
 
 | Skill | What it does | Extra fights won out of 100, at level 4 |
 | --- | --- | --- |
-| **Desperate Growth** (new) | When a hit leaves the Deepcaller below half health, it grows a mutation for 15 s and heals 15% of its health. Once every 30 s, for no mana. | 2.3 |
+| **Desperate Growth** (new) | When a hit leaves the Deepcaller below half health, it heals 10% of its health and grows a Lamprey Husk for 30 s. Once every 60 s, for no mana. | 3.0 |
 | Unstable Flesh (removed) | Lasting mutations came 40% faster | 0.2 |
 | Brine Hide | +10% armor, +5% health | 3.0 |
 | Pressure of the Deep | +15% damage | 3.6 |
 
-- The mutation is one that makes it tougher: Barnacle Plates (+15% armor), Chitin Shell (+25% health), Scaled Skin (+15% magic resist) or Hungry Maw (+15% life steal). It is never one the hero already has. If it has all four, it grows another kind.
-- A hero can carry two temporary mutations. With no room for a third, the skill waits.
-- It works with the Abyssal Maw's Shed Flesh and Communion of Flesh, which use up or count temporary mutations. It doesn't make a Leviathan Spawn bigger, since only lasting ones do.
+- **Lamprey Husk** is a mutation that only this skill grows. It gives a shield worth 15% of the Deepcaller's health and 15% life steal. When the shield breaks, the life steal stays until the 30 s are over. Nobody gets a husk by chance, and a Deepcaller can't give it to others.
+- It comes on top of the two temporary mutations a hero can get from an Abyssal Maw. Shed Flesh doesn't throw it off, but Communion of Flesh counts it as a mutation.
+- It makes a Leviathan Spawn look a little bigger while it lasts, but doesn't lengthen its reach.
 - The last column compares each skill with one that does nothing, in 2,400 arranged party fights each. The margin is about 1 either way.
 
 <details>

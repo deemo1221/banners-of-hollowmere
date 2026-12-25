@@ -150,7 +150,7 @@ const SWAPS = {
 const CLASS_SWAPS = {
   tide: { 'Moon Phases': ['Moon Phases', { p: { tide: .4, tideh: 5 }, text: 'Passive: tides heal and slow 40% more, and each healing hit restores 5 more health' }] },
   deep: {
-    'Unstable Flesh': ['Desperate Growth', T('When it falls below half health it grows a mutation that makes it tougher for 15s and heals 15%. Once every 30s')],
+    'Unstable Flesh': ['Desperate Growth', T('When it falls below half health it heals 10% and grows a Lamprey Husk for 30s: a shield worth 15% of its health, and 15% life steal. Once every 60s')],
     'Ink Cloud': ['Ink Cloud', { a: { t: 'curse', cd: 12, r: 70, wither: .25, chill: .25, d: 5 }, text: 'Clouds the monsters around its foe with ink: they deal 25% less damage and are slowed by 25% for 5s (every 12s)' }],
   },
 };
@@ -214,6 +214,11 @@ const NEW_PETS = pets => ({
   deathknight: { ...pets.boneknight, n: 'Death Knight', hp: pets.boneknight.hp * 1.5, hpL: pets.boneknight.hpL * 1.5, r: pets.boneknight.r + 2 },
 });
 export const PET_LOOKS = { decoy: ['wolf', 1], alpha: ['direwolf', 1.3], deathknight: ['boneknight', 1.25] };
+
+/* Mutations that only one skill grows, and only for a while. Nobody gets them by chance. */
+export const OWN_MUTATIONS = {
+  husk: { n: 'Lamprey Husk', say: 'Bite, then! I bite back.', d: () => ({ p: { ls: .15 }, text: 'Passive: +15% life steal. Grows with a shield worth 15% of its health' }) },
+};
 
 /** Changes the tables in place. Returns where the things it removed went, as paths in GameData, for saved games that still have them. */
 export function redesign({ HC, SK, SUBSK, SIG, CAI, PETS }) {

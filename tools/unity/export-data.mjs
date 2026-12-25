@@ -3,7 +3,7 @@
 import fs from 'fs';
 import path from 'path';
 import vm from 'vm';
-import { redesign, PET_LOOKS } from './redesign.mjs';
+import { redesign, PET_LOOKS, OWN_MUTATIONS } from './redesign.mjs';
 import { pace, paced } from './pace.mjs';
 
 const ROOT = path.resolve(path.dirname(new URL(import.meta.url).pathname), '../..');
@@ -190,6 +190,8 @@ ${dict('Skills', 'Skill[][]', SK, (k, t) => pool(t, k in HC))}
     /// <summary>What a subclass can learn at levels 10, 15 and 20.</summary>
 ${dict('SubclassSkills', 'Skill[][]', SUBSK, (k, t) => pool(t, true))}
 ${dict('Mutations', 'Mutation', MUTS, mutation)}
+    /// <summary>Mutations that a skill of the same hero grows for a while. A Deepcaller never gives these by chance.</summary>
+${dict('OwnMutations', 'Mutation', OWN_MUTATIONS, mutation)}
 ${dict('Pets', 'PetType', PETS, pet)}
 ${dict('Powers', 'PowerType', powers, power)}
     /// <summary>Where things went that an older version had, as paths in this class. SaveGame looks here.</summary>

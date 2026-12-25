@@ -157,34 +157,43 @@ namespace Hollowmere.Sim
     }
 
     /// <summary>Gives a hero a mutation that wears off again. False if it has two of those or none is left to give.</summary>
-    bool Lend(Hero giver, Hero h, float seconds, string[] rather = null)
+    bool Lend(Hero giver, Hero h, float seconds)
     {
-      if (h.Growths.Count >= 2) return false;
+      if (Lent(h).Count >= 2) return false;
       var fresh = new List<Mutation>();
       foreach (var m in GameData.Mutations.Values) if (!Has(h, m)) fresh.Add(m);
       if (fresh.Count == 0) return false;
-      var wanted = rather == null ? fresh : fresh.FindAll(m => Array.IndexOf(rather, m.Key) >= 0);
-      var gift = wanted == fresh || wanted.Count == 0 ? PickGift(giver, h, fresh) : Rng.Pick(wanted);
+      Grow(h, PickGift(giver, h, fresh), seconds);
+      SharedFlesh(giver, h);
+      return true;
+    }
+
+    void Grow(Hero h, Mutation gift, float seconds)
+    {
       var growth = new Growth { Mutation = gift, Learned = new LearnedSkill { Skill = gift.Strong, Cooldown = Rng.Range(1, 4) }, Until = Time + seconds };
       h.Growths.Add(growth);
       h.Skills.Add(growth.Learned);
       Reshape(h);
       Burst(h.X, h.Y, 24, "#7ac8b8");
       Float(h.X, h.Y - 36, gift.Name, "#7ac8b8");
-      SharedFlesh(giver, h);
-      return true;
     }
 
     const string DesperateGrowth = "Desperate Growth";
-    static readonly string[] Toughening = { "plates", "shell", "scales", "maw" };
+    static Mutation Husk => GameData.OwnMutations["husk"];
 
-    /// <summary>A badly hurt Deepcaller's body answers with a mutation of its own. It waits while there is no room for one.</summary>
-    void GrowTough(Hero h)
+    /// <summary>A badly hurt Deepcaller grows a husk with a shield. It comes on top of the two mutations that others can lend.</summary>
+    void GrowHusk(Hero h)
     {
-      if (Running(h, DesperateGrowth) || !Lend(h, h, 15, Toughening)) return;
-      SetTimer(h, DesperateGrowth, 30);
-      Mend(h, h.MaxHp * .15f, h);
+      const float seconds = 30;
+      if (!Ready(h, DesperateGrowth, 60)) return;
+      Grow(h, Husk, seconds);
+      Say(h, Husk.Says);
+      Shelter(h, DesperateGrowth, h.MaxHp * .15f, h.MaxHp * .15f, seconds, h);
+      Mend(h, h.MaxHp * .1f, h);
     }
+
+    /// <summary>The temporary mutations others gave a hero, which take up its room for more.</summary>
+    static List<Growth> Lent(Hero h) => h.Growths.FindAll(g => g.Mutation != Husk);
 
     /// <summary>New numbers, but the same share of health.</summary>
     static void Reshape(Hero h)
@@ -215,16 +224,17 @@ namespace Hollowmere.Sim
     {
       if (Running(maw, "Gift of the Deep")) return;
       Hero least = null;
-      foreach (var o in Company(maw, 160)) if (o.Growths.Count < 2 && (least == null || o.Growths.Count < least.Growths.Count)) least = o;
+      foreach (var o in Company(maw, 160)) if (Lent(o).Count < 2 && (least == null || Lent(o).Count < Lent(least).Count)) least = o;
       if (least != null && Lend(maw, least, 25)) SetTimer(maw, "Gift of the Deep", 5);
     }
 
     /// <summary>A hero close to falling throws off a temporary mutation if an Abyssal Maw near it knows how.</summary>
     void CastOff(Hero h)
     {
-      var maw = Knower(h, "Shed Flesh", 160);
+      var lent = Lent(h);
+      var maw = lent.Count == 0 ? null : Knower(h, "Shed Flesh", 160);
       if (maw == null || !Ready(h, "Shed Flesh", 20)) return;
-      DropGrowth(h, h.Growths[0]);
+      DropGrowth(h, lent[0]);
       Mend(h, h.MaxHp * .25f, maw);
       Burst(h.X, h.Y, 60, "#7ac8b8");
       foreach (var m in MonstersIn(h.X, h.Y, 60)) if (Hit(m, DamageOf(h), h, side: true)) Affect(m, EffectKind.Chill, .4f, 3, h);
