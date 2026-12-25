@@ -17,7 +17,7 @@ namespace Hollowmere.Net
   {
     public const int Port = 7777;
     /// <summary>Goes up whenever the rules or the messages change, since every PC must play by the same ones.</summary>
-    public const int Version = 15;
+    public const int Version = 16;
     public const string Magic = "HOLLOWMERE";
     public const int NameLength = 20, FromGuest = 4096, FromHost = 16 << 20;
     /// <summary>Ticks in one turn. Commands from everyone take effect at the start of the next one.</summary>

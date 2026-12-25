@@ -183,10 +183,13 @@ namespace Hollowmere.Sim
       h.MutateIn = 40 / (1 + h.Perks.MutationRate);
     }
 
+    /// <summary>For good or for a while.</summary>
+    static bool Has(Hero h, Mutation m) => h.Mutations.Contains(m) || h.Growths.Exists(g => g.Mutation == m);
+
     void Mutate(Hero giver, Hero h)
     {
       var fresh = new List<Mutation>();
-      foreach (var m in GameData.Mutations.Values) if (!h.Mutations.Contains(m)) fresh.Add(m);
+      foreach (var m in GameData.Mutations.Values) if (!Has(h, m)) fresh.Add(m);
       var gift = h == giver ? Rng.Pick(fresh) : PickGift(giver, h, fresh);
       h.Mutations.Add(gift);
       if (h != giver) h.MutatedBy.Add(giver);

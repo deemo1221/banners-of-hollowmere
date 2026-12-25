@@ -279,6 +279,22 @@ public class TwistTests
     Assert.DoesNotContain(growth.Learned, archer.Skills);
   }
 
+  /// <summary>Whatever the dice say, a lasting mutation is never one the hero already carries for a while.</summary>
+  [Fact]
+  public void NobodyGetsAMutationForGoodThatTheyAlreadyHaveForAWhile()
+  {
+    for (int i = 0; i < 60; i++)
+    {
+      var (w, maw) = Start("Abyssal Maw");
+      var friend = w.Stand("sword", 650, 600);
+      for (int n = 0; n < i; n++) w.Rng.Range(0, 1f);
+      Assert.True(w.Lends(maw, friend, 25) && w.Lends(maw, friend, 25));
+      w.Mutates(maw, friend); w.Mutates(maw, friend);
+      Assert.Equal(4, friend.Skills.Select(s => s.Skill.Name).Distinct().Count());
+      Assert.Equal(4, friend.Mutations.Concat(friend.Growths.Select(g => g.Mutation)).Distinct().Count());
+    }
+  }
+
   [Fact]
   public void AnAbyssalMawsGrowthsSaveAndFeedTheParty()
   {
@@ -1310,6 +1326,8 @@ namespace Hollowmere.Sim
     public void Maddens(Monster m, float seconds, Hero by) => Madden(m, seconds, by);
     public void Stuns(Unit u, float seconds, Entity source) => Stun(u, seconds, source);
     public void Heals(Hero by, Hero h, float amount) => Mend(h, amount, by);
+    public void Mutates(Hero by, Hero h) => Mutate(by, h);
+    public bool Lends(Hero by, Hero h, float seconds) => Lend(by, h, seconds);
     public void Seen(Hero h, float x, float y) => h.Kingdom.Reveal(x, y, 9, Time);
     public float Might1(Unit u) => DamageOf(u);
   }
