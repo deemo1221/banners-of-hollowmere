@@ -629,7 +629,7 @@ public class TwistTests
     var friend = w.Stand("sword", 700, 600);
     w.Time = at;
     var widths = new HashSet<float>();
-    w.Wait(11, () => { friend.StunnedUntil = h.StunnedUntil = w.Time + 1; friend.Hp = friend.MaxHp * .2f; foreach (var p in w.Patches) widths.Add(p.Radius); });
+    w.Wait(11, () => { h.X = 600; h.Y = 600; h.HealIn = 9; h.ThinkIn = 9; h.Foe = null; h.FearFor = 0; friend.StunnedUntil = w.Time + 1; friend.Hp = friend.MaxHp * .2f; foreach (var p in w.Patches) widths.Add(p.Radius); });
     Assert.Equal(new[] { width }, widths);
   }
 
