@@ -45,6 +45,11 @@ namespace Hollowmere.Sim
     /// <summary>Everything that works on it for a while. Of several of one kind only the strongest counts, and the next takes over when it ends.</summary>
     public readonly List<Effect> Effects = new List<Effect>();
     public float HasteUntil, RotOwed;
+    /// <summary>Below 0 until its first numbers are worked out. Then it starts full.</summary>
+    public float Mana = -1, MaxMana;
+    /// <summary>When it may use another utility skill.</summary>
+    public float UtilityAgainAt;
+    public float ManaShare => MaxMana <= 0 ? 0 : Math.Max(0, Mana / MaxMana);
 
     /// <summary>The effect of this kind that counts right now. Its value is 0 when there is none.</summary>
     public Effect Strongest(EffectKind kind, float now)

@@ -127,9 +127,13 @@ namespace Hollowmere.Sim
       for (int i = 0; i < u.Skills.Count && !u.Dead; i++)
       {
         var s = u.Skills[i];
-        if (s.Skill.Ability == null || onTheRun && s.Skill.Ability.Kind != AbilityKind.Leap || (s.Cooldown -= dt) > 0) continue;
-        if (!Try(u, s.Skill)) { s.Cooldown = .5f; continue; }
-        s.Cooldown = s.Skill.Ability.Every;
+        var a = s.Skill.Ability;
+        if (a == null || onTheRun && a.Kind != AbilityKind.Leap || (s.Cooldown -= dt) > 0) continue;
+        if (u.Mana < a.Mana || (a.Utility ? u.UtilityAgainAt > Time : u.Cooldown > 0)) continue;
+        if (!Try(u, s.Skill)) { s.Cooldown = u.Foe != null && !a.Utility ? .1f : .5f; continue; }
+        s.Cooldown = a.Every;
+        u.Mana = Math.Max(0, u.Mana - a.Mana);
+        if (a.Utility) u.UtilityAgainAt = Time + UtilityEvery; else u.Cooldown = TurnOf(u);
         Float(u.X, u.Y - u.Radius - 26, s.Skill.Name, u is Hero ? HeroSkillColor : MonsterSkillColor);
       }
     }
@@ -146,7 +150,7 @@ namespace Hollowmere.Sim
           if (!InReach(u, foe, 10)) return false;
           u.LastAttack = Time;
           Burst(foe.X, foe.Y, 18, color);
-          if (Hit(foe, DamageOf(u) * a.Power * Finishing(a, foe), u)) Extras(u, foe, a);
+          if (Hit(foe, Blow(u) * a.Power * Finishing(a, foe), u)) Extras(u, foe, a);
           return true;
 
         case AbilityKind.Area:
@@ -178,7 +182,7 @@ namespace Hollowmere.Sim
           var targets = FoesOf(u).FindAll(o => !(o is Building) && o.Distance(u) < u.Range + 90);
           if (targets.Count == 0) return false;
           targets.Sort((p, q) => { int near = p.Distance(u).CompareTo(q.Distance(u)); return near != 0 ? near : p.Id.CompareTo(q.Id); });
-          float damage = DamageOf(u) * a.Power;
+          float damage = Blow(u) * a.Power;
           for (int i = 0; i < targets.Count && i < a.Shots; i++)
             Projectiles.Add(new Projectile { X = u.X, Y = u.Y - 8, Target = targets[i], Source = u, Damage = damage, Magic = DealsMagic(u), Speed = 380, Ability = a });
           Sound("bow", u.X, u.Y);
@@ -245,7 +249,7 @@ namespace Hollowmere.Sim
 
       void UseArea(Unit user, Entity middle, Ability area)
       {
-        float x = middle.X, y = middle.Y, damage = DamageOf(user) * area.Power;
+        float x = middle.X, y = middle.Y, damage = Blow(user) * area.Power;
         user.LastAttack = Time;
         Burst(x, y, area.Radius, color);
         foreach (var o in FoesOf(user))

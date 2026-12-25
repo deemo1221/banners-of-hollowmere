@@ -21,7 +21,7 @@ namespace Hollowmere.Sim
     /// <summary>The burst itself has no attacker, so it can't pile up new hexes, but the Hexwright gets the kills.</summary>
     void BurstHexes(Hero h, Monster middle)
     {
-      float damage = DamageOf(h) * (1.2f + h.Perks.HexBlast);
+      float damage = Blow(h) * (1.2f + h.Perks.HexBlast);
       if (Is(h, "Stormcaller")) { Arc(h, middle, damage); return; }
       middle.Hexes = 0;
       bool runes = Is(h, "Runeward"), silences = Knows(h, "Rune of Silence");
@@ -126,7 +126,7 @@ namespace Hollowmere.Sim
     void ShootThrough(Hero h, Entity foe)
     {
       h.StillFor = 0;
-      float d = Math.Max(1, h.Distance(foe)), dx = (foe.X - h.X) / d, dy = (foe.Y - h.Y) / d, damage = DamageOf(h);
+      float d = Math.Max(1, h.Distance(foe)), dx = (foe.X - h.X) / d, dy = (foe.Y - h.Y) / d, damage = Blow(h);
       foreach (var m in Monsters)
       {
         if (m == foe || m.Dead || m.Turncoat || !OnTheWay(m, h.X, h.Y, dx, dy, h.Range + 20)) continue;

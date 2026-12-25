@@ -188,10 +188,10 @@ namespace Hollowmere.Sim
       if (h.Distance(o) - h.Radius - o.Radius > 6) { Step(h, o.X, o.Y, h.Speed, dt); return true; }
       h.Facing = o.X < h.X ? -1 : 1;
       if (h.Cooldown > 0) return true;
-      h.Cooldown = h.AttackEvery * 1.2f;
+      h.Cooldown = TurnOf(h) * 1.2f;
       h.LastAttack = Time;
       Resist(o, out float armor, out _);
-      float damage = AttackOf(h) * .5f * Rng.Range(.8f, 1.2f) * (1 - armor * .5f);
+      float damage = AttackOf(h) * HeftOf(h) * .5f * Rng.Range(.8f, 1.2f) * (1 - armor * .5f);
       NoteDamage(o, h, damage);
       o.Hp -= damage;
       o.Flash = .12f;

@@ -80,6 +80,9 @@ namespace Hollowmere.Sim
   public sealed class Ability
   {
     public AbilityKind Kind;
+    /// <summary>What it costs. A utility skill works between actions. Every other skill takes one.</summary>
+    public float Mana;
+    public bool Utility;
     public bool AtFoe;
     /// <summary>Seconds between uses. Power is a multiple of the unit's own damage.</summary>
     public float Every, Radius, Power, Stun, Lasts, DamageCut, AttackUp, HealAmount;

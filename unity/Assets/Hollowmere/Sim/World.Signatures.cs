@@ -228,8 +228,8 @@ namespace Hollowmere.Sim
     {
       var t = p.Type = GameData.Pets[kind];
       p.Radius = t.Radius; p.Range = t.Range; p.AttackEvery = t.Cooldown; p.Speed = t.Speed;
-      p.Attack = t.Attack + t.AttackPerLevel * p.Owner.Level;
-      p.MaxHp = p.Hp = MathF.Round(t.Hp + t.HpPerLevel * p.Owner.Level);
+      p.Attack = (t.Attack + t.AttackPerLevel * p.Owner.Level) * Following(p.Owner);
+      p.MaxHp = p.Hp = MathF.Round((t.Hp + t.HpPerLevel * p.Owner.Level) * Following(p.Owner));
       Float(p.X, p.Y - 18, t.Name + "!", "#9aff9a");
     }
 

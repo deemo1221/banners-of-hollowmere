@@ -237,7 +237,7 @@ namespace Hollowmere.Sim
       h.LastAttack = Time;
       h.Bold = true;
       Burst(h.Foe.X, h.Foe.Y, 16, "#ffe28a");
-      Hit(h.Foe, DamageOf(h) * (Running(h.Foe, TwoActs) ? 3 : 2), h);
+      Hit(h.Foe, Blow(h) * (Running(h.Foe, TwoActs) ? 3 : 2), h);
       return true;
     }
 
@@ -248,7 +248,7 @@ namespace Hollowmere.Sim
       h.Bold = true;
       Burst(h.Foe.X, h.Foe.Y, 90, color);
       Sound("boom", h.Foe.X, h.Foe.Y);
-      foreach (var o in HitAround(h, h.Foe.X, h.Foe.Y, 90, DamageOf(h) * 2.2f)) if (o is Monster m) m.CuedBy = h;
+      foreach (var o in HitAround(h, h.Foe.X, h.Foe.Y, 90, Blow(h) * 2.2f)) if (o is Monster m) m.CuedBy = h;
       return true;
     }
   }

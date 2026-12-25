@@ -172,7 +172,7 @@ namespace Hollowmere.Sim
       var target = Nearest(Monsters, h, 160, m => !m.Turncoat && InBackRow(m.Type));
       if (target == null || h.Foe == null) return false;
       Burst(target.X, target.Y, 18, "#fff0b0");
-      if (Hit(target, DamageOf(h) * 1.8f, h, magic: true)) Affect(target, EffectKind.Silence, 1, 2, h);
+      if (Hit(target, Blow(h) * 1.8f, h, magic: true)) Affect(target, EffectKind.Silence, 1, 2, h);
       return true;
     }
 
@@ -190,7 +190,7 @@ namespace Hollowmere.Sim
       if (h.Foe == null || h.Distance(h.Foe) > 60 + h.Foe.Radius) return false;
       h.LastAttack = Time;
       Burst(h.X, h.Y, 60, color);
-      HitAround(h, h.X, h.Y, 60, DamageOf(h) * 1.6f);
+      HitAround(h, h.X, h.Y, 60, Blow(h) * 1.6f);
       if (Shining(h)) StokeLanding(h, 3);
       return true;
     }
@@ -205,19 +205,19 @@ namespace Hollowmere.Sim
         var m = targets[i % targets.Count];
         if (m.Dead) continue;
         Burst(m.X, m.Y, 24, "#fff0b0");
-        Hit(m, DamageOf(h) * 1.2f, h, magic: true);
+        Hit(m, Blow(h) * 1.2f, h, magic: true);
       }
       return true;
     }
 
-    /// <summary>It waits for the last moment of the shine.</summary>
+    /// <summary>It waits for the last action it can take while it shines.</summary>
     bool Supernova(Hero h)
     {
-      if (!Shining(h) || h.ShineUntil - Time > .75f || Nearest(Monsters, h, 90, m => !m.Turncoat) == null) return false;
+      if (!Shining(h) || h.ShineUntil - Time > TurnOf(h) || Nearest(Monsters, h, 90, m => !m.Turncoat) == null) return false;
       h.LastAttack = Time;
       Burst(h.X, h.Y, 90, "#ffffff");
       Sound("boom", h.X, h.Y);
-      HitAround(h, h.X, h.Y, 90, DamageOf(h) * 3.5f, magic: true);
+      HitAround(h, h.X, h.Y, 90, Blow(h) * 3.5f, magic: true);
       h.ShineUntil = Time;
       return true;
     }

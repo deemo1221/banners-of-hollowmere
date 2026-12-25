@@ -10,7 +10,7 @@ namespace Hollowmere.Sim
 
     static float GuardAttack(Kingdom k) => 6 * (1 + .2f * (k.KeepTier - 1));
 
-    /// <summary>What a hit from this unit does right now, before armor.</summary>
+    /// <summary>A unit's damage right now, before armor. What it does with an action is its Blow.</summary>
     float DamageOf(Unit u)
     {
       float damage;
@@ -24,7 +24,7 @@ namespace Hollowmere.Sim
       }
       else if (u is Pet p) damage = p.Attack * PackSpirit(p);
       else damage = GuardAttack(u.Kingdom);
-      return damage * (1 - u.Feels(EffectKind.Wither, Time)) * (1 + u.Feels(EffectKind.Fury, Time));
+      return damage * (1 - u.Feels(EffectKind.Wither, Time)) * (1 + u.Feels(EffectKind.Fury, Time)) * (1 + Inspired(u));
     }
 
     /// <summary>The hero a kill belongs to: whoever made it, or the owner of the summon that did. Null if that hero has fallen.</summary>
@@ -56,7 +56,7 @@ namespace Hollowmere.Sim
       if (u.Distance(foe) - foe.Radius - u.Radius > u.Range) { Step(u, foe.X, foe.Y, speed, dt); return; }
       u.Facing = foe.X < u.X ? -1 : 1;
       if (u.Cooldown > 0) return;
-      u.Cooldown = u.AttackEvery * (u.HasteUntil > Time ? HasteSpeed : 1) * (u is Hero h ? 1 - .04f * Drive(h) : 1);
+      u.Cooldown = TurnOf(u);
       Attack(u, foe);
     }
 
@@ -64,7 +64,7 @@ namespace Hollowmere.Sim
     {
       u.LastAttack = Time;
       if (u is Monster dazed && dazed.Feels(EffectKind.Blind, Time) is float blind && blind > 0 && Rng.Chance(blind)) { Float(foe.X, foe.Y - foe.Radius - 8, "miss", "#cbbbe8"); return; }
-      float damage = DamageOf(u) * Rng.Range(.85f, 1.15f);
+      float damage = Blow(u) * Rng.Range(.85f, 1.15f);
       if (u.Perks.Crit > 0 && Rng.Chance(u.Perks.Crit)) { damage *= 2; Float(u.X, u.Y - 30, "Critical!", "#ffe28a"); }
       if (u is Hero h)
       {
