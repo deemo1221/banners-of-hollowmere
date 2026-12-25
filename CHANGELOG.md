@@ -2,6 +2,14 @@
 
 All notable changes to Banners of Hollowmere, newest first. Each entry matches a published build.
 
+## Unity 0.9.4 — Stronger Moon Phases
+Unity only. Older Unity saves still load, but everyone in an online game needs 0.9.4.
+- **The Tidecaller's Moon Phases slows the full 40% more:** foes hit at low tide are slowed by 42%, up from 36%. Without the skill it is 30%. The slow got only half the bonus before.
+- **It heals more:** each hit at high tide restores 5 more health to every hero nearby, on top of 35% of the damage (25% without the skill).
+- **In 1,000 arranged party fights at level 4** its Tidecaller's tides healed 28 health a fight, against 16 without the skill. The share of fights won didn't change by more than chance.
+- **Tests:** a new one in `TwistTests.cs`.
+- README updated.
+
 ## Unity 0.9.3 — Emergency skills cost no mana
 Unity only. Older Unity saves still load, but everyone in an online game needs 0.9.3.
 - **18 hero skills that wait for low health are free:** shields and heals on oneself, Resurrection, Eclipse Rite and Last Verse. Each cost 60 mana before, which a hurt hero had often used up. When they go off and how long they wait has not changed.

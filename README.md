@@ -1362,6 +1362,13 @@ The flat damage and health bonuses that most subclasses used to get from passive
 
 A Wildshaper still pulls monsters onto itself when it turns into a dire bear.
 
+**Moon Phases,** a Tidecaller skill from level 1, is stronger since Unity 0.9.4:
+
+| Tide | Without the skill | With Moon Phases | With it before 0.9.4 |
+| --- | --- | --- | --- |
+| High: each hit heals heroes within 80 px | 25% of the damage | 35% of the damage, plus 5 health | 35% of the damage |
+| Low: each hit slows the foe for 2.5 s | 30% | 42% | 36% |
+
 <details>
 <summary>All 113 new skills</summary>
 
@@ -1682,7 +1689,7 @@ Each character is one picture (heroes and monsters have a second one for their a
 
 ### Multiplayer
 
-2 to 4 players, each with a kingdom of their own on the same map. One player hosts on their PC and the others join it by its address. There are no accounts, no servers and no costs, and nothing goes through anyone else's computer. Everyone needs the same version of the game. Unity 0.7.4 changed the rules, so it can't play online with 0.7.3 or older. 0.7.5 and 0.7.4 can play together. 0.7.6, 0.8.0, 0.8.1, 0.8.2, 0.8.3, 0.8.4, 0.9.0, 0.9.1, 0.9.2 and 0.9.3 each changed the rules again, so everyone needs 0.9.3.
+2 to 4 players, each with a kingdom of their own on the same map. One player hosts on their PC and the others join it by its address. There are no accounts, no servers and no costs, and nothing goes through anyone else's computer. Everyone needs the same version of the game. Unity 0.7.4 changed the rules, so it can't play online with 0.7.3 or older. 0.7.5 and 0.7.4 can play together. 0.7.6, 0.8.0, 0.8.1, 0.8.2, 0.8.3, 0.8.4, 0.9.0, 0.9.1, 0.9.2, 0.9.3 and 0.9.4 each changed the rules again, so everyone needs 0.9.4.
 
 **Two ways to win,** chosen by the host in the lobby:
 

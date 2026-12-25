@@ -148,6 +148,7 @@ const SWAPS = {
 
 /* The same for the skills of a whole class. The browser game's Ink Cloud jumps away, which takes a melee Deepcaller out of its own fight. */
 const CLASS_SWAPS = {
+  tide: { 'Moon Phases': ['Moon Phases', { p: { tide: .4, tideh: 5 }, text: 'Passive: tides heal and slow 40% more, and each healing hit restores 5 more health' }] },
   deep: {
     'Ink Cloud': ['Ink Cloud', { a: { t: 'curse', cd: 12, r: 70, wither: .25, chill: .25, d: 5 }, text: 'Clouds the monsters around its foe with ink: they deal 25% less damage and are slowed by 25% for 5s (every 12s)' }],
   },
