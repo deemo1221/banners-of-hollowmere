@@ -74,8 +74,8 @@ namespace Hollowmere.Sim
             foreach (var o in MonstersIn(m.X, m.Y, 60))
             {
               if (o.Turncoat) continue;
-              if (o != m) Affect(o, EffectKind.Rot, damage * .2f * power, 6, h);
-              Affect(o, EffectKind.Chill, .15f, 4, h);
+              if (o != m) Affect(o, EffectKind.Rot, damage * .24f * power, 6, h);
+              Affect(o, EffectKind.Chill, .2f, 4, h);
             }
           if (Rng.Chance(plague ? .5f : .25f)) Affect(m, EffectKind.Wither, weaker, 4, h);
           if (plague && Rng.Chance(.35f)) Affect(m, EffectKind.Frailty, weaker, 4, h);

@@ -30,7 +30,7 @@ namespace Hollowmere.Sim
       Burst(x, y, 50, "#b080ff");
       Float(x, y - middle.Radius - 14, "Hex!", "#d7b8ff");
       foreach (var m in Monsters)
-        if (!m.Dead && !m.Turncoat && m.Distance(x, y) < 45 + m.Radius) { Hit(m, damage, null, h); if (silences) Affect(m, EffectKind.Silence, 1, 3, h); if (jails) Affect(m, EffectKind.Chill, .5f, 3, h); }
+        if (!m.Dead && !m.Turncoat && m.Distance(x, y) < 45 + m.Radius) { Hit(m, damage, null, h); if (silences) Affect(m, EffectKind.Silence, 1, 3, h); if (jails) Affect(m, EffectKind.Chill, .6f, 4, h); }
       if (!runes) return;
       if (Knows(h, "Sigil Shield")) Shelter(h, "Sigil Shield", damage * 2, damage * 4, 8, h);
       var hurt = Company(h, 140);
@@ -49,7 +49,7 @@ namespace Hollowmere.Sim
       if (h.Bursts % 2 == 0 && !from.Dead && Knows(h, "Sky Bolt"))
       {
         Burst(from.X, from.Y, 30, "#ffffff");
-        Hit(from, Blow(h) * 2, null, h);
+        Hit(from, Blow(h) * 3, null, h);
       }
       var jumps = Monsters.FindAll(m => m != from && !m.Dead && !m.Turncoat && m.Distance(from) < (storm ? 150 : 100) + m.Radius);
       jumps.Sort((a, b) => { int near = a.Distance(from).CompareTo(b.Distance(from)); return near != 0 ? near : a.Id.CompareTo(b.Id); });
@@ -229,7 +229,7 @@ namespace Hollowmere.Sim
     float PackSpirit(Pet p)
     {
       var h = p.Owner;
-      if (!Is(h, "Packcaller")) return Knows(h, "Command the Dead") ? 1.4f : 1;
+      if (!Is(h, "Packcaller")) return Knows(h, "Command the Dead") ? 1.6f : 1;
       float fury = Math.Max(0, h.Feels(EffectKind.Fury, Time) - p.Feels(EffectKind.Fury, Time)); // its own fury counts in DamageOf
       return h.Perks.Attack * (1 + fury) * (h.Form == BeastForm.Bear ? 1.3f : 1);
     }
@@ -314,7 +314,7 @@ namespace Hollowmere.Sim
     void FreeSpirit(Pet p)
     {
       Burst(p.X, p.Y, 40, "#9aff9a");
-      Lash(p.Owner, p, 5, 100, Blow(p.Owner));
+      Lash(p.Owner, p, 5, 100, Blow(p.Owner) * 1.3f);
       p.Owner.SummonIn = Math.Max(0, p.Owner.SummonIn - 10);
     }
 
@@ -422,7 +422,7 @@ namespace Hollowmere.Sim
       m.Foe = null; m.Goal = null; m.ThinkIn = 0; m.FleeFor = 0;
       foreach (var o in Heroes) if (o.Foe == m) o.Foe = null;
       Float(m.X, m.Y - m.Radius - 10, "Turncoat!", "#b488ff");
-      if (Knows(h, "Mass Calm")) foreach (var o in Company(h, 180)) Mend(o, o.MaxHp * .08f, h);
+      if (Knows(h, "Mass Calm")) foreach (var o in Company(h, 180)) Mend(o, o.MaxHp * .1f, h);
     }
 
     void ComeToSenses(Monster m)

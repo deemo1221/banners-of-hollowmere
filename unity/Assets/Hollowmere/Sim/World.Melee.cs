@@ -92,8 +92,8 @@ namespace Hollowmere.Sim
     void Landslide(Hero h, Entity foe)
     {
       if (!Knows(h, "Landslide") || !HasShell(h)) return;
-      Affect(foe, EffectKind.Chill, .2f, 2, h);
-      foreach (var o in HitAround(h, h.X, h.Y, 60, Blow(h) * .4f, foe)) Affect(o, EffectKind.Chill, .2f, 2, h);
+      Affect(foe, EffectKind.Chill, .3f, 2, h);
+      foreach (var o in HitAround(h, h.X, h.Y, 60, Blow(h) * .6f, foe)) Affect(o, EffectKind.Chill, .3f, 2, h);
     }
 
     void ShellBreaks(Hero h)
@@ -147,7 +147,7 @@ namespace Hollowmere.Sim
       {
         if (o.Dead || o.Distance(h) > reach + o.Radius) continue;
         var lair = o as Lair;
-        if (!Hit(o, damage * (breaker && lair != null ? 2 : 1) + (smash && o == h.StreakOn ? Blow(h) * 2 : 0), h, side: true)) continue;
+        if (!Hit(o, damage * (breaker && lair != null ? 2 : 1) + (smash && o == h.StreakOn ? Blow(h) * 2.5f : 0), h, side: true)) continue;
         if (wide) Affect(o, EffectKind.Chill, .3f, 3, h);
         if (breaker && lair != null) lair.SpawnIn = Math.Max(lair.SpawnIn, 6);
         if (o is Monster) struck++;
@@ -343,7 +343,7 @@ namespace Hollowmere.Sim
     void BoltLands(Hero h, Entity foe)
     {
       h.Attacks++;
-      if (Knows(h, "Crippling Shot")) Affect(foe, EffectKind.Chill, .4f, 3, h);
+      if (Knows(h, "Crippling Shot")) Affect(foe, EffectKind.Chill, .5f, 4, h);
       if (h.Attacks % 3 == 0 && Knows(h, "Repeating Crossbow") && Lash(h, foe, 2, 120, Blow(h) * .6f) == 0) Hit(foe, Blow(h) * .6f, h, side: true);
       if (h.Attacks % 5 == 0 && Knows(h, "Pinned Shadow")) Affect(foe, EffectKind.Chill, 1, 1.5f, h);
       if (!(foe is Monster m) || h.Distance(m) <= 120 || !Knows(h, "Loose Purse") || Running(m, "Loose Purse")) return;

@@ -140,7 +140,7 @@ namespace Hollowmere.Sim
         damage *= (1 - unit.Feels(EffectKind.Guard, Time)) * (1 - unit.Feels(EffectKind.Shield, Time));
         damage *= 1 + unit.Feels(EffectKind.Frailty, Time);
         if (source is Hero || source is Pet) damage *= 1 + Marked(source, unit);
-        if (target is Pet minion && Knows(minion.Owner, "Command the Dead")) damage *= .7f;
+        if (target is Pet minion && Knows(minion.Owner, "Command the Dead")) damage *= .6f;
       }
       if (target is Hero h)
       {

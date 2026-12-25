@@ -52,7 +52,7 @@ const SWAPS = {
     'Deep Roots': ['Stone Splinters', T('When its shell breaks, shards hit foes nearby for 80% damage and slow them by 30% for 3s')],
     'Ore Veins': ['Unmoved', T("While its shell holds it can't be stunned, slowed or knocked back")],
     'Mountain Form': ['Petrify', T("A killing blow turns it to stone instead. It can't act or be hurt for 4s, then wakes with 25% health. Once every 90s")],
-    Landslide: ['Landslide', T('While its shell holds, its hits also strike everything within 60 for 40% damage and slow it by 20% for 2s')],
+    Landslide: ['Landslide', T('While its shell holds, its hits also strike everything within 60 for 60% damage and slow it by 30% for 2s')],
     'Cairn Guard': ['Cairn Guard', T('While its shell holds, heroes within 120 take 12% less damage')],
   },
   Quakefist: {
@@ -60,13 +60,13 @@ const SWAPS = {
     Momentum: ['Rolling Quake', T('Each monster hit by a slam makes its skills ready 0.5s sooner, up to 2.5s a slam')],
     Earthbreaker: ['Lairbreaker', T('Slams hit lairs and goblin towers twice as hard and stop a lair from sending monsters for 6s')],
     Shockwave: ['Shockwave', T('Slams reach 90 instead of 60, hit half again as hard and slow by 30% for 3s')],
-    'Boulder Smash': ['Boulder Smash', T('Slams hit the foe it is fighting for 200% extra damage')],
+    'Boulder Smash': ['Boulder Smash', T('Slams hit the foe it is fighting for 250% extra damage')],
   },
   'Leviathan Spawn': {
     'Barnacle Hide': ['Barnacle Crust', T('Carries 3 crusts. Each absorbs 60% of one big hit and breaks off, then grows back in 10s')],
     'Tidal Bulk': ['Dragged Under', T('A monster within reach that turns on another hero is dragged back to fight it, once every 3s')],
     'Kraken Form': ['Kraken Arms', T('Every 10s it pulls the 2 nearest ranged monsters within 200 into melee')],
-    'Sunken Shield': ['Sunken Shield', T('Takes 8% less damage for each mutation it carries, up to 32%')],
+    'Sunken Shield': ['Sunken Shield', T('Takes 10% less damage for each mutation it carries, up to 40%')],
     'Undertow Grip': ['Undertow Grip', T('Its swings slow everything they hit by 35% and weaken it by 10% for 2s')],
   },
   'Abyssal Maw': {
@@ -82,14 +82,14 @@ const SWAPS = {
     'Killer Instinct': ['Open Wounds', T('Backstabs leave a wound that bleeds for 25% damage per second over 4s')],
     'Perfect Kill': ['Clean Getaway', T('After a kill with a backstab every monster loses track of it, and it can vanish again at once')],
     'Death Mark': ['Death Mark', T('A backstab marks its victim for death: it takes 25% more damage from everyone for 5s')],
-    'Throat Slit': ['Throat Slit', T('Its knife deals double damage to foes below 30% health')],
+    'Throat Slit': ['Throat Slit', T('Its knife deals double damage to foes below 35% health')],
   },
   Shadowshot: {
     'Steady Aim': ['Decoy', T('When a monster gets close it leaps back and leaves a dummy that monsters attack for 3s. Once every 14s')],
     'Eagle Eye': ['Loose Purse', T('The first bolt to hit a monster from more than 120 away knocks 3 to 8 extra gold out of it')],
     Deadshot: ['Pinned Shadow', T('Every fifth bolt pins its target in place for 1.5s. Bolts get the full Long Shot bonus against it')],
     'Repeating Crossbow': ['Repeating Crossbow', T('Every third bolt is followed by two more at other foes nearby, for 60% damage each. A lone foe takes one of them')],
-    'Crippling Shot': ['Crippling Shot', T('Its bolts slow by 40% for 3s, which keeps foes at a distance')],
+    'Crippling Shot': ['Crippling Shot', T('Its bolts slow by 50% for 4s, which keeps foes at a distance')],
   },
   Dawnkeeper: {
     Radiance: ['Purifying Light', T('Its heals also remove one affliction, such as rot or a slow')],
@@ -110,13 +110,13 @@ const SWAPS = {
     'Storm Speed': ['Ride the Lightning', T('When a monster gets close it flashes away and marks every foe it left behind. Once every 12s')],
     'Eye of the Storm': ['Gathering Storm', T('After 10 bursts in one fight a storm strikes marked monsters for 60% damage twice a second for 6s')],
     'Lightning Storm': ['Lightning Storm', T('Arcs jump to 6 more foes instead of 3, and reach half again as far')],
-    'Sky Bolt': ['Sky Bolt', T('Every second burst also calls a bolt from the sky onto its target for 200% damage')],
+    'Sky Bolt': ['Sky Bolt', T('Every second burst also calls a bolt from the sky onto its target for 300% damage')],
   },
   Runeward: {
     'Runed Skin': ['Rune of Silence', T('A burst keeps the monsters it hits from using skills for 3s')],
     Inscribed: ['Reflecting Rune', T('A monster that breaks one of its shields takes a hex')],
     'Runic Mastery': ['Rune Circle', T("After 3s standing still in a fight it draws a circle for 10s. Inside it, shields don't run out and hexes burst at 2")],
-    'Rune Prison': ['Rune Prison', T('A burst slows the monsters it hits by 50% for 3s')],
+    'Rune Prison': ['Rune Prison', T('A burst slows the monsters it hits by 60% for 4s')],
     'Sigil Shield': ['Sigil Shield', T("Every burst also draws a sigil on the Runeward itself: a shield twice as strong as the burst's damage for 8s, and two can add up")],
   },
   Deadeye: {
@@ -138,7 +138,7 @@ const SWAPS = {
     'Storm Surge': ['Drowning Grip', T('The third low-tide hit on a monster holds it in place for 1.5s, once every 8s for each')],
     'Wrath of the Sea': ['Storm Tide', T('After a kill both tides run at once for 3s')],
     Tsunami: ['Tsunami', T('Its waves splash a third wider, for 75% damage instead of 50%')],
-    Hailstorm: ['Hailstorm', T('At low tide every hit also rains hail on 2 more foes within 100 for 45% damage')],
+    Hailstorm: ['Hailstorm', T('At low tide every hit also rains hail on 2 more foes within 100 for 60% damage')],
   },
   Moonwell: {
     'Silver Tide': ['Slack Water', T('A hero it heals while below 30% health also takes 25% less damage for 3s')],
@@ -151,7 +151,7 @@ const SWAPS = {
     'Thicket Guardians': ['Bodyguard', T('The nearest beast within 60 takes half of each hit meant for the Packcaller')],
     'Lord of Beasts': ['Great Alpha', { p: { cap: 1 }, text: '+1 summon. One dire wolf becomes a Great Alpha with double health, and its kills heal the pack by 10%' }],
     'Hunt Together': ['Hunt Together', T('While it fights, it and its friends and beasts within 180 deal 10% more damage and take 5% less')],
-    'Spirit Swarm': ['Spirit Swarm', T('When one of its beasts falls, its spirit strikes up to 5 foes within 100 for 100% damage, and the next beast comes 10s sooner')],
+    'Spirit Swarm': ['Spirit Swarm', T('When one of its beasts falls, its spirit strikes up to 5 foes within 100 for 130% damage, and the next beast comes 10s sooner')],
   },
   Wildshaper: {
     'Savage Roar': ['Savage Roar', T('As a panther or bear, its growl unnerves monsters within 100: they deal 12% less damage')],
@@ -162,14 +162,14 @@ const SWAPS = {
   Bonecaller: {
     'Ossuary Lord': ['Bone Armor', T('When a minion falls nearby its bones shield the Bonecaller for 6% of its health, up to 3 times over')],
     'Death Knight Vow': ['Death Knight Vow', T('One bone knight becomes a Death Knight that pulls foes onto itself every 8s and rises again 15s after it falls')],
-    'Command the Dead': ['Command the Dead', T('Its minions deal 40% more damage and take 30% less')],
+    'Command the Dead': ['Command the Dead', T('Its minions deal 60% more damage and take 40% less')],
     'Bone Spear': ['Bone Spear', T('Every third bolt is a spear of bone: it deals double damage and passes through every monster in its path')],
   },
   Plaguebringer: {
     'Festering Wounds': ['Festering Wounds', T('A monster with 3 different afflictions bursts for 100% damage within 50, once every 6s for each')],
     Contagion: ['Contagion', T('Corpses of rotting monsters infect any monster that walks past for 10s')],
     'Plague Lord': ['Carrier', T('A rotting monster that runs home infects its lair, which loses 1% of its health per second for 5s. Once every 30s for each lair')],
-    Pestilence: ['Pestilence', T('Its hits also infect every monster within 60 of the target with half as much rot, and slow them all by 15% for 4s')],
+    Pestilence: ['Pestilence', T('Its hits also infect every monster within 60 of the target with 60% as much rot, and slow them all by 20% for 4s')],
   },
   'Outer Herald': {
     'Herald Voice': ['Glimpse Beyond', T('Mad monsters hit other monsters 40% harder')],
@@ -182,7 +182,7 @@ const SWAPS = {
     'Iron Sanity': ['Calm Mind', T("Heroes within 140 can't be frightened, and those running in fear steady themselves")],
     Lucid: ['Mind Link', T('Stuns and slows on heroes within 140 last half as long, and the attacker suffers the other half')],
     'Unbroken Mind': ['Two Puppets', T('It can hold 2 turncoats, and each is stunned for 2s when its time runs out')],
-    'Mass Calm': ['Mass Calm', T('Each time it turns a monster, heroes within 180 heal 8% of their health')],
+    'Mass Calm': ['Mass Calm', T('Each time it turns a monster, heroes within 180 heal 10% of their health')],
     Thoughtwall: ['Thoughtwall', T('While it holds a turncoat, it and heroes within 140 take 20% less damage')],
   },
 };

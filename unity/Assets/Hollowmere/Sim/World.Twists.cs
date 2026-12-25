@@ -285,7 +285,7 @@ namespace Hollowmere.Sim
         case "Shadowshot": return h.Bow ? LongShot(h, foe) : 1;
         case "Deadeye": return DeadeyeAim(h, foe);
         case "Bonecaller": return BoneSpear(h, foe);
-        case "Assassin": return !h.Bow && foe.HpShare < .3f && Knows(h, "Throat Slit") ? 2 : 1;
+        case "Assassin": return !h.Bow && foe.HpShare < .35f && Knows(h, "Throat Slit") ? 2 : 1;
         case "Abyssal Maw": return foe.HpShare < .4f && Knows(h, "Devour") ? 1.5f : 1;
         default: return 1;
       }
@@ -315,7 +315,7 @@ namespace Hollowmere.Sim
           if (foe is Monster prey) MarkPrey(h, prey);
           if (Knows(h, "Splinter Shot")) HitAround(h, foe.X, foe.Y, 45, Blow(h) * .25f, foe);
           break;
-        case "Stormtide": if (Knows(h, "Hailstorm") && (!HighTide(h) || h.BothTidesUntil > Time)) Lash(h, foe, 2, 100, Blow(h) * .45f); break;
+        case "Stormtide": if (Knows(h, "Hailstorm") && (!HighTide(h) || h.BothTidesUntil > Time)) Lash(h, foe, 2, 100, Blow(h) * .6f); break;
         case "Outer Herald": if (Knows(h, "Void Tendrils")) Lash(h, foe, 2, 100, Blow(h) * .3f); break;
         case "Meteor Knight": if (Shining(h)) StokeLanding(h, 1); break;
       }
@@ -350,7 +350,7 @@ namespace Hollowmere.Sim
     float Endure(Hero h, float damage, Entity source)
     {
       if (Is(h, "Bulwark")) damage *= 1 - Firmness(h) * h.Momentum;
-      if (Knows(h, "Sunken Shield")) damage *= 1 - .08f * Math.Min(4, h.Mutations.Count + h.Growths.Count);
+      if (Knows(h, "Sunken Shield")) damage *= 1 - .1f * Math.Min(4, h.Mutations.Count + h.Growths.Count);
       if (Heroes.Exists(o => !o.Dead && !o.Inside && o.Distance(h) < 140 && Friendly(o.Kingdom, h.Kingdom) && Knows(o, "Thoughtwall") && Monsters.Exists(m => !m.Dead && m.Turncoat && m.MadBy == o))) damage *= .8f;
       if (Heroes.Exists(o => !o.Dead && !o.Inside && o.Distance(h) < 120 && Friendly(o.Kingdom, h.Kingdom) && Knows(o, "Cairn Guard") && HasShell(o))) damage *= .88f;
       if (Shining(h)) damage *= .6f;

@@ -1375,8 +1375,8 @@ A Wildshaper still pulls monsters onto itself when it turns into a dire bear.
 | Bulwark | **Bulwark Slam** | Every third hit it takes, it slams its shield down: 60% damage within 60, and slows by 40% for 2s. At most once every 3s | Strikes everything around it for 150% damage; slows by 40% for 4s (40 mana, every 6s) |
 | Bulwark | **Brace** | Below 50% health its Momentum protects it twice as well: 8% less damage for each stack | Below 50% health, takes 60% less damage for 5s (no mana, every 25s, between attacks) |
 | Stormcaller | **Lightning Storm** | Arcs jump to 6 more foes instead of 3, and reach half again as far | Blasts the target area for 200% damage (60 mana, every 8s) |
-| Stormcaller | **Sky Bolt** | Every second burst also calls a bolt from the sky onto its target for 200% damage | Hits for 320% damage (40 mana, every 5s) |
-| Runeward | **Rune Prison** | A burst slows the monsters it hits by 50% for 3s | Blasts the target area for 120% damage; slows by 60% for 5s (60 mana, every 8s) |
+| Stormcaller | **Sky Bolt** | Every second burst also calls a bolt from the sky onto its target for 300% damage | Hits for 320% damage (40 mana, every 5s) |
+| Runeward | **Rune Prison** | A burst slows the monsters it hits by 60% for 4s | Blasts the target area for 120% damage; slows by 60% for 5s (60 mana, every 8s) |
 | Runeward | **Sigil Shield** | Every burst also draws a sigil on the Runeward itself: a shield twice as strong as the burst's damage for 8s, and two can add up | Below 50% health, takes 50% less damage for 6s (no mana, every 25s, between attacks) |
 | Deadeye | **Ricochet** | Its arrows bounce to one more foe within 100 for 40% damage | Fires 3 shots at different foes for 160% each (40 mana, every 5s) |
 | Deadeye | **Explosive Arrow** | Every fourth arrow explodes for 100% damage to everything within 60 | Blasts the target area for 200% damage (40 mana, every 7s) |
@@ -1387,39 +1387,40 @@ A Wildshaper still pulls monsters onto itself when it turns into a dire bear.
 | Battle Friar | **Solar Flare** | Radiance burns 10% hotter for each monster inside it, up to 50% | Strikes everything around it for 170% damage (40 mana, every 7s) |
 | Battle Friar | **Righteous Charge** | Its first hit on a new foe deals double damage and stuns for 1s. At most once every 6s | Hits for 300% damage, stunning for 1.5s (40 mana, every 6s) |
 | Stormtide | **Tsunami** | Its waves splash a third wider, for 75% damage instead of 50% | Blasts the target area for 220% damage (60 mana, every 9s) |
-| Stormtide | **Hailstorm** | At low tide every hit also rains hail on 2 more foes within 100 for 45% damage | Fires 6 shots at different foes for 110% each (40 mana, every 6s) |
+| Stormtide | **Hailstorm** | At low tide every hit also rains hail on 2 more foes within 100 for 60% damage | Fires 6 shots at different foes for 110% each (40 mana, every 6s) |
 | Moonwell | **Full Moon** | At high tide its healing is 40% stronger and costs no mana | Heals hurt allies nearby for 80 (60 mana, every 10s) |
 | Moonwell | **Moonbeam** | Moonlight burns monsters standing in its pools for 40% damage per second | Hits for 260% damage (40 mana, every 5s) |
-| Mountainheart | **Landslide** | While its shell holds, its hits also strike everything within 60 for 40% damage and slow it by 20% for 2s | Strikes everything around it for 180% damage; slows by 40% for 4s (40 mana, every 7s) |
+| Mountainheart | **Landslide** | While its shell holds, its hits also strike everything within 60 for 60% damage and slow it by 30% for 2s | Strikes everything around it for 180% damage; slows by 40% for 4s (40 mana, every 7s) |
 | Mountainheart | **Cairn Guard** | While its shell holds, heroes within 120 take 12% less damage | Allies nearby get 30% less damage taken for 6s (60 mana, every 11s) |
 | Quakefist | **Shockwave** | Slams reach 90 instead of 60, hit half again as hard and slow by 30% for 3s | Strikes everything around it for 210% damage; slows by 30% for 4s (40 mana, every 7s) |
-| Quakefist | **Boulder Smash** | Slams hit the foe it is fighting for 200% extra damage | Hits for 340% damage (40 mana, every 6s) |
-| Leviathan Spawn | **Sunken Shield** | Takes 8% less damage for each mutation it carries, up to 32% | Below 50% health, takes 55% less damage for 6s (no mana, every 25s, between attacks) |
+| Quakefist | **Boulder Smash** | Slams hit the foe it is fighting for 250% extra damage | Hits for 340% damage (40 mana, every 6s) |
+| Leviathan Spawn | **Sunken Shield** | Takes 10% less damage for each mutation it carries, up to 40% | Below 50% health, takes 55% less damage for 6s (no mana, every 25s, between attacks) |
 | Leviathan Spawn | **Undertow Grip** | Its swings slow everything they hit by 35% and weaken it by 10% for 2s | Strikes everything around it for 120% damage; slows by 60% for 4s (60 mana, every 8s) |
 | Abyssal Maw | **Devour** | Attacks deal 50% more damage to foes below 40% health, and each kill heals it by 8% | Hits for 350% damage (40 mana, every 6s) |
 | Abyssal Maw | **Spawning Tide** | Gift of the Deep changes two heroes at once instead of one | Every hero within 160 gets a temporary mutation for 12s (60 mana, every 9s) |
 | Outer Herald | **Unmaking** | Monsters it drives mad come undone: they take 40% more damage from everyone while the madness lasts | Hits for 360% damage (40 mana, every 6s) |
 | Outer Herald | **Void Tendrils** | Each hit also lashes 2 more foes within 100 for 30% damage, and can drive them mad too | Fires 6 shots at different foes for 120% each (40 mana, every 6s) |
-| Mindwarden | **Mass Calm** | Each time it turns a monster, heroes within 180 heal 8% of their health | Heals hurt allies nearby for 50 (60 mana, every 9s) |
+| Mindwarden | **Mass Calm** | Each time it turns a monster, heroes within 180 heal 10% of their health | Heals hurt allies nearby for 50 (60 mana, every 9s) |
 | Mindwarden | **Thoughtwall** | While it holds a turncoat, it and heroes within 140 take 20% less damage | Below 50% health, takes 55% less damage for 6s (no mana, every 25s, between attacks) |
-| Bonecaller | **Command the Dead** | Its minions deal 40% more damage and take 30% less | Allies nearby get +30% damage and 20% less damage taken for 8s (60 mana, every 10s) |
+| Bonecaller | **Command the Dead** | Its minions deal 60% more damage and take 40% less | Allies nearby get +30% damage and 20% less damage taken for 8s (60 mana, every 10s) |
 | Bonecaller | **Bone Spear** | Every third bolt is a spear of bone: it deals double damage and passes through every monster in its path | Fires 4 shots at different foes for 120% each (40 mana, every 5s) |
-| Plaguebringer | **Pestilence** | Its hits also infect every monster within 60 of the target with half as much rot, and slow them all by 15% for 4s | Curses foes in an area with rot (100% damage per second), grave chill (−35% speed) for 8s (40 mana, every 7s) |
+| Plaguebringer | **Pestilence** | Its hits also infect every monster within 60 of the target with 60% as much rot, and slow them all by 20% for 4s | Curses foes in an area with rot (100% damage per second), grave chill (−35% speed) for 8s (40 mana, every 7s) |
 | Packcaller | **Hunt Together** | While it fights, it and its friends and beasts within 180 deal 10% more damage and take 5% less | Allies nearby get +35% damage and 15% less damage taken for 8s (60 mana, every 11s) |
-| Packcaller | **Spirit Swarm** | When one of its beasts falls, its spirit strikes up to 5 foes within 100 for 100% damage, and the next beast comes 10s sooner | Fires 5 shots at different foes for 100% each (40 mana, every 5s) |
+| Packcaller | **Spirit Swarm** | When one of its beasts falls, its spirit strikes up to 5 foes within 100 for 130% damage, and the next beast comes 10s sooner | Fires 5 shots at different foes for 100% each (40 mana, every 5s) |
 | Wildshaper | **Savage Roar** | As a panther or bear, its growl unnerves monsters within 100: they deal 12% less damage | Its roar weakens monsters around its foe: they deal 20% less damage for 5s (40 mana, every 6s) |
 | Wildshaper | **Pounce** | As a panther it leaps at its foe again every 8s. Each leap hits for 200% damage instead of 150% and stuns for 1s | Hits for 350% damage, stunning for 1s (40 mana, every 6s) |
 | Assassin | **Death Mark** | A backstab marks its victim for death: it takes 25% more damage from everyone for 5s | Hits for 200% damage; exposes (+30% damage taken) for 5s (40 mana, every 6s) |
-| Assassin | **Throat Slit** | Its knife deals double damage to foes below 30% health | Hits for 300% damage; +100% damage to foes below 30% health (40 mana, every 7s) |
+| Assassin | **Throat Slit** | Its knife deals double damage to foes below 35% health | Hits for 300% damage; +100% damage to foes below 30% health (40 mana, every 7s) |
 | Shadowshot | **Repeating Crossbow** | Every third bolt is followed by two more at other foes nearby, for 60% damage each. A lone foe takes one of them | Fires 5 shots at different foes for 100% each (40 mana, every 6s) |
-| Shadowshot | **Crippling Shot** | Its bolts slow by 40% for 3s, which keeps foes at a distance | Hits for 160% damage; slows by 50% for 3s (40 mana, every 5s) |
+| Shadowshot | **Crippling Shot** | Its bolts slow by 50% for 4s, which keeps foes at a distance | Hits for 160% damage; slows by 50% for 3s (40 mana, every 5s) |
 | Meteor Knight | **Skyfall** | Its landing calls small stars onto up to 3 archers, casters and healers within 200, for 120% damage each | Calls three small stars onto archers, casters and healers within 200, for 120% damage each (60 mana, every 9s) |
 | Evening Guard | **Vesper** | While it shines, heroes within 120 regain 1% health per second and shake off slows and fear | Heals heroes within 120 by 8% of their health and frees them from slows and fear (60 mana, every 8s) |
 
 </details>
 
 - **Names:** all 45 kept their names, so a hero from an older save has the new version of the skill it knew.
-- **Strength:** in 1,600 arranged party fights for each skill at level 19, the party won 3.7 more out of 100 on average with one of these passives than with a skill that does nothing. The active skills they replace gave 3.1. The margin for a single skill is about 2 either way. Against its own old version, 14 passives are clearly stronger, 7 clearly weaker and 24 about the same. The biggest gains are Blinding Dawn (from 0 to 8), Sunrise (0 to 7) and Moonbeam (1 to 6). The biggest losses are Rune Prison (9 to 1), Lightning Storm (10 to 3) and Command the Dead (6 to 2).
+- **Strength:** in 1,600 arranged party fights for each skill at level 19, the party won 3.9 more out of 100 on average with one of these passives than with a skill that does nothing. The active skills they replace gave 3.1. The margin for a single skill is about 2 either way. Against its own old version, 14 passives are clearly stronger, 7 clearly weaker and 24 about the same. The biggest gains are Blinding Dawn (from 0 to 8), Sunrise (0 to 7) and Moonbeam (1 to 6). The biggest losses are Lightning Storm (10 to 3), Rune Prison (9 to 3) and Command the Dead (6 to 2). Sunken Shield shows only 1, because these fights start without the mutations it counts.
+- **Raised in 0.9.7:** Boulder Smash, Landslide, Sunken Shield, Throat Slit, Crippling Shot, Sky Bolt, Rune Prison, Hailstorm, Spirit Swarm, Command the Dead, Pestilence and Mass Calm each scored under 2 in 0.9.6. Their numbers went up a little, and their average from 1.5 to 2.1. The table above has the new numbers.
 
 **Moon Phases,** a Tidecaller skill from level 1, is stronger since Unity 0.9.4:
 
@@ -1762,7 +1763,7 @@ Each character is one picture (heroes and monsters have a second one for their a
 
 ### Multiplayer
 
-2 to 4 players, each with a kingdom of their own on the same map. One player hosts on their PC and the others join it by its address. There are no accounts, no servers and no costs, and nothing goes through anyone else's computer. Everyone needs the same version of the game. Unity 0.7.4 changed the rules, so it can't play online with 0.7.3 or older. 0.7.5 and 0.7.4 can play together. 0.7.6, 0.8.0, 0.8.1, 0.8.2, 0.8.3, 0.8.4, 0.9.0, 0.9.1, 0.9.2, 0.9.3, 0.9.4, 0.9.5 and 0.9.6 each changed the rules again, so everyone needs 0.9.6.
+2 to 4 players, each with a kingdom of their own on the same map. One player hosts on their PC and the others join it by its address. There are no accounts, no servers and no costs, and nothing goes through anyone else's computer. Everyone needs the same version of the game. Unity 0.7.4 changed the rules, so it can't play online with 0.7.3 or older. 0.7.5 and 0.7.4 can play together. 0.7.6, 0.8.0, 0.8.1, 0.8.2, 0.8.3, 0.8.4, 0.9.0, 0.9.1, 0.9.2, 0.9.3, 0.9.4, 0.9.5, 0.9.6 and 0.9.7 each changed the rules again, so everyone needs 0.9.7.
 
 **Two ways to win,** chosen by the host in the lobby:
 

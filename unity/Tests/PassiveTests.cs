@@ -80,7 +80,7 @@ public class PassiveTests
     Assert.Equal(0, Lost(other));
     w.Shells(h);
     w.Lands(h, foe);
-    Assert.True(Lost(other) > 0 && other.Feels(EffectKind.Chill, w.Time) == .2f && foe.Feels(EffectKind.Chill, w.Time) == .2f);
+    Assert.True(Lost(other) > 0 && other.Feels(EffectKind.Chill, w.Time) == .3f && foe.Feels(EffectKind.Chill, w.Time) == .3f);
 
     var (without, with) = Both("Mountainheart", "Cairn Guard", (v, s, m) => { var friend = v.Stand("sword", 700, 600); v.Shells(s); v.Hurts(m, friend, 20); return Lost(friend); });
     Near(without * .88f, with);
@@ -98,14 +98,14 @@ public class PassiveTests
     var beside = w.Place("bone", 600, 620);
     h.StreakOn = foe;
     w.Slams(h);
-    Near(2.6f / .6f, Lost(foe) / Lost(beside));
+    Near(3.1f / .6f, Lost(foe) / Lost(beside));
   }
 
   [Fact]
   public void ALeviathanIsTougherWithEachMutationAndDragsAtEverything()
   {
     var (without, with) = Both("Leviathan Spawn", "Sunken Shield", (v, s, m) => { s.Mutations.Add(GameData.Mutations["arm"]); s.Mutations.Add(GameData.Mutations["lure"]); v.Hurts(m, s, 20); return Lost(s); });
-    Near(without * .84f, with);
+    Near(without * .8f, with);
     var (w, h, foe) = Start("Leviathan Spawn", "Undertow Grip");
     var other = w.Place("bone", 600, 612);
     w.Lands(h, foe);
@@ -149,7 +149,7 @@ public class PassiveTests
     Assert.Equal(.25f, foe.Feels(EffectKind.Frailty, w.Time));
 
     float Cut(World v, Hero s, Monster m, float share) { m.Foe = s; m.Hp = m.MaxHp * share; float was = m.Hp; for (int i = 0; i < 40; i++) { v.Strikes(s, m); s.Xp = 0; } return was - m.Hp; }
-    var (without, with) = Both("Assassin", "Throat Slit", (v, s, m) => Cut(v, s, m, .29f));
+    var (without, with) = Both("Assassin", "Throat Slit", (v, s, m) => Cut(v, s, m, .34f));
     Near(without * 2, with);
     (without, with) = Both("Assassin", "Throat Slit", (v, s, m) => Cut(v, s, m, .9f));
     Near(without, with);
@@ -195,7 +195,7 @@ public class PassiveTests
     var (w, h, foe) = Start("Shadowshot", "Crippling Shot", 700);
     h.Bow = true;
     w.Lands(h, foe);
-    Assert.Equal(.4f, foe.Feels(EffectKind.Chill, w.Time));
+    Assert.Equal(.5f, foe.Feels(EffectKind.Chill, w.Time));
 
     (w, h, foe) = Start("Shadowshot", "Repeating Crossbow", 700);
     Monster second = w.Place("bone", 720, 600), third = w.Place("bone", 730, 600);
@@ -221,7 +221,7 @@ public class PassiveTests
     Assert.Equal((3f, 6f), (without, with));
     (without, with) = Both("Stormcaller", "Sky Bolt", (w, h, foe) => { w.Bursts(h, foe); float once = Lost(foe); w.Wait(1.1f, () => { h.Foe = null; h.ThinkIn = 9; }); w.Bursts(h, foe); return (Lost(foe) - once) / once; }, 700);
     Near(1, without);
-    Near(1 + 2 / 1.2f, with);
+    Near(1 + 3 / 1.2f, with);
   }
 
   [Fact]
@@ -229,7 +229,7 @@ public class PassiveTests
   {
     var (w, h, foe) = Start("Runeward", "Rune Prison", 700);
     w.Bursts(h, foe);
-    Assert.Equal(.5f, foe.Feels(EffectKind.Chill, w.Time));
+    Assert.Equal(.6f, foe.Feels(EffectKind.Chill, w.Time));
     (w, h, foe) = Start("Runeward", "Sigil Shield", 700);
     w.Bursts(h, foe);
     float once = h.Wards.Single(s => s.From == "Sigil Shield").Left;
@@ -328,7 +328,7 @@ public class PassiveTests
     var friend = w.Stand("sword", 640, 600);
     friend.Hp = friend.MaxHp * .5f;
     w.Turns(h, foe);
-    Near(.58f, friend.HpShare);
+    Near(.6f, friend.HpShare);
     float Taken(World v, Hero s, Monster m) { v.Turns(s, v.Place("bone", 700, 600)); v.Hurts(m, s, 20); return Lost(s); }
     var (without, with) = Both("Mindwarden", "Thoughtwall", Taken);
     Near(without * .8f, with);
@@ -380,9 +380,9 @@ public class PassiveTests
   public void ABonecallersMinionsAreStrongerAndItsSpearsPierce()
   {
     var (without, with) = Both("Bonecaller", "Command the Dead", (v, s, m) => v.Might1(v.Summon(s, "skel", 620, 600)));
-    Near(without * 1.4f, with);
+    Near(without * 1.6f, with);
     (without, with) = Both("Bonecaller", "Command the Dead", (v, s, m) => { var p = v.Summon(s, "skel", 620, 600); v.Hurts(m, p, 10); return Lost(p); });
-    Near(without * .7f, with);
+    Near(without * .6f, with);
     var (w, h, foe) = Start("Bonecaller", "Bone Spear", 700);
     var between = w.Place("bone", 650, 600);
     w.Strikes(h, foe); w.Strikes(h, foe);
@@ -402,7 +402,7 @@ public class PassiveTests
       return near.Feels(EffectKind.Rot, w.Time) / foe.Feels(EffectKind.Rot, w.Time);
     }, 700);
     Assert.Equal(0, without);
-    Near(.5f, with);
+    Near(.6f, with);
   }
 
   // ---------- Fallen Stars ----------
