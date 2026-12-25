@@ -120,13 +120,14 @@ namespace Hollowmere.Sim
 
     // ---------- using skills ----------
 
-    void UseSkills(Unit u, float dt)
+    /// <summary>On the run a hero uses nothing but the skills that leap away from an enemy. The others don't recharge meanwhile.</summary>
+    void UseSkills(Unit u, float dt, bool onTheRun = false)
     {
       // by index, because a kill can level the unit up and teach it another
       for (int i = 0; i < u.Skills.Count && !u.Dead; i++)
       {
         var s = u.Skills[i];
-        if (s.Skill.Ability == null || (s.Cooldown -= dt) > 0) continue;
+        if (s.Skill.Ability == null || onTheRun && s.Skill.Ability.Kind != AbilityKind.Leap || (s.Cooldown -= dt) > 0) continue;
         if (!Try(u, s.Skill)) { s.Cooldown = .5f; continue; }
         s.Cooldown = s.Skill.Ability.Every;
         Float(u.X, u.Y - u.Radius - 26, s.Skill.Name, u is Hero ? HeroSkillColor : MonsterSkillColor);

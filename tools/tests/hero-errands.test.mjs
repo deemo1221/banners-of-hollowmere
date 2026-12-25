@@ -1,4 +1,4 @@
-// Hurt heroes drink on the run, and heroes who can afford better gear go and get it (0.96.3).
+// Hurt heroes drink and use escape skills on the run, and heroes who can afford better gear go and get it (0.96.3).
 import { test, after } from 'node:test';
 import assert from 'node:assert/strict';
 import { prep, open, closeAll, ROOT } from './harness.mjs';
@@ -32,6 +32,17 @@ for (const [tonic, scared] of [['tonic', false], ['tonic', true], ['gtonic', fal
   });
 
 test('a hero nobody is after keeps its tonic', async () => assert.equal(await drinks('tonic', false, false), 0));
+
+// Escape skills work on the run (0.96.6).
+for (const scared of [true, false])
+  test(`a hero ${scared ? 'fleeing' : 'falling back'} leaps away from a monster at its heels, and uses no other skill`, async () => {
+    const r = await play(`const h=H('hex',1500,1500),m=M('bone',1480,1500);h.sk=['Fireburst','Blink'].map(n=>({n,d:SK.hex.flat().map(([n,d])=>({n,d})).find(o=>o.n===n).d,cd:n==='Blink'?0:5}));
+     h.think=9;if(${scared})h.fear={x:1460,y:1500,t:3};else{h.hp=h.maxhp*.1;h.st='flee'}
+     upHero(h,.05);const first=dist(h,m);m.x=h.x-20;m.y=h.y;for(let i=0;i<10;i++)upHero(h,.05);return {first,then:dist(h,m),other:h.sk[0].cd,hurt:m.maxhp-m.hp,running:${scared}?!!h.fear:h.st==='flee'}`);
+    assert.ok(r.first > 110, `it is ${r.first} away`);
+    assert.ok(r.then < 110, 'it leapt again at once');
+    assert.equal(r.other, 5); assert.equal(r.hurt, 0); assert.ok(r.running);
+  });
 
 test('better gear comes before a bounty', async () => {
   const w = await play(`const b=shop('smithy',200),h=H('path',b.x+150,b.y);S.res.add('iron');h.gold=400;h.think=0;h.bounty={id:1,x:b.x+1500,y:b.y,amt:500,t:S.t};S.bty.push(h.bounty);

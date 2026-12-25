@@ -297,7 +297,7 @@ namespace Hollowmere.Sim
 
     void UpdateShadowshot(Hero h)
     {
-      if (h.Foe == null || !Knows(h, "Decoy") || Running(h, "Decoy")) return;
+      if (h.Foe == null && !OnTheRun(h) || !Knows(h, "Decoy") || Running(h, "Decoy")) return;
       var close = Nearest(Monsters, h, 45, m => !m.Turncoat);
       if (close == null) return;
       SetTimer(h, "Decoy", 14);
