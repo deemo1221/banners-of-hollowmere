@@ -580,7 +580,7 @@ public class TwistTests
   // ---------- Tidecallers ----------
 
   [Fact]
-  public void MoonPhasesMakesTidesSlowAndHealTheFullFortyPercentMoreAndFiveOnTop()
+  public void MoonPhasesMakesTidesSlowAndHealTheFullFortyPercentMoreAndTenOnTop()
   {
     (float Slow, float Healed, float Damage) Tides(params string[] skills)
     {
@@ -602,7 +602,7 @@ public class TwistTests
     Close(.3f, plain.Slow);
     Close(.42f, moon.Slow);
     Close(plain.Damage * .25f, plain.Healed);
-    Close(moon.Damage * .35f + 5, moon.Healed);
+    Close(moon.Damage * .35f + 10, moon.Healed);
   }
 
   [Fact]
