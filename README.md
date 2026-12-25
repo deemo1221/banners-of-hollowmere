@@ -1366,7 +1366,7 @@ A Wildshaper still pulls monsters onto itself when it turns into a dire bear.
 
 | Tide | Without the skill | With Moon Phases | With it before 0.9.4 |
 | --- | --- | --- | --- |
-| High: each hit heals heroes within 80 px | 25% of the damage | 35% of the damage, plus 5 health | 35% of the damage |
+| High: each hit heals heroes within 80 px | 25% of the damage | 35% of the damage, plus 10 health | 35% of the damage |
 | Low: each hit slows the foe for 2.5 s | 30% | 42% | 36% |
 
 **Desperate Growth** takes the place of Unstable Flesh, a Deepcaller skill from level 1, since Unity 0.9.5. The browser game still has Unstable Flesh.
