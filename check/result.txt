@@ -1,0 +1,10 @@
+region vale
+tides: True True
+region vale
+fight: most hexes 2, bursts 3, frames a second 60, slowest frame 50 ms
+night: darkness 1, hexes 2
+region vale
+pictures: banner (Prayer of Vigor), bite (Swallow), blink (Blink), bolt (Riptide), burst (Fireburst), cloud (Curse of Rot), dome (Sanctuary), fan (Multishot), flash (Lantern Flash), frost (Frost Breath), heal (Second Wind),  (Hollow Grin), pierce (Soul Rend), pillar (Resurrection), pin (Pinning Arrow), rain (Healing Rain), roar (Taunting Roar), shield (Stone Wall), shock (Tremor), slash (Cleave), smite (Shatter), spin (Rattle), stars (Boulder Toss), vines (Undertow)
+region frost
+tides: False False
+done
