@@ -13,7 +13,7 @@ namespace Hollowmere.Game
     const float HexPops = .3f, HexSize = 9;
 
     static readonly Color HexViolet = Look.Hex("#c9a2ff"), HexEmpty = new Color(.3f, .24f, .4f, .75f), MarkRed = Look.Hex("#ff4a3a"), MadPink = Look.Hex("#ff5aff"), StunYellow = Look.Hex("#ffe28a"), MomentumRed = Look.Hex("#ff6a4a"),
-      TideHigh = Look.Hex("#9fdcff"), TideLow = Look.Hex("#4a86e0");
+      TideHigh = Look.Hex("#6accff"), TideLow = Look.Hex("#2f6ae0");
     static readonly (EffectKind Kind, Color Color)[] AfflictionColors =
     {
       (EffectKind.Rot, Look.Hex("#7aff5a")), (EffectKind.Wither, Look.Hex("#b070ff")), (EffectKind.Frailty, Look.Hex("#ff6a8a")), (EffectKind.Chill, Look.Hex("#9fdcff")),
@@ -56,7 +56,7 @@ namespace Hollowmere.Game
       if (m.Hexes > f.Hexes) f.HexedAt = clock;
       f.Hexes = m.Hexes;
       if (m.Hexes == 0) return;
-      float pop = 1 + .8f * Mathf.Clamp01(1 - (clock - f.HexedAt) / HexPops);
+      float pop = 1 + .5f * Mathf.Clamp01(1 - (clock - f.HexedAt) / HexPops);
       for (int i = 0; i < HexesToBurst; i++)
         Stamp(pip, f.X + (i - (HexesToBurst - 1) / 2f) * HexSize * size, y, HexSize * size * (i == m.Hexes - 1 ? pop : 1), SignOrder + (i < m.Hexes ? 1 : 0), i < m.Hexes ? HexViolet : HexEmpty);
     }
@@ -77,7 +77,7 @@ namespace Hollowmere.Game
     {
       float apart = 5.5f * size;
       for (int i = 0; i < h.Momentum; i++) Stamp(flame, f.X + (i - (h.Momentum - 1) / 2f) * apart, top - 5 * size, 7 * size, SignOrder, MomentumRed);
-      if (h.Class.Key == "tide") Stamp(band, f.X, f.Y + 6, h.Radius * 2 + 10, MarkOrder, Look.Alpha(h.BothTidesUntil > World.Time || World.HighTide(h) ? TideHigh : TideLow, .75f), .45f);
+      if (h.Class.Key == "tide") Stamp(band, f.X, f.Y + 6, h.Radius * 2 + 10, MarkOrder, Look.Alpha(h.BothTidesUntil > World.Time || World.HighTide(h) ? TideHigh : TideLow, .95f), .45f);
     }
 
     /// <summary>Three beads going round above a head.</summary>
