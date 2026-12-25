@@ -2,6 +2,15 @@
 
 All notable changes to Banners of Hollowmere, newest first. Each entry matches a published build.
 
+## Unity 0.9.3 — Emergency skills cost no mana
+Unity only. Older Unity saves still load, but everyone in an online game needs 0.9.3.
+- **18 hero skills that wait for low health are free:** shields and heals on oneself, Resurrection, Eclipse Rite and Last Verse. Each cost 60 mana before, which a hurt hero had often used up. When they go off and how long they wait has not changed.
+- **Monsters still pay** for their low-health skills.
+- **Mana bar:** a hero whose only active skills are free has no blue bar.
+- **Balance:** heroes used these skills 42% more often in 1,080 computer-played games. Wins (192, against 204 before) and hero deaths didn't change by more than chance. In arranged party fights where nobody runs away, the party won 5 more out of 100.
+- **Tests:** `PaceTests.cs` checks that these skills, and no others, are free and that they work without mana.
+- README updated.
+
 ## Unity 0.9.2 — A weaker Ash Revenant
 Unity only. Older Unity saves still load, but everyone in an online game needs 0.9.2.
 - **The Ash Revenant has lower stats:** 160 health (was 190), 12 damage (was 15) and 40% armor (was 50%).

@@ -30,6 +30,8 @@ const TUNED = {
 
 /* Skills of these kinds, and the special ones named here, work between actions. */
 const UTILITY_KINDS = ['blink', 'shield', 'taunt', 'save'], UTILITY = ['Trapdoor', 'Evening Bell'];
+/* Skills that wait until someone's health is low. They cost a hero no mana, since the fight that brings a hero that low has usually emptied it. Monsters pay for theirs. */
+const EMERGENCY_KINDS = ['selfheal', 'shield', 'save'], EMERGENCY = ['Last Verse'];
 
 const WEIGHTS = { wpn: [3, 5, 8], arm: [4, 8, 14], off: [2, 4, 6] };
 
@@ -54,9 +56,10 @@ export function pace({ HC, MT, ITEMS }) {
 }
 
 /** What a skill costs and how long it waits, from the wait it has in the browser game. Its text says so in place of "(every 12s)". */
-export function paced(name, ability, text) {
+export function paced(name, ability, text, hero) {
   const utility = UTILITY_KINDS.includes(ability.t) || UTILITY.includes(name), every = utility ? ability.cd : round(ability.cd / 2);
-  const mana = ability.cd < 10 ? 25 : ability.cd < 16 ? 40 : 60, old = ` (every ${ability.cd}s)`;
+  const free = hero && (EMERGENCY_KINDS.includes(ability.t) || EMERGENCY.includes(name));
+  const mana = free ? 0 : ability.cd < 10 ? 25 : ability.cd < 16 ? 40 : 60, old = ` (every ${ability.cd}s)`;
   if (!text.includes(old)) throw new Error(`The text of ${name} does not end with its wait`);
-  return { ability: { ...ability, cd: every }, mana, utility, text: text.replace(old, ` (${mana} mana, every ${every}s${utility ? ', between attacks' : ''})`) };
+  return { ability: { ...ability, cd: every }, mana, utility, text: text.replace(old, ` (${mana || 'no'} mana, every ${every}s${utility ? ', between attacks' : ''})`) };
 }
