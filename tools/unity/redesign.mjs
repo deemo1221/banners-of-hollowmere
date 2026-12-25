@@ -121,6 +121,7 @@ const SWAPS = {
     'Lord of Beasts': ['Great Alpha', { p: { cap: 1 }, text: '+1 summon. One dire wolf becomes a Great Alpha with double health, and its kills heal the pack by 10%' }],
   },
   Wildshaper: {
+    'Savage Roar': ['Savage Roar', { a: { t: 'curse', cd: 12, r: 100, wither: .2, d: 5 }, text: 'Its roar weakens monsters around its foe: they deal 20% less damage for 5s (every 12s)' }],
     'Feral Frenzy': ['Scent of Blood', T('As a panther it runs 50% faster toward foes below 30% health, and a kill heals it by 10%')],
     'Avatar of the Wild': ['Third Skin', T("Below 25% health it becomes a stag. It can't attack, but runs for safety and regains 4% health per second until it reaches 50%. Once every 60s")],
   },
@@ -142,6 +143,13 @@ const SWAPS = {
     'Iron Sanity': ['Calm Mind', T("Heroes within 140 can't be frightened, and those running in fear steady themselves")],
     Lucid: ['Mind Link', T('Stuns and slows on heroes within 140 last half as long, and the attacker suffers the other half')],
     'Unbroken Mind': ['Two Puppets', T('It can hold 2 turncoats, and each is stunned for 2s when its time runs out')],
+  },
+};
+
+/* The same for the skills of a whole class. The browser game's Ink Cloud jumps away, which takes a melee Deepcaller out of its own fight. */
+const CLASS_SWAPS = {
+  deep: {
+    'Ink Cloud': ['Ink Cloud', { a: { t: 'curse', cd: 12, r: 70, wither: .25, chill: .25, d: 5 }, text: 'Clouds the monsters around its foe with ink: they deal 25% less damage and are slowed by 25% for 5s (every 12s)' }],
   },
 };
 
@@ -223,13 +231,14 @@ export function redesign({ HC, SK, SUBSK, SIG, CAI, PETS }) {
   }
   Object.assign(SIG, SIGNATURES);
   for (const c of Object.values(HC)) c.sub = c.sub.map(s => (SUBS[s.n] ? { n: s.n, k: s.k, ...SUBS[s.n] } : s));
-  for (const [sub, swaps] of Object.entries(SWAPS))
-    for (const [old, fresh] of Object.entries(swaps)) {
-      const tier = SUBSK[sub].findIndex(pool => pool.some(([n]) => n === old));
-      if (tier < 0) throw new Error(`${sub} has no skill called ${old}`);
-      SUBSK[sub][tier][SUBSK[sub][tier].findIndex(([n]) => n === old)] = fresh;
-      if (old !== fresh[0]) moved[`SubclassSkills/${sub}/${tier}/${old}`] = `SubclassSkills/${sub}/${tier}/${fresh[0]}`;
-    }
+  for (const [table, pools, all] of [['SubclassSkills', SUBSK, SWAPS], ['Skills', SK, CLASS_SWAPS]])
+    for (const [who, swaps] of Object.entries(all))
+      for (const [old, fresh] of Object.entries(swaps)) {
+        const tier = pools[who].findIndex(pool => pool.some(([n]) => n === old));
+        if (tier < 0) throw new Error(`${who} has no skill called ${old}`);
+        pools[who][tier][pools[who][tier].findIndex(([n]) => n === old)] = fresh;
+        if (old !== fresh[0]) moved[`${table}/${who}/${tier}/${old}`] = `${table}/${who}/${tier}/${fresh[0]}`;
+      }
   Object.assign(PETS, NEW_PETS(PETS));
   return moved;
 }

@@ -1044,7 +1044,7 @@ The Heroes' Graveyard lists every fallen hero with their class, level, the day t
 
 ## Unity version (PC)
 
-`unity/` holds the Unity version of the game, for PC only. The browser game stays the main one. You build a town, hire heroes, post bounties and destroy every lair on any of the four maps, alone or with up to three friends, and you can save and load solo games. Unity 0.2.0 added shops and items, 0.3.0 skills, class signatures and god powers, 0.4.0 friendships, parties, loyalty and taverns, 0.5.0 goblin villages, places and wanderers in the wilds, and day and night, 0.6.0 saved games, the Heroes' Graveyard, decorations and villagers, 0.7.0 [multiplayer](#multiplayer), 0.7.1 painted pictures for the Guild Hall, Statue, Tavern, decorations and places in the wilds, 0.7.2 painted townsfolk, trees, shots, items and god powers, with [animations](#animations) for everything on the map, and 0.7.3 a [screen that looks like the browser version's](#the-screen), with levels beside the health bars. 0.7.5 [records every game](#recorded-games) for balancing. 0.8.0 is the [hero redesign](#hero-subclasses): every subclass fights in its own way, and the Player and the Fallen Star replace the Pallid Mask and the Starseer. The browser game does not have that yet.
+`unity/` holds the Unity version of the game, for PC only. The browser game stays the main one. You build a town, hire heroes, post bounties and destroy every lair on any of the four maps, alone or with up to three friends, and you can save and load solo games. Unity 0.2.0 added shops and items, 0.3.0 skills, class signatures and god powers, 0.4.0 friendships, parties, loyalty and taverns, 0.5.0 goblin villages, places and wanderers in the wilds, and day and night, 0.6.0 saved games, the Heroes' Graveyard, decorations and villagers, 0.7.0 [multiplayer](#multiplayer), 0.7.1 painted pictures for the Guild Hall, Statue, Tavern, decorations and places in the wilds, 0.7.2 painted townsfolk, trees, shots, items and god powers, with [animations](#animations) for everything on the map, and 0.7.3 a [screen that looks like the browser version's](#the-screen), with levels beside the health bars. 0.7.5 [records every game](#recorded-games) for balancing. 0.8.0 is the [hero redesign](#hero-subclasses): every subclass fights in its own way, and the Player and the Fallen Star replace the Pallid Mask and the Starseer. The browser game does not have that yet. 0.8.1 [reworks two skills](#hero-subclasses) that hurt their own party.
 
 ![A town in the Unity version, with the title strip, the framed map, the side panel and the toolbar. Drawn by the game's own code, but outside Unity](models/unity-browser-look.png)
 
@@ -1174,7 +1174,14 @@ Since Unity 0.8.0 a subclass changes how its class's signature works, right at l
 | **Voidseer** | Outer Herald | **Spreading Madness:** Monsters struck by a mad one may go mad too. |
 |  | Mindwarden | **Turncoat:** A monster it drives mad guards the most hurt hero nearby for 8 seconds. |
 
-The flat damage and health bonuses that most subclasses used to get from passives are gone. 113 new skills take their place, most of them always on, and each does something you can see in a fight. The other active skills are the browser game's.
+The flat damage and health bonuses that most subclasses used to get from passives are gone. 113 new skills take their place, most of them always on, and each does something you can see in a fight. The other active skills are the browser game's, except for two that Unity 0.8.1 reworked because heroes fought worse with them than without:
+
+| Who | Skill | In Unity since 0.8.1 | Before, and still in the browser game |
+| --- | --- | --- | --- |
+| Wildshaper, level 15 | **Savage Roar** | Monsters within 100 px of its foe deal 20% less damage for 5 s (every 12 s) | Pulled every monster within 140 px onto itself (every 12 s) |
+| Deepcaller, level 5 | **Ink Cloud** | Monsters within 70 px of its foe deal 25% less damage and are slowed by 25% for 5 s (every 12 s) | Jumped 110 px away when a monster got close (every 12 s) |
+
+A Wildshaper still pulls monsters onto itself when it turns into a dire bear.
 
 <details>
 <summary>All 113 new skills</summary>
@@ -1393,7 +1400,7 @@ Each character is one picture (heroes and monsters have a second one for their a
 
 ### Multiplayer
 
-2 to 4 players, each with a kingdom of their own on the same map. One player hosts on their PC and the others join it by its address. There are no accounts, no servers and no costs, and nothing goes through anyone else's computer. Everyone needs the same version of the game. Unity 0.7.4 changed the rules, so it can't play online with 0.7.3 or older. 0.7.5 and 0.7.4 can play together. 0.7.6 and 0.8.0 each changed the rules again, so everyone needs 0.8.0.
+2 to 4 players, each with a kingdom of their own on the same map. One player hosts on their PC and the others join it by its address. There are no accounts, no servers and no costs, and nothing goes through anyone else's computer. Everyone needs the same version of the game. Unity 0.7.4 changed the rules, so it can't play online with 0.7.3 or older. 0.7.5 and 0.7.4 can play together. 0.7.6, 0.8.0 and 0.8.1 each changed the rules again, so everyone needs 0.8.1.
 
 **Two ways to win,** chosen by the host in the lobby:
 
@@ -1461,7 +1468,7 @@ Since 0.7.5 the Unity version writes every game you play to a folder called **`r
 python3 tools/replay/report.py unity/Builds/Windows/replay > report.md
 ```
 
-It covers results, openings, orders, where the town's gold comes from, every class and subclass, leveling, purses, purchases, hero deaths and monsters. `--version 0.8.0` and `--region vale` pick some of the games. It warns when versions are mixed, since balance changes between them would blur together. A game you stopped and loaded again counts once.
+It covers results, openings, orders, where the town's gold comes from, every class and subclass, leveling, purses, purchases, hero deaths and monsters. `--version 0.8.1` and `--region vale` pick some of the games. It warns when versions are mixed, since balance changes between them would blur together. A game you stopped and loaded again counts once.
 
 **Playing a recording again.** A recording holds the seed and every order, so the game can be run again in seconds without Unity (needs the .NET 8 SDK), also after changing numbers in `GameData.g.cs`:
 
