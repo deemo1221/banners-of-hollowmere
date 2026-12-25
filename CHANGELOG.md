@@ -2,6 +2,16 @@
 
 All notable changes to Banners of Hollowmere, newest first. Each entry matches a published build.
 
+## Unity 0.9.10 — The strength read-out is back on the M key
+Unity only. Saves still load, and 0.9.10 can play online with 0.9.9 and 0.9.8.
+- **Press M** to show or hide the browser game's read-out in the top left corner of the map.
+- **A graph** of the strength defending your town against the strength attacking it, over the whole game. Point at it to read any moment.
+- **Hero director and monster director:** where the strength of your heroes and of the monsters is, whether too few heroes are home or too many are idle, and for each kind of attack how many were sent and when the next can come.
+- **Attack and spawn speed** shows how much faster lairs have become. The browser game shows two speeds that always read ×1.
+- **It only watches:** test games on all four maps went exactly as before.
+- **Tests:** the new `DirectorTests.cs`.
+- README updated.
+
 ## Unity 0.9.9 — The faith choice pops up at Keep tier 2
 Unity only. Saves still load, and 0.9.9 can play online with 0.9.8.
 - **The faith card opens by itself** as soon as the Keep reaches tier 2, as in the browser game. Before, you had to find the button in the Keep's panel.

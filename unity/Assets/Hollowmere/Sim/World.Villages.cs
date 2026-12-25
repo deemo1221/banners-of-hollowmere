@@ -186,6 +186,7 @@ namespace Hollowmere.Sim
       {
         l.Warband = new Warband { Leader = chief };
         March(l, home);
+        NoteAttack(l.Type.Key);
         Announce(null, "A gnarling warband of " + home.Count + " marches out of " + where + "!", "A gnarling warband marches on Hollowmere!");
       }
       else if (l.WeighIn <= 0)
@@ -495,6 +496,7 @@ namespace Hollowmere.Sim
         tour.Done = 0;
         w.Home.Warband = w.Warband;
         March(w.Home, army);
+        NoteAttack(WarLeaderArmy);
         foreach (var l in Lairs) if (IsVillage(l) && l != w.Home) StartLull(l, true);
         Announce(null, "The Goblin War Leader marches on Hollowmere with an army of " + army.Count + "!", "The Goblin War Leader marches with his army!");
         return;

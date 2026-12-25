@@ -143,7 +143,7 @@ namespace Hollowmere.Sim
         foreach (var h in Heroes) if (h.Kingdom == k && !h.Dead && !h.Inside) k.Reveal(h.X, h.Y, Math.Max(3, (int)MathF.Round((h.Class.Vision + h.Perks.Vision) * (1 - NightBlindness * Dark))), Time);
         foreach (var b in Buildings) if (b.Kingdom == k && !b.Dead) k.Reveal(b.X, b.Y, b == k.Keep ? 12 : b.Type.Key == "tower" ? 8 : 4, Time);
       }
-      if ((k.MeasureIn -= dt) <= 0) { k.MeasureIn = .5f; MeasureDefence(k); }
+      if ((k.MeasureIn -= dt) <= 0) { k.MeasureIn = .5f; MeasureDefence(k); WatchTown(k); }
       UpdateResearch(k, dt);
       UpdateBonds(k, dt);
       UpdateParties(k, dt);
