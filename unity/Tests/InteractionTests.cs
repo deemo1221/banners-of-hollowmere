@@ -303,6 +303,7 @@ namespace Hollowmere.Sim
       Refresh(m);
       m.X = x; m.Y = y;
       m.Hp = m.MaxHp = 1e6f;
+      m.Risen = true; // the dead stay dead
       m.Home = home;
       m.Band = home != null ? null : new Band { X = x, Y = y };
       if (m.Type.Behaviour == "colossus") m.Trek = PlanTrek(0, 1);

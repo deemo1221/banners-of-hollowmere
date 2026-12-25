@@ -350,7 +350,7 @@ namespace Hollowmere.Sim
     void Sicken(Lair l, Hero by)
     {
       l.SickBy = by;
-      l.SickUntil = Time + 5.5f; // five times a second apart
+      l.SickUntil = Time + 4.5f; // this second and the next four
       Float(l.X, l.Y - l.Radius - 12, "Infected", "#7aff5a");
     }
 

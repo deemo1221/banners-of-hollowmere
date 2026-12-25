@@ -45,16 +45,19 @@ namespace Hollowmere.Sim
       int crowd = Monsters.FindAll(m => MayWatch(m) && m.Distance(foe) < StageReach).Count, friends = Heroes.FindAll(o => o != h && !o.Dead && !o.Inside && o.Foe != null && Friendly(o.Kingdom, h.Kingdom) && o.Distance(foe) < 220).Count;
       int need = waited < 4 ? 3 : waited < 8 ? 2 : 1;
       if (crowd < need || friends < (waited < 4 ? 2 : 1)) return false;
-      if (Monsters.FindAll(m => MayWatch(m) && m.Distance(h) < StageReach - 10).Count >= need) Begin(h);
+      int near = Monsters.FindAll(m => MayWatch(m) && m.Distance(h) < StageReach - 10).Count;
+      if (near >= need && (near >= Math.Min(crowd, SeatsFor(h)) || h.Distance(foe) < 50)) Begin(h);
       else Step(h, foe.X, foe.Y, h.Speed, dt);
       return true;
     }
+
+    static int SeatsFor(Hero h) => (Is(h, "Tragedian") ? 4 : 6) + (Knows(h, "Standing Room") ? 2 : 0);
 
     void Begin(Hero h)
     {
       bool tragic = Is(h, "Tragedian"), sings = Is(h, Voice);
       float lasts = tragic ? 4 : 5;
-      int seats = (tragic ? 4 : 6) + (Knows(h, "Standing Room") ? 2 : 0);
+      int seats = SeatsFor(h);
       var guests = Monsters.FindAll(m => !m.Dead && !m.Turncoat && m.Seat == null && m.CuedBy == h && m.Distance(h) < 200);
       var crowd = Monsters.FindAll(m => MayWatch(m) && m.CuedBy != h && m.Distance(h) < StageReach + m.Radius);
       crowd.Sort((a, b) => { int near = a.Distance(h).CompareTo(b.Distance(h)); return near != 0 ? near : a.Id.CompareTo(b.Id); });
