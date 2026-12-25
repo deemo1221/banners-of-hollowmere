@@ -6,7 +6,7 @@ namespace Hollowmere.Sim
   // Lairs, what they send, and how monsters behave.
   public sealed partial class World
   {
-    const int MaxMonsterLevel = 8, SpawnLevelMax = 5, LairGuards = 2;
+    const int MaxMonsterLevel = 8, SpawnLevelMax = 5, LairGuards = 2, LeastImps = 3;
     static readonly MonsterType Warchief = GameData.Monsters["chief"];
 
     Lair NewLair(LairType t, float x, float y)
@@ -134,6 +134,7 @@ namespace Hollowmere.Sim
           var house = Nearest(Buildings, l, 1e9f, b => b.Type.Key == "house" && !b.Ruin);
           if (hungry == null || house == null) return;
           hungry.Hunting = house;
+          NoteAttack(l.Type.Key);
           Announce(house.Kingdom, "A hungry " + hungry.Name + " lumbers out of " + where + " toward your houses.", "A hungry " + hungry.Name + " is coming for your houses!");
           return;
         case "cairn":
@@ -141,14 +142,16 @@ namespace Hollowmere.Sim
           l.EventIn = Rng.Range(120, 160) / Difficulty;
           if (home.Count == 0) return;
           foreach (var m in home) m.HauntFor = 35;
+          NoteAttack(l.Type.Key);
           if (l.Type.Key == "cairn") Announce(under, "An ash storm howls out of " + where + ". Its wraiths are hunting your heroes.", "Ash storm! Wraiths are hunting your heroes!");
           else Announce(under, "A blizzard howls out of " + where + ". Its wisps are hunting your heroes.", "Blizzard! Rime wisps are hunting your heroes!");
           return;
         case "rift":
-          if (home.Count < 3) { l.EventIn = 5; return; }
+          if (home.Count < LeastImps) { l.EventIn = 5; return; }
           l.EventIn = Rng.Range(150, 190) / Difficulty;
           if (Time > 360 && !home.Exists(m => m.Type.Leader)) Become(home[0], GameData.Monsters["fiend"]);
           foreach (var m in home) Raid(m);
+          NoteAttack(l.Type.Key);
           Announce(under, "The ground erupts: " + home.Count + " imps pour out toward your town!", "An Ember Rift erupts! Imps pour toward Hollowmere!");
           return;
         case "nest":
@@ -156,18 +159,21 @@ namespace Hollowmere.Sim
           if (home.Count == 0) return;
           if (Time > 400 && !home.Exists(m => m.Type.Leader)) Become(home[0], GameData.Monsters["mother"]);
           for (int i = 0; i < home.Count; i += 2) home[i].HauntFor = 30;
+          NoteAttack(l.Type.Key);
           Announce(under, "A spider hunting party creeps out of " + where + " after your heroes.", "Spiders are hunting your heroes!");
           return;
         case "grate":
           if (home.Count < l.Type.Cap) { l.EventIn = 5; return; }
           l.EventIn = Rng.Range(40, 60);
           foreach (var m in home) Raid(m);
+          NoteAttack(l.Type.Key);
           Log(under, "Rats boil out of a sewer grate!");
           return;
         case "hgrave":
           l.EventIn = Rng.Range(220, 280) / Difficulty;
           int risen = Math.Min(3, 1 + (int)(Time / 900));
           for (int i = 0; i < risen; i++) Raid(SpawnMonster(l));
+          NoteAttack(l.Type.Key);
           Announce(under, "The dead rise from the " + l.Name + ": " + risen + " march on your town.", "The dead are rising!");
           return;
       }

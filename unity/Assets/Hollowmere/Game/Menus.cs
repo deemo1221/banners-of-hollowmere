@@ -208,7 +208,7 @@ namespace Hollowmere.Game
         Look.Text(new Rect(x + 22 + bold, line, wide, 24), rule.Substring(split + 1), 16, Look.Ink, TextAnchor.MiddleLeft, Lettering.Regular, false);
         line += 26;
       }
-      Look.Text(new Rect(x, line + 8, wide, 40), "Drag or WASD to pan, wheel or +/\u2212 to zoom, B for the bounty tool, Space to pause, Esc to cancel or open the menu.", 14, Look.Dim);
+      Look.Text(new Rect(x, line + 8, wide, 40), "Drag or WASD to pan, wheel or +/\u2212 to zoom, B for the bounty tool, M for the strength read-out, Space to pause, Esc to cancel or open the menu.", 14, Look.Dim);
       if (Look.Go(new Rect(x, y + height - 66, 200, 44), "Raise the banners")) { game.StartMatch(region); return; }
       if (Look.Button(new Rect(x + 212, y + height - 66, 100, 44), "Back", size: 16) || EscapePressed()) game.ShowMainMenu();
     }

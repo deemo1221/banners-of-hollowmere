@@ -38,6 +38,7 @@ namespace Hollowmere.Sim
     public int FogVersion;
     /// <summary>Strength at home, the strength wanted at home, and the monster strength attacking the town.</summary>
     public float Defence, DefenceWanted, Attack;
+    public readonly TownWatch Watch = new TownWatch();
 
     /// <summary>Where its gold came from and what its heroes did, for balancing.</summary>
     public readonly Ledger Ledger = new Ledger();

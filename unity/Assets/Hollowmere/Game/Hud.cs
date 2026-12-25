@@ -93,6 +93,7 @@ namespace Hollowmere.Game
       DrawBar();
       DrawZoom();
       if (Several) DrawPlayers();
+      if (directors) DrawDirectors();
       DrawToast();
       DrawTips();
       if (choosingFaith) { GUI.enabled = live && Time.unscaledTime >= faithsOpenAt; DrawFaiths(); }
@@ -125,6 +126,7 @@ namespace Hollowmere.Game
         case KeyCode.Alpha2: SetSpeed(2); break;
         case KeyCode.Alpha3: SetSpeed(3); break;
         case KeyCode.B: if (!choosingFaith) ToggleBounty(); break;
+        case KeyCode.M: directors = !directors; break;
         case KeyCode.Equals: case KeyCode.Plus: case KeyCode.KeypadPlus: Zoom(1 / ZoomStep); break;
         case KeyCode.Minus: case KeyCode.KeypadMinus: Zoom(ZoomStep); break;
         case KeyCode.Home: following = false; Map.LookAt(Kingdom.Keep.X, Kingdom.Keep.Y); break;
