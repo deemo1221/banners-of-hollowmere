@@ -177,6 +177,51 @@ public class WorldTests
   }
 
   [Fact]
+  public void ABountyCountsTheHeroesGoingForIt()
+  {
+    var w = NewGame();
+    var k = Realm(w);
+    Bounty Post(int id) { var b = new Bounty { Id = id, Kingdom = k, Reward = 100, X = 500, Y = 500 }; w.Bounties.Add(b); return b; }
+    Bounty bounty = Post(900001), other = Post(900002);
+    Hero Add(Bounty on = null)
+    {
+      var type = GameData.Heroes["sword"];
+      var h = new Hero { Id = 910000 + w.Heroes.Count, Kingdom = k, Class = type, Hp = 100, MaxHp = 100, Bounty = on };
+      w.Heroes.Add(h);
+      return h;
+    }
+    Assert.Equal(0, w.HeroesOn(bounty));
+    var taker = Add(bounty);
+    Add(other);
+    Add();
+    Assert.Equal(1, w.HeroesOn(bounty));
+
+    var friend = Add();
+    friend.Following = taker;
+    var leader = Add(bounty);
+    var member = Add();
+    var party = new Party { Id = 1, Name = "the Test Party", Leader = leader, State = PartyState.Out };
+    party.Members.Add(leader); party.Members.Add(member);
+    leader.Party = member.Party = party;
+    Assert.Equal(4, w.HeroesOn(bounty));
+    Assert.Empty(member.Bonds); // looking forms no first impressions, which would change the game
+    member.Bonds[leader.Id] = -20; // it won't follow someone it dislikes
+    Assert.Equal(3, w.HeroesOn(bounty));
+    member.Bonds[leader.Id] = 5;
+    Assert.Equal(4, w.HeroesOn(bounty));
+
+    party.State = PartyState.InTown; // the member stays behind
+    Assert.Equal(3, w.HeroesOn(bounty));
+    taker.Retreating = true; // and the friend goes home with it
+    Assert.Equal(1, w.HeroesOn(bounty));
+    taker.Retreating = false; taker.FearFor = 3; leader.Inside = true;
+    Assert.Equal(0, w.HeroesOn(bounty));
+    taker.FearFor = 0; leader.Dead = true;
+    Assert.Equal(2, w.HeroesOn(bounty));
+    Assert.Equal(1, w.HeroesOn(other));
+  }
+
+  [Fact]
   public void CancellingABountyReturnsTheGold()
   {
     var w = NewGame();

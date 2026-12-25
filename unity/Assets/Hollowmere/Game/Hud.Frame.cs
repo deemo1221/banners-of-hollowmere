@@ -139,8 +139,10 @@ namespace Hollowmere.Game
     {
       string shout = WaitingFor() ?? (Time.unscaledTime < toastUntil ? toast : "");
       if (shout == "") return;
-      float most = stage.width * .7f, width = Mathf.Min(most, Look.WidthOf(shout, 17, Lettering.Medium) + 32), height = Look.HeightOf(shout, width - 28, 17, Lettering.Medium) + 14;
-      var r = new Rect(stage.center.x - width / 2, stage.y + 10, width, height);
+      // beside the read-out when it is open, unless that leaves too little room
+      float left = directors && stage.width - ReadOutWidth - 8 >= 320 ? stage.x + 8 + ReadOutWidth : stage.x, room = stage.xMax - left;
+      float most = room * (left > stage.x ? .9f : .7f), width = Mathf.Min(most, Look.WidthOf(shout, 17, Lettering.Medium) + 32), height = Look.HeightOf(shout, width - 28, 17, Lettering.Medium) + 14;
+      var r = new Rect(left + (room - width) / 2, stage.y + 10, width, height);
       Look.Box(r, Look.Alpha(Look.Background, .92f), Look.Gold, 8);
       Look.Text(new Rect(r.x + 14, r.y, r.width - 28, r.height), shout, 17, Look.Ink, TextAnchor.MiddleCenter, Lettering.Medium);
     }

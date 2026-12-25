@@ -659,6 +659,7 @@ namespace Hollowmere.Game
     {
       if (Kingdom.Lost) return;
       var bounty = World.Bounties.Find(b => b.Target == target && b.Kingdom == Kingdom && !b.Done);
+      if (bounty != null) Pairs("Going for the bounty", HeroCount(World.HeroesOn(bounty)));
       if (Act(bounty == null ? "Post " + reward + " gold bounty" : "Raise by " + reward, Kingdom.Gold >= reward)) Send(CommandKind.PostBounty, target: target.Id, amount: reward);
       if (bounty != null && Act("Cancel bounty")) Send(CommandKind.CancelBounty, target: bounty.Id);
     }

@@ -2,6 +2,16 @@
 
 All notable changes to Banners of Hollowmere, newest first. Each entry matches a published build.
 
+## Unity 0.9.11 — Bounties show how many heroes are going for them
+Unity only. Saves still load, and 0.9.11 can play online with 0.9.10, 0.9.9 and 0.9.8.
+- **On the map,** the label below a bounty's banner now has the number of heroes beside the reward, such as "200g 3 heroes", or "no heroes" while nobody wants it.
+- **In the panel** of a monster, lair or rival with your bounty, a line says how many are going.
+- **Who counts:** heroes who took the bounty, and friends and party members coming along. Heroes who are resting, hurt and heading home, or running away don't count.
+- **Notices** at the top of the map now move beside the M read-out when it is open. They used to cover its corner.
+- **It only watches:** the rules don't change.
+- **Tests:** a new one for who counts.
+- README updated.
+
 ## Unity 0.9.10 — The strength read-out is back on the M key
 Unity only. Saves still load, and 0.9.10 can play online with 0.9.9 and 0.9.8.
 - **Press M** to show or hide the browser game's read-out in the top left corner of the map.
