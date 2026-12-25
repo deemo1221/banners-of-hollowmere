@@ -12,24 +12,24 @@ const SUBS = {
   Bulwark: { hp: 1.4, dr: .1, brave: .2, d: 'Stand Firm: every 3 hits it takes build Momentum too. Each stack cuts the damage it takes by 4% instead of adding damage.' },
   Mountainheart: { hp: 1.5, dr: .2, d: 'Bedrock Shell: enters each fight with a shell of stone. Half the damage it takes for others makes the shell thicker.' },
   Quakefist: { atk: 1.2, cd: .9, d: 'Aftershock: stores the damage it takes for others. Every fourth hit slams the ground and lets it out.' },
-  'Leviathan Spawn': { hp: 1.45, dr: .15, d: 'Ever Growing: each mutation makes it bigger, with a longer reach. Its swings hit everything within reach.' },
-  'Abyssal Maw': { atk: 1.1, hp: 1.2, d: 'Gift of the Deep: when a monster dies nearby, a hero gets a mutation for 25 seconds. It can also change four allies for good.' },
-  Assassin: { katk: 1.25, cd: .85, d: 'From the Shadows: vanishes when it picks a new target and closes in unseen. The first strike always backstabs.' },
-  Shadowshot: { batk: 1.3, brng: 40, bcd: 1.05, d: 'Long Shot: bolts hit harder the farther they fly, up to 40% more.' },
+  'Leviathan Spawn': { atk: 1.1, hp: 1.6, dr: .2, d: 'Ever Growing: each mutation makes it bigger, with a longer reach. Its swings hit everything within reach.' },
+  'Abyssal Maw': { atk: 1.4, hp: 1.5, dr: .1, d: 'Gift of the Deep: when a monster dies nearby, a hero gets a mutation for 25 seconds. It can also change four allies for good.' },
+  Assassin: { katk: 1.35, cd: .8, d: 'From the Shadows: vanishes when it picks a new target and closes in unseen. The first strike always backstabs.' },
+  Shadowshot: { batk: 1.45, brng: 40, d: 'Long Shot: bolts hit harder the farther they fly, up to 40% more.' },
   Dawnkeeper: { heal: 1.5, aoe: 1, d: 'Overflowing Light: heals everyone nearby at once, and healing past full health becomes a shield.' },
   'Battle Friar': { atk: 1.4, hp: 1.3, brave: .3, d: 'Burning Zeal: Radiance burns every monster, and a quarter of that heals the most hurt hero nearby.' },
-  Stormcaller: { atk: 1.25, splash: 1.6, d: 'Arc Hexes: the third hex strikes its target and jumps to three more foes, marking each.' },
-  Runeward: { hp: 1.35, dr: .15, brave: .3, d: 'Ward Runes: weaker bursts that shield the two most hurt heroes nearby.' },
-  Deadeye: { atk: 1.3, rng: 40, d: 'Kill Order: deals 30% more to the target it marked, and more with every hit in a row, up to double damage.' },
+  Stormcaller: { atk: 1.4, splash: 1.6, d: 'Arc Hexes: the third hex strikes its target and jumps to three more foes, marking each.' },
+  Runeward: { atk: 1.1, hp: 1.35, dr: .15, brave: .3, d: 'Ward Runes: weaker bursts that shield the two most hurt heroes nearby.' },
+  Deadeye: { atk: 1.4, hp: 1.1, rng: 40, d: 'Kill Order: deals 30% more to the target it marked, and more with every hit in a row, up to double damage.' },
   Thornwarden: { hp: 1.25, multi: 2, brave: .15, d: 'Briar Mark: looses two arrows at once, marks both targets and slows them.' },
-  Stormtide: { atk: 1.25, splash: 1.6, d: 'Push and Pull: waves drag foes together at low tide and throw them back at high tide.' },
-  Moonwell: { heal: 1.5, aoe: 1, d: 'Moon Pool: heals everyone nearby at once. Each turn of the tide leaves a pool that heals heroes or slows monsters.' },
-  Packcaller: { heal: 1.2, d: 'Run as One: +2 summons. The whole pack attacks its target, shares its battle cries and hits harder while it is a bear.' },
-  Wildshaper: { hp: 1.3, brave: .3, d: 'Changing Skins: turning into a panther is a leap, and turning into a dire bear is a roar that pulls monsters onto it.' },
+  Stormtide: { atk: 1.45, splash: 1.7, d: 'Push and Pull: waves drag foes together at low tide and throw them back at high tide.' },
+  Moonwell: { hp: 1.15, heal: 1.7, aoe: 1, d: 'Moon Pool: heals everyone nearby at once. Each turn of the tide leaves a pool that heals heroes or slows monsters.' },
+  Packcaller: { hp: 1.2, heal: 1.4, d: 'Run as One: +2 summons. The whole pack attacks its target, shares its battle cries and hits harder while it is a bear.' },
+  Wildshaper: { atk: 1.1, hp: 1.35, brave: .3, d: 'Changing Skins: turning into a panther is a leap, and turning into a dire bear is a roar that pulls monsters onto it.' },
   Bonecaller: { hp: 1.2, d: 'Rising Through the Ranks: +2 minions. A skeleton with 3 kills becomes an archer or a bone knight.' },
   Plaguebringer: { d: 'Patient Zero: stronger, longer afflictions. Its rot jumps between monsters on its own and spreads when a victim dies.' },
   'Outer Herald': { atk: 1.25, splash: 1.7, d: 'Spreading Madness: monsters struck by a mad one may go mad too.' },
-  Mindwarden: { hp: 1.35, dr: .15, brave: .35, d: 'Turncoat: a monster it drives mad guards the most hurt hero nearby for 8 seconds.' },
+  Mindwarden: { atk: 1.2, hp: 1.4, dr: .15, brave: .35, d: 'Turncoat: a monster it drives mad guards the most hurt hero nearby for 8 seconds.' },
 };
 
 /* Skills that make way for new ones, by subclass. The tier is found by the old name. */
@@ -147,13 +147,13 @@ const SWAPS = {
 
 /* The Pallid Mask becomes the Player, and the Starseer the Fallen Star. They keep their keys, because pictures, guilds and saved games go by those. */
 const PLAYER = {
-  n: 'Player', ar: .1, mr: .2, magic: 1, hp: 88, atk: 12, rng: 120, cd: 1.3, spd: 62, brave: .5, prim: 'cha', order: ['cha', 'int', 'dex', 'wis', 'con', 'str'],
-  sub: [{ n: 'Tragedian', k: 'int', atk: 1.25, was: 'Masked Duelist', d: 'Act II repeats 60% of the damage, but Act I holds an audience of only 4 and lasts 4 seconds.' },
+  n: 'Player', ar: .1, mr: .2, magic: 1, hp: 92, atk: 16, rng: 120, cd: 1.3, spd: 62, brave: .5, prim: 'cha', order: ['cha', 'int', 'dex', 'wis', 'con', 'str'],
+  sub: [{ n: 'Tragedian', k: 'int', atk: 1.7, hp: 1.2, was: 'Masked Duelist', d: 'Act II repeats 60% of the damage, but Act I holds an audience of only 4 and lasts 4 seconds.' },
     { n: "Cassilda's Voice", k: 'cha', hp: 1.3, dr: .1, brave: .3, was: 'Tattered Saint', d: "Act I becomes a song. While it lasts, heroes nearby heal 2% of their health per second and can't be frightened." }],
 };
 const FALLEN_STAR = {
   n: 'Fallen Star', ar: .25, mr: .2, magic: 0, hp: 135, atk: 13, rng: 7, cd: .85, spd: 64, brave: .8, prim: 'str', order: ['str', 'wis', 'con', 'dex', 'cha', 'int'],
-  sub: [{ n: 'Meteor Knight', k: 'str', atk: 1.25, was: 'Astromancer', d: 'Every hit while shining adds 10% to its next landing, up to double damage.' },
+  sub: [{ n: 'Meteor Knight', k: 'str', atk: 1.45, hp: 1.1, was: 'Astromancer', d: 'Every hit while shining adds 10% to its next landing, up to double damage.' },
     { n: 'Evening Guard', k: 'wis', hp: 1.4, dr: .1, brave: .2, was: 'Starward', d: 'Shines for 8 seconds instead of 5, and its landing makes monsters nearby attack it.' }],
 };
 const SIGNATURES = {
