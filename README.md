@@ -804,8 +804,6 @@ Damage grows as the game goes on. These are the numbers at the start.
 | Mindwarden | **Psychic Storm** | 200%, stun 2 s | 250%, slow 50% for 4 s |
 | Packcaller | **Stampede** | 240%, stun 1 s | 270%, slow 30% for 4 s |
 | Astromancer (browser only) | **Gravity Well** | 40%, stun 2.5 s | 100%, slow 60% for 4 s |
-
-Bulwark Slam, Rune Prison, Blinding Dawn, Landslide, Shockwave and Undertow Grip are level 15 skills. In Unity they became [passives](#hero-subclasses) in 0.9.6, so their numbers here are the browser game's.
 | Starward (browser only) | **Star Bind** | 50%, stun 3 s | 120%, slow 60% for 5 s |
 | Starward (browser only) | **Starfall Shield** | 200%, stun 1.5 s | 240%, slow 40% for 4 s |
 | Goblins | **Smoke Bomb** | 20%, stun 1.5 s | 60%, slow 35% for 4 s |
@@ -822,6 +820,8 @@ Bulwark Slam, Rune Prison, Blinding Dawn, Landslide, Shockwave and Undertow Grip
 | Ossuary | **Grave Dust** | 40%, stun 1.5 s | 80%, slow 40% for 4 s |
 | Cairnback | **Mountain Step** | 150%, stun 1 s | 170%, slow 30% for 4 s |
 | Rider | **Trample** | 110%, stun 1 s | 130%, slow 30% for 4 s |
+
+Bulwark Slam, Rune Prison, Blinding Dawn, Landslide, Shockwave and Undertow Grip are level 15 skills. In Unity they became [passives](#hero-subclasses) in 0.9.6, so their numbers here are the browser game's.
 
 </details>
 
