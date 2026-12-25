@@ -73,7 +73,7 @@ namespace Hollowmere.Sim
       var others = FoesOf(h).FindAll(o => o != around && o is Unit && o.Distance(around) < reach + o.Radius);
       others.Sort((a, b) => { int near = a.Distance(around).CompareTo(b.Distance(around)); return near != 0 ? near : a.Id.CompareTo(b.Id); });
       int n = Math.Min(most, others.Count);
-      for (int i = 0; i < n; i++) { Burst(others[i].X, others[i].Y, 14, HeroSkillColor); Hit(others[i], damage, h, side: true); }
+      for (int i = 0; i < n; i++) { Burst(others[i].X, others[i].Y, 14, HeroSkillColor); Link(around, others[i], "#c9e8ff"); Hit(others[i], damage, h, side: true); }
       return n;
     }
 
@@ -91,6 +91,7 @@ namespace Hollowmere.Sim
     /// <summary>Drags a monster to a hero's feet and makes it fight there.</summary>
     void Drag(Monster m, Hero to, float gap = 4)
     {
+      Link(to, m, Is(to, "Wildshaper") ? "#c8a070" : "#7ac8b8");
       if (!Heavy(m))
       {
         float d = Math.Max(1, m.Distance(to)), keep = Math.Min(d, m.Radius + to.Radius + gap);

@@ -129,7 +129,7 @@ const fields = (o, names, what) => Object.entries(o).map(([k, v]) => {
 const skill = ([n, d], hero) => {
   if (d.a && !KINDS[d.a.t]) throw new Error(`${n} is a "${d.a.t}" skill, which the Unity version does not know yet`);
   const now = d.a && paced(n, d.a, d.text ?? describe(d), hero), { t, at, ...rest } = now?.ability || {};
-  return make('Skill', [['Name', str(n)], ['Color', SKFX[n] ? str(SKFX[n][1].slice(0, 7)) : undefined], ['Passive', d.p && make('Perks', fields(d.p, PERKS, n))],
+  return make('Skill', [['Name', str(n)], ['Color', SKFX[n] ? str(SKFX[n][1].slice(0, 7)) : undefined], ['Picture', now && SKFX[n] ? str(SKFX[n][0]) : undefined], ['PictureSize', now && SKFX[n]?.[2] ? num(SKFX[n][2]) : undefined], ['Passive', d.p && make('Perks', fields(d.p, PERKS, n))],
     ['Ability', now && make('Ability', [['Kind', `AbilityKind.${KINDS[t]}`], ['Mana', n0(now.mana)], ['Utility', now.utility ? 'true' : undefined], ['AtFoe', at === 'foe' ? 'true' : undefined], ...fields(rest, ABILITY, n)])],
     ['Description', str(now?.text ?? d.text ?? describe(d))]]);
 };

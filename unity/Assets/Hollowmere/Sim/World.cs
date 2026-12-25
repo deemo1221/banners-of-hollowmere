@@ -228,6 +228,9 @@ namespace Hollowmere.Sim
     void Puff(float x, float y) => Events.Add(new GameEvent { Kind = EventKind.Puff, X = x, Y = y });
     /// <summary>A ring of colour that spreads out to a radius. For a god power it carries the power's key, so the screen can show its picture.</summary>
     void Burst(float x, float y, float radius, string color, string power = null) => Events.Add(new GameEvent { Kind = EventKind.Burst, X = x, Y = y, Radius = radius, Color = color, Text = power });
+    /// <summary>A line of colour from one to the other, for a moment. Lightning is jagged.</summary>
+    void Link(Entity from, Entity to, string color, bool lightning = false) => Link(from, to.X, to.Y, color, lightning);
+    void Link(Entity from, float x, float y, string color, bool lightning = false) => Events.Add(new GameEvent { Kind = EventKind.Link, X = from.X, Y = from.Y, ToX = x, ToY = y, Color = color, Text = lightning ? "lightning" : null });
     void Sound(string name, float x, float y, Kingdom k = null) => Events.Add(new GameEvent { Kind = EventKind.Sound, X = x, Y = y, Text = name, For = k });
     void Log(Kingdom k, string text) => Events.Add(new GameEvent { Kind = EventKind.Log, Text = text, For = k });
     void Toast(Kingdom k, string text) => Events.Add(new GameEvent { Kind = EventKind.Toast, Text = text, For = k });

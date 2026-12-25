@@ -134,15 +134,27 @@ namespace Hollowmere.Sim
         if (u.Dead) return;
         var a = s.Skill.Ability;
         if (!Ready(s) || !a.Utility && SavesMana(u, PriceOf(u, a))) continue;
+        var use = Picture(u, s.Skill);
         if (!Try(u, s.Skill)) { s.Cooldown = u.Foe != null && !a.Utility ? .1f : .5f; continue; }
         s.Cooldown = a.Every;
         u.Mana = Math.Max(0, u.Mana - PriceOf(u, a));
         if (a.Utility) u.UtilityAgainAt = Time + UtilityEvery; else u.Cooldown = TurnOf(u);
+        if (a.Kind == AbilityKind.Leap) { use.ToX = u.X; use.ToY = u.Y; }
+        if (a.Kind != AbilityKind.Special) Events.Add(use); // those bring their own
         Float(u.X, u.Y - u.Radius - 26, s.Skill.Name, u is Hero ? HeroSkillColor : MonsterSkillColor);
       }
 
       bool Usable(LearnedSkill s) => s.Skill.Ability != null && (!onTheRun || s.Skill.Ability.Kind == AbilityKind.Leap);
       bool Ready(LearnedSkill s) => s.Cooldown <= 0 && Affords(u, s.Skill.Ability) && (s.Skill.Ability.Utility ? u.UtilityAgainAt <= Time : u.Cooldown <= 0);
+    }
+
+    /// <summary>For the screen: where a skill is used and where it works, from before it moves or kills anyone.</summary>
+    static GameEvent Picture(Unit u, Skill skill)
+    {
+      var a = skill.Ability;
+      bool far = u.Foe != null && (a.AtFoe || a.Kind == AbilityKind.Strike || a.Kind == AbilityKind.Curse || a.Kind == AbilityKind.Volley);
+      var at = far ? u.Foe : u;
+      return new GameEvent { Kind = EventKind.Cast, X = u.X, Y = u.Y, ToX = at.X, ToY = at.Y, Radius = a.Radius > 0 ? a.Radius : 24, Color = skill.Color ?? (u is Hero ? HeroSkillColor : MonsterSkillColor), Skill = skill };
     }
 
     /// <summary>Uses the skill if this is the moment for it. False if it is not.</summary>
@@ -230,6 +242,7 @@ namespace Hollowmere.Sim
           NoteHealing(u, falling, falling.MaxHp);
           falling.Hp = falling.MaxHp;
           Burst(falling.X, falling.Y, 30, color);
+          if (falling != u) Link(u, falling, color);
           Float(falling.X, falling.Y - 26, "Saved!", "#ffe28a");
           return true;
         }

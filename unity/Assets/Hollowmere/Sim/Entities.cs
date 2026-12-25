@@ -512,14 +512,19 @@ namespace Hollowmere.Sim
     public float AtY => Target != null ? Target.Y : Y;
   }
 
-  public enum EventKind { Text, Log, Toast, Sound, Puff, Burst }
+  /// <summary>
+  /// Cast: a skill was used at X, Y and works at ToX, ToY. Link: something passes from X, Y to ToX, ToY, such as healing or lightning.
+  /// </summary>
+  public enum EventKind { Text, Log, Toast, Sound, Puff, Burst, Cast, Link }
 
   /// <summary>Something the screen or speakers should show once. The rules never read these back.</summary>
   public struct GameEvent
   {
     public EventKind Kind;
-    public float X, Y, Radius;
+    public float X, Y, Radius, ToX, ToY;
     public string Text, Color;
+    /// <summary>The skill behind a Cast.</summary>
+    public Skill Skill;
     /// <summary>Who should see it. Null means everybody.</summary>
     public Kingdom For;
   }
