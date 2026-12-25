@@ -107,10 +107,10 @@ namespace Hollowmere.Sim
     // ---------- graves ----------
 
     /// <summary>The fifth death raises a graveyard, which takes in everyone who fell before. Each one holds 20, then another appears.</summary>
-    void Bury(Hero h, Entity killer)
+    void Bury(Hero h)
     {
       var k = h.Kingdom;
-      k.Unburied.Add(new Grave { Name = h.Name, Title = h.Title, Level = h.Level, Day = Day, Cause = CauseOf(h, killer), X = h.X, Y = h.Y });
+      k.Unburied.Add(new Grave { Name = h.Name, Title = h.Title, Level = h.Level, Day = Day, Cause = h.Fate, X = h.X, Y = h.Y });
       var yard = Lairs.Find(HasRoom);
       if (yard == null && k.HeroesFallen >= GravesToRise) yard = RaiseGraveyard(k);
       while (yard != null && k.Unburied.Count > 0 && HasRoom(yard)) { yard.Buried.Add(k.Unburied[0]); k.Unburied.RemoveAt(0); }

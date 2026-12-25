@@ -62,7 +62,8 @@ namespace Hollowmere.Sim
     }
 
     public Kingdom KingdomOf(int player) => Kingdoms[player];
-    public int Day => (int)(Time / DayLength) + 1;
+    public int Day => DayAt(Time);
+    public static int DayAt(float time) => (int)(time / DayLength) + 1;
     /// <summary>Lairs send monsters faster as the game goes on.</summary>
     float Difficulty => 1 + Time / 420;
 

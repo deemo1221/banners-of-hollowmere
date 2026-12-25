@@ -2,6 +2,17 @@
 
 All notable changes to Banners of Hollowmere, newest first. Each entry matches a published build.
 
+## Unity 0.9.13 — A bigger end screen with a hero ledger
+Unity only. Saves still load, and 0.9.13 can play online with 0.9.8 to 0.9.12.
+- **Three pages:** Overview, Monsters and classes, and Hero ledger.
+- **Tales on the overview:** the scariest monster (the kind that killed the most of your heroes), the most slain monster, the most bought item, the deadliest job, the highest level, the best earner, the best tavern guest, the stickiest fingers, the shortest career and what heroes spent the most time on.
+- **Counts:** how many of each kind of monster were slain and how many heroes each kind killed, and how many heroes of each class were hired and died.
+- **Hero ledger:** every hero with class, level, kills and what they died to. Click a column to sort by it.
+- **Fixed:** the graveyard could show the killer's level too high, because the monster had already leveled up from the kill.
+- **It only watches:** the rules don't change.
+- **Tests:** the new `EpilogueTests.cs`.
+- README updated.
+
 ## Unity 0.9.11 — Bounties show how many heroes are going for them
 Unity only. Saves still load, and 0.9.11 can play online with 0.9.10, 0.9.9 and 0.9.8.
 - **On the map,** the label below a bounty's banner now has the number of heroes beside the reward, such as "200g 3 heroes", or "no heroes" while nobody wants it.

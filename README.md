@@ -1257,6 +1257,7 @@ Since 0.7.3 the Unity version is laid out and coloured like the browser version 
 - **Mana** is a blue bar under the green one, in a hero's panel, in hero lists and on the map. On the map it shows while some mana is spent or the hero is selected. A selected monster shows its own. Whoever has nothing to spend mana on has no blue bar.
 - **Heroes on a bounty:** since 0.9.11 the label below a bounty's banner shows how many heroes are going for it, beside the reward, such as "200g 3 heroes". The panel of its target shows it too. It counts heroes who took the bounty and the friends and party members coming along, but not those who are resting, hurt and heading home, or running away.
 - **Choosing a faith:** since 0.9.9 a card opens in the middle of the screen as soon as your Keep reaches tier 2, as in the browser game. A solo game pauses until you choose or press **Not yet**, and an online game goes on. After **Not yet** you can choose from the Keep's panel. The card takes no clicks for its first half second, so a click meant for the map can't choose for you.
+- **End screen:** since 0.9.13 it tells the whole story of the game, see [below](#the-end-screen).
 
 Text and lines are drawn at your screen's own resolution, so they stay sharp on any window size. The phone layout of the browser version is left out, because this version is for PC only.
 
@@ -1297,6 +1298,29 @@ Demolishing a building takes two clicks, since there is no refund.
 Damage and healing numbers that pop up in the same spot within half a second are added up into one, newer text moves up instead of covering older text, a crowd shouting the same thing is shown once, text that finds no free spot is left out, and numbers are left out when you zoom far out.
 
 There are no touch controls and no phone layout.
+
+### The end screen
+
+When a game is won or lost, a card with three pages opens (since Unity 0.9.13). Long lists scroll with the mouse wheel. Online, the heroes on it are your own.
+
+- **Overview:** time, heroes hired and fallen, townsfolk lost, monsters slain, lairs destroyed, tax gathered, what heroes spent in shops, and your four greatest heroes by kills. Beside it stand the tales of the game:
+  - the **scariest monster**, the kind that killed the most of your heroes, and the most slain monster
+  - the **most bought item**, and the one that took the most gold if that is another one
+  - the deadliest job, which is the class that lost the most heroes
+  - the hero with the highest level, the best earner, the best tavern guest, the one who stole the most, and the one with the shortest career
+  - what your heroes spent the most time on
+
+  A tale is left out when there is nothing to tell, such as the scariest monster when no monster killed a hero.
+- **Monsters and classes:** for every kind of monster, how many were slain by anyone, how many of those by your heroes, and how many of your heroes it killed. For every hero class, how many you hired, how many died and their kills. A hero with a subclass counts for the class they came from.
+- **Hero ledger:** every hero you hired, with class, level, kills and what became of them, such as "Slain by an Ash Wraith (level 3), day 7" or "Survived". Click a column to sort by it, and again to turn the order around.
+
+A game saved before 0.9.13 shows everything too. For heroes who fell before that, it reads the cause of death off their gravestone.
+
+![The overview page of the end screen, with totals, the greatest heroes and tales such as the scariest monster. Drawn by the game's own code, but outside Unity](models/unity-end-screen-overview.png)
+
+![The page with the number of each monster slain and of each hero class that died](models/unity-end-screen-counts.png)
+
+![The hero ledger](models/unity-end-screen-ledger.png)
 
 ### The strength read-out
 
@@ -1797,7 +1821,7 @@ Each character is one picture (heroes and monsters have a second one for their a
 
 ### Multiplayer
 
-2 to 4 players, each with a kingdom of their own on the same map. One player hosts on their PC and the others join it by its address. There are no accounts, no servers and no costs, and nothing goes through anyone else's computer. Everyone needs the same version of the game. Unity 0.7.4 changed the rules, so it can't play online with 0.7.3 or older. 0.7.5 and 0.7.4 can play together. 0.7.6, 0.8.0, 0.8.1, 0.8.2, 0.8.3, 0.8.4, 0.9.0, 0.9.1, 0.9.2, 0.9.3, 0.9.4, 0.9.5, 0.9.6, 0.9.7 and 0.9.8 each changed the rules again, so everyone needs 0.9.8 or newer. 0.9.8, 0.9.9, 0.9.10 and 0.9.11 can play together.
+2 to 4 players, each with a kingdom of their own on the same map. One player hosts on their PC and the others join it by its address. There are no accounts, no servers and no costs, and nothing goes through anyone else's computer. Everyone needs the same version of the game. Unity 0.7.4 changed the rules, so it can't play online with 0.7.3 or older. 0.7.5 and 0.7.4 can play together. 0.7.6, 0.8.0, 0.8.1, 0.8.2, 0.8.3, 0.8.4, 0.9.0, 0.9.1, 0.9.2, 0.9.3, 0.9.4, 0.9.5, 0.9.6, 0.9.7 and 0.9.8 each changed the rules again, so everyone needs 0.9.8 or newer. 0.9.8 to 0.9.13 can play together.
 
 **Two ways to win,** chosen by the host in the lobby:
 
@@ -1879,7 +1903,7 @@ It says whether the game went as recorded. **A game recorded in the Unity build 
 
 - `Assets/Hollowmere/Sim`: the rules, in plain C# that does not use Unity. `World` is split by subject (`World.Heroes.cs`, `World.Monsters.cs` and so on), and each class's behaviour is a row of numbers in `Habits`. `World.Records.cs` keeps the totals in `Tallies.cs`, `Recorder.cs` writes the recordings, and `World.Directors.cs` measures what the M key shows. They only watch, and must never use the game's dice. `Release.Version` is the version written into recordings: raise it with every release.
 - `Assets/Hollowmere/Net`: hosting and joining, also without Unity. `World.Realms.cs` in `Sim` holds the rules for several kingdoms on one map.
-- `Assets/Hollowmere/Game`: the map, interface, menus and sound. `Look` holds the colours, typefaces, buttons and panels. `Hud` handles input and what is drawn over the map, `Hud.Frame.cs` the title strip, toolbar and side panel, `Hud.Details.cs` the pages in the side panel, and `Hud.Directors.cs` the read-out on the M key. The ground and sounds are made in code. `Art` picks the picture for everything, `MapView` draws and moves the map, `LivelySpots` lists where smoke, flames, sparkles and mist go in each picture, `MovingParts` moves flags, eyes and sails, `Gait` says how each creature walks, `PowerPicture` says how each god power moves, `Motes` draws the specks, and `Recordings` finds the replay folder.
+- `Assets/Hollowmere/Game`: the map, interface, menus and sound. `Look` holds the colours, typefaces, buttons and panels. `Hud` handles input and what is drawn over the map, `Hud.Frame.cs` the title strip, toolbar and side panel, `Hud.Details.cs` the pages in the side panel, and `Hud.Directors.cs` the read-out on the M key. `EndScreen.cs` draws the end screen from what `Epilogue.cs` in `Sim` works out. The ground and sounds are made in code. `Art` picks the picture for everything, `MapView` draws and moves the map, `LivelySpots` lists where smoke, flames, sparkles and mist go in each picture, `MovingParts` moves flags, eyes and sails, `Gait` says how each creature walks, `PowerPicture` says how each god power moves, `Motes` draws the specks, and `Recordings` finds the replay folder.
 - `Assets/Hollowmere/Editor`: sets up the project and makes the Windows build.
 - `Tests`: tests for the rules, run without Unity with `dotnet test unity/Tests` (needs the .NET 8 SDK). They cover building, hiring, prices, tax, bounties, refused commands, shops, gear, skills, signatures, every god power, friendships, brawls, parties, loyalty, taverns, robbery, villages, warbands, the War Leader, wanderers, places, day and night, graveyards, decorations, villagers, saving and loading, winning, losing, repeatable games, what happens when skills, god powers, heroes and monsters meet (`InteractionTests.cs`), what each subclass does to its class's signature and what its new skills do (`TwistTests.cs`), the level 15 passives (`PassiveTests.cs`), what heroes do about tonics, escape skills and better gear (`HeroErrandTests.cs`), attack rates, mana and saving it for the biggest spell, utility skills, carry weight, potion slots and Charisma (`PaceTests.cs`), the read-out on the M key (`DirectorTests.cs`), and recordings (`RecordingTests.cs`): that they don't change the game, account for every coin, continue after a load and can be played again. They play three games of up to 35 minutes on each map. They also play allied and rival matches, and whole online games between copies on one PC: full lobbies, a slow and uneven line, a cut line and coming back, a PC that drifts apart, a wrong version and nonsense messages.
 - `tools/replay`: `report.py` makes tables from [recorded games](#recorded-games), and the small program beside it plays them again.
