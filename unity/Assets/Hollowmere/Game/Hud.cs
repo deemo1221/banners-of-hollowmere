@@ -15,6 +15,8 @@ namespace Hollowmere.Game
     /// <summary>What happened, the latest first.</summary>
     readonly List<string> log = new List<string>();
     int selected, reward = 100;
+    /// <summary>The bounty whose page is open, or 0. Bounties are not things on the map, so they are not found among them.</summary>
+    int bountyShown;
     string placing, toast = "", tip;
     /// <summary>The god power waiting for a click on the map.</summary>
     PowerType casting;
@@ -35,7 +37,7 @@ namespace Hollowmere.Game
 
     public void Reset()
     {
-      selected = 0; placing = null; casting = null; bountyTool = rosterOpen = fromRoster = following = choosingFaith = faithOffered = dragging = pressed = false; toast = "";
+      selected = bountyShown = 0; placing = null; casting = null; bountyTool = rosterOpen = fromRoster = following = choosingFaith = faithOffered = dragging = pressed = false; toast = "";
       tierPage = heroTab = hallTab = partyTab = 0; listShown = "";
       log.Clear(); held.Clear(); panels.Clear();
     }
@@ -171,7 +173,7 @@ namespace Hollowmere.Game
     /// <summary>Zooms on the middle of the map, or on the hero the camera follows.</summary>
     void Zoom(float factor) => Map.ZoomBy(factor, stage.center * Look.Scale);
 
-    void Select(Entity e) { selected = e?.Id ?? 0; rosterOpen = fromRoster = following = false; }
+    void Select(Entity e) { selected = e?.Id ?? 0; bountyShown = 0; rosterOpen = fromRoster = following = false; }
 
     void Click(Vector2 at, bool keepTool)
     {
@@ -183,6 +185,14 @@ namespace Hollowmere.Game
         return;
       }
       if (casting != null) { Cast(at); return; }
+      var banner = BannerAt(pointer);
+      if (banner != null)
+      {
+        if (!bountyTool) { OpenBounty(banner); return; }
+        Raise(banner, reward);
+        if (!keepTool) bountyTool = false;
+        return;
+      }
       var found = Map.Find(at);
       if (!bountyTool) { Select(found); World.Recorder?.Looked(found); return; }
       bool target = found is Monster || found is Lair || World.RivalTarget(Kingdom, found);
@@ -247,7 +257,7 @@ namespace Hollowmere.Game
       if (Several)
         foreach (var k in World.Kingdoms) if (!k.Lost && Map.Visible(k.Keep)) Tag(k.Keep.X, k.Keep.Y + k.Keep.Radius * .5f + 20, k.Name, 14, Color.black, MapView.ColorOf(k));
 
-      var chosen = World.Find(selected);
+      var chosen = ShownBounty?.Target ?? World.Find(selected);
       if (chosen != null && !Map.Visible(chosen)) chosen = null;
       // the rings lie on the ground, so the map draws them
       Map.Chosen = chosen;
@@ -255,7 +265,8 @@ namespace Hollowmere.Game
 
       floaterSpots.Clear();
       DrawThoughts();
-      foreach (var b in World.Bounties) if (b.Kingdom == Kingdom) BountyMarker(b);
+      banners.Clear();
+      foreach (var b in World.Bounties) if (b.Kingdom == Kingdom && !b.Done) BountyMarker(b);
       DrawFloaters();
       if (casting != null && !OverPanel(pointer))
       {
@@ -316,7 +327,7 @@ namespace Hollowmere.Game
     }
     const int BubblesAtOnce = 4;
 
-    /// <summary>A banner over the one to be killed, or standing on the spot to be scouted, with the reward and the number of heroes going for it below.</summary>
+    /// <summary>A banner over the one to be killed, or standing on the spot to be scouted, with the reward and the number of heroes going for it below. A click on it opens its page.</summary>
     void BountyMarker(Bounty b)
     {
       const float width = 32, height = 58;
@@ -326,11 +337,26 @@ namespace Hollowmere.Game
       if (p.x < -200 || p.y < -50 || p.x > Look.Width + 200 || p.y > Look.Height + 50) return;
       float left = Look.WidthOf(reward, 15, Lettering.Bold) + 14, right = Look.WidthOf(heroes, 14, Lettering.Medium) + 14;
       var r = new Rect(p.x - (left + right) / 2, p.y - 11, left + right, 22);
+      var all = Rect.MinMaxRect(Mathf.Min(r.x, p.x - width / 2), r.y - height - 1.5f, Mathf.Max(r.xMax, p.x + width / 2), r.yMax);
+      banners.Add((b.Id, all));
+      bool idle = GUI.enabled && placing == null && casting == null, over = idle && !OverPanel(pointer) && all.Contains(pointer);
+      if (over && !bountyTool) tip = BountyTitle(b) + ", " + b.Reward + " gold\nClick to see who is going for it, raise the reward or cancel it.";
+      if (over || b.Id == bountyShown) Look.Shape(new Rect(r.x - 2, r.y - 2, r.width + 4, r.height + 4), over ? Look.Ink : Look.Gold, 8);
       Look.Shape(r, Look.Wood, 6);
       Look.Shape(new Rect(r.x, r.y, left, r.height), Look.Gold, 6);
       Look.Text(new Rect(r.x, r.y, left, r.height), reward, 15, Color.black, TextAnchor.MiddleCenter, Lettering.Bold, false);
       Look.Text(new Rect(r.x + left, r.y, right, r.height), heroes, 14, going > 0 ? Look.Ink : Look.Dim, TextAnchor.MiddleCenter, Lettering.Medium, false);
       Look.Picture(new Rect(r.center.x - width / 2, r.y - height - 1.5f + 1.5f * Mathf.Sin(World.Time * 2.5f + b.Id), width, height), Art.Texture(Art.BountyName(b)));
+    }
+
+    /// <summary>Where the banners and their labels were drawn last, for clicks on them.</summary>
+    readonly List<(int id, Rect at)> banners = new List<(int id, Rect at)>();
+
+    /// <summary>The banner under the mouse. Where two overlap it is the one in front.</summary>
+    Bounty BannerAt(Vector2 at)
+    {
+      int hit = banners.FindLastIndex(b => b.at.Contains(at));
+      return hit < 0 ? null : FindBounty(banners[hit].id);
     }
 
     static string HeroCount(int heroes) => heroes == 0 ? "no heroes" : heroes == 1 ? "1 hero" : heroes + " heroes";

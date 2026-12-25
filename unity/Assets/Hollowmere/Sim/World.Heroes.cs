@@ -260,13 +260,14 @@ namespace Hollowmere.Sim
     /// <summary>How far a hero counts as going after a bounty: whoever took it fully, friends and party members trailing them half.</summary>
     float GoesFor(Hero o, Bounty b) => o.Bounty == b ? 1 : o.Following?.Bounty == b || Follows(o) && o.Party.Leader.Bounty == b ? .5f : 0;
 
-    /// <summary>How many heroes are on their way to a bounty or fighting for it, with the friends and party members who come along. Not those who are
+    /// <summary>Whether a hero is on their way to a bounty or fighting for it. That goes for whoever took it, with the friends and party members who come along. Not those who are
     /// resting, hurt and heading home, or running away. It is for the screen, so it changes nothing: Feeling and Follows may roll a first impression,
     /// and one player's screen must not do that to a game others share.</summary>
+    public static bool IsAfter(Hero h, Bounty b) => Going(h) && LedBy(h) is Hero lead && lead.Bounty == b && Going(lead);
     public int HeroesOn(Bounty b)
     {
       int count = 0;
-      foreach (var h in Heroes) if (Going(h) && LedBy(h) is Hero lead && lead.Bounty == b && Going(lead)) count++;
+      foreach (var h in Heroes) if (IsAfter(h, b)) count++;
       return count;
     }
     /// <summary>Whose bounty a hero goes after: its own, or else that of the friend or party leader it trails.</summary>
