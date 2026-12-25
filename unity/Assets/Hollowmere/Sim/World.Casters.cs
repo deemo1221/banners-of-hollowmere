@@ -55,6 +55,7 @@ namespace Hollowmere.Sim
       jumps.Sort((a, b) => { int near = a.Distance(from).CompareTo(b.Distance(from)); return near != 0 ? near : a.Id.CompareTo(b.Id); });
       for (int i = 0; i < (storm ? 6 : 3) && i < jumps.Count; i++)
       {
+        Link(from, jumps[i], "#a0e0ff", lightning: true);
         Bolt(jumps[i], damage * .7f / 1.2f);
         AddHex(h, jumps[i]);
       }

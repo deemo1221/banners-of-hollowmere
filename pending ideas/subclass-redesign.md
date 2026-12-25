@@ -2,6 +2,8 @@
 
 **Built in Unity 0.8.0. The browser game does not have it yet.** These are the design notes, written against version 0.93.0 on December 23, 2026 and revised on December 24. The skills went in as written here. The base numbers of 14 subclasses were raised after testing, so where they differ, `tools/unity/redesign.mjs` has the ones in use.
 
+**Changed since:** in Unity 0.9.6 every level 15 skill became a passive. That includes Spawning Tide, Skyfall and Vesper, which are active skills in these notes. The [README](../README.md#hero-subclasses) lists what they all do now.
+
 Eleven of the 13 classes keep their class ability, and each of their subclasses gives it a new twist. The other two become new class designs: the Pallid Mask turns into the Player, and the Starseer into the Fallen Star. Across all 26 subclasses, 75 of the 81 subclass passives are replaced or reworked into effects you can see in a fight. The flat damage and health bonuses that now define most subclasses shrink to make room.
 
 Three rules shape every change:

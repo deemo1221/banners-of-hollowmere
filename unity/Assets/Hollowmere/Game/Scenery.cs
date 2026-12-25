@@ -66,6 +66,24 @@ namespace Hollowmere.Game
       return Finish(p, size, size);
     }
 
+    /// <summary>
+    /// A small sharp white shape with a dark rim, so that it can be told from any ground once it is coloured.
+    /// The edge is below 0 inside the shape and grows with the distance from it, on a square from -1 to 1 with y pointing up.
+    /// </summary>
+    public static Texture2D Sign(int size, float rim, System.Func<float, float, float> edge)
+    {
+      var p = new Color32[size * size];
+      float pixel = 2f / size;
+      for (int y = 0; y < size; y++)
+        for (int x = 0; x < size; x++)
+        {
+          float off = edge((x + .5f) * pixel - 1, (y + .5f) * pixel - 1), white = Mathf.Clamp01(.5f - off / pixel), all = Mathf.Clamp01(.5f + (rim - off) / pixel);
+          byte shade = (byte)(255 * white);
+          p[y * size + x] = new Color32(shade, shade, shade, (byte)(255 * all * (.7f + .3f * white)));
+        }
+      return Finish(p, size, size);
+    }
+
     public static Texture2D Picture(Color32[] pixels, int w, int h) => Finish(pixels, w, h);
 
     static Texture2D Finish(Color32[] pixels, int w, int h)

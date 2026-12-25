@@ -18,7 +18,7 @@ namespace Hollowmere.Game
   }
 
   /// <summary>Draws a world: ground, trees, buildings, people, monsters and fog. It only reads the world and never changes it.</summary>
-  public sealed class MapView
+  public sealed partial class MapView
   {
     /// <summary>Land nobody has watched for this long goes dim, and monsters there are hidden.</summary>
     const float ForgetAfter = 180;
@@ -35,7 +35,8 @@ namespace Hollowmere.Game
     readonly Night night = new Night();
 
     readonly Camera camera;
-    readonly Sprite softDot, circle, ring;
+    /// <summary>The band is a thicker circle for small sizes, where the thin one can't be seen.</summary>
+    readonly Sprite softDot, circle, ring, band;
     public static readonly Color ChosenGold = Look.Hex("#ffe28a"), PartyBlue = Look.Hex("#4f86b8");
     /// <summary>What the player has selected. A ring lies around it, and around the rest of its party.</summary>
     public Entity Chosen;
@@ -75,6 +76,9 @@ namespace Hollowmere.Game
       public float Bounce = 1;
       /// <summary>Creatures fade and grow into sight: 0 when first drawn, 1 when all there.</summary>
       public float Arrived;
+      /// <summary>Hexes when last drawn, and when the newest one landed.</summary>
+      public int Hexes;
+      public float HexedAt = -9;
     }
     /// <summary>Someone who just died, or a building coming down.</summary>
     sealed class Falling { public Figure Figure; public float Age, Height; }
@@ -90,6 +94,8 @@ namespace Hollowmere.Game
       softDot = Art.Middle(Scenery.Dot(32, 1));
       circle = Art.Middle(Scenery.Circle(256, .03f));
       ring = Art.Middle(Scenery.Circle(256, .022f));
+      band = Art.Middle(Scenery.Circle(128, .08f));
+      MakeSigns();
     }
 
     static Vector3 At(float x, float y) => new Vector3(x / Art.PixelsPerUnit, -y / Art.PixelsPerUnit, 0);
@@ -185,7 +191,7 @@ namespace Hollowmere.Game
       if (root != null) Object.Destroy(root);
       night.End();
       foreach (var o in made) Object.Destroy(o);
-      made.Clear(); figures.Clear(); spares.Clear(); blasts.Clear(); sights.Clear(); falling.Clear(); flying.Clear(); motes.Clear(); puffs.Clear(); trees.Clear(); Floaters.Clear();
+      made.Clear(); figures.Clear(); spares.Clear(); blasts.Clear(); sights.Clear(); falling.Clear(); flying.Clear(); motes.Clear(); puffs.Clear(); casts.Clear(); links.Clear(); trees.Clear(); Floaters.Clear();
       Chosen = null; root = null; World = null; Kingdom = null; GroundTexture = FogTexture = null;
       camera.backgroundColor = Look.Background;
     }
@@ -273,6 +279,8 @@ namespace Hollowmere.Game
         // a power that lasts is drawn for as long as it does, see DrawPowers
         if (e.Text != null && !World.PowersAtWork.Exists(p => p.Type.Key == e.Text && p.X == e.X && p.Y == e.Y)) ShowPower(e.Text, e.X, e.Y, e.Radius);
       }
+      else if (e.Kind == EventKind.Cast) ShowCast(e);
+      else if (e.Kind == EventKind.Link) ShowLink(e);
       else if (e.Kind == EventKind.Puff && puffs.Count < 60)
       {
         var r = NewPicture("Puff", softDot, AirOrder);
@@ -329,6 +337,8 @@ namespace Hollowmere.Game
       DrawPowers(dt);
       DrawSights(dt);
       DrawBlasts(dt);
+      DrawCasts(dt);
+      DrawLinks(dt);
       motes.Draw(dt, drawMote);
       night.Draw(World, Center, ViewSize, Visible);
       for (int i = sparesUsed; i < spares.Count; i++) spares[i].enabled = false;
@@ -527,7 +537,7 @@ namespace Hollowmere.Game
       {
         float left = 0;
         foreach (var w in h.Wards) left += w.Left;
-        Stamp(circle, h.X, h.Y - h.Radius * .9f, h.Radius * 2 + 22, OrderOf(h.Y) + 2, Look.Alpha(Ward, .35f + .55f * Mathf.Clamp01(left / h.MaxHp * 3)));
+        Stamp(band, h.X, h.Y - h.Radius * .9f, h.Radius * 2 + 22, OrderOf(h.Y) + 2, Look.Alpha(Ward, .35f + .55f * Mathf.Clamp01(left / h.MaxHp * 3)));
       }
       if (h.ShineUntil > World.Time)
       {
@@ -576,7 +586,7 @@ namespace Hollowmere.Game
     void Mark(Unit u, Color c)
     {
       float beat = 1 + .08f * Mathf.Sin(clock * 5 + u.Id);
-      Stamp(circle, u.X, u.Y + 6, (u.Radius * 2 + 14) * beat, MarkOrder, c, .5f);
+      Stamp(band, u.X, u.Y + 6, (u.Radius * 2 + 14) * beat, MarkOrder, c, .5f);
       Stamp(softDot, u.X, u.Y + 6, (u.Radius * 2 + 20) * beat, MarkOrder - 1, Look.Alpha(c, .22f), .5f);
       if (!InView(u.X, u.Y)) return;
       for (int n = Motes.Due(5, passed); n > 0; n--) motes.Add(u.X + Random.Range(-1f, 1f) * (u.Radius + 6), u.Y + 6 + Random.Range(-3f, 3f), 0, Random.Range(-32f, -18f), .8f, 4, 2, c);
@@ -621,6 +631,7 @@ namespace Hollowmere.Game
         for (int n = Motes.Due(Art.Shed(u, out var shed), passed); n > 0; n--) motes.Twinkle(f.X, f.Y - u.Radius, u.Radius * .8f, Look.Alpha(shed, .75f));
         if (gait == Gait.Stomp && u.Moving) for (int n = Motes.Due(3, passed); n > 0; n--) motes.Dust(f.X, f.Y + foot, u.Radius * .7f);
         ShowAilments(u, f);
+        DrawSigns(u, f, foot);
       }
       if (Swinging(u) && (u is Hero h ? h.Class.Magic : u is Monster m && m.Type.Magic))
         for (int n = Motes.Due(24, passed); n > 0; n--) motes.Twinkle(f.X + u.Facing * 11, f.Y - 14, 5, Art.MagicColor(u));
@@ -782,7 +793,7 @@ namespace Hollowmere.Game
         if (t >= 1) { blasts.RemoveAt(i); continue; }
         float width = b.Radius * 2 * (.3f + .7f * Mathf.Sqrt(t));
         Stamp(softDot, b.X, b.Y, width, AirOrder - 1, Look.Alpha(b.Color, .4f * (1 - t)));
-        Stamp(circle, b.X, b.Y, width, AirOrder - 1, Look.Alpha(b.Color, 1 - t));
+        Stamp(b.Radius < 45 ? band : circle, b.X, b.Y, width, AirOrder - 1, Look.Alpha(b.Color, 1 - t));
       }
     }
 

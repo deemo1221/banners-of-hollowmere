@@ -340,6 +340,7 @@ namespace Hollowmere.Sim
       if (worst == null) return false;
       worst.Hp = Math.Min(worst.MaxHp, worst.Hp + m.Type.Heal * m.Strength * (1 + .08f * (m.Level - 1)));
       Float(worst.X, worst.Y - worst.Radius - 10, "+", "#9fe07a");
+      if (worst != m) Link(m, worst, "#9fe07a");
       MonsterXp(m, 2);
       return true;
     }

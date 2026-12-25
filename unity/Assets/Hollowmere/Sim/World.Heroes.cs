@@ -758,6 +758,7 @@ namespace Hollowmere.Sim
         o.Hp = Math.Min(o.MaxHp, o.Hp + amount);
         Warm(o, healer, 1.5f); Warm(healer, o, .3f);
         Float(o.X, o.Y - 22, "+" + amount, "#8fd06a");
+        if (o != healer) Link(healer, o, "#9fe07a");
       }
       GainXp(healer, 3, why: "Healing");
       return true;

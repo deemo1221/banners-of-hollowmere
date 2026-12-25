@@ -13,11 +13,25 @@ Unity only. Saves still load, and 0.9.13 can play online with 0.9.8 to 0.9.12.
 - **Tests:** the new `EpilogueTests.cs`.
 - README updated.
 
+## Unity 0.9.12 — You can see what skills and signatures do
+Unity only. Saves still load, and 0.9.12 can play online with 0.9.8 to 0.9.11.
+- **Hexwright:** three small squares under a monster's feet fill up in violet as hexes pile up on it, and the hexes burst when the last one fills. A Stormcaller's lightning is drawn from the burst to each monster it jumps to.
+- **Afflictions:** a bead circles whoever suffers one: green for rot, violet for wither, pink for frailty and pale blue for chill. Before, only rot and chill could be seen.
+- **Hunter's Mark** is a red crosshair over the monster, **Momentum** a row of red flames over a Sellsword, one for each stack, and **the tide** a light or dark blue ring under a Tidecaller, who also calls out when it turns in a fight.
+- **Mad** monsters have pink beads going round over their heads and **stunned** heroes and monsters yellow ones.
+- **Every kind of skill has its own picture,** such as a slash, a cloud, roots, falling light or a shield. Before, nearly all of them were the same circle. 152 skills use the browser game's picture, and the others get one that fits what they do.
+- **Lines** join healer and healed, a Sun Friar's Radiance and what it burns, a Gravebinder and the corpse it raises, a Deepcaller and whom it mutates or drags, and arrows and spells that jump on.
+- **Easier to see:** all of this stays bright at night, has a dark rim so it shows on snow as well as on grass, and the signs grow a little when you zoom out. Small circles, such as the one under a hero with a battle cry, are thicker.
+- **It only shows more:** the rules don't change.
+- **Tests:** the new `EffectTests.cs`.
+- README updated.
+
 ## Unity 0.9.11 — Bounties show how many heroes are going for them
 Unity only. Saves still load, and 0.9.11 can play online with 0.9.10, 0.9.9 and 0.9.8.
 - **On the map,** the label below a bounty's banner now has the number of heroes beside the reward, such as "200g 3 heroes", or "no heroes" while nobody wants it.
 - **In the panel** of a monster, lair or rival with your bounty, a line says how many are going.
 - **Who counts:** heroes who took the bounty, and friends and party members coming along. Heroes who are resting, hurt and heading home, or running away don't count.
+- **Notices** at the top of the map now move beside the M read-out when it is open. They used to cover its corner.
 - **It only watches:** the rules don't change.
 - **Tests:** a new one for who counts.
 - README updated.
