@@ -238,6 +238,19 @@ public class PaceTests
     Assert.Equal(1.2f, strong.Attack / plain.Attack, 3);
     Assert.Equal(1.2f, strong.MaxHp / plain.MaxHp, 1);
   }
+
+  // ---------- monsters with numbers of their own ----------
+
+  [Fact]
+  public void AnAshRevenantIsWeakerThanInTheBrowserGameButStillTheElderWraith()
+  {
+    MonsterType revenant = GameData.Monsters["revenant"], wraith = GameData.Monsters["wraith"];
+    Assert.Equal((160f, 12f, .4f), (revenant.Hp, revenant.Attack, revenant.Armor));
+    Assert.True(revenant.Hp > wraith.Hp && revenant.Attack > wraith.Attack && revenant.Armor > wraith.Armor);
+    Assert.True(revenant.Range > wraith.Range && revenant.Speed > wraith.Speed && revenant.Dodge > wraith.Dodge);
+    Assert.True(revenant.Magic && revenant.MagicResist < revenant.Armor);
+    Assert.Equal(wraith.Behaviour, revenant.Behaviour);
+  }
 }
 
 namespace Hollowmere.Sim
