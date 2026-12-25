@@ -1644,45 +1644,45 @@ const SK={
   [['Dirty Fighter',Pa({crit:.12})],['Twitchy',Pa({cd:.9})],['Scavenger',Pa({hp:1.15})]],
   [['Pack Tactics',Ac('buff',15,{r:120,atk:.2,d:6})],['Sneaky',Pa({dodge:.15})],['Gnarl Grit',Pa({ar:.1})]],
   [['War Drum',Ac('buff',20,{r:150,atk:.3,d:8})],['Smoke Bomb',Ac('cleave',16,{r:60,m:.6,slow:.35})],['Frenzy',Pa({cd:.8})]],
-  [["Warlord's Shout",Ac('buff',25,{r:160,atk:.4,dr:.2,d:8})],['Bloodfury',Pa({ls:.2})],['Gang Up',Ac('cleave',10,{at:'foe',r:50,m:1.5})]]],
+  [["Warlord's Shout",Ac('buff',25,{r:160,atk:.4,dr:.2,d:8})],['Bloodfury',Pa({ls:.2})],['Gang Up',Ac('cleave',10,{at:'foe',r:50,m:1})]]],
  hulk:[
-  [['Crushing Weight',Pa({atk:1.15})],['Mud Hide',Pa({ar:.1})],['Bog Regrowth',Pa({regen:.01})]],
-  [['Swamp Grasp',Ac('cleave',14,{r:70,m:.8,slow:.4})],['Thick Moss',Pa({mr:.15})],['Belly Flop',Ac('cleave',10,{r:60,m:.9})]],
+  [['Crushing Weight',Pa({atk:1.15})],['Mud Hide',Pa({ar:.1})],['Bog Regrowth',Pa({regen:.007})]],
+  [['Swamp Grasp',Ac('cleave',14,{r:70,m:.5,slow:.4})],['Thick Moss',Pa({mr:.15})],['Belly Flop',Ac('cleave',10,{r:60,m:.65})]],
   [['Quagmire',Ac('cleave',18,{at:'foe',r:90,m:.7,slow:.5})],['Bog Rage',Pa({atk:1.25})],['Rotting Spores',Ac('cleave',8,{r:80,m:.8})]],
-  [['Earthquake',Ac('cleave',20,{r:90,m:1.2,slow:.3})],['Primordial',Pa({hp:1.3,regen:.01})],['Swallow',Ac('strike',16,{m:4})]]],
+  [['Earthquake',Ac('cleave',20,{r:90,m:1,slow:.3})],['Primordial',Pa({hp:1.15,regen:.006})],['Swallow',Ac('strike',20,{m:1.8})]]],
  wraith:[
   [['Ashen Heart',Pa({atk:1.12})],['Fade',Pa({dodge:.1})],['Chill Aura',Pa({mr:.1,ls:.05})]],
-  [['Wail',Ac('cleave',15,{r:90,m:.8,slow:.3})],['Ember Volley',Ac('volley',9,{n:3,m:.8})],['Drain',Pa({ls:.2})]],
+  [['Wail',Ac('cleave',15,{r:90,m:.8,slow:.3})],['Ember Volley',Ac('volley',9,{n:3,m:.5})],['Drain',Pa({ls:.2})]],
   [['Cinder Storm',Ac('cleave',12,{at:'foe',r:80,m:1.3})],['Phase Shift',Ac('blink',10,{})],['Haunting',Pa({atk:1.2})]],
-  [['Pyre',Ac('cleave',18,{at:'foe',r:100,m:2})],['Soul Rend',Ac('strike',14,{m:3.5})],['Wraithform',Ac('shield',30,{w:.4,dr:.5,d:4})]]],
+  [['Pyre',Ac('cleave',18,{at:'foe',r:100,m:1.2})],['Soul Rend',Ac('strike',16,{m:1.6})],['Wraithform',Ac('shield',30,{w:.4,dr:.5,d:4})]]],
  frost:[
   [['Frozen Hide',Pa({ar:.1})],['Cold Blood',Pa({regen:.01})],['Glacial Bulk',Pa({hp:1.15})]],
-  [['Frost Breath',Ac('cleave',12,{at:'foe',r:70,m:.9})],['Ice Shards',Ac('volley',9,{n:3,m:.7})],['Thick Fur',Pa({mr:.15})]],
-  [['Avalanche',Ac('cleave',18,{r:100,m:.9,slow:.5})],["Winter's Fury",Pa({atk:1.25})],['Shatter',Ac('strike',12,{m:2.8})]],
-  [['Blizzard',Ac('cleave',20,{at:'foe',r:110,m:1.8,slow:.4})],['Ice Tomb',Ac('shield',30,{w:.4,dr:.6,d:4})],['Permafrost',Pa({hp:1.3,ar:.1})]]],
+  [['Frost Breath',Ac('cleave',12,{at:'foe',r:70,m:.9})],['Ice Shards',Ac('volley',9,{n:3,m:.5})],['Thick Fur',Pa({mr:.15})]],
+  [['Avalanche',Ac('cleave',18,{r:100,m:.9,slow:.5})],["Winter's Fury",Pa({atk:1.14})],['Shatter',Ac('strike',14,{m:1.2})]],
+  [['Blizzard',Ac('cleave',20,{at:'foe',r:110,m:1.1,slow:.4})],['Ice Tomb',Ac('shield',30,{w:.4,dr:.6,d:4})],['Permafrost',Pa({hp:1.2,ar:.05})]]],
  imp:[
   [['Hot Blood',Pa({atk:1.12})],['Flicker',Pa({spd:1.2})],['Ember Skin',Pa({mr:.12})]],
-  [['Fire Spit',Ac('volley',8,{n:2,m:.9})],['Kindle',Ac('buff',14,{r:120,atk:.25,d:6})],['Scorch',Pa({crit:.12})]],
-  [['Firebomb',Ac('cleave',12,{at:'foe',r:70,m:1.2})],['Cackle',Pa({cd:.8})],['Blink Fire',Ac('blink',10,{})]],
-  [['Eruption',Ac('cleave',18,{r:110,m:1.8})],['Hellfire Pact',Ac('buff',22,{r:160,atk:.4,dr:.2,d:8})],['Infernal',Pa({ls:.15,atk:1.15})]]],
+  [['Fire Spit',Ac('volley',8,{n:2,m:.5})],['Kindle',Ac('buff',14,{r:120,atk:.25,d:6})],['Scorch',Pa({crit:.12})]],
+  [['Firebomb',Ac('cleave',12,{at:'foe',r:60,m:.6})],['Cackle',Pa({cd:.8})],['Blink Fire',Ac('blink',10,{})]],
+  [['Eruption',Ac('cleave',24,{r:75,m:.8})],['Hellfire Pact',Ac('buff',22,{r:160,atk:.3,dr:.15,d:8})],['Infernal',Pa({ls:.15,atk:1.15})]]],
  spider:[
   [['Venom Fangs',Pa({crit:.12})],['Skitter',Pa({spd:1.2})],['Chitin',Pa({ar:.1})]],
-  [['Web Shot',Ac('cleave',12,{at:'foe',r:50,m:.7,slow:.5})],['Pounce',Ac('strike',10,{m:2})],['Many Eyes',Pa({dodge:.12})]],
+  [['Web Shot',Ac('cleave',12,{at:'foe',r:50,m:.7,slow:.5})],['Pounce',Ac('strike',10,{m:1.1})],['Many Eyes',Pa({dodge:.12})]],
   [['Venom Spray',Ac('cleave',10,{r:70,m:.9})],['Brood Call',Ac('buff',16,{r:130,atk:.3,d:6})],['Leech Bite',Pa({ls:.15})]],
-  [['Cocoon',Ac('cleave',20,{at:'foe',r:80,m:1.1,slow:.6})],['Neurotoxin',Ac('strike',14,{m:3.2})],["Queen's Brood",Pa({hp:1.3,cd:.85})]]],
+  [['Cocoon',Ac('cleave',20,{at:'foe',r:80,m:.7,slow:.5})],['Neurotoxin',Ac('strike',14,{m:1.5})],["Queen's Brood",Pa({hp:1.2,cd:.9})]]],
  rat:[
-  [['Sharp Teeth',Pa({atk:1.15})],['Scurry',Pa({spd:1.2})],['Diseased Bite',Pa({ls:.08})]],
-  [['Plague Cloud',Ac('cleave',9,{r:60,m:.6})],['Swarm Call',Ac('buff',14,{r:120,atk:.25,d:6})],['Tough Hide',Pa({hp:1.25})]],
+  [['Sharp Teeth',Pa({atk:1.15})],['Scurry',Pa({spd:1.12})],['Diseased Bite',Pa({ls:.08})]],
+  [['Plague Cloud',Ac('cleave',9,{r:60,m:.35})],['Swarm Call',Ac('buff',14,{r:120,atk:.25,d:6})],['Tough Hide',Pa({hp:1.25})]],
   [['Frenzied Bite',Pa({cd:.75})],['Rabid',Pa({ls:.15})],['Burrow',Ac('blink',12,{})]],
-  [["King's Decree",Ac('buff',22,{r:160,atk:.4,dr:.2,d:8})],['Pestilence',Ac('cleave',14,{r:100,m:1.2})],['Gnawing Horde',Ac('volley',10,{n:4,m:1})]]],
+  [["King's Decree",Ac('buff',22,{r:160,atk:.3,dr:.15,d:8})],['Pestilence',Ac('cleave',14,{r:80,m:.7})],['Gnawing Horde',Ac('volley',10,{n:4,m:.6})]]],
  bone:[
   [['Heavy Bones',Pa({atk:1.12})],['Brittle Armor',Pa({ar:.1})],['Grave Chill',Pa({mr:.1})]],
   [['Rattle',Ac('cleave',9,{r:60,m:.9})],['Marrow Mend',Ac('selfheal',25,{w:.4,f:.3})],['Hollow',Pa({mr:.15})]],
-  [['Bone Spear',Ac('volley',9,{n:2,m:1.4})],['Death March',Pa({spd:1.2,atk:1.1})],['Dread Aura',Ac('cleave',16,{r:80,m:.6,slow:.3})]],
-  [['Soul Reap',Ac('strike',12,{m:3.5})],['Unholy Bulwark',Ac('shield',30,{w:.4,dr:.5,d:5})],['Necrotic Wave',Ac('cleave',14,{at:'foe',r:90,m:1.6})]]],
+  [['Bone Spear',Ac('volley',9,{n:2,m:.9})],['Death March',Pa({spd:1.2,atk:1.1})],['Dread Aura',Ac('cleave',16,{r:80,m:.6,slow:.3})]],
+  [['Soul Reap',Ac('strike',14,{m:1.4})],['Unholy Bulwark',Ac('shield',30,{w:.4,dr:.5,d:5})],['Necrotic Wave',Ac('cleave',14,{at:'foe',r:65,m:.75})]]],
 };
 const PL={stab:'backstab damage',loot:'loot',mutr:'mutation rate',mutc:'own mutation slot',mutp:'mutation strength',mom:'max Momentum stacks',hexd:'hex detonation damage',mark:'mark damage bonus',rad:'Radiance damage',tide:'tide power',star:'falling star damage',guard:'Guardian share',dev:'Devour power',mad:'madness chance',exe:'execute threshold',cap:'minion limit',affp:'affliction strength',formp:'beast form power',atk:'damage',hp:'health',cd:'attack speed',spd:'speed',rng:'range',ar:'armor',mr:'magic resist',dodge:'dodge',ls:'life steal',crit:'critical hit chance',regen:'health regen per second',brave:'courage',heal:'healing',vis:'sight'};
-function skDesc(d){const P=n=>Math.round(n*100)+'%';
+function skDesc(d){const P=n=>Math.round(n*1000)/10+'%';
  if(d.p)return'Passive: '+Object.entries(d.p).map(([k,v])=>k==='cd'?`+${P(1-v)} ${PL[k]}`:['atk','hp','spd','heal'].includes(k)?`${v>=1?'+':''}${P(v-1)} ${PL[k]}`:k==='rng'?`+${v} range`:k==='vis'?`+${v} sight`:k==='brave'?'+courage':k==='cap'||k==='mom'||k==='mutc'?`+${v} ${PL[k]}`:`+${P(v)} ${PL[k]}`).join(', ');
  const a=d.a,st=a.st?`, stunning for ${a.st}s`:'';let t;
  switch(a.t){case'strike':t=`Hits for ${P(a.m)} damage${st}`;break;case'cleave':t=`${a.at==='foe'?'Blasts the target area':'Strikes everything around it'} for ${P(a.m)} damage${st}${a.heal?`, healing allies ${a.heal}`:''}`;break;
@@ -2099,19 +2099,19 @@ Object.assign(LEASH,{mimic:380,scav:260,colossus:200});
 Object.assign(SK,{
  fetch:[
   [['Borrowed Skin',Pa({hp:1.15})],['Mirror Sheen',Pa({dodge:.1})],['Echo',Pa({cd:.9})]],
-  [['Shadow Step',Ac('blink',10,{})],['Stolen Edge',Pa({atk:1.2})],['Mock Strike',Ac('strike',9,{m:2})]],
+  [['Shadow Step',Ac('blink',10,{})],['Stolen Edge',Pa({atk:1.2})],['Mock Strike',Ac('strike',9,{m:1.1})]],
   [['Reflection',Ac('shield',25,{w:.4,dr:.5,d:4})],['Doppel Fury',Pa({cd:.8})],['Hollow Grin',Ac('cleave',14,{r:70,m:.6,slow:.3})]],
-  [['Perfect Copy',Pa({atk:1.3,hp:1.2})],['Shatter Mirror',Ac('cleave',18,{at:'foe',r:80,m:1.8})],['Usurp',Ac('strike',14,{m:3})]]],
+  [['Perfect Copy',Pa({atk:1.18,hp:1.12})],['Shatter Mirror',Ac('cleave',18,{at:'foe',r:80,m:1})],['Usurp',Ac('strike',14,{m:2})]]],
  ossuary:[
   [['Bone Plating',Pa({ar:.1})],['Marrow Hunger',Pa({ls:.1})],['Long Spine',Pa({hp:1.15})]],
-  [['Rib Snap',Ac('strike',9,{m:1.8})],['Grave Gorge',Ac('selfheal',25,{w:.4,f:.3})],['Many Legs',Pa({spd:1.2})]],
+  [['Rib Snap',Ac('strike',11,{m:1.1})],['Grave Gorge',Ac('selfheal',25,{w:.4,f:.18})],['Many Legs',Pa({spd:1.2})]],
   [['Shard Spray',Ac('volley',10,{n:3,m:.9})],['Ossify',Ac('shield',28,{w:.4,dr:.5,d:4})],['Tail Sweep',Ac('cleave',12,{r:70,m:1.2})]],
-  [['Charnel Maw',Ac('strike',14,{m:3.4})],['Ossuary Bulk',Pa({hp:1.3,ar:.1})],['Grave Dust',Ac('cleave',18,{r:100,m:.8,slow:.4})]]],
+  [['Charnel Maw',Ac('strike',14,{m:1.6})],['Ossuary Bulk',Pa({hp:1.17,ar:.05})],['Grave Dust',Ac('cleave',18,{r:100,m:.8,slow:.4})]]],
  colossus:[
-  [['Ancient Moss',Pa({regen:.005})],['Stone Shell',Pa({ar:.05})],['Deep Roots',Pa({hp:1.1})]],
+  [['Ancient Moss',Pa({regen:.003})],['Stone Shell',Pa({ar:.05})],['Deep Roots',Pa({hp:1.1})]],
   [['Tremor',Ac('cleave',14,{r:90,m:.6})],['Shell Bash',Ac('strike',10,{m:1.8})],['Weathered',Pa({mr:.1})]],
   [['Rockfall',Ac('cleave',16,{at:'foe',r:80,m:1.2})],['Slow Fury',Pa({atk:1.2})],['Cairn Ward',Ac('shield',40,{w:.3,dr:.5,d:4})]],
-  [['Mountain Step',Ac('cleave',20,{r:120,m:1.7,slow:.3})],['Old as Stone',Pa({hp:1.3})],['Rubble Hail',Ac('volley',12,{n:4,m:.8})]]]});
+  [['Mountain Step',Ac('cleave',20,{r:120,m:1.7,slow:.3})],['Old as Stone',Pa({hp:1.15})],['Rubble Hail',Ac('volley',12,{n:4,m:.8})]]]});
 /* which true wanderers can appear, from when (seconds), how likely, how many per band, and how many may be alive at once */
 const WILDK=[{k:'fetch',from:0,w:2,n:[1,1]},{k:'crawler',from:0,w:2,n:[1,2]},{k:'cairnback',from:0,w:0,n:[1,1],max:1,own:1}],OWN_EVERY=[30,50];
 /* each region favours some of the true wanderers (weight multiplier); every kind can still turn up anywhere */
@@ -2179,14 +2179,14 @@ Object.assign(LEASH,{duelist:600,tracker:500});
 Object.assign(SK,{
  rider:[
   [['Rusted Plate',Pa({ar:.1})],['Grim Seat',Pa({hp:1.15})],['Spurred',Pa({spd:1.15})]],
-  [['Lance Charge',Ac('strike',9,{m:2,kb:30})],['Broken Oath',Pa({atk:1.2})],['Iron Will',Ac('shield',25,{w:.4,dr:.4,d:4})]],
+  [['Lance Charge',Ac('strike',9,{m:1.6,kb:30})],['Broken Oath',Pa({atk:1.2})],['Iron Will',Ac('shield',25,{w:.4,dr:.4,d:4})]],
   [['Trample',Ac('cleave',12,{r:60,m:1.3,slow:.3})],['Duelist\'s Eye',Pa({crit:.15})],['Grave Steed',Pa({regen:.01})]],
-  [['Oathbreaker',Ac('strike',14,{m:3.4,exec:1})],['Dread Herald',Ac('cleave',18,{r:90,m:.3,fear:2})],['Undying Vow',Pa({hp:1.3,ar:.1})]]],
+  [['Oathbreaker',Ac('strike',14,{m:2,exec:.5})],['Dread Herald',Ac('cleave',18,{r:90,m:.3,fear:2})],['Undying Vow',Pa({hp:1.15,ar:.05})]]],
  hound:[
   [['Keen Nose',Pa({spd:1.1})],['Gaunt',Pa({dodge:.1})],['Sharp Fangs',Pa({atk:1.15})]],
-  [['Hamstring',Ac('strike',9,{m:1.4,slow:.35})],['Pack Hunger',Pa({ls:.1})],['Thick Ruff',Pa({hp:1.2})]],
+  [['Hamstring',Ac('strike',9,{m:.8,slow:.25})],['Pack Hunger',Pa({ls:.1})],['Thick Ruff',Pa({hp:1.2})]],
   [['Rend',Ac('strike',10,{m:1.6,bleed:.4})],['Dirge',Ac('buff',16,{r:120,atk:.25,d:6})],['Lope',Pa({cd:.85})]],
-  [['Throat Bite',Ac('strike',12,{m:2.8,exec:1})],['Grey Pack',Pa({hp:1.25,atk:1.1})],['Mournful Howl',Ac('cleave',18,{r:80,m:.3,fear:1.5})]]]});
+  [['Throat Bite',Ac('strike',12,{m:1.25,exec:.5})],['Grey Pack',Pa({hp:1.17,atk:1.07})],['Mournful Howl',Ac('cleave',18,{r:80,m:.3,fear:1.5})]]]});
 WILDK.push({k:'rider',from:0,w:1.5,n:[1,1],max:2},{k:'hound',from:0,w:1.5,n:[3,4]});
 /* heroes leave a scent trail outside town: one mark a second, lasting 60 s */
 function scentTick(dt){S.scentT=(S.scentT||0)-dt;if(S.scentT>0)return;S.scentT=1;const sc=S.scent||(S.scent=[]);

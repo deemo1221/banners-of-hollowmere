@@ -2,6 +2,15 @@
 
 All notable changes to Banners of Hollowmere, newest first. Each entry matches a published build.
 
+## Unity 0.8.3 and 0.96.5 — Weaker monster skills
+Both changes are in both versions. Older Unity saves still load, but everyone in an online game needs 0.8.3.
+- **The 47 harshest monster skills are weaker.** Each lowered a hero party's chance to win by about 20 to 40 points when the whole pack knew it, and now lowers it by 12 to 18. Eruption went from 40 to 14, Necrotic Wave from 36 to 15 and Pestilence from 35 to 13. The README lists every one, before and after.
+- **How:** less damage, healing or bonus health, a smaller area for four of them and a longer wait for six. Skills that were already below 20 are unchanged.
+- **Descriptions show small numbers properly:** Ancient Moss said 1% health a second when it gave 0.5%.
+- **Balance:** 73 of 540 computer-played games were won, against 59 before, and heroes died about 11% less often.
+- **Tests:** one recording test plays a different gloom map, because on its old one no hero lived long enough to buy anything.
+- README and GAME_CONTEXT.md updated.
+
 ## Unity 0.8.2 and 0.96.4 — Stuns hit one target
 Both changes are in both versions. Older Unity saves still load, but everyone in an online game needs 0.8.2.
 - **A stun only ever hits one target now.** Every skill that stunned an area, 41 in all for heroes and monsters, does more damage and slows by 30% to 60% instead. A slowed unit still fights back. The README lists each one, before and after.
