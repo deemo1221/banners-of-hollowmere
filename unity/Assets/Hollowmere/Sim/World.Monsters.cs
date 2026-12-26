@@ -134,6 +134,7 @@ namespace Hollowmere.Sim
       if (IsVillage(l)) UpdateVillage(l, dt);
       if (l.CalmUntil > Time) { l.EventIn = Math.Max(l.EventIn, 5); return; }
       if (l.CalmUntil > 0 && !farLairsWoke) { farLairsWoke = true; Announce(null, "Ten minutes in: the far lairs stir and will now trouble your town too.", "The far lairs stir!"); }
+      SendBands(l, dt);
       if (l.Type.Key == "rift") return; // it only erupts when a town attack is due
       if ((l.EventIn -= dt) <= 0) LairEvent(l, home);
     }
@@ -171,6 +172,13 @@ namespace Hollowmere.Sim
           l.EventIn = NextVisit();
           if (home.Count == 0) return;
           if (Time > 400 && !home.Exists(m => m.Type.Leader)) Become(home[0], GameData.Monsters["mother"]);
+          if (Time >= EarlyBands && Rng.Chance(.5f))
+          {
+            for (int i = 0; i < home.Count; i += 2) Raid(home[i]);
+            NoteAttack(SpiderHunt);
+            Announce(under, "A few spiders creep out of " + where + " toward your town.", "Spiders are creeping toward your town!");
+            return;
+          }
           for (int i = 0; i < home.Count; i += 2) home[i].HauntFor = 30;
           NoteAttack(SpiderHunt);
           Announce(under, "A spider hunting party creeps out of " + where + " after your heroes.", "Spiders are hunting your heroes!");

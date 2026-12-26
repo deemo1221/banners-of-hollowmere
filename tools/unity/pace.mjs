@@ -50,6 +50,16 @@ const TUNED = {
   warlord: { hp: 913, atk: 31 }, titan: { hp: 1123, atk: 51, xp: 330, loot: 130 }, giant: { hp: 1125, atk: 49, xp: 340, loot: 135 }, cairnback: { hp: 1956, atk: 52 },
 };
 
+/* What each kind of lair is for on the map, and which send the big attacks on the town. A new lair only has to name its role: World.Bands.cs has what each role does. See LairRole. */
+const LAIRS = {
+  warren: { role: 'MajorFoe', attacks: true }, rift: { role: 'MajorFoe', attacks: true },
+  nest: { role: 'Harasser', attacks: true }, mire: { role: 'Harasser' }, den: { role: 'Harasser' },
+  cairn: { role: 'Roamer' }, spire: { role: 'Roamer' },
+  grate: { role: 'Nuisance' }, hgrave: { role: 'Nuisance' }, grave: { role: 'Nuisance' },
+};
+/* Monsters in Gloomweald are no stronger than elsewhere, since every one of its lairs keeps heroes busy in the woods. */
+const REGIONS = { gloom: { pow: 1 } };
+
 /* Skills of these kinds, and the special ones named here, work between actions. */
 const UTILITY_KINDS = ['blink', 'shield', 'taunt', 'save'], UTILITY = ['Trapdoor', 'Evening Bell'];
 /* Skills that wait until someone's health is low. They cost a hero no mana, since the fight that brings a hero that low has usually emptied it. Monsters pay for theirs. */
@@ -61,8 +71,8 @@ const round = v => +v.toFixed(4);
 /* What Dexterity makes of the time between actions, as in World.Pace.cs. */
 const nimble = dex => Math.max(.6, 1 - .02 * (dex - 10));
 
-/** Adds the pace, the scores of monsters, the monster numbers of Unity's own and the weights to the tables. A hit grows by as much as its owner slows down. */
-export function pace({ HC, MT, ITEMS }) {
+/** Adds the pace, the scores of monsters, the numbers and roles of Unity's own and the weights to the tables. A hit grows by as much as its owner slows down. */
+export function pace({ HC, MT, ITEMS, LT, LEVELS }) {
   for (const [k, c] of Object.entries(HC)) {
     if (!CLASSES[k]) throw new Error(`pace.mjs has no speed for the class ${k}`);
     c.heft = round(CLASSES[k] / c.cd);
@@ -74,6 +84,11 @@ export function pace({ HC, MT, ITEMS }) {
     const [every, dex, int, wis] = MONSTERS[k];
     Object.assign(m, { heft: round(every * nimble(dex) / m.cd), cd: every, dex, int, wis, heroes: HEROES[k][0], category: categoryOf(HEROES[k][0]), thr: threatOf(...HEROES[k]) }, TUNED[k]);
   }
+  for (const [k, l] of Object.entries(LT)) {
+    if (!l.sat && !LAIRS[k]) throw new Error(`pace.mjs has no role for the lair ${k}`);
+    Object.assign(l, LAIRS[k]);
+  }
+  for (const l of LEVELS) Object.assign(l, REGIONS[l.k]);
   for (const i of Object.values(ITEMS)) if (WEIGHTS[i.slot]) i.weight = WEIGHTS[i.slot][i.tier - 1];
   ITEMS.haste.d = 'In a hard fight: acts up to 25% sooner for 15s';
 }

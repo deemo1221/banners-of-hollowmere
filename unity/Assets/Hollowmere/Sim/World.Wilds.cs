@@ -9,7 +9,7 @@ namespace Hollowmere.Sim
     const float PlaceFromKeep = 750, PlaceGap = 280, HamletGap = 700, PlaceFromLair = 220, HoardWakes = 170, ShrineRest = 120, ShrineLoyalty = .05f;
     const float HamletClear = 260, HamletPaysWithin = 420, HamletCalm = 150;
     public const int HamletPay = 200;
-    const int BandsMost = 14, BandsAtStart = 12;
+    const int BandsAtStart = 12;
     const float BeastTooClose = 200, BeastAvoid = 320, VillageTooClose = 420, VillageAvoid = 600, BandChase = 420;
 
     public readonly List<Place> Places = new List<Place>();
@@ -257,18 +257,12 @@ namespace Hollowmere.Sim
       return tier;
     }
 
-    void UpdateBands(float dt)
+    /// <summary>A few bands roam the wilds when a game begins. After that they come from the lairs: see World.Bands.cs.</summary>
+    void UpdateBands()
     {
-      if (bandsIn < 0)
-      {
-        bandsIn = Rng.Range(15, 25);
-        for (int i = 0; i < BandsAtStart; i++) SendRandomBand();
-      }
-      if ((bandsIn -= dt * (1 + Dark)) > 0) return;
-      bandsIn = Rng.Range(22, 38);
-      int roaming = 0;
-      foreach (var m in Monsters) if (!m.Dead && m.Band != null && m.Band.Place == null) roaming++;
-      if (roaming < BandsMost + 2 * (HighestKeep() - 1) + Math.Min(4, (int)(Time / 600))) SendRandomBand();
+      if (bandsIn >= 0) return;
+      bandsIn = 0;
+      for (int i = 0; i < BandsAtStart; i++) SendRandomBand();
     }
 
     void SendRandomBand()
@@ -276,7 +270,7 @@ namespace Hollowmere.Sim
       var to = WildSpot();
       if (to == null) return;
       float roll = Rng.Value();
-      SendBand(RoamingKind(Time >= 900), roll < .35f ? 1 : roll < .8f ? 2 : 3, to.Value);
+      SendBand(RoamingKind(false), roll < .35f ? 1 : roll < .8f ? 2 : 3, to.Value);
     }
 
     /// <summary>The first living member leads: it drifts from spot to spot, clear of towns, lairs, big beasts and gnarling villages. The rest follow.</summary>

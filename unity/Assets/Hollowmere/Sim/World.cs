@@ -84,7 +84,7 @@ namespace Hollowmere.Sim
       UpdateWarLeader(dt);
       UpdateAttacks(dt);
       UpdatePlaces(dt);
-      UpdateBands(dt);
+      UpdateBands();
       UpdateWanderers(dt);
       foreach (var h in Heroes.ToArray()) if (!h.Dead) UpdateHero(h, dt);
       foreach (var m in Monsters.ToArray()) if (!m.Dead) UpdateMonster(m, dt);

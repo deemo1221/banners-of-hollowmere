@@ -339,12 +339,16 @@ namespace Hollowmere.Sim
       bool Ours(Hero h) => side == null || Friendly(h.Kingdom, side);
     }
 
+    /// <summary>A monster teaches this much more than its own number says, now that fewer of them come to town.</summary>
+    const float KillLessons = 1.6f;
+
     /// <summary>The killer's share is 1.5 times a helper's.</summary>
     void ShareXp(Hero hero, Entity dead, float xp, Kingdom side = null)
     {
       var crew = hero == null ? Heirs(dead, side) : CrewOf(hero, dead, SharedKillReach);
       if (hero == null && crew.Count == 0) return;
       string why = dead is Lair ? "Lairs" : "Kills";
+      if (dead is Monster) xp *= KillLessons;
       float share = xp / ((hero != null ? 1.5f : 0) + crew.Count);
       if (hero != null) GainXp(hero, share * 1.5f, why: why);
       foreach (var h in crew) GainXp(h, share, why: why);

@@ -26,7 +26,7 @@ namespace Hollowmere.Sim
     /// <summary>Gloomweald sends fewer and smaller attacks: it is about exploring in parties.</summary>
     bool QuietRegion => Region.Key == "gloom";
     float AttackGap() => QuietRegion ? Rng.Range(480, 720) : Rng.Range(240, 360);
-    static bool SendsAttacks(Lair l) => l.Type.Key == "warren" || l.Type.Key == "rift" || l.Type.Key == "nest";
+    static bool SendsAttacks(Lair l) => l.Type.BigAttacks;
 
     /// <summary>How many heroes an attack sent now should take.</summary>
     float AttackSize()

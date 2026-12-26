@@ -132,12 +132,20 @@ namespace Hollowmere.Sim
     public SpawnChance(string monster, float weight) { Monster = monster; Weight = weight; }
   }
 
+  /// <summary>What a lair is for on the map. These are starting points, and a lair may do some things its own way.
+  /// MajorFoe: the main enemy, with big attacks on the town and few wandering bands. Harasser: small attacks on the town at uneven times, and bands that take a party of heroes.
+  /// Roamer: many bands, so the wilds are full of danger. Nuisance: small trouble in town.</summary>
+  public enum LairRole { None, MajorFoe, Harasser, Roamer, Nuisance }
+
   public sealed class LairType
   {
     public string Key, Name;
     public float Hp, Threat, Radius, SpawnEvery, Armor, MagicResist, RingMin, RingMax, SpriteWidth;
     public int Cap;
     public bool Invulnerable, Town;
+    public LairRole Role;
+    /// <summary>It takes part in the big attacks on the town. See World.Attacks.cs.</summary>
+    public bool BigAttacks;
     /// <summary>A hut, watchtower or totem of a gnarling village. It does not count as a lair to destroy.</summary>
     public bool Outbuilding;
     public SpawnChance[] Monsters;

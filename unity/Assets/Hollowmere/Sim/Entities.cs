@@ -379,6 +379,8 @@ namespace Hollowmere.Sim
     public float X, Y;
     /// <summary>The place it guards or has overrun, if any.</summary>
     public Place Place;
+    /// <summary>The lair it came from, if any.</summary>
+    public Lair From;
     public int Size = 1;
     /// <summary>Hounds: half the pack is dead and the rest have lost heart.</summary>
     public bool Scattered;
@@ -453,6 +455,8 @@ namespace Hollowmere.Sim
   {
     public LairType Type;
     public float SpawnIn, EventIn, Threat;
+    /// <summary>Seconds until it sends its next wandering band. 0 until it has planned one.</summary>
+    public float BandIn;
     /// <summary>Far lairs do not raid before this time.</summary>
     public float CalmUntil;
     // gnarling villages

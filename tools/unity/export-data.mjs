@@ -67,7 +67,7 @@ const monster = (k, m) => make('MonsterType', [['Key', str(k)], ['Name', str(m.n
   ['Dodge', n0(m.dodge)], ['Regen', n0(m.regen)], ['RegenInCombat', num(m.soft && m.soft.inC != null ? m.soft.inC : 0)], ['Heal', n0(m.heal)], ['Leader', m.aura ? 'true' : undefined], ['RiseChance', n0(m.rise)],
   ['Spoils', m.spoils ? 'true' : undefined], ['EvolvesTo', m.evo && str(m.evo)], ['EvolveLevel', n0(m.elv)], ['Leash', num(LEASH[m.ai] || 400)], ['Sprite', str(k)], ['SpriteSize', num(MSZ[k] || 3)]]);
 const spawn = m => `new[] { ${m.map(([k, w]) => `new SpawnChance(${str(k)}, ${num(w)})`).join(', ')} }`;
-const lair = (k, l) => make('LairType', [['Key', str(k)], ['Name', str(l.n)], ['Hp', num(l.hp)], ['Threat', num(l.thr)], ['Radius', num(l.r)], ['Cap', num(l.cap)], ['SpawnEvery', num(l.every)], ['Armor', n0(l.ar)], ['MagicResist', n0(l.mr)],
+const lair = (k, l) => make('LairType', [['Key', str(k)], ['Name', str(l.n)], ['Role', l.role && 'LairRole.' + l.role], ['BigAttacks', l.attacks ? 'true' : undefined], ['Hp', num(l.hp)], ['Threat', num(l.thr)], ['Radius', num(l.r)], ['Cap', num(l.cap)], ['SpawnEvery', num(l.every)], ['Armor', n0(l.ar)], ['MagicResist', n0(l.mr)],
   ['Invulnerable', l.inv ? 'true' : undefined], ['Town', l.town ? 'true' : undefined], ['Outbuilding', l.sat ? 'true' : undefined], ['RingMin', n0(LRANGE[k] && LRANGE[k][0])], ['RingMax', n0(LRANGE[k] && LRANGE[k][1])], ['SpriteWidth', num(LW[k] || 3)], ['Monsters', spawn(l.m)]]);
 const village = (d, i) => make('VillageSize', [['Name', str(d.n)], ['Seat', str(GHALL[i + 1])], ['Cap', num(d.cap)], ['SpawnRate', num(d.sp)], ['Hp', num(d.hp)], ['Adds', strs(GOUT[i + 1])], ['Monsters', spawn(d.m)]]);
 const place = (k, p) => make('PlaceType', [['Key', str(k)], ['Name', str(p.n)], ['Description', str(p.d)], ['Says', str(p.say)], ['Radius', num(p.r)], ['Weight', n0(POI_W[k])]]);
@@ -111,7 +111,7 @@ function pushed(name) {
 }
 const SK = merged('SK', { Pa, Ac }), SUBSK = merged('SUBSK', { Pa, Ac }), SKFX = merged('SKFX'), MUTS = table('MUTS', { Pa, Ac }), PETS = table('PETS');
 const moved = redesign({ HC, SK, SUBSK, SIG, CAI, PETS });
-pace({ HC, MT, ITEMS });
+pace({ HC, MT, ITEMS, LT, LEVELS });
 const SPELLS = table('SPELLS'), TEMPLE_UP = table('TEMPLE_UP'), TEMPLE_WORK = table('TEMPLE_WORK');
 /* The browser game's own wording for what a skill does. */
 const from = src.indexOf('const PL={'), describe = vm.runInNewContext(`${src.slice(from, src.indexOf('function aggr(', from))};skDesc`);
