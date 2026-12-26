@@ -220,13 +220,10 @@ namespace Hollowmere.Sim
         h.SizedUp = h.Foe;
         h.GutError = Maths.Exp((Rng.Value() + Rng.Value() + Rng.Value() - 1.5f) * 2 * Clamp(.55f - Bonus(h, "int") * .06f, .12f, .8f));
       }
-      o.Outgoing = Math.Max(1, DamageRate(h)) * (1 + .6f * Allies(h, 140));
+      o.Outgoing = Math.Max(1, DamageRate(h)) * (h.HasteUntil > Time ? HasteGain(h) : 1) * (1 + .6f * Allies(h, 140));
       o.Error = h.GutError;
       return o;
     }
-
-    /// <summary>A potion is worth it only if it turns a loss into a win.</summary>
-    bool WorthDrinking(Hero h, Outlook o, float heal, float strength) => o.Odds(h.Hp) < h.Personality.PotionCare && o.Odds(h.Hp + heal, strength) >= 1;
 
     void UseItems(Hero h, float dt)
     {
@@ -255,51 +252,130 @@ namespace Hollowmere.Sim
     {
       if (h.Pack.Count == 0) return;
       var o = SizeUp(h);
-      if (o.Incoming > 0 && h.HpShare < .75f && Carried(h, "tonic") + Carried(h, "gtonic") > 0)
+      if (o.Incoming > 0 && o.Odds(h.Hp) < h.Personality.PotionCare && FewestToWin(h, o) is Mix mix)
       {
-        foreach (string key in Tonics)
+        if (mix.Now > 0) DrinkUp(h, mix, "I can't win this as I am. Bottoms up."); // or else it only needs its tonics later
+      }
+      else if (h.Foe is Lair && h.MightFor <= 0 && Carried(h, "brew") > 0 && o.FoeHp / o.Outgoing > 8)
+        DrinkUp(h, new Mix { Might = "brew" }, null);
+    }
+    static readonly string[] Tonics = { "tonic", "gtonic" }, HealingChoices = { null, "tonic", "gtonic" }, HasteChoices = { null, "haste" }, MightChoices = { null, "draught", "brew" };
+
+    /// <summary>Potions to win a fight with: at most one tonic, one Haste Potion and one for strength to drink now, and more tonics to drink one by one as the fight goes on.</summary>
+    sealed class Mix
+    {
+      public string Tonic, Haste, Might;
+      public int Later, Price;
+      public int Now => (Tonic != null ? 1 : 0) + (Haste != null ? 1 : 0) + (Might != null ? 1 : 0);
+      public int Count => Now + Later;
+    }
+    /// <summary>How much more damage a hero does in the same time with a Haste Potion. Less if it is already about as fast as it can get.</summary>
+    static float HasteGain(Hero h) => TurnOf(h, 1) / TurnOf(h, HasteSpeed);
+    static float StrengthFrom(Hero h, Mix mix) => (mix.Haste != null ? HasteGain(h) : 1) * (1 + MightOf(mix.Might));
+    static float MightOf(string item) => item == "brew" ? .5f : item == "draught" ? .2f : 0;
+
+    static int PriceOf(string item) => item == null ? 0 : GameData.Items[item].Price;
+
+    /// <summary>What the cheapest tonics left in its pack cost together, after it drinks this one.</summary>
+    static int PriceOfLater(Hero h, string tonic, int count)
+    {
+      int cheap = Math.Min(count, Carried(h, "tonic") - (tonic == "tonic" ? 1 : 0));
+      return cheap * PriceOf("tonic") + (count - cheap) * PriceOf("gtonic");
+    }
+
+    /// <summary>The share of its health a hero has after drinking this tonic.</summary>
+    static float HealthAfter(Hero h, string tonic) => tonic == null ? h.HpShare : Math.Min(1, h.HpShare + GameData.Items[tonic].Power);
+
+    /// <summary>The fewest potions in its pack that a hero thinks would win it the fight, and the cheapest of those. Null if even all of them would not.
+    /// It drinks a tonic only when badly hurt, so each one it saves for later is worth the health from there to full.</summary>
+    Mix FewestToWin(Hero h, Outlook o, float health = 0)
+    {
+      Mix best = null;
+      int tonics = Carried(h, "tonic") + Carried(h, "gtonic");
+      foreach (string tonic in HealingChoices)
+      {
+        if (tonic != null && (h.HpShare >= BadlyHurt || Carried(h, tonic) == 0) || HealthAfter(h, tonic) < health) continue;
+        int spare = tonic != null ? tonics - 1 : h.HpShare >= BadlyHurt ? tonics : 0;
+        for (int later = 0; later <= spare; later++)
+        foreach (string haste in HasteChoices)
         {
-          if (Carried(h, key) == 0 || !WorthDrinking(h, o, Math.Min(h.MaxHp - h.Hp, h.MaxHp * GameData.Items[key].Power), 1)) continue;
-          Use(h, key);
-          Heal(h, GameData.Items[key].Power, GameData.Items[key].Name);
-          Say(h, "I can't win this as I am. Bottoms up.");
-          h.ItemIn = 2;
-          return;
+          if (haste != null && (h.HasteUntil > Time || Carried(h, haste) == 0)) continue;
+          foreach (string might in MightChoices)
+          {
+            if (might != null && (h.MightFor > 0 || Carried(h, might) == 0)) continue;
+            var mix = new Mix { Tonic = tonic, Haste = haste, Might = might, Later = later, Price = PriceOf(tonic) + PriceOf(haste) + PriceOf(might) + PriceOfLater(h, tonic, later) };
+            if (mix.Count == 0 || best != null && (mix.Count, mix.Price).CompareTo((best.Count, best.Price)) >= 0) continue;
+            if (o.Odds(h.MaxHp * (HealthAfter(h, tonic) + later * (1 - BadlyHurt)), StrengthFrom(h, mix)) >= 1) best = mix;
+          }
         }
       }
-      else if (o.Incoming > 0 && h.HasteUntil <= Time && Carried(h, "haste") > 0 && WorthDrinking(h, o, 0, 1 / HasteSpeed))
-      {
-        Use(h, "haste");
-        h.HasteUntil = Time + 15; h.ItemIn = 2;
-        Float(h.X, h.Y - 36, "Haste!", "#9fd4ff");
-      }
-      else if (h.MightFor <= 0 && Carried(h, "brew") > 0 && (h.Foe is Lair ? o.FoeHp / o.Outgoing > 8 : o.Incoming > 0 && WorthDrinking(h, o, 0, 1.5f)))
-      {
-        Use(h, "brew");
-        h.MightFor = 15; h.Might = .5f; h.ItemIn = 2;
-        Float(h.X, h.Y - 36, "Giant's Brew", "#ffe28a");
-      }
+      return best;
     }
-    static readonly string[] Tonics = { "tonic", "gtonic" };
+
+    void DrinkUp(Hero h, Mix mix, string line)
+    {
+      if (mix.Tonic != null) { Use(h, mix.Tonic); Heal(h, GameData.Items[mix.Tonic].Power, GameData.Items[mix.Tonic].Name); }
+      if (mix.Haste != null) { Use(h, mix.Haste); h.HasteUntil = Time + 15; Float(h.X, h.Y - 36, "Haste!", "#9fd4ff"); }
+      if (mix.Might != null)
+      {
+        Use(h, mix.Might);
+        h.MightFor = mix.Might == "brew" ? 15 : 10; h.Might = MightOf(mix.Might);
+        Float(h.X, h.Y - 48, GameData.Items[mix.Might].Name, "#ffe28a");
+      }
+      if (line != null) Say(h, line);
+      h.ItemIn = 2;
+      h.BoldUntil = Time + 10;
+    }
+
+    /// <summary>Below this share of its health a hero drinks a tonic, in a fight or on the run. Sooner would waste much of it.</summary>
+    const float BadlyHurt = .5f;
+
+    /// <summary>A hero about to run looks through its pack first. If some of its potions would win it the fight, it drinks the fewest that do and stays,
+    /// unless it would still be too hurt or too frightened. Knowing that it has tonics left calms it. A Bravery Draught takes away the fright, but not the wounds.</summary>
+    bool DrinksToStand(Hero h, Entity foe)
+    {
+      if (foe == null || foe.Dead || h.Pack.Count == 0) return false;
+      var before = h.Foe;
+      h.Foe = foe;
+      var o = SizeUp(h);
+      if (o.Incoming > 0)
+      {
+        float health = RetreatsAt(h) + .15f; // with little to spare it would soon be running after all
+        bool winning = h.HpShare >= health && o.Odds(h.Hp) >= 1; // then it is only frightened, and no other potion helps
+        var mix = winning ? new Mix() : FewestToWin(h, o, health);
+        if (mix != null && mix.Might != "draught" && (winning || WantsToFlee(h, foe, Math.Min(1, HealthAfter(h, mix.Tonic) + mix.Later * (1 - BadlyHurt)), StrengthFrom(h, mix))))
+        {
+          if (mix.Might == null && h.MightFor <= 0 && Carried(h, "draught") > 0) mix.Might = "draught";
+          else mix = null;
+        }
+        if (mix != null)
+        {
+          DrinkUp(h, mix, mix.Might == "draught" ? "Liquid courage! I stand!" : mix.Now > 0 ? "I'm not done yet! Bottoms up." : "I have a tonic for this.");
+          return true;
+        }
+      }
+      h.Foe = before;
+      return false;
+    }
 
     /// <summary>How often a hero on the run is too frightened to think of its tonic, and for how many seconds.</summary>
     const float ForgetTonic = .1f, ForgetFor = 15;
 
     /// <summary>A badly hurt hero on the run drinks a tonic if something is still after it, though now and then one forgets.
+    /// It then runs all the way home, since turning back would make the running pointless.
     /// Otherwise it keeps the tonic: resting heals for next to nothing.</summary>
     void DrinkOnTheRun(Hero h, float dt)
     {
       if ((h.ItemIn -= dt) > 0) return;
       h.ItemIn = .5f;
-      if (h.HpShare >= .5f || !Chased(h)) return;
+      if (h.HpShare >= BadlyHurt || !Chased(h)) return;
       if (Carried(h, "tonic") + Carried(h, "gtonic") == 0) return;
       if (Rng.Chance(ForgetTonic)) { h.ItemIn = ForgetFor; return; }
       foreach (string key in Tonics)
       {
-        if (!Use(h, key)) continue;
-        Heal(h, GameData.Items[key].Power, GameData.Items[key].Name);
-        Say(h, "Not today! Bottoms up.");
-        h.ItemIn = 2;
+        if (Carried(h, key) == 0) continue;
+        DrinkUp(h, new Mix { Tonic = key }, "Not today! Bottoms up.");
+        h.Retreating = h.RunsHome = true;
         return;
       }
     }
