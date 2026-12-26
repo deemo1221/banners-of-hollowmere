@@ -375,6 +375,7 @@ These 27 items are the whole list (`IT`). The README lists their prices and effe
 - **Evolution:** some evolve at a set level, but only after 20 s out of combat.
 - **Game-time scaling:** ×(1 + minutes ÷ 20) on all monsters.
 - **Veteran spawns:** lairs and town spawners hatch +1 level every 8 minutes (rounded at random), up to level 5. Wandering bands aren't affected.
+- **Unity 0.9.18 differs:** every monster has a category (swarm, group, solo, party, multi-party, raid) and a number of heroes it takes, which its health, damage and threat follow (`HEROES` and `TUNED` in `tools/unity/pace.mjs`). Levels follow the clock, evolved goblins need level 5, growth stops at 30 minutes, and town attacks share one clock and are sized in heroes (`World.Attacks.cs`). See "Monster categories" and "Town attacks" in the README.
 - **Region Power** multiplies health and damage.
 - **Targeting rules:**
   - **Leash:** a monster gives up a chase that goes too far, walks back, and ignores that enemy for 4 to 7 s.
