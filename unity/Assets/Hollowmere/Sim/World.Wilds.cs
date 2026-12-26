@@ -13,7 +13,9 @@ namespace Hollowmere.Sim
     const float BeastTooClose = 200, BeastAvoid = 320, VillageTooClose = 420, VillageAvoid = 600, BandChase = 420;
 
     public readonly List<Place> Places = new List<Place>();
-    float placesIn, bandsIn = -1;
+    float placesIn;
+    /// <summary>Below 0 until the bands of the start have been sent.</summary>
+    float bandsIn = -1;
 
     // ---------- places ----------
 
@@ -261,7 +263,7 @@ namespace Hollowmere.Sim
     void UpdateBands()
     {
       if (bandsIn >= 0) return;
-      bandsIn = 0;
+      bandsIn = Rng.Range(15, 25);
       for (int i = 0; i < BandsAtStart; i++) SendRandomBand();
     }
 

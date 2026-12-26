@@ -1045,7 +1045,7 @@ public class TwistTests
     Assert.False(friend.Dead);
     w.Wait(4.3f, () => { friend.StunnedUntil = w.Time + 1; });
     Assert.Null(h.Show);
-    before = friend.Hp;
+    before = friend.Hp = friend.MaxHp * .5f; // it may have reached a new level, which heals it
     w.Wait(1, () => { friend.StunnedUntil = w.Time + 1; h.ThinkIn = 9; h.Foe = null; });
     Assert.True(friend.Hp > before); // it lingers
   }
