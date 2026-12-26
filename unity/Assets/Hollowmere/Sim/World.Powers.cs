@@ -141,7 +141,7 @@ namespace Hollowmere.Sim
         case "unmaking": Hurt((Monster)target, target.Hp * .5f, k); break;
         case "stareater": Linger(7); break;
 
-        case "royaldecree": foreach (var h in heroes) { h.FearFor = 0; Inspire(h, .2f, 10); } break;
+        case "royaldecree": foreach (var h in heroes) { h.FearFor = 0; h.RunsHome = false; Inspire(h, .2f, 10); } break;
         case "kingsbargain": var lucky = (Hero)target; Thank(lucky, 3); GainXp(lucky, XpNeeded(lucky) - lucky.Xp + 1, true, "God powers"); break;
         case "masqueofblood": foreach (var h in heroes) { Thank(h); h.BloodUntil = Time + 20; } break;
         default: throw new InvalidOperationException("Nobody has written what the power " + power.Key + " does.");

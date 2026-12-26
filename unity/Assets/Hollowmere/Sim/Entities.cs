@@ -105,6 +105,8 @@ namespace Hollowmere.Sim
     public float ThoughtFor, HealIn = 2, LoafUntil, LoafAgainAt, HoldUntil, Gut = 1, GutUntil;
     public float FearFor, FearX, FearY;
     public bool Retreating, DecidedToRetreat;
+    /// <summary>It drank a tonic on the run, so it keeps running until it has rested, however healthy it is by now.</summary>
+    public bool RunsHome;
     public float NextRetreatRoll;
     public ItemType Weapon, Armor, Shield;
     public readonly List<ItemType> Rings = new List<ItemType>();

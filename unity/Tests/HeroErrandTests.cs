@@ -11,7 +11,7 @@ public class HeroErrandTests
   static bool Drinks(World w, Hero hero, Monster foe, string tonic, bool scared, bool chased = true)
   {
     hero.X = 600; hero.Y = 600; hero.Hp = hero.MaxHp * .15f;
-    hero.Retreating = hero.Inside = false; hero.ItemIn = 0; hero.ThinkIn = 9;
+    hero.Retreating = hero.RunsHome = hero.Inside = false; hero.ItemIn = 0; hero.ThinkIn = 9;
     hero.FearFor = scared ? 3 : 0; hero.FearX = 560; hero.FearY = 600;
     hero.Pack.Clear(); hero.Pack[tonic] = 1;
     w.Wait(1, () => { w.Monsters.RemoveAll(m => m != foe); foe.X = chased ? hero.X - 20 : 3000; foe.Y = hero.Y; foe.Foe = chased ? hero : null; foe.StunnedUntil = w.Time + 1; });
@@ -36,6 +36,53 @@ public class HeroErrandTests
     var hero = w.Stand("path", 600, 600);
     var foe = w.Place("bone", 580, 600);
     for (int i = 0; i < 40; i++) Assert.False(Drinks(w, hero, foe, "tonic", false, chased: false));
+  }
+
+  /// <summary>A badly hurt hero in the middle of a fight, with a monster that is stunned and nearly dead or far too strong.</summary>
+  static (World w, Hero hero, Monster foe) HurtInAFight(bool winnable, string tonic)
+  {
+    var w = World.Empty();
+    var hero = w.Stand("sword", 1000, 600);
+    var foe = w.Place("bone", 980, 600);
+    foe.StunnedUntil = 1e9f;
+    if (winnable) foe.Hp = 5; else foe.MaxHp = foe.Hp = 1e6f;
+    foe.Foe = hero; hero.Foe = foe;
+    hero.Hp = hero.MaxHp * .1f;
+    hero.ThinkIn = 9; hero.Cooldown = 9;
+    hero.Pack.Clear();
+    if (tonic != null) hero.Pack[tonic] = 1;
+    return (w, hero, foe);
+  }
+
+  [Theory]
+  [InlineData("gtonic", true)] [InlineData(null, false)]
+  public void AHurtHeroWhoCanWinDrinksAndFightsOnInsteadOfRunning(string tonic, bool stays)
+  {
+    var (w, hero, foe) = HurtInAFight(true, tonic);
+    w.Wait(.1f);
+    Assert.Equal(stays, hero.Foe == foe);
+    Assert.Equal(!stays, hero.Retreating);
+    Assert.Equal(stays, hero.HpShare > .5f);
+  }
+
+  [Theory]
+  [InlineData(false)] [InlineData(true)]
+  public void AHeroWhoDrinksOnTheRunKeepsRunningUntilItHasRested(bool scared)
+  {
+    var (w, hero, foe) = HurtInAFight(false, "gtonic");
+    foe.StunnedUntil = 0; // it gives chase
+    if (scared) { hero.Foe = null; hero.FearFor = 5; hero.FearX = foe.X; hero.FearY = foe.Y; }
+    for (int i = 0; i < 20 && hero.Pack["gtonic"] == 1; i++) { hero.ItemIn = 0; hero.Hp = hero.MaxHp * .1f; w.Wait(.04f); } // now and then one forgets
+    Assert.True(hero.HpShare > .8f && hero.RunsHome);
+    foe.StunnedUntil = 1e9f;
+    hero.Home.X = hero.X + 600; hero.Home.Y = hero.Y;
+    for (int i = 0; i < 3000 && hero.RunsHome; i++)
+    {
+      Assert.Null(hero.Foe);
+      w.Wait(.04f);
+    }
+    Assert.False(hero.RunsHome || hero.Retreating);
+    Assert.True(hero.Distance(hero.Home) < hero.Home.Radius + 20, "it stopped running before it got home");
   }
 
   // ---------- escape skills ----------

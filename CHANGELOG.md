@@ -2,6 +2,15 @@
 
 All notable changes to Banners of Hollowmere, newest first. Each entry matches a published build.
 
+## Unity 0.9.17 — Heroes use their potions mid-fight
+Unity only. Older Unity saves still load, but everyone in an online game needs 0.9.17.
+- **Drink and fight on:** a hero below half health who is about to run drinks its Healing Tonic or Greater Tonic and stays, if it thinks it will win once healed and wouldn't run at that health.
+- **Drink and keep running:** a hero who drinks on the run keeps running until it has rested. Before, the tonic lifted it over the health at which it retreats, so it turned straight back into the fight.
+- **In 96 full test games before and 96 after,** 95% of the heroes who drank on the run were back in a fight within 20 seconds without resting. Now none are. Heroes ran away 25% less often, and 31% fewer tonics were drunk on the run and 30% more in a fight.
+- **The game gets a little easier:** the computer player won 59 of 96 games instead of 50 and lost 22 heroes a game instead of 25.
+- **Tests:** four more in `HeroErrandTests.cs`.
+- README updated.
+
 ## Unity 0.9.16 — Heroes don't all run to the same fight
 Unity only. Older Unity saves still load, but everyone in an online game needs 0.9.16.
 - **Why they crowded together:** sewer rats and the undead from the Heroes' Graveyard counted as raiders, so a single rat called heroes from up to 800 px away. A bigger town has more of them, so late in the game most heroes stood in one crowd in town.

@@ -208,7 +208,10 @@ namespace Hollowmere.Sim
 
     static float BountyPull(Hero h, Bounty b) => b?.Target == null ? 0 : Clamp((b.Reward - 75) / 325f, 0, 1) * Math.Min(1.3f, h.Class.Greed * h.Personality.Greed);
 
-    bool WantsToFlee(Hero h, Entity foe)
+    bool WantsToFlee(Hero h, Entity foe) => WantsToFlee(h, foe, h.HpShare);
+
+    /// <summary>Would it flee if it had this share of its health?</summary>
+    bool WantsToFlee(Hero h, Entity foe, float health)
     {
       if (Steady(h)) return false;
       float ground = 0, threat;
@@ -226,8 +229,8 @@ namespace Hollowmere.Sim
       else threat = foe is Lair l ? l.Threat * l.HpShare + (IsTower(l) ? TowerThreat(l, h.Kingdom) + ThreatNear(l, 150) * .85f : 0) : 1;
       bool wanted = h.Bounty != null && h.Bounty.Target == foe;
       float danger = threat / Courage(h) * (1 - .4f * ground) * Dread(h) * (wanted ? h.Class.Habits.BountyFear : 1);
-      float hurt = 1 - h.HpShare;
-      if (h.Hp < h.MaxHp * .5f) hurt *= 1 + (h.Class.Key == "sword" ? .55f : h.Class.Key == "stone" ? .6f : 0);
+      float hurt = 1 - health;
+      if (health < .5f) hurt *= 1 + (h.Class.Key == "sword" ? .55f : h.Class.Key == "stone" ? .6f : 0);
       float stand = h.Personality.Key == "dutiful" ? 1.5f : h.Personality.Key == "craven" ? .5f : 1;
       float score = danger * Smart(h) * .9f + hurt * .7f - Nerve(h) + h.Personality.Flee - ground * .35f * stand - (wanted ? .225f * BountyPull(h, h.Bounty) : 0);
       if (ground > 0 && h.HoldUntil > Time && score < .9f) return false;
@@ -238,6 +241,7 @@ namespace Hollowmere.Sim
 
     void RunFrom(Hero h, Entity foe)
     {
+      if (DrinksToStand(h, foe)) return;
       if (Use(h, "draught"))
       {
         h.MightFor = 10; h.Might = .2f; h.Foe = foe;
@@ -663,6 +667,9 @@ namespace Hollowmere.Sim
       return true;
     }
 
+    /// <summary>The share of its health below which a hero goes home to rest.</summary>
+    float RetreatsAt(Hero h) => .45f - Nerve(h) * .25f + h.Personality.Retreat + h.Class.Habits.Retreat - .04f * Math.Min(3, Allies(h, 120));
+
     bool TankFallsBack(Hero h)
     {
       if (h.Class.Key != "sword" && h.Class.Key != "stone") return false;
@@ -684,7 +691,7 @@ namespace Hollowmere.Sim
         h.Hp = Math.Min(h.MaxHp, h.Hp + h.MaxHp * RestHeal * dt);
         if (h.Hp < h.MaxHp) return;
         h.Mana = h.MaxMana;
-        h.Inside = h.Retreating = h.DecidedToRetreat = false;
+        h.Inside = h.Retreating = h.DecidedToRetreat = h.RunsHome = false;
         Say(h, "Patched up. Back out there.");
         return;
       }
@@ -713,8 +720,9 @@ namespace Hollowmere.Sim
         else Step(h, h.X + dx / d * 40 + (keep.X - h.X) / home * 30, h.Y + dy / d * 40 + (keep.Y - h.Y) / home * 30, h.Speed * 1.15f, dt);
         return;
       }
-      float retreatAt = .45f - Nerve(h) * .25f + h.Personality.Retreat + h.Class.Habits.Retreat - .04f * Math.Min(3, Allies(h, 120));
-      if (!(Shining(h) && h.HpShare > .2f) && (h.Hp < h.MaxHp * retreatAt || TankFallsBack(h)))
+      bool tooHurt = !(Shining(h) && h.HpShare > .2f) && (h.Hp < h.MaxHp * RetreatsAt(h) || TankFallsBack(h));
+      // it stands or runs, once: a tonic drunk before it turns away keeps it in the fight, and one drunk on the run doesn't bring it back
+      if (h.RunsHome || tooHurt && (h.Retreating || !DrinksToStand(h, h.Foe)))
       {
         var home = h.Home != null && h.Home.Standing ? h.Home : keep;
         h.Foe = null; h.Goal = null;

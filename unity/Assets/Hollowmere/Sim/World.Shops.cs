@@ -260,10 +260,7 @@ namespace Hollowmere.Sim
         foreach (string key in Tonics)
         {
           if (Carried(h, key) == 0 || !WorthDrinking(h, o, Math.Min(h.MaxHp - h.Hp, h.MaxHp * GameData.Items[key].Power), 1)) continue;
-          Use(h, key);
-          Heal(h, GameData.Items[key].Power, GameData.Items[key].Name);
-          Say(h, "I can't win this as I am. Bottoms up.");
-          h.ItemIn = 2;
+          DrinkTonic(h, key, "I can't win this as I am. Bottoms up.");
           return;
         }
       }
@@ -282,24 +279,56 @@ namespace Hollowmere.Sim
     }
     static readonly string[] Tonics = { "tonic", "gtonic" };
 
+    /// <summary>Below this share of its health a hero drinks a tonic rather than run, or while it runs.</summary>
+    const float BadlyHurt = .5f;
+
+    /// <summary>A hero about to run from a fight drinks a tonic and stays instead, if it thinks it will win once healed and would not run at that health.</summary>
+    bool DrinksToStand(Hero h, Entity foe)
+    {
+      if (foe == null || foe.Dead || h.HpShare >= BadlyHurt || Carried(h, "tonic") + Carried(h, "gtonic") == 0) return false;
+      var before = h.Foe;
+      h.Foe = foe;
+      var o = SizeUp(h);
+      if (o.Incoming > 0)
+        foreach (string key in Tonics)
+        {
+          if (Carried(h, key) == 0) continue;
+          float health = Math.Min(1, h.HpShare + GameData.Items[key].Power);
+          // with little to spare it would soon be running after all
+          if (health < RetreatsAt(h) + .15f || o.Odds(h.MaxHp * health) < 1 || WantsToFlee(h, foe, health)) continue;
+          DrinkTonic(h, key, "I'm not done yet! Bottoms up.");
+          return true;
+        }
+      h.Foe = before;
+      return false;
+    }
+
+    void DrinkTonic(Hero h, string key, string line)
+    {
+      Use(h, key);
+      Heal(h, GameData.Items[key].Power, GameData.Items[key].Name);
+      Say(h, line);
+      h.ItemIn = 2;
+    }
+
     /// <summary>How often a hero on the run is too frightened to think of its tonic, and for how many seconds.</summary>
     const float ForgetTonic = .1f, ForgetFor = 15;
 
     /// <summary>A badly hurt hero on the run drinks a tonic if something is still after it, though now and then one forgets.
+    /// It then runs all the way home, since turning back would make the running pointless.
     /// Otherwise it keeps the tonic: resting heals for next to nothing.</summary>
     void DrinkOnTheRun(Hero h, float dt)
     {
       if ((h.ItemIn -= dt) > 0) return;
       h.ItemIn = .5f;
-      if (h.HpShare >= .5f || !Chased(h)) return;
+      if (h.HpShare >= BadlyHurt || !Chased(h)) return;
       if (Carried(h, "tonic") + Carried(h, "gtonic") == 0) return;
       if (Rng.Chance(ForgetTonic)) { h.ItemIn = ForgetFor; return; }
       foreach (string key in Tonics)
       {
-        if (!Use(h, key)) continue;
-        Heal(h, GameData.Items[key].Power, GameData.Items[key].Name);
-        Say(h, "Not today! Bottoms up.");
-        h.ItemIn = 2;
+        if (Carried(h, key) == 0) continue;
+        DrinkTonic(h, key, "Not today! Bottoms up.");
+        h.Retreating = h.RunsHome = true;
         return;
       }
     }
