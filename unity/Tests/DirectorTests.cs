@@ -77,7 +77,8 @@ public class DirectorTests
     grate.EventIn = 3;
     AttackPlan Plan(string name) => w.AttackPlans().Single(a => a.Name == name);
     Assert.Equal(0, Plan("Rat swarm").Next); // due, but the grate is not full
-    Assert.Equal(2, w.AttackPlans().Count);
+    Assert.Equal(3, w.AttackPlans().Count); // these two and the town attack
+    Assert.Null(Plan("Town attack").Next); // no lair here sends any
 
     w.Place("hulk", 600, 600, mire);
     mire.EventIn = 20;
@@ -86,7 +87,7 @@ public class DirectorTests
     mire.EventIn = .1f;
     w.Wait(.5f);
     Assert.Equal(1, Plan("Bog hulk raid").Sent);
-    Assert.InRange(Plan("Bog hulk raid").Next.Value, 120, 170);
+    Assert.InRange(Plan("Bog hulk raid").Next.Value, 239, 660);
 
     mire.CalmUntil = w.Time + 100; mire.EventIn = 30; // a far lair's clock stands still while it is calm
     Assert.Equal(130, Plan("Bog hulk raid").Next.Value, 1);

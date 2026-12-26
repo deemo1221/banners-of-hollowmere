@@ -287,6 +287,7 @@ public class HeroErrandTests
     Raise(w, "guildhall", -200);
     var leader = w.Stand("path", smithy.X + 300, smithy.Y);
     var member = w.Stand("path", smithy.X + 300, smithy.Y + 20);
+    member.Bonds[leader.Id] = 20; // nobody follows a leader it dislikes
     leader.Gold = 0;
     member.Gold = 400;
     var party = new Party { Id = 1, Name = "the Test Party", Leader = leader, State = PartyState.Out, Left = 200 };

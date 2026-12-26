@@ -116,11 +116,12 @@ namespace Hollowmere.Sim
       else Announce(k, "A brood of " + party.Count + " spiders swarms out of " + where + " toward your town!", "Spiders are swarming to your town!");
     }
 
-    /// <summary>Most goblins that are old enough have already evolved by the time they march.</summary>
+    /// <summary>Most goblins and a third of the demons and spiders that are old enough have already evolved by the time they march. Only goblins never add a second leader.</summary>
     Monster GrowUp(Monster m)
     {
       var t = m.Type;
-      if (IsGnarling(m) && !t.Leader && t.EvolvesTo != null && m.Level >= t.EvolveLevel && !GameData.Monsters[t.EvolvesTo].Leader && Rng.Chance(.75f)) Become(m, GameData.Monsters[t.EvolvesTo]);
+      if (t.EvolvesTo == null || t.Leader || m.Level < t.EvolveLevel) return m;
+      if (IsGnarling(m) ? !GameData.Monsters[t.EvolvesTo].Leader && Rng.Chance(.75f) : Rng.Chance(.35f)) Become(m, GameData.Monsters[t.EvolvesTo]);
       return m;
     }
   }

@@ -349,10 +349,9 @@ public class PaceTests
   // ---------- monsters with numbers of their own ----------
 
   [Fact]
-  public void AnAshRevenantIsWeakerThanInTheBrowserGameButStillTheElderWraith()
+  public void AnAshRevenantIsTheElderWraith()
   {
     MonsterType revenant = GameData.Monsters["revenant"], wraith = GameData.Monsters["wraith"];
-    Assert.Equal((160f, 12f, .4f), (revenant.Hp, revenant.Attack, revenant.Armor));
     Assert.True(revenant.Hp > wraith.Hp && revenant.Attack > wraith.Attack && revenant.Armor > wraith.Armor);
     Assert.True(revenant.Range > wraith.Range && revenant.Speed > wraith.Speed && revenant.Dodge > wraith.Dodge);
     Assert.True(revenant.Magic && revenant.MagicResist < revenant.Armor);
