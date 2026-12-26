@@ -103,8 +103,8 @@ namespace Hollowmere.Sim
       var leader = home.Find(m => m.Type.Leader);
       if (leader == null && size >= 3) Become(leader = home.Count > 0 ? Strongest(home) : SpawnMonster(l), GameData.Monsters[leads]);
       if (leader != null) { home.Remove(leader); Join(leader); }
-      foreach (var m in home) if (sent + m.Type.HeroesNeeded / 2 < size) Join(m);
-      while (party.Count == 0 || sent < size && party.Count < LargestAttack) Join(GrowUp(SpawnMonster(l)));
+      foreach (var m in home) if (sent + m.Type.HeroesNeeded / 2 < size && MayJoin(m, party, size)) Join(m);
+      while (party.Count == 0 || sent < size && party.Count < LargestAttack) { var next = SpawnMonster(l); Join(MayGrow(next, party, size) ? GrowUp(next) : next); }
 
       if (IsVillage(l) && leader != null && l.Warband == null) { l.Warband = new Warband { Leader = leader }; March(l, party); }
       else foreach (var m in party) Raid(m);
@@ -112,7 +112,7 @@ namespace Hollowmere.Sim
       NoteAttack(l.Type.Key);
       string where = k.Seen(l.X, l.Y) ? "the " + l.Name : "a hidden lair";
       if (l.Type.Key == "warren") Announce(k, "A gnarling warband of " + party.Count + " marches out of " + where + "!", "A gnarling warband marches on Hollowmere!");
-      else if (l.Type.Key == "rift") Announce(k, "The ground erupts: " + party.Count + " demons pour out of " + where + " toward your town!", "An Ember Rift erupts! Imps pour toward Hollowmere!");
+      else if (l.Type.Key == "rift") Announce(k, "The ground erupts: " + party.Count + " demons pour out of " + where + " to burn your guilds and shops!", "An Ember Rift erupts! Demons are coming to sack Hollowmere!");
       else Announce(k, "A brood of " + party.Count + " spiders swarms out of " + where + " toward your town!", "Spiders are swarming to your town!");
     }
 

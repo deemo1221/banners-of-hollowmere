@@ -214,6 +214,7 @@ namespace Hollowmere.Sim
     bool WantsToFlee(Hero h, Entity foe, float health, float strength = 1)
     {
       if (Steady(h)) return false;
+      if (FacesWithBand(h, foe) is Bounty shared) return BandLoses(shared, foe);
       float ground = 0, threat;
       if (foe is Monster m)
       {
@@ -291,7 +292,7 @@ namespace Hollowmere.Sim
         var on = o.Bounty ?? o.Following?.Bounty ?? (Follows(o) ? o.Party.Leader.Bounty : null);
         if (on != null && !NearBuilding(on.AtX, on.AtY, NearTown)) busy++;
       }
-      return busy >= Math.Max(2, all / 2);
+      return busy >= Math.Max(2, NeedsBand(b) ? (int)(all * (.5f + .3f * Pull(b))) : all / 2);
     }
 
     /// <summary>What a bounty is worth to this hero, where 1 is worth 80 gold: its share of the gold, less the danger, plus what its class and
@@ -321,6 +322,12 @@ namespace Hollowmere.Sim
       }
       var habits = h.Class.Habits;
       bool hunt = b.Target != null;
+      // it takes many hands, so nobody minds sharing as much, and the danger is what the whole band would face
+      if (NeedsBand(b))
+      {
+        float band = MightCome(h, b);
+        if (band >= need * BandMin) { sharing *= .4f; strength = Math.Max(strength, band); }
+      }
       float gold = b.Reward / (sharing + 1) / 80;
       float risk = need / Math.Max(.1f, strength) * Dread(h) * (hunt ? habits.BountyFear : 1) * (1.25f - Nerve(h) * .5f);
       float leaning = .68f * (hunt ? habits.LikesHunts : habits.LikesScouting) + .4f * (hunt ? h.Personality.LikesHunts : h.Personality.LikesScouting);
@@ -422,7 +429,7 @@ namespace Hollowmere.Sim
       return spots[spots.Count - 1].at;
     }
 
-    bool NearScaryLair(Hero h, float x, float y) => Lairs.Exists(l => !l.Dead && !l.Type.Town && h.Kingdom.Seen(l.X, l.Y) && l.Distance(x, y) < (Power(h) >= l.Threat ? 120 : 260));
+    bool NearScaryLair(Hero h, float x, float y) => Lairs.Exists(l => !l.Dead && !l.Type.Town && h.Kingdom.Seen(l.X, l.Y) && l.Distance(x, y) < (LairStrength(l, h.Kingdom) > Courage(h) * BandFrom ? MusterDistance : Power(h) >= l.Threat ? 120 : 260));
 
     /// <summary>Stale: also check on land nobody has watched for a while, as Pathfinders do.</summary>
     Point? ScoutSpot(Hero h, bool stale)
@@ -555,6 +562,7 @@ namespace Hollowmere.Sim
       if (h.Bounty != null) RecheckBounty(h);
       if (h.Bounty != null)
       {
+        if (NeedsBand(h.Bounty) && !h.Bounty.Marching) { WaitForBand(h, h.Bounty); return; }
         if (h.Bounty.Target != null && h.Distance(h.Bounty.Target) < notice + 60) h.Foe = h.Bounty.Target;
         else Go(h, h.Bounty.AtX, h.Bounty.AtY, GoalKind.Bounty, h.Bounty.Target);
         return;
@@ -626,7 +634,7 @@ namespace Hollowmere.Sim
       if (Rng.Chance(habits.Prey * h.Personality.Hunt))
       {
         float pow = Courage(h);
-        var prey = Nearest(Monsters, h, 500 + h.Level * 90, m => !m.Turncoat && k.Seen(m.X, m.Y) && Time - k.LastSeen[Map.Tile(m.X, m.Y)] < 180 && GroupThreat(m, k) * Dread(h) <= pow * habits.PreyMax && !Covered(h, m)
+        var prey = Nearest(Monsters, h, 500 + h.Level * 90, m => !m.Turncoat && k.Seen(m.X, m.Y) && Time - k.LastSeen[Map.Tile(m.X, m.Y)] < 180 && GroupThreat(m, k) * Dread(h) <= pow * habits.PreyMax && GuardedBy(m, k) * Dread(h) <= pow * habits.PreyMax && !Covered(h, m)
           && !(habits.Loner && Lairs.Exists(l => !l.Dead && l.Distance(m) < l.Radius + 200)));
         if (prey != null)
         {

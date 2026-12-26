@@ -341,6 +341,8 @@ namespace Hollowmere.Sim
     /// <summary>It flees out of fear, not to regroup. And it has nowhere to run to, so it just runs from whoever is near.</summary>
     public bool Frightened, Cornered;
     public Building Hunting;
+    /// <summary>The building a sacking demon is on its way to burn. See World.Sacking.cs.</summary>
+    public Building Mark;
     public Entity Ignoring;
     public Unit HitBy;
     public Point? Goal, ChaseStart;
@@ -520,6 +522,9 @@ namespace Hollowmere.Sim
     public Entity Target;
     public float X, Y, PostedAt;
     public bool Done;
+    /// <summary>Whether the heroes who took it have gathered and are attacking together, since when, and since when the first of them has been waiting. See World.Musters.cs.</summary>
+    public bool Marching;
+    public float MarchedAt, WaitingSince;
     public float AtX => Target != null ? Target.X : X;
     public float AtY => Target != null ? Target.Y : Y;
   }

@@ -2,6 +2,19 @@
 
 All notable changes to Banners of Hollowmere, newest first. Each entry matches a published build.
 
+## Unity 0.9.19 — Heroes attack together and demons sack the town
+Unity only. Older Unity saves still load, but everyone in an online game needs 0.9.19.
+- **Heroes gather for a hard fight:** those who take a bounty on a lair with strong guards wait for each other out of sight, then attack together. Before, they judged the guards almost alone, so they stayed away, or came one by one, hit once and ran.
+- **High bounties count for more** on such lairs: more heroes may go at once, and they count on each other when they weigh the danger.
+- **Nobody runs alone:** a band stands while it can win. Badly hurt heroes still fall back.
+- **Heroes keep clear** of lairs that are too strong for them on their walks.
+- **Imps are stronger:** Cinder Imps have 32 health and 5.5 damage instead of 26 and 4.6, Flamecallers 36 and 6.9 instead of 30 and 6.
+- **Magma Fiends take a party of three heroes** instead of one, and are rarer: imps evolve at level 7 instead of 5, a rift holds one at a time, and an attack brings one, or two from the size of 10 heroes.
+- **Emberscar's attacks sack the town:** they burn guilds, shops and temples and hunt tax collectors, while Magma Fiends and a third of the imps hold up your heroes. They leave the Keep for last, unless they can destroy it.
+- **In the same 120 test games before and after,** the computer player won 69 instead of 68: 21 of 40 in Frostfang (17 before), 16 of 40 in Emberscar (17), 16 of 20 in the Vale (19) and 16 of 20 in Gloomweald (15).
+- **Tests:** the new `MusterTests.cs`.
+- README updated.
+
 ## Unity 0.9.18 — Monster categories and planned town attacks
 Unity only. Older Unity saves still load, but everyone in an online game needs 0.9.18.
 - **Every monster has a category:** swarm (one hero beats five or more), group (three to five), solo (one or two), party (two to four heroes beat one), multi-party (four to eight) and raid (none yet). Its page shows it.

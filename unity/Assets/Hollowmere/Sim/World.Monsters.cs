@@ -232,7 +232,7 @@ namespace Hollowmere.Sim
       if (t.Regen > 0) m.Hp = Math.Min(m.MaxHp, m.Hp + m.MaxHp * t.Regen * (inCombat ? t.RegenInCombat : 1) * dt);
       RefillMana(m, ScoreOf(m, t.Wis), inCombat, dt);
       if (m.Perks.Regen > 0) m.Hp = Math.Min(m.MaxHp, m.Hp + m.MaxHp * m.Perks.Regen * (inCombat && t.RegenInCombat > 0 ? t.RegenInCombat : 1) * dt);
-      if (t.EvolvesTo != null && m.Level >= t.EvolveLevel && m.CalmFor > 20 && (t.EvolvesTo != WarLeaderType.Key || MayLeadAll(m)))
+      if (t.EvolvesTo != null && m.Level >= t.EvolveLevel && m.CalmFor > 20 && (t.EvolvesTo != WarLeaderType.Key || MayLeadAll(m)) && MayBecomeFiend(m))
       {
         string old = m.Name;
         Become(m, GameData.Monsters[t.EvolvesTo]);
@@ -404,7 +404,7 @@ namespace Hollowmere.Sim
       }
 
       // someone hitting it matters more than a wall
-      if (m.Foe is Building && m.HitBy != null && Fair(m, m.HitBy) && Time - m.HitAt < 1.5f && m.HitBy.Distance(m) < 260 && Rng.Chance(.6f)) m.Foe = m.HitBy;
+      if (m.Foe is Building && m.HitBy != null && Fair(m, m.HitBy) && Time - m.HitAt < 1.5f && m.HitBy.Distance(m) < 260 && Rng.Chance(Sacks(m) && !Delays(m) ? BurnerTurns : .6f)) m.Foe = m.HitBy;
       if (m.Foe is Unit && FallsBack(m) || m.Scouts != null && ScoutThinks(m, notice)) return;
       if (m.Foe != null)
       {
@@ -429,6 +429,7 @@ namespace Hollowmere.Sim
         }
       }
 
+      if (Sacks(m)) { SackerThinks(m, notice); return; }
       Entity target = null;
       if (ai == "arson") target = (Entity)NearestPerson(m, 60) ?? Nearest(Buildings, m, notice * 1.6f, b => b.Standing && b.BurnFor <= 0);
       else if (ai == "relentless") target = (Entity)NearestPerson(m, 60) ?? Nearest(Buildings, m, notice * 1.4f, b => !b.Ruin);
