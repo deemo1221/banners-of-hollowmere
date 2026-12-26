@@ -306,6 +306,8 @@ namespace Hollowmere.Sim
       return w;
     }
 
+    public float OddsOf(Hero h) => SizeUp(h).Odds(h.Hp);
+    public void Frighten(Hero h, Entity by) => RunFrom(h, by);
     public Hero Stand(string heroClass, float x, float y, int player = 0)
     {
       var guild = GameData.Buildings.Values.First(b => b.Hero == heroClass);

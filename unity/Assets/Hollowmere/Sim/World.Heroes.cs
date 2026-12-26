@@ -208,10 +208,10 @@ namespace Hollowmere.Sim
 
     static float BountyPull(Hero h, Bounty b) => b?.Target == null ? 0 : Clamp((b.Reward - 75) / 325f, 0, 1) * Math.Min(1.3f, h.Class.Greed * h.Personality.Greed);
 
-    bool WantsToFlee(Hero h, Entity foe) => WantsToFlee(h, foe, h.HpShare);
+    bool WantsToFlee(Hero h, Entity foe) => h.BoldUntil <= Time && WantsToFlee(h, foe, h.HpShare);
 
-    /// <summary>Would it flee if it had this share of its health?</summary>
-    bool WantsToFlee(Hero h, Entity foe, float health)
+    /// <summary>Would it flee if it had this share of its health and hit this much harder?</summary>
+    bool WantsToFlee(Hero h, Entity foe, float health, float strength = 1)
     {
       if (Steady(h)) return false;
       float ground = 0, threat;
@@ -228,7 +228,7 @@ namespace Hollowmere.Sim
       }
       else threat = foe is Lair l ? l.Threat * l.HpShare + (IsTower(l) ? TowerThreat(l, h.Kingdom) + ThreatNear(l, 150) * .85f : 0) : 1;
       bool wanted = h.Bounty != null && h.Bounty.Target == foe;
-      float danger = threat / Courage(h) * (1 - .4f * ground) * Dread(h) * (wanted ? h.Class.Habits.BountyFear : 1);
+      float danger = threat / (Courage(h) * strength) * (1 - .4f * ground) * Dread(h) * (wanted ? h.Class.Habits.BountyFear : 1);
       float hurt = 1 - health;
       if (health < .5f) hurt *= 1 + (h.Class.Key == "sword" ? .55f : h.Class.Key == "stone" ? .6f : 0);
       float stand = h.Personality.Key == "dutiful" ? 1.5f : h.Personality.Key == "craven" ? .5f : 1;
@@ -242,13 +242,6 @@ namespace Hollowmere.Sim
     void RunFrom(Hero h, Entity foe)
     {
       if (DrinksToStand(h, foe)) return;
-      if (Use(h, "draught"))
-      {
-        h.MightFor = 10; h.Might = .2f; h.Foe = foe;
-        Say(h, "Liquid courage! I stand!");
-        Float(h.X, h.Y - 30, "Bravery Draught", "#ffe28a");
-        return;
-      }
       foreach (var o in Heroes) if (o != h && !o.Dead && o.Foe == foe && o.Distance(h) < 180) Warm(o, h, o.Personality.Pack || o.Personality.Key == "dutiful" ? -7 : -4); // left them to it
       h.Following = null;
       h.FearX = foe.X; h.FearY = foe.Y; h.FearFor = Rng.Range(4, 7);
@@ -721,7 +714,7 @@ namespace Hollowmere.Sim
         return;
       }
       bool tooHurt = !(Shining(h) && h.HpShare > .2f) && (h.Hp < h.MaxHp * RetreatsAt(h) || TankFallsBack(h));
-      // it stands or runs, once: a tonic drunk before it turns away keeps it in the fight, and one drunk on the run doesn't bring it back
+      // it stands or runs, once: potions drunk before it turns away keep it in the fight, and one drunk on the run doesn't bring it back
       if (h.RunsHome || tooHurt && (h.Retreating || !DrinksToStand(h, h.Foe)))
       {
         var home = h.Home != null && h.Home.Standing ? h.Home : keep;

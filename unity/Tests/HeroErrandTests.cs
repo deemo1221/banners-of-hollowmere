@@ -85,6 +85,57 @@ public class HeroErrandTests
     Assert.True(hero.Distance(hero.Home) < hero.Home.Radius + 20, "it stopped running before it got home");
   }
 
+  /// <summary>A Sellsword facing a foe that would beat it by this factor: at 1.3, only 30% more strength wins the fight.</summary>
+  static (World w, Hero hero, Monster foe) LosingFight(float by, float health, params string[] potions)
+  {
+    var (w, hero, foe) = HurtInAFight(false, null);
+    hero.Hp = hero.MaxHp * health;
+    hero.SizedUp = foe; hero.GutError = 1;
+    foe.Hp = 1000;
+    foe.MaxHp = foe.Hp = 1000 * w.OddsOf(hero) * by;
+    foreach (string p in potions) hero.Pack[p] = 1;
+    w.Wait(.04f);
+    return (w, hero, foe);
+  }
+  static string Left(Hero h) => string.Join(" ", h.Pack.Where(p => p.Value > 0).Select(p => p.Key).OrderBy(k => k));
+
+  [Theory]
+  [InlineData(1.1f, .6f, "haste brew draught", "brew haste")] // the cheapest that wins is enough
+  [InlineData(1.3f, .6f, "haste brew", "brew")]
+  [InlineData(1.45f, .6f, "haste brew", "haste")]
+  [InlineData(1.3f, .9f, "tonic haste", "tonic")]             // barely hurt, so a tonic would be wasted
+  [InlineData(1.8f, .6f, "haste brew", "")]                   // neither wins alone, but together they do
+  [InlineData(2.2f, .6f, "tonic haste", "")]
+  [InlineData(3f, .6f, "tonic haste brew", "")]
+  [InlineData(9f, .6f, "tonic haste brew", "brew haste tonic")] // nothing helps, so it saves them
+  public void AHeroDrinksTheFewestPotionsThatWinTheFight(float by, float health, string potions, string left)
+  {
+    var (_, hero, foe) = LosingFight(by, health, potions.Split(' '));
+    Assert.Equal(left, Left(hero));
+    Assert.Same(foe, hero.Foe);
+  }
+
+  [Theory]
+  [InlineData("tonic haste", true)] [InlineData("tonic", false)] [InlineData("haste brew", false)]
+  public void AHeroAboutToRunChecksItsWholePack(string potions, bool stays)
+  {
+    var (_, hero, foe) = LosingFight(8, .1f, potions.Split(' '));
+    Assert.Equal(!stays, hero.Retreating);
+    Assert.Equal(stays, hero.Foe == foe);
+    if (stays) Assert.Equal("", Left(hero));
+  }
+
+  [Theory]
+  [InlineData(.5f, true)] [InlineData(5f, false)]
+  public void ABraveryDraughtOnlyStopsAFrightenedHeroWhoCouldWin(float by, bool stays)
+  {
+    var (w, hero, foe) = LosingFight(by, 1);
+    hero.Pack["draught"] = 1;
+    w.Frighten(hero, foe);
+    Assert.Equal(stays, hero.FearFor <= 0 && hero.Foe == foe);
+    Assert.Equal(stays ? "" : "draught", Left(hero));
+  }
+
   // ---------- escape skills ----------
 
   /// <summary>A hero on the run who knows these skills, with a stunned monster at its heels.</summary>

@@ -107,6 +107,8 @@ namespace Hollowmere.Sim
     public bool Retreating, DecidedToRetreat;
     /// <summary>It drank a tonic on the run, so it keeps running until it has rested, however healthy it is by now.</summary>
     public bool RunsHome;
+    /// <summary>It just drank a potion to win a fight, so until then nothing frightens it off. Bad wounds still do.</summary>
+    public float BoldUntil;
     public float NextRetreatRoll;
     public ItemType Weapon, Armor, Shield;
     public readonly List<ItemType> Rings = new List<ItemType>();

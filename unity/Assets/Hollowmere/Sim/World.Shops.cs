@@ -220,13 +220,10 @@ namespace Hollowmere.Sim
         h.SizedUp = h.Foe;
         h.GutError = Maths.Exp((Rng.Value() + Rng.Value() + Rng.Value() - 1.5f) * 2 * Clamp(.55f - Bonus(h, "int") * .06f, .12f, .8f));
       }
-      o.Outgoing = Math.Max(1, DamageRate(h)) * (1 + .6f * Allies(h, 140));
+      o.Outgoing = Math.Max(1, DamageRate(h)) * (h.HasteUntil > Time ? HasteGain(h) : 1) * (1 + .6f * Allies(h, 140));
       o.Error = h.GutError;
       return o;
     }
-
-    /// <summary>A potion is worth it only if it turns a loss into a win.</summary>
-    bool WorthDrinking(Hero h, Outlook o, float heal, float strength) => o.Odds(h.Hp) < h.Personality.PotionCare && o.Odds(h.Hp + heal, strength) >= 1;
 
     void UseItems(Hero h, float dt)
     {
@@ -255,60 +252,95 @@ namespace Hollowmere.Sim
     {
       if (h.Pack.Count == 0) return;
       var o = SizeUp(h);
-      if (o.Incoming > 0 && h.HpShare < .75f && Carried(h, "tonic") + Carried(h, "gtonic") > 0)
+      if (o.Incoming > 0 && o.Odds(h.Hp) < h.Personality.PotionCare && FewestToWin(h, o) is Mix mix)
+        DrinkUp(h, mix, "I can't win this as I am. Bottoms up.");
+      else if (h.Foe is Lair && h.MightFor <= 0 && Carried(h, "brew") > 0 && o.FoeHp / o.Outgoing > 8)
+        DrinkUp(h, new Mix { Might = "brew" }, null);
+    }
+    static readonly string[] Tonics = { "tonic", "gtonic" }, HealingChoices = { null, "tonic", "gtonic" }, HasteChoices = { null, "haste" }, MightChoices = { null, "draught", "brew" };
+
+    /// <summary>Potions to drink together, at most one of each kind.</summary>
+    sealed class Mix
+    {
+      public string Tonic, Haste, Might;
+      public int Count => (Tonic != null ? 1 : 0) + (Haste != null ? 1 : 0) + (Might != null ? 1 : 0);
+      public int Price => PriceOf(Tonic) + PriceOf(Haste) + PriceOf(Might);
+      static int PriceOf(string item) => item == null ? 0 : GameData.Items[item].Price;
+    }
+    /// <summary>How much more damage a hero does in the same time with a Haste Potion. Less if it is already about as fast as it can get.</summary>
+    static float HasteGain(Hero h) => TurnOf(h, 1) / TurnOf(h, HasteSpeed);
+    static float StrengthFrom(Hero h, Mix mix) => (mix.Haste != null ? HasteGain(h) : 1) * (1 + MightOf(mix.Might));
+    static float MightOf(string item) => item == "brew" ? .5f : item == "draught" ? .2f : 0;
+
+    /// <summary>The share of its health a hero has after drinking this tonic.</summary>
+    static float HealthAfter(Hero h, string tonic) => tonic == null ? h.HpShare : Math.Min(1, h.HpShare + GameData.Items[tonic].Power);
+
+    /// <summary>The fewest potions in its pack that a hero thinks would win it the fight, and the cheapest of those. Null if it has none that would.</summary>
+    Mix FewestToWin(Hero h, Outlook o, float health = 0)
+    {
+      Mix best = null;
+      foreach (string tonic in HealingChoices)
       {
-        foreach (string key in Tonics)
+        if (tonic != null && (h.HpShare >= .75f || Carried(h, tonic) == 0) || HealthAfter(h, tonic) < health) continue;
+        foreach (string haste in HasteChoices)
         {
-          if (Carried(h, key) == 0 || !WorthDrinking(h, o, Math.Min(h.MaxHp - h.Hp, h.MaxHp * GameData.Items[key].Power), 1)) continue;
-          DrinkTonic(h, key, "I can't win this as I am. Bottoms up.");
-          return;
+          if (haste != null && (h.HasteUntil > Time || Carried(h, haste) == 0)) continue;
+          foreach (string might in MightChoices)
+          {
+            if (might != null && (h.MightFor > 0 || Carried(h, might) == 0)) continue;
+            var mix = new Mix { Tonic = tonic, Haste = haste, Might = might };
+            if (mix.Count == 0 || best != null && (mix.Count, mix.Price).CompareTo((best.Count, best.Price)) >= 0) continue;
+            if (o.Odds(h.MaxHp * HealthAfter(h, tonic), StrengthFrom(h, mix)) >= 1) best = mix;
+          }
         }
       }
-      else if (o.Incoming > 0 && h.HasteUntil <= Time && Carried(h, "haste") > 0 && WorthDrinking(h, o, 0, 1 / HasteSpeed))
-      {
-        Use(h, "haste");
-        h.HasteUntil = Time + 15; h.ItemIn = 2;
-        Float(h.X, h.Y - 36, "Haste!", "#9fd4ff");
-      }
-      else if (h.MightFor <= 0 && Carried(h, "brew") > 0 && (h.Foe is Lair ? o.FoeHp / o.Outgoing > 8 : o.Incoming > 0 && WorthDrinking(h, o, 0, 1.5f)))
-      {
-        Use(h, "brew");
-        h.MightFor = 15; h.Might = .5f; h.ItemIn = 2;
-        Float(h.X, h.Y - 36, "Giant's Brew", "#ffe28a");
-      }
+      return best;
     }
-    static readonly string[] Tonics = { "tonic", "gtonic" };
 
-    /// <summary>Below this share of its health a hero drinks a tonic rather than run, or while it runs.</summary>
+    void DrinkUp(Hero h, Mix mix, string line)
+    {
+      if (mix.Tonic != null) { Use(h, mix.Tonic); Heal(h, GameData.Items[mix.Tonic].Power, GameData.Items[mix.Tonic].Name); }
+      if (mix.Haste != null) { Use(h, mix.Haste); h.HasteUntil = Time + 15; Float(h.X, h.Y - 36, "Haste!", "#9fd4ff"); }
+      if (mix.Might != null)
+      {
+        Use(h, mix.Might);
+        h.MightFor = mix.Might == "brew" ? 15 : 10; h.Might = MightOf(mix.Might);
+        Float(h.X, h.Y - 48, GameData.Items[mix.Might].Name, "#ffe28a");
+      }
+      if (line != null) Say(h, line);
+      h.ItemIn = 2;
+      h.BoldUntil = Time + 10;
+    }
+
+    /// <summary>Below this share of its health a hero on the run drinks a tonic.</summary>
     const float BadlyHurt = .5f;
 
-    /// <summary>A hero about to run from a fight drinks a tonic and stays instead, if it thinks it will win once healed and would not run at that health.</summary>
+    /// <summary>A hero about to run looks through its pack first. If some of its potions would win it the fight, it drinks the fewest that do and stays,
+    /// unless it would still be too hurt or too frightened. A Bravery Draught takes away the fright, but not the wounds.</summary>
     bool DrinksToStand(Hero h, Entity foe)
     {
-      if (foe == null || foe.Dead || h.HpShare >= BadlyHurt || Carried(h, "tonic") + Carried(h, "gtonic") == 0) return false;
+      if (foe == null || foe.Dead || h.Pack.Count == 0) return false;
       var before = h.Foe;
       h.Foe = foe;
       var o = SizeUp(h);
       if (o.Incoming > 0)
-        foreach (string key in Tonics)
+      {
+        float health = RetreatsAt(h) + .15f; // with little to spare it would soon be running after all
+        bool winning = h.HpShare >= health && o.Odds(h.Hp) >= 1; // then it is only frightened, and no other potion helps
+        var mix = winning ? new Mix() : FewestToWin(h, o, health);
+        if (mix != null && mix.Might != "draught" && (winning || WantsToFlee(h, foe, HealthAfter(h, mix.Tonic), StrengthFrom(h, mix))))
         {
-          if (Carried(h, key) == 0) continue;
-          float health = Math.Min(1, h.HpShare + GameData.Items[key].Power);
-          // with little to spare it would soon be running after all
-          if (health < RetreatsAt(h) + .15f || o.Odds(h.MaxHp * health) < 1 || WantsToFlee(h, foe, health)) continue;
-          DrinkTonic(h, key, "I'm not done yet! Bottoms up.");
+          if (mix.Might == null && h.MightFor <= 0 && Carried(h, "draught") > 0) mix.Might = "draught";
+          else mix = null;
+        }
+        if (mix != null)
+        {
+          DrinkUp(h, mix, mix.Might == "draught" ? "Liquid courage! I stand!" : "I'm not done yet! Bottoms up.");
           return true;
         }
+      }
       h.Foe = before;
       return false;
-    }
-
-    void DrinkTonic(Hero h, string key, string line)
-    {
-      Use(h, key);
-      Heal(h, GameData.Items[key].Power, GameData.Items[key].Name);
-      Say(h, line);
-      h.ItemIn = 2;
     }
 
     /// <summary>How often a hero on the run is too frightened to think of its tonic, and for how many seconds.</summary>
@@ -327,7 +359,7 @@ namespace Hollowmere.Sim
       foreach (string key in Tonics)
       {
         if (Carried(h, key) == 0) continue;
-        DrinkTonic(h, key, "Not today! Bottoms up.");
+        DrinkUp(h, new Mix { Tonic = key }, "Not today! Bottoms up.");
         h.Retreating = h.RunsHome = true;
         return;
       }

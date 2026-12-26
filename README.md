@@ -458,7 +458,7 @@ Each hero re-thinks every 1.2 to 2 seconds and takes the first thing on this lis
 
 1. **Rest** inside its guild (healing about 7% per second, so a full rest from near death takes about 14 seconds) until it is at full health.
 2. **Flee** from something that scared it, drifting toward the Keep.
-3. **Retreat to heal** when its health drops below 45% − 25% × nerve (Pathfinders 13 points sooner, Thieves 3 points later). Sellswords and Stonewardens also have a 40% chance each second to fall back below 30% health. Every pure melee hero (Sellsword, Stonewarden, Deepcaller, Pallid Mask and Sun Friar) takes 35% less damage while falling back. Thieves, who switch to a crossbow, do not. While it retreats or flees below half health, a hero drinks a tonic if something is still after it (see [Shops and items](#shops-and-items)). In Unity since 0.9.17, a hero with a tonic may drink it and stay in the fight instead, and one that drinks on the run keeps running until it has rested. While it retreats or flees, at any health, it also uses its [escape skill](#escape-skills-on-the-run) if it has one.
+3. **Retreat to heal** when its health drops below 45% − 25% × nerve (Pathfinders 13 points sooner, Thieves 3 points later). Sellswords and Stonewardens also have a 40% chance each second to fall back below 30% health. Every pure melee hero (Sellsword, Stonewarden, Deepcaller, Pallid Mask and Sun Friar) takes 35% less damage while falling back. Thieves, who switch to a crossbow, do not. While it retreats or flees below half health, a hero drinks a tonic if something is still after it (see [Shops and items](#shops-and-items)). In Unity since 0.9.17, a hero whose potions would win the fight drinks them and stays instead, and one that drinks on the run keeps running until it has rested. While it retreats or flees, at any health, it also uses its [escape skill](#escape-skills-on-the-run) if it has one.
 4. **Heal** a hurt ally (healer classes).
 5. **Fight** the nearest visible monster within its alert radius (90 + 110 × nerve px), or monsters raiding the town from further away. In Unity [rats, the risen dead and fights that are well in hand](#what-each-class-is-for) don't call it from afar. A hero gives up chasing a monster more than 420 px away, so a raider spotted further out than 400 px is walked toward first and fought once it is close. With no monster to fight, it goes for a **Goblin Watchtower** within its alert radius or within 195 px (just past the tower's range), and a hero shot by a tower fights back. It runs the flee test before taking on a new foe.
 6. **Follow its bounty**, or pick the best [bounty](#bounties) on offer. After this a hero may loaf for a while.
@@ -759,22 +759,26 @@ There are three shops, each with 3 tiers. To put an item on sale, the shop must 
 
 **Tonics on the run** (since 0.96.3). A hero falling back or fleeing below half health drinks a Healing Tonic, or a Greater Tonic if it has no other, when a monster or Goblin Watchtower can still reach it. About 1 time in 10 it is too frightened to think of it for 15 seconds. If nothing is after it, it keeps the tonic and heals by resting.
 
-**Potions mid-fight (Unity 0.9.17, not in the browser game yet).** A hero used to run when its health got low, whether or not it had a tonic, then drink the tonic on the run, feel better and turn back into the same fight. Now it makes up its mind once:
+**Potions mid-fight (Unity 0.9.17, not in the browser game yet).** A hero used to run when its health got low, whether or not it had a potion that could help, then drink a tonic on the run, feel better and turn back into the same fight. Now it looks through its whole pack first and makes up its mind once:
 
-- **Stand:** below half health and about to run, a hero with a tonic drinks it on the spot and fights on, if it thinks it will win once healed and wouldn't run at that health. So cowardly heroes still run more, and clever ones judge it better.
+- **It weighs every potion, alone and together:** Healing Tonic or Greater Tonic, Haste Potion, and Giant's Brew or Bravery Draught. If it thinks it is losing, it drinks the fewest that would win the fight, and the cheapest of those. If nothing would, it saves them. Before, a hero below 75% health with a tonic never looked at its other potions, and none ever drank two together. Tonics are only drunk below 75% health.
+- **Stand:** a hero about to run does the same check. If some of its potions would win and leave it healthy enough, it drinks them and fights on. A frightened hero must also find the courage, so cowardly heroes still run more. A Bravery Draught gives it that courage, but no longer in a fight it thinks it would lose.
+- **No second thoughts:** for 10 seconds after drinking, nothing frightens it off. Bad wounds still do.
 - **Run:** otherwise it runs. If it drinks a tonic on the way because something is still after it, it keeps running until it has rested at its guild, however healthy it is by then. Only the Royal Decree power calls it back.
 
 Drinking takes no attack: potions have their own timer. In 96 full test games before and 96 after, with a computer player, on all four maps:
 
 | | 0.9.16 | 0.9.17 |
 |---|---|---|
-| Tonics drunk on the run | 4,056 | 2,793 |
+| Tonics drunk on the run | 4,056 | 2,673 |
 | of those, heroes who went back to fighting within 20 seconds without resting | 3,841 (95%) | 0 |
-| Tonics drunk while fighting | 3,208 | 4,184 |
-| Times a hero ran away | 27,004 | 20,271 |
-| Heroes lost per game | 24.7 | 22.1 |
-| Games won | 50 | 59 |
-| Games lost | 46 | 37 |
+| Tonics drunk while fighting | 3,208 | 3,951 |
+| Haste Potions, Giant's Brews and Bravery Draughts drunk | 104 | 202 |
+| Times a hero drank two or more potions together | 0 | 47 |
+| Times a hero ran away | 27,004 | 19,460 |
+| Heroes lost per game | 24.7 | 21.4 |
+| Games won | 50 | 51 |
+| Games lost | 46 | 45 |
 
 **Gear shows on the hero.** Each armor tier changes its outfit, shields and weapons glint or glow at higher tiers, and a tier 3 ring adds a faint aura.
 
@@ -1420,7 +1424,7 @@ The numbers for buildings, monsters, lairs and regions are the browser game's, c
 - Heroes only buy what you have researched. The Healing Tonic is free from the start. Each kind of shop researches one item at a time, and needs a finished shop of that kind standing.
 - Shops go up to tier 3, and need the Keep at the same tier. A tier counts for every shop of that kind.
 - Heroes shop with their own gold. Within 600 px of the shop, better gear they can afford comes before bounties, adventures and following a party (since 0.7.6). For consumables they go when they are idle. If the shop is destroyed while they are on their way, they give up at once and look for another one or something else to do (since 0.9.1). The same goes for a tavern. Charisma lowers their price, and personality decides how much they spend and how many potions of one kind they carry. Since 0.9.0 their [Strength](#strength-carry-weight-and-potion-slots) limits what they can carry. The town keeps 40% of each sale, which waits in the nearest Marketplace (or in the shop, if there is none) for a collector.
-- In a fight, a hero drinks a potion only when it thinks that turns a loss into a win. Clever heroes judge this better. A badly hurt hero falling back or fleeing drinks a tonic when something is still after it, though about 1 time in 10 it forgets (since 0.7.6), and then keeps running until it has rested (since 0.9.17). A badly hurt hero that would win once healed drinks its tonic and fights on instead of running (since 0.9.17). Rations are eaten between fights, knives and fire flasks are thrown, a Bravery Draught is drunk instead of fleeing, and an Elixir of Life brings its owner back once.
+- In a fight, a hero drinks a potion only when it thinks that turns a loss into a win. Clever heroes judge this better. A badly hurt hero falling back or fleeing drinks a tonic when something is still after it, though about 1 time in 10 it forgets (since 0.7.6), and then keeps running until it has rested (since 0.9.17). Since 0.9.17 it weighs all its potions, alone and together, drinks the fewest that win, and does so before it decides to run. Rations are eaten between fights, knives and fire flasks are thrown, a Bravery Draught is drunk instead of fleeing (since 0.9.17 only if the hero thinks it can win), and an Elixir of Life brings its owner back once.
 - Weapons and armor of tier 2 and 3 change how a hero looks, until they reach level 10 and take a subclass. Shops look better with each tier.
 
 **Skills** are learned at levels 1, 5, 10, 15 and 20. A hero gets one at random from its class's list, and from level 10 on from its subclass's. Monsters learn theirs at levels 1, 3, 5 and 7. There are 468 in all. Most have the browser game's effects, 113 came with the hero redesign, and the ones heroes learn at level 15 are [all passives](#hero-subclasses) since 0.9.6. Since 0.9.0 they cost [mana](#mana), apart from heroes' [emergency skills](#emergency-skills) since 0.9.3, and most take the place of an attack. Some are always on. The rest are used by themselves: hard strikes, blasts, volleys, curses, shields, heals, taunts, battle cries and leaps. They can leave rot (hurts over time), wither (weaker attacks), frailty (takes more damage) or chill (slower). When several of one kind overlap, the strongest counts, and a weaker one that lasts longer takes over when it ends. The same goes for shields, marks and boosts from skills and god powers. An attack that misses does nothing else either, and Resurrection is kept for heroes.
