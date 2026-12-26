@@ -63,7 +63,7 @@ const hero = (k, h) => {
     ['Signature', str(SIG[k][0])], ['SignatureText', str(SIG[k][1])], ['MainStat', str(h.prim)], ['StatOrder', strs(h.order)], ['PrimaryStats', strs(prims)], ['Loyalty', num(CLS_LOYAL[k] ?? .5)], ['Subclasses', `new[] { ${h.sub.map(sub).join(', ')} }`], ['Habits', habits]]);
 };
 const monster = (k, m) => make('MonsterType', [['Key', str(k)], ['Name', str(m.n)], ['Family', str(m.fam)], ['Behaviour', str(m.ai)], ['Hp', num(m.hp)], ['Attack', num(m.atk)], ['Range', num(m.rng)], ['Cooldown', num(m.cd)], ['Heft', num(m.heft)], ['Dex', num(m.dex)], ['Int', num(m.int)], ['Wis', num(m.wis)],
-  ['Speed', num(m.spd)], ['Radius', num(m.r)], ['Xp', num(m.xp)], ['Loot', num(m.loot)], ['Threat', num(m.thr)], ['Armor', n0(m.ar)], ['MagicResist', n0(m.mr)], ['Magic', m.magic ? 'true' : undefined],
+  ['Speed', num(m.spd)], ['Radius', num(m.r)], ['Xp', num(m.xp)], ['Loot', num(m.loot)], ['Threat', num(m.thr)], ['Category', 'MonsterCategory.' + m.category], ['HeroesNeeded', num(m.heroes)], ['Armor', n0(m.ar)], ['MagicResist', n0(m.mr)], ['Magic', m.magic ? 'true' : undefined],
   ['Dodge', n0(m.dodge)], ['Regen', n0(m.regen)], ['RegenInCombat', num(m.soft && m.soft.inC != null ? m.soft.inC : 0)], ['Heal', n0(m.heal)], ['Leader', m.aura ? 'true' : undefined], ['RiseChance', n0(m.rise)],
   ['Spoils', m.spoils ? 'true' : undefined], ['EvolvesTo', m.evo && str(m.evo)], ['EvolveLevel', n0(m.elv)], ['Leash', num(LEASH[m.ai] || 400)], ['Sprite', str(k)], ['SpriteSize', num(MSZ[k] || 3)]]);
 const spawn = m => `new[] { ${m.map(([k, w]) => `new SpawnChance(${str(k)}, ${num(w)})`).join(', ')} }`;

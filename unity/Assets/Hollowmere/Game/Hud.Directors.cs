@@ -82,7 +82,7 @@ namespace Hollowmere.Game
       };
       if (World.Setup.Mode == MatchMode.Rivals && Several) rows.Add(("   rival heroes", Tenths(w.Rivals)));
       rows.Add(("Hunting heroes", Tenths(w.Hunting)));
-      rows.Add(("Attack and spawn speed", "\u00d7" + World.LairSpeed.ToString("0.##", System.Globalization.CultureInfo.InvariantCulture)));
+      rows.Add(("Spawn speed", "\u00d7" + World.LairSpeed.ToString("0.##", System.Globalization.CultureInfo.InvariantCulture)));
       rows.Add(("Attacks", null));
       foreach (var a in World.AttackPlans()) rows.Add((a.Name, a.Sent + " sent" + (a.Next == null ? "" : a.Next <= 0 ? ", due" : ", next " + Mathf.CeilToInt(a.Next.Value) + " s")));
       return rows;

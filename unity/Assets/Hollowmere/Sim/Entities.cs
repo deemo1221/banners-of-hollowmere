@@ -411,7 +411,6 @@ namespace Hollowmere.Sim
   {
     public TourPhase Phase;
     public float RestFor;
-    public int Done;
     /// <summary>Villages still to visit, nearest first. Null before the round starts.</summary>
     public List<Lair> Stops;
   }
@@ -459,7 +458,7 @@ namespace Hollowmere.Sim
     // gnarling villages
     /// <summary>1 to 5 for a gnarling village, 0 for everything else.</summary>
     public int Size;
-    public float GrowIn, RebuildIn, ScoutsIn, WeighIn, RegroupUntil;
+    public float GrowIn, RebuildIn, ScoutsIn;
     /// <summary>Until then it raises new gnarlings slowly, because its warband was just beaten.</summary>
     public float LullUntil;
     /// <summary>A Plaguebringer's rot eats it until then.</summary>

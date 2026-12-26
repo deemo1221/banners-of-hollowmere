@@ -103,8 +103,14 @@ namespace Hollowmere.Sim
     public int Weight;
   }
 
+  /// <summary>How many heroes an even fight takes. Swarm: one hero beats five or more. Group: one beats three to five. Solo: one beats one or two. Party: two to four beat one. MultiParty: four to eight. Raid: more.</summary>
+  public enum MonsterCategory { Swarm, Group, Solo, Party, MultiParty, Raid }
+
   public sealed class MonsterType
   {
+    public MonsterCategory Category;
+    /// <summary>How many heroes of the same level it takes to beat one: .25 is one hero for four of them. Attacks on the town are sized with it.</summary>
+    public float HeroesNeeded = 1;
     public string Key, Name, Family, Behaviour, EvolvesTo, Sprite;
     public float Hp, Attack, Range, Cooldown, Speed, Radius, Xp, Loot, Threat, Armor, MagicResist, Dodge, Regen, RegenInCombat, Heal, RiseChance, Leash, SpriteSize;
     public int EvolveLevel;

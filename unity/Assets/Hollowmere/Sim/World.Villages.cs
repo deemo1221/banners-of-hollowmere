@@ -8,9 +8,9 @@ namespace Hollowmere.Sim
   {
     const float TowerReach = 175, TowerCover = TowerReach + 40, VillageGuarded = 320, HomeGroundReach = 260, HomeFeudReach = HomeGroundReach + 120;
     const float RebuildWait = 155, LullLasts = 150, ShockLasts = 15, ShockReach = 300, ShockCut = .3f, SlipAwayOver = 20;
-    /// <summary>A warband sets out when it is this strong next to all your defenders, breaks when only this share is left, and breaks when the defenders around it are this many times stronger.</summary>
-    const float DaresAt = .7f, BreaksAt = .5f, OutmatchedAt = 2;
-    const int CrowdStart = 4, StaysHome = 2, TourRounds = 3, ArmyLeast = 6;
+    /// <summary>A warband breaks when only this share is left, and when the defenders around it are this many times stronger.</summary>
+    const float BreaksAt = .5f, OutmatchedAt = 2;
+    const int CrowdStart = 4, StaysHome = 2, ArmyLeast = 6;
     static readonly MonsterType WarLeaderType = GameData.Monsters["warlord"];
     static readonly string[] StartTowers = { "gtower", "gtower" };
     /// <summary>Where outbuildings stand around the Warchief's seat.</summary>
@@ -160,40 +160,16 @@ namespace Hollowmere.Sim
         if (!Monsters.Exists(m => !m.Dead && m.Scouts?.Home == l)) SendScouts(l);
       }
       if (l.Warband != null) WatchWarband(l, dt);
-      else l.WeighIn -= dt;
     }
 
-    /// <summary>A Warchief rises among enough goblins, and marches once the village is full and his band is strong enough for your defenders.</summary>
-    void PlanWarband(Lair l, List<Monster> home, string where)
+    /// <summary>A Warchief rises among enough goblins. He marches when the next town attack is due.</summary>
+    void RaiseWarchief(Lair l, List<Monster> home, string where)
     {
-      var chief = home.Find(m => m.Type.Leader);
-      if (chief == null)
-      {
-        l.EventIn = 1;
-        if (home.Count < 4) return;
-        chief = Strongest(home);
-        Become(chief, Warchief);
-        l.EventIn = Rng.Range(60, 90) / Difficulty;
-        Log(null, "A Gnarling Warchief rises at " + where + " and starts gathering a warband.");
-        if (KnownTo(l)) Toast(null, "A Gnarling Warchief is gathering a warband!");
-        return;
-      }
       l.EventIn = 1;
-      if (l.Warband != null || Time < 300 || l.RegroupUntil > Time || home.Count < Math.Min(l.Type.Cap, 5 + (int)(Time / 500))) return;
-      float war = 0;
-      foreach (var m in home) war += FullMight(m);
-      if (war >= DefenceNear(null) * DaresAt)
-      {
-        l.Warband = new Warband { Leader = chief };
-        March(l, home);
-        NoteAttack(l.Type.Key);
-        Announce(null, "A gnarling warband of " + home.Count + " marches out of " + where + "!", "A gnarling warband marches on Hollowmere!");
-      }
-      else if (l.WeighIn <= 0)
-      {
-        l.WeighIn = Rng.Range(80, 120);
-        Log(null, "Gnarling scouts from " + where + " size up your defenders and decide to wait.");
-      }
+      if (home.Count < 4 || home.Exists(m => m.Type.Leader)) return;
+      Become(Strongest(home), Warchief);
+      Log(null, "A Gnarling Warchief rises at " + where + " and starts gathering a warband.");
+      if (KnownTo(l)) Toast(null, "A Gnarling Warchief is gathering a warband!");
     }
 
     static Monster Strongest(List<Monster> home)
@@ -216,12 +192,12 @@ namespace Hollowmere.Sim
     /// <summary>Health times damage per second, as if it were unhurt.</summary>
     float FullMight(Unit u) => u.MaxHp * DamageRate(u);
 
-    /// <summary>The fighting strength of every hero and guard, or of those close to someone.</summary>
+    /// <summary>The fighting strength of every hero and guard close to someone.</summary>
     float DefenceNear(Entity e)
     {
       float s = 0;
-      foreach (var h in Heroes) if (!h.Dead && (e == null || h.Distance(e) < 260)) s += FullMight(h);
-      foreach (var t in Townsfolk) if (!t.Dead && t.Role == TownRole.Guard && (e == null || t.Distance(e) < 260)) s += FullMight(t);
+      foreach (var h in Heroes) if (!h.Dead && h.Distance(e) < 260) s += FullMight(h);
+      foreach (var t in Townsfolk) if (!t.Dead && t.Role == TownRole.Guard && t.Distance(e) < 260) s += FullMight(t);
       return s;
     }
 
@@ -273,7 +249,6 @@ namespace Hollowmere.Sim
     {
       bool army = l.Warband.Leader.Type == WarLeaderType;
       l.Warband = null;
-      l.RegroupUntil = Time + Rng.Range(70, 100);
       foreach (var v in Lairs) if (v == l || army && IsVillage(v)) StartLull(v, false);
     }
 
@@ -448,7 +423,7 @@ namespace Hollowmere.Sim
     /// <summary>A Warchief who won all his levels in battle can become the War Leader. There is only ever one.</summary>
     bool MayLeadAll(Monster m) => m.KillLevel >= m.Type.EvolveLevel && KeepsHome(m) && m.Home.CalmUntil <= Time && FindWarLeader() == null;
 
-    /// <summary>He walks to every village in turn, takes all but two of its goblins, and marches when his army is strong enough or after three rounds.</summary>
+    /// <summary>He walks to every village in turn, takes all but two of its goblins, and marches when the next town attack is due.</summary>
     void UpdateWarLeader(float dt)
     {
       var w = FindWarLeader();
@@ -486,23 +461,30 @@ namespace Hollowmere.Sim
         if (home.Count > StaysHome && KnownTo(stop)) Log(null, "The Goblin War Leader takes " + (home.Count - StaysHome) + " goblins from the " + GameData.Villages[stop.Size - 1].Name + " into his army.");
         return;
       }
-      tour.Done++;
-      var army = Monsters.FindAll(m => !m.Dead && m.Warband == w.Warband);
-      float war = 0;
-      foreach (var m in army) war += FullMight(m);
-      if (army.Count > ArmyLeast && Time > 300 && w.Home.Warband == null && (war >= DefenceNear(null) * DaresAt || tour.Done >= TourRounds))
-      {
-        tour.Phase = TourPhase.Marching;
-        tour.Done = 0;
-        w.Home.Warband = w.Warband;
-        March(w.Home, army);
-        NoteAttack(WarLeaderArmy);
-        foreach (var l in Lairs) if (IsVillage(l) && l != w.Home) StartLull(l, true);
-        Announce(null, "The Goblin War Leader marches on Hollowmere with an army of " + army.Count + "!", "The Goblin War Leader marches with his army!");
-        return;
-      }
       tour.Phase = TourPhase.Resting;
       tour.RestFor = Rng.Range(30, 45);
+    }
+
+    /// <summary>When a town attack is due the War Leader takes it for himself, with as many of his army as the attack needs. The rest go home.</summary>
+    bool LeaderMarches()
+    {
+      var w = FindWarLeader();
+      if (w?.Tour == null || w.Tour.Phase == TourPhase.Marching || w.Home == null || w.Home.Dead || w.Home.Warband != null) return false;
+      var army = Monsters.FindAll(m => !m.Dead && m != w && m.Warband == w.Warband);
+      if (w.Warband == null || army.Count < ArmyLeast) return false;
+      float size = AttackSize(), sent = w.Type.HeroesNeeded;
+      var party = new List<Monster> { w };
+      foreach (var m in army)
+        if (sent < size || party.Count <= ArmyLeast) { party.Add(m); sent += m.Type.HeroesNeeded; }
+        else m.Warband = null;
+      w.Tour.Phase = TourPhase.Marching;
+      w.Home.Warband = w.Warband;
+      March(w.Home, party);
+      attackers.AddRange(party);
+      NoteAttack(WarLeaderArmy);
+      foreach (var l in Lairs) if (IsVillage(l) && l != w.Home) StartLull(l, true);
+      Announce(null, "The Goblin War Leader marches on Hollowmere with an army of " + party.Count + "!", "The Goblin War Leader marches with his army!");
+      return true;
     }
 
     /// <summary>Between marches he walks to the next village, or waits around his own.</summary>

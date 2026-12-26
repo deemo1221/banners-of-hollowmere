@@ -589,9 +589,16 @@ namespace Hollowmere.Game
       Title(m.Name, Doing(m).TrimEnd('.'));
       HealthLine(m);
       ManaLine(m);
-      Pairs("Health", HealthOf(m), "Mana", ManaOf(m), "One action every", m.AttackEvery.ToString("0.00") + "s", "Level", m.Level.ToString(), "Danger", m.Threat.ToString("0.0"), "Armor", Percent(m.Type.Armor), "Magic resist", Percent(m.Type.MagicResist), "Attacks with", m.Type.Magic ? "Magic" : "Weapons");
+      Pairs("Health", HealthOf(m), "Mana", ManaOf(m), "One action every", m.AttackEvery.ToString("0.00") + "s", "Level", m.Level.ToString(), "Danger", m.Threat.ToString("0.0"), "Category", CategoryOf(m.Type), "Armor", Percent(m.Type.Armor), "Magic resist", Percent(m.Type.MagicResist), "Attacks with", m.Type.Magic ? "Magic" : "Weapons");
       SkillRows(m);
       BountyAction(m);
+    }
+
+    /// <summary>Its category and what that means in heroes.</summary>
+    static string CategoryOf(MonsterType t)
+    {
+      string heroes = t.HeroesNeeded > 1 ? "takes " + t.HeroesNeeded.ToString("0") + " heroes" : t.HeroesNeeded > .5f ? "a match for 1 hero" : "1 hero beats " + (1 / t.HeroesNeeded).ToString("0");
+      return (t.Category == MonsterCategory.MultiParty ? "Multi-party" : t.Category.ToString()) + ", " + heroes;
     }
 
     string Doing(Monster m)

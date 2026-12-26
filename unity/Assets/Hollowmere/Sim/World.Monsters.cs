@@ -6,7 +6,7 @@ namespace Hollowmere.Sim
   // Lairs, what they send, and how monsters behave.
   public sealed partial class World
   {
-    const int MaxMonsterLevel = 8, SpawnLevelMax = 5, LairGuards = 2, LeastImps = 3;
+    const int MaxMonsterLevel = 8, SpawnLevelMax = 7, LairGuards = 2;
     static readonly MonsterType Warchief = GameData.Monsters["chief"];
 
     Lair NewLair(LairType t, float x, float y)
@@ -21,19 +21,39 @@ namespace Hollowmere.Sim
       var t = GameData.Lairs[key];
       var l = NewLair(t, x, y);
       l.SpawnIn = Rng.Range(3, 18);
-      l.EventIn = t.Town ? Rng.Range(40, 60) : Rng.Range(FirstEvent(key), FirstEvent(key) + 60);
+      l.EventIn = t.Town ? Rng.Range(40, 60) : FirstVisit(key);
       if (key == "warren") FoundVillage(l);
       for (int i = 0; i < (t.Town ? 1 : 2); i++) SpawnMonster(l);
       return l;
     }
 
-    static float FirstEvent(string lair) => lair == "warren" || lair == "nest" ? 200 : lair == "rift" ? 220 : lair == "cairn" || lair == "spire" ? 260 : 240;
+    /// <summary>Hulks and trolls take a party of heroes, so none comes to town before there can be one.</summary>
+    float FirstVisit(string lair) => lair == "mire" || lair == "den" ? Rng.Range(540, 900) : Rng.Range(200, 320);
+    /// <summary>Lairs that trouble you between the town attacks each keep their own uneven time, and send no more as the game goes on.</summary>
+    float NextVisit() => QuietRegion ? Rng.Range(480, 1200) : Rng.Range(240, 660);
+
+    /// <summary>Monsters are born at level 1 or 2 in the first ten minutes, 3 or 4 in the next ten and 5 to 7 after that. One in four is two or three levels ahead, though never those a game starts with, and late in the game some lag behind.</summary>
+    int BirthLevel()
+    {
+      float at = GrowthTime / 60;
+      int level = at < 10 ? 1 + (int)(at / 10 + Rng.Value()) : at < 20 ? 3 + (int)((at - 10) / 10 + Rng.Value()) : 5 + Math.Min(2, (int)((at - 20) * .12f + Rng.Value()));
+      if (Time > 0 && Rng.Chance(.25f)) level += 2 + Rng.Below(2);
+      else if (at >= 20 && Rng.Chance(.15f)) level -= 2;
+      return Math.Min(SpawnLevelMax, level);
+    }
+
+    /// <summary>A Brute, Sharpeye or Elder Hexer is a sign of a high level: below it, the goblin it evolves from comes instead.</summary>
+    static string AtAge(string kind, int level)
+    {
+      foreach (var t in GameData.Monsters.Values) if (t.EvolvesTo == kind && t.Family == "gnar" && level < t.EvolveLevel) return t.Key;
+      return kind;
+    }
 
     Monster SpawnMonster(Lair l, string kind = null)
     {
-      int level = 1 + (int)(Time / 480 + Rng.Value());
+      int level = BirthLevel();
       if (IsVillage(l)) level = Math.Max(level, VillageLevel(l));
-      var m = Hatch(kind ?? PickMonster(BreedOf(l)), l.X, l.Y, l.Radius + 8, l.Type.Key == "hgrave" ? GraveStrength : l.Type.Town ? 1 : Region.Power, Math.Min(SpawnLevelMax, level));
+      var m = Hatch(kind ?? AtAge(PickMonster(BreedOf(l)), level), l.X, l.Y, l.Radius + 8, l.Type.Key == "hgrave" ? GraveStrength : l.Type.Town ? 1 : Region.Power, level);
       m.Home = l;
       return m;
     }
@@ -47,11 +67,11 @@ namespace Hollowmere.Sim
       return kinds[kinds.Count - 1].Monster;
     }
 
-    /// <summary>A new monster some distance from a spot, in a random direction. Monsters get stronger as the game goes on.</summary>
+    /// <summary>A new monster some distance from a spot, in a random direction. Monsters get stronger for the first half hour.</summary>
     Monster Hatch(string kind, float x, float y, float distance, float strength, int atLevel)
     {
       float a = Rng.Range(0, MathF.PI * 2);
-      var m = new Monster { Id = nextId++, Type = GameData.Monsters[kind], Strength = (1 + Time / 1200) * strength, X = Map.ClampX(x + Maths.Cos(a) * distance, 20), Y = Map.ClampY(y + Maths.Sin(a) * distance, 20), Level = atLevel };
+      var m = new Monster { Id = nextId++, Type = GameData.Monsters[kind], Strength = (1 + GrowthTime / 2000) * strength, X = Map.ClampX(x + Maths.Cos(a) * distance, 20), Y = Map.ClampY(y + Maths.Sin(a) * distance, 20), Level = atLevel };
       for (int level = 1; level <= m.Level; level++) LearnAt(m, level);
       Refresh(m);
       m.Hp = m.MaxHp;
@@ -113,7 +133,8 @@ namespace Hollowmere.Sim
       }
       if (IsVillage(l)) UpdateVillage(l, dt);
       if (l.CalmUntil > Time) { l.EventIn = Math.Max(l.EventIn, 5); return; }
-      if (l.CalmUntil > 0 && !farLairsWoke) { farLairsWoke = true; Announce(null, "Ten minutes in: the far lairs stir and will now raid your town too.", "The far lairs stir!"); }
+      if (l.CalmUntil > 0 && !farLairsWoke) { farLairsWoke = true; Announce(null, "Ten minutes in: the far lairs stir and will now trouble your town too.", "The far lairs stir!"); }
+      if (l.Type.Key == "rift") return; // it only erupts when a town attack is due
       if ((l.EventIn -= dt) <= 0) LairEvent(l, home);
     }
 
@@ -125,11 +146,11 @@ namespace Hollowmere.Sim
       switch (l.Type.Key)
       {
         case "warren":
-          PlanWarband(l, home, where);
+          RaiseWarchief(l, home, where);
           return;
         case "mire":
         case "den":
-          l.EventIn = Rng.Range(130, 170) / Difficulty;
+          l.EventIn = NextVisit();
           var hungry = home.Find(m => m.Hunting == null);
           var house = Nearest(Buildings, l, 1e9f, b => b.Type.Key == "house" && !b.Ruin);
           if (hungry == null || house == null) return;
@@ -139,27 +160,19 @@ namespace Hollowmere.Sim
           return;
         case "cairn":
         case "spire":
-          l.EventIn = Rng.Range(120, 160) / Difficulty;
+          l.EventIn = NextVisit();
           if (home.Count == 0) return;
           foreach (var m in home) m.HauntFor = 35;
           NoteAttack(l.Type.Key);
           if (l.Type.Key == "cairn") Announce(under, "An ash storm howls out of " + where + ". Its wraiths are hunting your heroes.", "Ash storm! Wraiths are hunting your heroes!");
           else Announce(under, "A blizzard howls out of " + where + ". Its wisps are hunting your heroes.", "Blizzard! Rime wisps are hunting your heroes!");
           return;
-        case "rift":
-          if (home.Count < LeastImps) { l.EventIn = 5; return; }
-          l.EventIn = Rng.Range(150, 190) / Difficulty;
-          if (Time > 360 && !home.Exists(m => m.Type.Leader)) Become(home[0], GameData.Monsters["fiend"]);
-          foreach (var m in home) Raid(m);
-          NoteAttack(l.Type.Key);
-          Announce(under, "The ground erupts: " + home.Count + " imps pour out toward your town!", "An Ember Rift erupts! Imps pour toward Hollowmere!");
-          return;
         case "nest":
-          l.EventIn = Rng.Range(150, 190) / Difficulty;
+          l.EventIn = NextVisit();
           if (home.Count == 0) return;
           if (Time > 400 && !home.Exists(m => m.Type.Leader)) Become(home[0], GameData.Monsters["mother"]);
           for (int i = 0; i < home.Count; i += 2) home[i].HauntFor = 30;
-          NoteAttack(l.Type.Key);
+          NoteAttack(SpiderHunt);
           Announce(under, "A spider hunting party creeps out of " + where + " after your heroes.", "Spiders are hunting your heroes!");
           return;
         case "grate":
@@ -170,8 +183,8 @@ namespace Hollowmere.Sim
           Log(under, "Rats boil out of a sewer grate!");
           return;
         case "hgrave":
-          l.EventIn = Rng.Range(220, 280) / Difficulty;
-          int risen = Math.Min(3, 1 + (int)(Time / 900));
+          l.EventIn = Rng.Range(220, 280);
+          int risen = Math.Min(3, 1 + (int)(GrowthTime / 900));
           for (int i = 0; i < risen; i++) Raid(SpawnMonster(l));
           NoteAttack(l.Type.Key);
           Announce(under, "The dead rise from the " + l.Name + ": " + risen + " march on your town.", "The dead are rising!");
