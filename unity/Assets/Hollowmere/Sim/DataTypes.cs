@@ -70,7 +70,7 @@ namespace Hollowmere.Sim
     public bool Free;
     /// <summary>Leaves monsters near a lair alone.</summary>
     public bool Loner;
-    /// <summary>Leaves a raider to others once enough heroes are on it.</summary>
+    /// <summary>Leaves a rival raiding the town to others once enough heroes are on them. Everyone does that with monsters.</summary>
     public bool Cover;
     /// <summary>How readily it joins parties, tags along with friends, and stops at the Tavern.</summary>
     public float Party = 1, Follow = 1, Tavern = 1;
