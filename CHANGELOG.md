@@ -5,11 +5,13 @@ All notable changes to Banners of Hollowmere, newest first. Each entry matches a
 ## Unity 0.9.17 — Heroes use their potions mid-fight
 Unity only. Older Unity saves still load, but everyone in an online game needs 0.9.17.
 - **Every potion counts:** a hero who thinks it is losing weighs its tonics, Haste Potion, Giant's Brew and Bravery Draught, alone and together, and drinks the fewest that would win the fight. Before, a hurt hero with a tonic never looked at the others, and none drank two together.
+- **All its tonics count:** a hero with several judges a fight as if it will drink each one when hurt again. It still drinks one at a time, and in a fight only below half health instead of 75%.
+- **Nobody is always right:** each hero has a gut feeling about a fight that can be off, less so with more Intelligence. This is not new, but now has a test.
 - **Drink and fight on:** a hero about to run makes the same check first, and stays if its potions would win the fight. For 10 seconds after drinking nothing frightens it off, though bad wounds still do.
 - **Bravery Draughts** are no longer drunk in a fight the hero thinks it would lose.
 - **Drink and keep running:** a hero who drinks on the run keeps running until it has rested. Before, the tonic lifted it over the health at which it retreats, so it turned straight back into the fight.
-- **In 96 full test games before and 96 after,** 95% of the heroes who drank on the run were back in a fight within 20 seconds without resting. Now none are. Heroes ran away 28% less often and 21 of them fell a game instead of 25. The computer player won 51 games instead of 50.
-- **Tests:** 17 more in `HeroErrandTests.cs`.
+- **In 96 full test games before and 96 after,** 95% of the heroes who drank on the run were back in a fight within 20 seconds without resting. Now none are. Heroes ran away 27% less often and 20 of them fell a game instead of 25. The computer player won 63 games instead of 50, so the game may be a little easier.
+- **Tests:** 23 more in `HeroErrandTests.cs`.
 - README updated.
 
 ## Unity 0.9.16 — Heroes don't all run to the same fight

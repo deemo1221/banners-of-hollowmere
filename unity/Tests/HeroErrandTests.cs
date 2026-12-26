@@ -103,10 +103,12 @@ public class HeroErrandTests
   [InlineData(1.1f, .6f, "haste brew draught", "brew haste")] // the cheapest that wins is enough
   [InlineData(1.3f, .6f, "haste brew", "brew")]
   [InlineData(1.45f, .6f, "haste brew", "haste")]
-  [InlineData(1.3f, .9f, "tonic haste", "tonic")]             // barely hurt, so a tonic would be wasted
+  [InlineData(1.3f, .9f, "tonic haste", "haste tonic")]       // the tonic will win it, but not until it is badly hurt
+  [InlineData(1.3f, .4f, "tonic haste", "haste")]
+  [InlineData(3f, .4f, "tonic gtonic", "gtonic")]             // it needs both, one at a time
   [InlineData(1.8f, .6f, "haste brew", "")]                   // neither wins alone, but together they do
-  [InlineData(2.2f, .6f, "tonic haste", "")]
-  [InlineData(3f, .6f, "tonic haste brew", "")]
+  [InlineData(2.2f, .6f, "tonic haste", "tonic")]
+  [InlineData(3f, .6f, "tonic haste brew", "tonic")]
   [InlineData(9f, .6f, "tonic haste brew", "brew haste tonic")] // nothing helps, so it saves them
   public void AHeroDrinksTheFewestPotionsThatWinTheFight(float by, float health, string potions, string left)
   {
@@ -116,13 +118,57 @@ public class HeroErrandTests
   }
 
   [Theory]
-  [InlineData("tonic haste", true)] [InlineData("tonic", false)] [InlineData("haste brew", false)]
-  public void AHeroAboutToRunChecksItsWholePack(string potions, bool stays)
+  [InlineData(8, "tonic haste", "")] [InlineData(8, "tonic gtonic", "tonic")] [InlineData(11, "tonic gtonic", "gtonic")] [InlineData(8, "tonic", null)] [InlineData(8, "haste brew", null)]
+  public void AHeroAboutToRunChecksItsWholePack(float by, string potions, string left)
   {
-    var (_, hero, foe) = LosingFight(8, .1f, potions.Split(' '));
+    bool stays = left != null;
+    var (_, hero, foe) = LosingFight(by, .1f, potions.Split(' '));
     Assert.Equal(!stays, hero.Retreating);
     Assert.Equal(stays, hero.Foe == foe);
-    if (stays) Assert.Equal("", Left(hero));
+    if (stays) Assert.Equal(left, Left(hero));
+  }
+
+  /// <summary>How often a hero drinks what it should in a fight that one potion turns from a loss into a win.</summary>
+  static float JudgesRight(int intelligence)
+  {
+    var (w, hero, foe) = LosingFight(1.25f, .6f);
+    hero.Stats["int"] = intelligence;
+    float hp = foe.Hp;
+    int right = 0;
+    for (int i = 0; i < 1000; i++)
+    {
+      hero.SizedUp = null; hero.ItemIn = 0; hero.HasteUntil = 0; hero.Pack["haste"] = 1;
+      hero.Hp = hero.MaxHp * .6f; foe.Hp = hp; hero.Foe = foe; hero.Retreating = false; hero.FearFor = 0; hero.ThinkIn = 9;
+      w.Wait(.04f);
+      if (hero.Pack["haste"] == 0) right++;
+    }
+    return right / 1000f;
+  }
+
+  [Fact]
+  public void HeroesMisjudgeTheirPotionsAndCleverOnesLessOften()
+  {
+    float dull = JudgesRight(8), clever = JudgesRight(18);
+    Assert.InRange(clever, .5f, .9f); // nobody is always right
+    Assert.InRange(dull, .05f, clever - .2f);
+  }
+
+  [Fact]
+  public void AHeroDrinksItsTonicsOneByOneInALongFight()
+  {
+    var (w, hero, foe) = LosingFight(2.5f, .6f);
+    hero.Pack["tonic"] = 2;
+    foreach (int left in new[] { 1, 0 })
+    {
+      hero.ItemIn = 0; hero.Hp = hero.MaxHp * .6f;
+      w.Wait(.1f);
+      Assert.Equal(left + 1, hero.Pack["tonic"]); // not hurt enough yet
+      hero.ItemIn = 0; hero.Hp = hero.MaxHp * .45f;
+      if (left == 0) foe.Hp *= .5f;
+      w.Wait(.1f);
+      Assert.Equal(left, hero.Pack["tonic"]);
+      Assert.Same(foe, hero.Foe);
+    }
   }
 
   [Theory]

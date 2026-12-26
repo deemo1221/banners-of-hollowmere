@@ -761,7 +761,9 @@ There are three shops, each with 3 tiers. To put an item on sale, the shop must 
 
 **Potions mid-fight (Unity 0.9.17, not in the browser game yet).** A hero used to run when its health got low, whether or not it had a potion that could help, then drink a tonic on the run, feel better and turn back into the same fight. Now it looks through its whole pack first and makes up its mind once:
 
-- **It weighs every potion, alone and together:** Healing Tonic or Greater Tonic, Haste Potion, and Giant's Brew or Bravery Draught. If it thinks it is losing, it drinks the fewest that would win the fight, and the cheapest of those. If nothing would, it saves them. Before, a hero below 75% health with a tonic never looked at its other potions, and none ever drank two together. Tonics are only drunk below 75% health.
+- **It weighs every potion, alone and together:** Healing Tonic or Greater Tonic, Haste Potion, and Giant's Brew or Bravery Draught. If it thinks it is losing, it drinks the fewest that would win the fight, and the cheapest of those. If nothing would, it saves them. Before, a hero below 75% health with a tonic never looked at its other potions, and none ever drank two together.
+- **It counts all its tonics, but drinks them one at a time.** A hero with two or three judges the fight as if it will drink each one when it gets hurt again. In a fight it drinks a tonic only below half health (75% before), so little is wasted. An Elixir of Life doesn't count: nobody plans to die.
+- **It is never quite sure.** A hero gets one gut feeling per fight about how it is going, which can be too hopeful or too gloomy, so it sometimes drinks for nothing, or runs from a fight it could win. Intelligence makes it more accurate: in a close fight that one Haste Potion would win, a hero with 18 Intelligence drinks it 2 times in 3, one with 8 about 1 time in 6.
 - **Stand:** a hero about to run does the same check. If some of its potions would win and leave it healthy enough, it drinks them and fights on. A frightened hero must also find the courage, so cowardly heroes still run more. A Bravery Draught gives it that courage, but no longer in a fight it thinks it would lose.
 - **No second thoughts:** for 10 seconds after drinking, nothing frightens it off. Bad wounds still do.
 - **Run:** otherwise it runs. If it drinks a tonic on the way because something is still after it, it keeps running until it has rested at its guild, however healthy it is by then. Only the Royal Decree power calls it back.
@@ -770,15 +772,15 @@ Drinking takes no attack: potions have their own timer. In 96 full test games be
 
 | | 0.9.16 | 0.9.17 |
 |---|---|---|
-| Tonics drunk on the run | 4,056 | 2,673 |
+| Tonics drunk on the run | 4,056 | 2,850 |
 | of those, heroes who went back to fighting within 20 seconds without resting | 3,841 (95%) | 0 |
-| Tonics drunk while fighting | 3,208 | 3,951 |
-| Haste Potions, Giant's Brews and Bravery Draughts drunk | 104 | 202 |
-| Times a hero drank two or more potions together | 0 | 47 |
-| Times a hero ran away | 27,004 | 19,460 |
-| Heroes lost per game | 24.7 | 21.4 |
-| Games won | 50 | 51 |
-| Games lost | 46 | 45 |
+| Tonics drunk while fighting | 3,208 | 4,025 |
+| Haste Potions, Giant's Brews and Bravery Draughts drunk | 104 | 183 |
+| Times a hero drank two or more potions together | 0 | 15 |
+| Times a hero ran away | 27,004 | 19,740 |
+| Heroes lost per game | 24.7 | 19.5 |
+| Games won | 50 | 63 |
+| Games lost | 46 | 33 |
 
 **Gear shows on the hero.** Each armor tier changes its outfit, shields and weapons glint or glow at higher tiers, and a tier 3 ring adds a faint aura.
 
