@@ -99,6 +99,8 @@ Before each game you choose a region on the start screen, or **Random**. Picking
 
 Every region has its own ground, trees and weather, its own eight lairs and its own monsters. The regions are tuned to about the same difficulty. Regions with fewer, weaker monster kinds give their monsters a **Power** bonus that multiplies health and damage.
 
+The Unity version uses a Power of ×1 in Gloomweald and ×1.15 in Emberscar (since 0.9.18).
+
 | Region | Look | Near lairs | Far lairs | Power |
 |---|---|---|---|---|
 | Hollowmere Vale | Green meadows, flowers and round oaks | 2 Gnarling villages, 2 Bog Hulk Mires, 1 Ash Cairn | Mire, Ash Cairn, Gnarling village | ×1 |
@@ -875,7 +877,7 @@ Each monster family has its own behaviour, skills and look.
 - **Threat follows real strength.** The threat number heroes weigh before a fight grows with the square root of health × damage: ×1.24 at level 5 and ×1.41 at level 8.
 - **Mire Titans regenerate less in combat** (since 0.90.6). A Mire Titan regenerates 3% of its health a second plus any skill regen (Bog Regrowth, Primordial) out of combat, and a quarter of that in combat: while it has a foe, is falling back, or was hit in the last 5 s. It doesn't regenerate triple while falling back. These rates are the same at every level. No other monster is affected. Its damage used to grow more gently than other monsters' past level 4; now they all grow alike.
 - **Evolution.** Some monsters evolve into a stronger form at a set level. This is the one real jump in strength: the new form keeps its level but has its own, higher base health and damage. It happens only after 20 seconds out of combat, so keep pressure on veterans.
-- **Game time.** All monsters get stronger over time: ×(1 + minutes ÷ 20).
+- **Game time.** All monsters get stronger over time: ×(1 + minutes ÷ 20). The Unity version [grows them differently](#monster-categories-unity-0918-not-in-the-browser-game) and stops after 30 minutes.
 - **Veteran spawns.** Every lair and town spawner hatches higher-level monsters as the game goes on: +1 level every 8 minutes, rounded at random so it creeps up gradually, up to level 5. New monsters average about level 2 at 8 minutes, 3 at 16 and 4 at 24. Because evolution is tied to level, this means lairs start sending out evolved forms (Plague Rats, Brutes, Frost Giants, Rime Specters and so on) once their spawns have been out of combat for 20 seconds. Wandering bands are not affected.
 - **Leash.** A monster gives up a chase once it is too far from where the chase began, and walks back. Raiders and hunters never give up. After giving up it ignores that enemy for 4 to 7 s, even if it is shot by them or a lair-mate calls for help, and takes no new target while it walks back (1.5 to 6 s, however long the walk takes) unless an enemy is right on top of it, or (from 1.5 s after it gave up) another enemy hits it from within 260 px: it fights back against that one (see **Fighting back** below). Wandering bands that stray more than 420 px from their ground give up the same way, but not in the middle of a melee, and out there they only take up an enemy that is already in melee with them.
 - **Committing to a target.** Monsters don't flip between fighting and retreating. One that is falling back takes no target at all, however often it is hit (a Sellsword's Taunting Roar doesn't reach it either), and the Oathless Rider takes none while it rides off to recover. A monster never takes up an enemy it would drop straight away: one more than 380 px off (a Dirgehound pack only pulls in the hounds close enough to its quarry) (850 px for a spider hunting party, 160 px for the Cairnback, 260 px for an Ossuary Crawler). A spider hunting party that meets a guard or townsfolk before any hero keeps fighting it instead of dropping it every half second, and switches to a hero once one comes within 800 px.
@@ -902,7 +904,7 @@ Each monster family has its own behaviour, skills and look.
 
 ### Monster stats
 
-Base values at level 1, before region Power and game-time scaling.
+Base values at level 1, before region Power and game-time scaling. These are the browser game's. The Unity version has [its own health, damage and evolution levels](#monster-categories-unity-0918-not-in-the-browser-game).
 
 | Monster | Family | Health | Damage | Attack | Range | Speed | Armor / MR | Evolves into (level) |
 |---|---|---|---|---|---|---|---|---|
@@ -945,7 +947,69 @@ Base values at level 1, before region Power and game-time scaling.
 | Dirgehound | Wanderer | 50 | 6 | 0.9 s | Melee | 88 | 10% / 0% | — |
 | Cairnback | Wanderer | 1200 | 40 | 2 s | Melee | 24 | 60% / 30% | — |
 
-**The Ash Revenant is weaker in the Unity version** (since 0.9.2): 160 health, 12 damage and 40% armor, instead of 190, 15 and 50%. In 540 test games it caused 21% of all hero deaths before and 14% now, and still kills more heroes in the Emberwaste than anything else. It keeps what makes it a revenant: it strikes from range 120, is fast, dodges 1 attack in 5, hunts the weakest hero, joins ash storms, learns the same skills and is still weak to magic (15% resistance). The gold and experience for killing one are the same.
+**The Ash Revenant** has 40% armor instead of 50% in the Unity version (since 0.9.2). It keeps what makes it a revenant: it strikes from range 120, is fast, dodges 1 attack in 5, hunts the weakest hero, joins ash storms, learns the same skills and is still weak to magic (15% resistance).
+
+### Monster categories (Unity 0.9.18, not in the browser game)
+
+In the Unity version every monster belongs to a category that says how many heroes it takes to beat it. Its page shows the category.
+
+| Category | What it means | Examples |
+|---|---|---|
+| **Swarm** | One hero beats five or more | Rats, roaches, imps, broodlings |
+| **Group** | One hero beats three to five | Unevolved goblins, skeletons, ghouls |
+| **Solo** | One hero beats one or two | Warchief, Brute, wraiths, Magma Fiend |
+| **Party** | Two to four heroes beat one | Bog Hulk, Frost Troll, Grave Knight |
+| **Multi-party** | Four to eight heroes beat one | Mire Titan, Frost Giant, War Leader, Cairnback |
+| **Raid** | Eight to sixteen heroes beat one | None yet |
+
+It is measured in fights between heroes and monsters from the middle of the same game, around 15 to 20 minutes. Early on every monster is a little harder than its category, and late heroes find old monsters easier. Health and damage below replace those in the [table above](#monster-stats) and are at level 1, like there. Threat is the number heroes compare with their own power, and follows from the heroes a monster takes.
+
+| Monster | Category | Heroes to beat it | Health | Damage | Threat | Evolves into (level) |
+|---|---|---|---|---|---|---|
+| Gutter Roach | Swarm | 1 for 8 | 14 | 3 | 0.28 | — |
+| Sewer Rat | Swarm | 1 for 8 | 20 | 4 | 0.31 | Plague Rat (3) |
+| Cinder Imp | Swarm | 1 for 6 | 26 | 4.6 | 0.4 | Magma Fiend (5) |
+| Broodling | Swarm | 1 for 6 | 24 | 4 | 0.4 | Widow Hunter (3) |
+| Flamecaller Imp | Swarm | 1 for 5 | 30 | 6 | 0.45 | Magma Fiend (5) |
+| Gnarling Slinger | Group | 1 for 4 | 40 | 6.7 | 0.54 | Gnarling Sharpeye (5) |
+| Gnarling Hexer | Group | 1 for 4 | 36 | 4 | 0.59 | Gnarling Elder Hexer (5) |
+| Sewer Ooze | Group | 1 for 4 | 62 | 6.2 | 0.59 | — |
+| Gnarling Cutter | Group | 1 for 4 | 48 | 6.8 | 0.61 | Gnarling Brute (5) |
+| Plague Rat | Group | 1 for 4 | 45 | 6.5 | 0.66 | Rat King (6) |
+| Bone Archer | Group | 1 for 3 | 44 | 7.1 | 0.68 | — |
+| Grave Ghoul | Group | 1 for 3 | 53 | 6.1 | 0.71 | — |
+| Bonewalker | Group | 1 for 3 | 56 | 6.8 | 0.73 | Grave Knight (4) |
+| Dirgehound | Group | 1 for 3 | 50 | 6 | 0.73 | — |
+| Web Spinner | Group | 1 for 3 | 38 | 6 | 0.75 | Broodmother (5) |
+| Gnarling Sharpeye | Solo | 1 for 2 | 67 | 12.2 | 1.21 | — |
+| Ash Wraith | Solo | 1 for 2 | 102 | 9.6 | 1.34 | Ash Revenant (4) |
+| Ossuary Crawler | Solo | 1 for 2 | 128 | 10.7 | 1.34 | Ossuary Wyrm (5) |
+| Gnarling Brute | Solo | 1 for 2 | 110 | 13 | 1.23 | Gnarling Warchief (7) |
+| Rime Wisp | Solo | 1 for 2 | 88 | 9.4 | 1.36 | Rime Specter (4) |
+| Widow Hunter | Solo | 1 | 95 | 12 | 1.62 | Broodmother (6) |
+| Gnarling Elder Hexer | Solo | 1 | 65 | 6.5 | 1.7 | — |
+| Fetchling | Solo | 1 | 90 | 8 | 1.9 | — |
+| Magma Fiend | Solo | 1 | 169 | 12.3 | 1.95 | — |
+| Broodmother | Solo | 1 | 208 | 11.6 | 1.97 | — |
+| Gnarling Warchief | Solo | 1 | 195 | 11.2 | 2.02 | Goblin War Leader (8) |
+| Rat King | Solo | 1 | 128 | 9.6 | 1.77 | — |
+| Oathless Rider | Solo | 1 | 187 | 12.8 | 2.07 | — |
+| Rime Specter | Party | 2.6 | 262 | 20 | 5.8 | — |
+| Grave Knight | Party | 2.6 | 300 | 25 | 6.11 | — |
+| Ash Revenant | Party | 2.65 | 300 | 18.5 | 5.92 | — |
+| Ossuary Wyrm | Party | 2.8 | 442 | 22 | 5.95 | — |
+| Frost Troll | Party | 3 | 478 | 31 | 7.05 | Frost Giant (4) |
+| Bog Hulk | Party | 3.1 | 549 | 35 | 7.29 | Mire Titan (4) |
+| Goblin War Leader | Multi-party | 5.1 | 913 | 31 | 9.5 | — |
+| Mire Titan | Multi-party | 6 | 1123 | 51 | 13.4 | — |
+| Frost Giant | Multi-party | 6.2 | 1125 | 49 | 13.84 | — |
+| Cairnback | Multi-party | 6.65 | 1956 | 52 | 15.63 | — |
+
+- **Region Power** differs too: Gloomweald's monsters have no bonus and Emberscar's 15%, instead of 25% and 30%.
+- **Hulks, trolls and what they evolve into** pay more experience and gold than in the browser game, because they take more heroes. So do the Grave Knight, Ash Revenant and Rime Specter.
+- **Levels follow the clock.** New monsters are level 1 or 2 in the first 10 minutes, 3 or 4 until minute 20 and 5 to 7 after that. One in four is 2 or 3 levels ahead, and after minute 20 some are 2 levels behind. The monsters a game starts with are level 1. This replaces **Veteran spawns** above. Big goblin villages still hatch higher levels.
+- **Evolved goblins mean high levels.** Cutters, Slingers and Hexers evolve at level 5 and Brutes at 7. Even the largest village raises no Brute, Sharpeye or Elder Hexer below level 5, but the goblin it evolves from. In test games they were about 3% of a warband in the first 10 minutes, 15% from minute 10 to 20, 40% from 20 to 25 and 60 to 70% after that. The rest are plain goblins.
+- **Growing stops at 30 minutes.** Until then monsters gain health and damage with time as in the browser game: ×(1 + minutes ÷ 20). After that the level, strength and number of new monsters and the size of attacks stay the same. Monsters can still gain levels by fighting.
 
 ### Monster skills in fights
 
@@ -1038,7 +1102,7 @@ One system, the **monster director**, runs the monsters' side of the game (since
 | &nbsp;&nbsp;On the way | Raiders, and hungry hulks and trolls, still marching toward the town |
 | Hunting heroes | Monsters sent after your heroes away from town by a blizzard, an ash storm or a spider nest |
 
-**It decides when attacks start.** Every attack and lair event goes through it:
+**It decides when attacks start.** Every attack and lair event goes through it. This is the browser game; the Unity version has [one clock for town attacks](#town-attacks-unity-0918-not-in-the-browser-game):
 
 | Attack | Sent by | First one | After that (÷ difficulty) |
 |---|---|---|---|
@@ -1070,6 +1134,52 @@ In 9-minute headless test games on three regions with no player, ×0.5 pressure 
 
 ![The monster director's read-out during a game](models/screenshot-director.png)
 
+### Lair roles and wandering bands (Unity 0.9.18, not in the browser game)
+
+Every lair has a role, which says what it is for on the map. The roles are starting points: a lair can do some things its own way, and a map doesn't need all of them. Gloomweald has only Harassers, so it is about exploring in parties.
+
+| Role | What it does | Lairs |
+| --- | --- | --- |
+| Major Foe | Sends the big town attacks, and few wandering bands | Gnarling Town, Ember Rift |
+| Harasser | Sends small attacks on the town at uneven times, and bands that often take a party of heroes | Bog Hulk Mire, Troll Den, Spider Nest (which also sends Gloomweald's town attacks) |
+| Roamer | Fills the wilds with many bands | Ash Cairn, Rime Spire |
+| Nuisance | Small trouble in town | Sewer Grate, graveyards |
+
+- Wandering bands come from the lairs. A Major Foe sends one about every 8 minutes, a Harasser every 2½ (half as often in the first 10 minutes) and a Roamer every 75 seconds. No lair has more than 3 bands out at once, and destroying a lair ends its bands.
+- Small bands are for one hero and stay at level 3 or below. Large ones take 2 to 4 heroes, roam closer to their lair, and are 2 levels higher from minute 15.
+- With fewer than 4 lairs left, Harassers and Roamers send bands twice as often.
+- The game still starts with 12 small bands. Lone wanderers such as the Cairnback belong to no lair.
+- Kills teach 60% more experience, for the hero who makes the kill and for everyone who shares it.
+- Gloomweald's monsters are no longer 25% stronger than elsewhere.
+
+### Town attacks (Unity 0.9.18, not in the browser game)
+
+In the Unity version the big attacks on the town share **one clock**, instead of one for each lair.
+
+- **When.** An attack comes every 4 to 6 minutes, at random. Drums and a message warn you **a minute ahead**.
+- **How large.** An attack is measured in the heroes it takes to beat it, by the [category](#monster-categories-unity-0918-not-in-the-browser-game) of its monsters. It follows the clock, even if you have fewer heroes:
+
+| Minute | 5 | 10 | 15 | 20 | 25 and later |
+|---|---|---|---|---|---|
+| Heroes | 2 | 4 | 8 | 10 | 12 |
+
+- **Gloomweald** is about exploring in parties, so its attacks come every 8 to 12 minutes and take 4 heroes at minute 10, 6 at 20 and 7 at 30.
+- **Who sends it.** The nearest goblin village, Ember Rift or Spider Nest that can attack yet. Monsters at home go first, and new ones join until the attack is large enough. From 3 heroes up it has a leader: a Warchief, a Magma Fiend or a Broodmother. If a War Leader has gathered an army, he leads the next attack himself.
+- **Once all goblin villages, rifts and nests are destroyed,** no more big attacks come.
+- **They don't overlap.** An attack that is due waits, for 2 minutes at most, until three quarters of the last one are beaten.
+- **After a disaster** you get more time: if you lose half your heroes, and at least 4, within 3 minutes of an attack, the next one comes 45 to 90 seconds later.
+- **Warbands no longer wait** until they are strong enough for your defenders.
+
+**Between the attacks** other lairs still trouble you, each at its own uneven times, which don't speed up as the game goes on:
+
+| Lair | What it does | First one | After that | In Gloomweald |
+|---|---|---|---|---|
+| Bog Hulk Mire, Troll Den | One hungry beast goes for your houses | 9 to 15 minutes | 4 to 11 minutes | 8 to 20 minutes |
+| Ash Cairn, Rime Spire | A storm sends its monsters after your heroes | 3 to 5 minutes | 4 to 11 minutes | |
+| Spider Nest | A hunting party goes after your heroes, or from minute 10 half the time for your town | 3 to 5 minutes | | 8 to 20 minutes |
+
+Rat swarms come as often as before, and the undead every 220 to 280 seconds all game long. The far lairs still stay quiet for the first 10 minutes. In games with several players every town gets its own attack, all at the same time. The read-out behind the **M** key starts with the next town attack.
+
 ## Goblin villages and the War Leader
 
 ![A goblin warband on the march: scouts already in town, the Warchief in the middle and the rest straggling behind](models/screenshot-warband.png)
@@ -1094,7 +1204,7 @@ In 9-minute headless test games on three regions with no player, ×0.5 pressure 
 
 - **Veteran hatchlings.** Each standing outbuilding (except the two starting watchtowers) adds 0.4 to the level that new goblins hatch at, up to level 5. A village uses whichever is higher, this or the time-based level that every lair uses. A full Warcity hatches level 4 and 5 goblins, and its Cutters, Slingers and Hexers soon evolve into Brutes, Sharpeyes and Elder Hexers. Burning outbuildings brings the levels back down.
 - **Goblins stay home.** Guards mill around the village, and roamers pick spots within 260 px of it (they used to wander up to 950 px away). Village goblins only fight other monsters that come within about 380 px of the village, so the village stays defended while its scouts are out. The Warchief only gathers his goblins for a **raid**, or to **defend the village** when a hero or guard comes within 320 px of the seat.
-- **Warbands.** Once a Warchief rises and the village is full enough, it marches on your town, but only if the band is at least 70% as strong as your defenders. The band marches as a rag-tag mob with scouts ahead and stragglers behind. It is **routed** home if half the band falls or your defenders near it are twice its strength. A routed band pulls back in a fighting withdrawal: goblins already in a fight keep at it for 1 to 3 s more before they turn and run.
+- **Warbands** (in Unity they march when a [town attack](#town-attacks-unity-0918-not-in-the-browser-game) is due). Once a Warchief rises and the village is full enough, it marches on your town, but only if the band is at least 70% as strong as your defenders. The band marches as a rag-tag mob with scouts ahead and stragglers behind. It is **routed** home if half the band falls or your defenders near it are twice its strength. A routed band pulls back in a fighting withdrawal: goblins already in a fight keep at it for 1 to 3 s more before they turn and run.
 - **When the Warchief dies,** his band no longer turns and runs. Every goblin in it, and any other goblin within 300 px, deals **30% less damage for 15 s**. The band fights on, and its goblins slip away **one by one over 20 s**, in random order, so your heroes have time to cut them down. The same goes for an army whose War Leader falls. In 40 test raids on a small town, heroes killed 92% of the goblins left when the Warchief died, up from 65% before.
 - **A lull after a raid.** While a village's warband is out, and for 150 s after it is routed, the village breeds slowly: its own spawning, its Goblin Huts and its scout bands all run at 35% of their usual speed. Later in the game it slows further, to 0.8 ÷ the difficulty if that is lower (about 25% at 15 minutes and 15% at 30 minutes), so a village refills no faster during the lull than it did at the start of the game. When the warband marches out, the log says the village is thinly held. A War Leader's march brings the lull to every village, since his army takes goblins from all of them. This is the window to strike back: in headless 30-minute games, a village had about 4 goblins at home 150 s after its warband was routed, against about 10 before.
 - **The Goblin War Leader.** A Warchief that reaches **level 8**, the monster level cap, can evolve into the **Goblin War Leader** once it is out of combat. Only levels it fought its way to count: a Warchief levels up by killing heroes, monsters and buildings, and the levels goblins hatch with from a big village (or from game time) don't bring it any closer. It needs 840 experience from kills, as if it had hatched at level 1, and its info panel shows how far it has got ("3 of 8 so far"). This takes a very seasoned Warchief. There is only ever **one on the map**. He has 560 health, 24 damage, 40% armor and a gold glow. He walks to every goblin village in turn, takes all but 2 goblins from each into one army, and marches the whole army on your town when it is strong enough (or after 3 tours). A routed army goes home, and he rests 70 to 100 s before gathering again. Only Hollowmere Vale and Frostfang Reach have goblin villages.
@@ -1124,6 +1234,8 @@ Every goblin village sends out a **scout band** about every 2½ to 4 minutes, fr
 Only Hollowmere Vale and Frostfang Reach have goblin villages, so scouts only appear there.
 
 ## Wandering monsters
+
+In the Unity version, bands [come from the lairs](#lair-roles-and-wandering-bands-unity-0918-not-in-the-browser-game) after the start of a game. The rest of this section is about the browser game, though true wanderers are the same in both.
 
 **Wandering bands** belong to no lair. They roam the wilds well away from your town, never attack buildings and give exploring heroes something to find.
 
@@ -1418,7 +1530,7 @@ The read-out only watches. It changes nothing about how a game goes. Since 0.9.1
 
 ### What is in it
 
-The numbers for buildings, monsters, lairs and regions are the browser game's, copied from 0.96.1 and still the same in 0.96.6. So are the classes', apart from the [hero redesign](#hero-subclasses) of Unity 0.8.0 and the [attack rates, mana and weights](#the-pace-of-fights) of 0.9.0. The one monster with other numbers is the [Ash Revenant](#monster-stats), which is weaker since Unity 0.9.2. In the game so far: the four regions with their eight lairs, fog, Keep tiers 1 to 3, faiths, all 13 classes with their guilds and temples, subclasses, ability scores, personalities, Watchtowers with archers, the Shrine of Renewal, houses that grow and get rebuilt, sewer grates, peasants, guards and tax collectors, bounties, the 0.96.0 class habits and bounty decisions, shops and items, skills, class signatures with their summoned beasts and skeletons, god powers, friendships and brawls, parties and the Guild Hall, loyalty and the Statue of the Crown, taverns, thieves robbing the town, monster behaviours, levels and evolving, goblin villages with their warbands and the War Leader, wandering bands and rare wanderers, places in the wilds, day and night, the Heroes' Graveyard, decorations and villagers, saved games, multiplayer, lair raids, the shared kill rewards, sound, and the win and lose screens.
+The numbers for buildings, lairs and most of the regions are the browser game's, copied from 0.96.1 and still the same in 0.96.6. So are the classes', apart from the [hero redesign](#hero-subclasses) of Unity 0.8.0 and the [attack rates, mana and weights](#the-pace-of-fights) of 0.9.0. In the game so far: the four regions with their eight lairs, fog, Keep tiers 1 to 3, faiths, all 13 classes with their guilds and temples, subclasses, ability scores, personalities, Watchtowers with archers, the Shrine of Renewal, houses that grow and get rebuilt, sewer grates, peasants, guards and tax collectors, bounties, the 0.96.0 class habits and bounty decisions, shops and items, skills, class signatures with their summoned beasts and skeletons, god powers, friendships and brawls, parties and the Guild Hall, loyalty and the Statue of the Crown, taverns, thieves robbing the town, monster behaviours, levels and evolving, goblin villages with their warbands and the War Leader, wandering bands and rare wanderers, places in the wilds, day and night, the Heroes' Graveyard, decorations and villagers, saved games, multiplayer, lair raids, the shared kill rewards, sound, and the win and lose screens. Monsters have [numbers of their own](#monster-categories-unity-0918-not-in-the-browser-game) since 0.9.18.
 
 **Shops and items** follow the browser game:
 

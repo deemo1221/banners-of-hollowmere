@@ -111,13 +111,14 @@ public class WildsTests
     Assert.DoesNotContain(w.Lairs, l => l.Parent == village);
   }
 
-  /// <summary>A village whose warband is on the march.</summary>
+  /// <summary>A village whose warband is on the march. The Keep holds out until then, because nobody defends it.</summary>
   static (World, Lair, Monster) Marching()
   {
     var w = NewGame();
-    var village = Village(w);
-    Run(w, 1500, () => village.Warband != null);
-    Assert.NotNull(village.Warband);
+    Lair village = null;
+    var keep = w.Kingdoms[0].Keep;
+    Run(w, 1500, () => (village = w.Lairs.Find(l => l.Warband != null)) != null, () => keep.Hp = keep.MaxHp);
+    Assert.NotNull(village);
     return (w, village, village.Warband.Leader);
   }
 
@@ -126,7 +127,7 @@ public class WildsTests
   {
     var (w, village, chief) = Marching();
     Assert.Equal("chief", chief.Type.Key);
-    Assert.True(w.Time >= 300);
+    Assert.True(w.Time >= 240);
     Assert.All(village.Warband.Members, m => Assert.True(m.Raiding));
     float before = chief.Distance(w.Kingdoms[0].Keep);
     Run(w, 8);

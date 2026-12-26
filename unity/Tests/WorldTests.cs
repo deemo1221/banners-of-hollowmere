@@ -317,7 +317,7 @@ public class WorldTests
     hero.Pack["elixir"] = 1;
     var killer = new Monster { Type = GameData.Monsters["giant"], Hp = 1e6f, MaxHp = 1e6f, Strength = 50, X = hero.X + 5, Y = hero.Y, Radius = 10, Range = 60, AttackEvery = .5f, Foe = hero, Raiding = true };
     w.Monsters.Add(killer);
-    Run(w, 20);
+    for (int i = 0; i < 200 && !hero.Dead; i++) { killer.X = hero.X + 5; killer.Y = hero.Y; killer.Foe = hero; Run(w, .1f); } // it can't be outrun
     Assert.Equal(0, hero.Pack["elixir"]);
     Assert.True(hero.Dead);
   }

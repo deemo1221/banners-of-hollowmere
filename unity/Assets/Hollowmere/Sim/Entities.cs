@@ -379,6 +379,8 @@ namespace Hollowmere.Sim
     public float X, Y;
     /// <summary>The place it guards or has overrun, if any.</summary>
     public Place Place;
+    /// <summary>The lair it came from, if any.</summary>
+    public Lair From;
     public int Size = 1;
     /// <summary>Hounds: half the pack is dead and the rest have lost heart.</summary>
     public bool Scattered;
@@ -411,7 +413,6 @@ namespace Hollowmere.Sim
   {
     public TourPhase Phase;
     public float RestFor;
-    public int Done;
     /// <summary>Villages still to visit, nearest first. Null before the round starts.</summary>
     public List<Lair> Stops;
   }
@@ -454,12 +455,14 @@ namespace Hollowmere.Sim
   {
     public LairType Type;
     public float SpawnIn, EventIn, Threat;
+    /// <summary>Seconds until it sends its next wandering band. 0 until it has planned one.</summary>
+    public float BandIn;
     /// <summary>Far lairs do not raid before this time.</summary>
     public float CalmUntil;
     // gnarling villages
     /// <summary>1 to 5 for a gnarling village, 0 for everything else.</summary>
     public int Size;
-    public float GrowIn, RebuildIn, ScoutsIn, WeighIn, RegroupUntil;
+    public float GrowIn, RebuildIn, ScoutsIn;
     /// <summary>Until then it raises new gnarlings slowly, because its warband was just beaten.</summary>
     public float LullUntil;
     /// <summary>A Plaguebringer's rot eats it until then.</summary>

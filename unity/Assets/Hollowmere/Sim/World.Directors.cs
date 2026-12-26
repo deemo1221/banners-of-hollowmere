@@ -53,19 +53,19 @@ namespace Hollowmere.Sim
   // What the read-out behind the M key shows. Like the tallies, it only watches: nothing in here may roll dice or change the game.
   public sealed partial class World
   {
-    const string WarLeaderArmy = "warlord";
+    const string WarLeaderArmy = "warlord", SpiderHunt = "nesthunt";
     const float IdleMost = .3f;
     static readonly (string key, string name)[] AttackNames =
     {
       ("warren", "Goblin warband"), (WarLeaderArmy, "War Leader army"), ("mire", "Bog hulk raid"), ("den", "Troll raid"), ("spire", "Blizzard"),
-      ("cairn", "Ash storm"), ("rift", "Imp eruption"), ("nest", "Spider hunting party"), ("grate", "Rat swarm"), ("hgrave", "Undead rising")
+      ("cairn", "Ash storm"), ("rift", "Imp eruption"), ("nest", "Spider swarm"), (SpiderHunt, "Spider hunting party"), ("grate", "Rat swarm"), ("hgrave", "Undead rising")
     };
 
     /// <summary>Attacks sent so far, by the kind of lair that sent them.</summary>
     readonly Dictionary<string, int> attacksSent = new Dictionary<string, int>();
     void NoteAttack(string from) => Add(attacksSent, from);
 
-    /// <summary>How much faster than at the start lairs attack and spawn.</summary>
+    /// <summary>How much faster than at the start lairs spawn.</summary>
     public float LairSpeed => Difficulty;
 
     /// <summary>Runs right after MeasureDefence and splits up the same numbers.</summary>
@@ -111,17 +111,18 @@ namespace Hollowmere.Sim
       return Math.Min(k.Defence - k.DefenceWanted, k.Watch.Idle) > IdleMost * k.Watch.All ? TownBalance.TooManyIdle : TownBalance.Even;
     }
 
-    /// <summary>Every kind of attack that a lair on the map can send, or that was sent before.</summary>
+    /// <summary>The next town attack, and every kind of attack that a lair on the map can send or that was sent before.</summary>
     public List<AttackPlan> AttackPlans()
     {
       var plans = new List<AttackPlan>();
+      plans.Add(new AttackPlan { Name = "Town attack", Sent = townAttacks, Next = Kingdoms.Exists(k => AttackerOf(k) != null) ? Math.Max(0, attackIn) : (float?)null });
       foreach (var (key, name) in AttackNames)
       {
         attacksSent.TryGetValue(key, out int sent);
-        var lairs = Lairs.FindAll(l => !l.Dead && l.Type.Key == key);
+        var lairs = Lairs.FindAll(l => !l.Dead && l.Type.Key == (key == SpiderHunt ? "nest" : key));
         if (lairs.Count == 0 && sent == 0) continue;
         float? next = null;
-        if (key != "warren") foreach (var l in lairs) next = Math.Min(next ?? float.MaxValue, AttackIn(l)); // a warband waits until it is strong enough
+        if (key == SpiderHunt || !lairs.Exists(SendsAttacks)) foreach (var l in lairs) next = Math.Min(next ?? float.MaxValue, AttackIn(l)); // town attacks share one clock
         plans.Add(new AttackPlan { Name = name, Sent = sent, Next = next });
       }
       return plans;
@@ -136,7 +137,7 @@ namespace Hollowmere.Sim
     /// <summary>Too few at home, so it looks again every 5 seconds.</summary>
     bool StillGathering(Lair l)
     {
-      int needed = l.Type.Key == "rift" ? LeastImps : l.Type.Key == "grate" ? l.Type.Cap : 0;
+      int needed = l.Type.Key == "grate" ? l.Type.Cap : 0;
       return needed > 0 && Monsters.FindAll(m => AtLair(m, l)).Count < needed;
     }
   }
