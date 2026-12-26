@@ -2,6 +2,24 @@
 
 All notable changes to Banners of Hollowmere, newest first. Each entry matches a published build.
 
+## Unity 0.9.18 — Monster categories and planned town attacks
+Unity only. Older Unity saves still load, but everyone in an online game needs 0.9.18.
+- **Every monster has a category:** swarm (one hero beats five or more), group (three to five), solo (one or two), party (two to four heroes beat one), multi-party (four to eight) and raid (none yet). Its page shows it.
+- **Health, damage and threat follow the category.** Hulks and trolls now take a party, and Mire Titans, Frost Giants, the War Leader and the Cairnback take two. They pay more experience and gold for it. Warchiefs, Magma Fiends, Broodmothers and small monsters are a bit weaker.
+- **Levels follow the clock:** 1 or 2 in the first 10 minutes, 3 or 4 until minute 20, then 5 to 7. One in four new monsters is ahead of its time.
+- **Evolved goblins come later** and are a sign of high levels: Brutes, Sharpeyes and Elder Hexers need level 5. A few march in the middle of the game, and they are most of a warband after minute 25.
+- **Growing stops at 30 minutes,** for monsters and for attacks.
+- **Town attacks share one clock:** one every 4 to 6 minutes, announced a minute ahead, that takes 2 heroes to beat at minute 5, 4 at 10, 8 at 15, 10 at 20 and 12 from 25. Attacks don't overlap, and the next one waits a little if you lost half your heroes. Gloomweald's are fewer and smaller.
+- **Other lairs keep their own uneven times:** now and then a single hulk or troll comes for your houses, and storms and spiders hunt your heroes.
+- **Every lair has a role:** Major Foe, Harasser, Roamer or Nuisance. Wandering bands now come from the lairs and stop when their lair is destroyed. Spider Nests sometimes send a few spiders at the town.
+- **Kills teach 60% more,** also to heroes who share the kill, because fewer small attacks come to town.
+- **Gloomweald and Emberscar:** monsters are no longer 25% stronger than elsewhere in Gloomweald, and 15% instead of 30% stronger in Emberscar.
+- **In 96 full test games before and 96 after,** the computer player won 60 games instead of 63: 20 of 24 in the Vale (20 before), 12 in Frostfang (20), 10 in Emberscar (23) and 18 in Gloomweald (0). It lost none in the first 10 minutes instead of 11.
+- **Every monster was measured** in fights against heroes from the middle of a game, and lands in its category.
+- **The read-out behind the M key** starts with the next town attack.
+- **Tests:** the new `AttackTests.cs` and `LairRoleTests.cs`.
+- README updated.
+
 ## Unity 0.9.17 — Heroes use their potions mid-fight
 Unity only. Older Unity saves still load, but everyone in an online game needs 0.9.17.
 - **Every potion counts:** a hero who thinks it is losing weighs its tonics, Haste Potion, Giant's Brew and Bravery Draught, alone and together, and drinks the fewest that would win the fight. Before, a hurt hero with a tonic never looked at the others, and none drank two together.

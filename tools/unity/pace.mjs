@@ -57,8 +57,8 @@ const LAIRS = {
   cairn: { role: 'Roamer' }, spire: { role: 'Roamer' },
   grate: { role: 'Nuisance' }, hgrave: { role: 'Nuisance' }, grave: { role: 'Nuisance' },
 };
-/* Monsters in Gloomweald are no stronger than elsewhere, since every one of its lairs keeps heroes busy in the woods. */
-const REGIONS = { gloom: { pow: 1 } };
+/* How strong a region's monsters are. Every lair in Gloomweald keeps heroes busy in the woods, and the attacks from Emberscar's rifts are the largest crowds. */
+const REGIONS = { gloom: { pow: 1 }, ember: { pow: 1.15 } };
 
 /* Skills of these kinds, and the special ones named here, work between actions. */
 const UTILITY_KINDS = ['blink', 'shield', 'taunt', 'save'], UTILITY = ['Trapdoor', 'Evening Bell'];

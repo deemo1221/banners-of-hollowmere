@@ -99,6 +99,8 @@ Before each game you choose a region on the start screen, or **Random**. Picking
 
 Every region has its own ground, trees and weather, its own eight lairs and its own monsters. The regions are tuned to about the same difficulty. Regions with fewer, weaker monster kinds give their monsters a **Power** bonus that multiplies health and damage.
 
+The Unity version uses a Power of ×1 in Gloomweald and ×1.15 in Emberscar (since 0.9.18).
+
 | Region | Look | Near lairs | Far lairs | Power |
 |---|---|---|---|---|
 | Hollowmere Vale | Green meadows, flowers and round oaks | 2 Gnarling villages, 2 Bog Hulk Mires, 1 Ash Cairn | Mire, Ash Cairn, Gnarling village | ×1 |
@@ -1003,10 +1005,11 @@ It is measured in fights between heroes and monsters from the middle of the same
 | Frost Giant | Multi-party | 6.2 | 1125 | 49 | 13.84 | — |
 | Cairnback | Multi-party | 6.65 | 1956 | 52 | 15.63 | — |
 
+- **Region Power** differs too: Gloomweald's monsters have no bonus and Emberscar's 15%, instead of 25% and 30%.
 - **Hulks, trolls and what they evolve into** pay more experience and gold than in the browser game, because they take more heroes. So do the Grave Knight, Ash Revenant and Rime Specter.
 - **Levels follow the clock.** New monsters are level 1 or 2 in the first 10 minutes, 3 or 4 until minute 20 and 5 to 7 after that. One in four is 2 or 3 levels ahead, and after minute 20 some are 2 levels behind. The monsters a game starts with are level 1. This replaces **Veteran spawns** above. Big goblin villages still hatch higher levels.
-- **Evolved goblins mean high levels.** Cutters, Slingers and Hexers evolve at level 5 and Brutes at 7. Even the largest village raises no Brute, Sharpeye or Elder Hexer below level 5, but the goblin it evolves from. In test games they were about 5% of a warband in the first 10 minutes, 15% from minute 10 to 20, 45% from 20 to 25 and 70% after that. The rest are plain goblins.
-- **Growing stops at 30 minutes.** Until then monsters gain health and damage with time: ×(1 + minutes ÷ 33⅓) instead of ×(1 + minutes ÷ 20). After that the level, strength and number of new monsters and the size of attacks stay the same. Monsters can still gain levels by fighting.
+- **Evolved goblins mean high levels.** Cutters, Slingers and Hexers evolve at level 5 and Brutes at 7. Even the largest village raises no Brute, Sharpeye or Elder Hexer below level 5, but the goblin it evolves from. In test games they were about 3% of a warband in the first 10 minutes, 15% from minute 10 to 20, 40% from 20 to 25 and 60 to 70% after that. The rest are plain goblins.
+- **Growing stops at 30 minutes.** Until then monsters gain health and damage with time as in the browser game: ×(1 + minutes ÷ 20). After that the level, strength and number of new monsters and the size of attacks stay the same. Monsters can still gain levels by fighting.
 
 ### Monster skills in fights
 
@@ -1131,6 +1134,24 @@ In 9-minute headless test games on three regions with no player, ×0.5 pressure 
 
 ![The monster director's read-out during a game](models/screenshot-director.png)
 
+### Lair roles and wandering bands (Unity 0.9.18, not in the browser game)
+
+Every lair has a role, which says what it is for on the map. The roles are starting points: a lair can do some things its own way, and a map doesn't need all of them. Gloomweald has only Harassers, so it is about exploring in parties.
+
+| Role | What it does | Lairs |
+| --- | --- | --- |
+| Major Foe | Sends the big town attacks, and few wandering bands | Gnarling Town, Ember Rift |
+| Harasser | Sends small attacks on the town at uneven times, and bands that often take a party of heroes | Bog Hulk Mire, Troll Den, Spider Nest (which also sends Gloomweald's town attacks) |
+| Roamer | Fills the wilds with many bands | Ash Cairn, Rime Spire |
+| Nuisance | Small trouble in town | Sewer Grate, graveyards |
+
+- Wandering bands come from the lairs. A Major Foe sends one about every 8 minutes, a Harasser every 2½ (half as often in the first 10 minutes) and a Roamer every 75 seconds. No lair has more than 3 bands out at once, and destroying a lair ends its bands.
+- Small bands are for one hero and stay at level 3 or below. Large ones take 2 to 4 heroes, roam closer to their lair, and are 2 levels higher from minute 15.
+- With fewer than 4 lairs left, Harassers and Roamers send bands twice as often.
+- The game still starts with 12 small bands. Lone wanderers such as the Cairnback belong to no lair.
+- Kills teach 60% more experience, for the hero who makes the kill and for everyone who shares it.
+- Gloomweald's monsters are no longer 25% stronger than elsewhere.
+
 ### Town attacks (Unity 0.9.18, not in the browser game)
 
 In the Unity version the big attacks on the town share **one clock**, instead of one for each lair.
@@ -1155,7 +1176,7 @@ In the Unity version the big attacks on the town share **one clock**, instead of
 |---|---|---|---|---|
 | Bog Hulk Mire, Troll Den | One hungry beast goes for your houses | 9 to 15 minutes | 4 to 11 minutes | 8 to 20 minutes |
 | Ash Cairn, Rime Spire | A storm sends its monsters after your heroes | 3 to 5 minutes | 4 to 11 minutes | |
-| Spider Nest | A hunting party goes after your heroes | 3 to 5 minutes | | 8 to 20 minutes |
+| Spider Nest | A hunting party goes after your heroes, or from minute 10 half the time for your town | 3 to 5 minutes | | 8 to 20 minutes |
 
 Rat swarms come as often as before, and the undead every 220 to 280 seconds all game long. The far lairs still stay quiet for the first 10 minutes. In games with several players every town gets its own attack, all at the same time. The read-out behind the **M** key starts with the next town attack.
 
@@ -1213,6 +1234,8 @@ Every goblin village sends out a **scout band** about every 2½ to 4 minutes, fr
 Only Hollowmere Vale and Frostfang Reach have goblin villages, so scouts only appear there.
 
 ## Wandering monsters
+
+In the Unity version, bands [come from the lairs](#lair-roles-and-wandering-bands-unity-0918-not-in-the-browser-game) after the start of a game. The rest of this section is about the browser game, though true wanderers are the same in both.
 
 **Wandering bands** belong to no lair. They roam the wilds well away from your town, never attack buildings and give exploring heroes something to find.
 
@@ -1507,7 +1530,7 @@ The read-out only watches. It changes nothing about how a game goes. Since 0.9.1
 
 ### What is in it
 
-The numbers for buildings, monsters, lairs and regions are the browser game's, copied from 0.96.1 and still the same in 0.96.6. So are the classes', apart from the [hero redesign](#hero-subclasses) of Unity 0.8.0 and the [attack rates, mana and weights](#the-pace-of-fights) of 0.9.0. The one monster with other numbers is the [Ash Revenant](#monster-stats), which is weaker since Unity 0.9.2. In the game so far: the four regions with their eight lairs, fog, Keep tiers 1 to 3, faiths, all 13 classes with their guilds and temples, subclasses, ability scores, personalities, Watchtowers with archers, the Shrine of Renewal, houses that grow and get rebuilt, sewer grates, peasants, guards and tax collectors, bounties, the 0.96.0 class habits and bounty decisions, shops and items, skills, class signatures with their summoned beasts and skeletons, god powers, friendships and brawls, parties and the Guild Hall, loyalty and the Statue of the Crown, taverns, thieves robbing the town, monster behaviours, levels and evolving, goblin villages with their warbands and the War Leader, wandering bands and rare wanderers, places in the wilds, day and night, the Heroes' Graveyard, decorations and villagers, saved games, multiplayer, lair raids, the shared kill rewards, sound, and the win and lose screens.
+The numbers for buildings, lairs and most of the regions are the browser game's, copied from 0.96.1 and still the same in 0.96.6. So are the classes', apart from the [hero redesign](#hero-subclasses) of Unity 0.8.0 and the [attack rates, mana and weights](#the-pace-of-fights) of 0.9.0. The one monster with other numbers is the [Ash Revenant](#monster-stats), which is weaker since Unity 0.9.2. In the game so far: the four regions with their eight lairs, fog, Keep tiers 1 to 3, faiths, all 13 classes with their guilds and temples, subclasses, ability scores, personalities, Watchtowers with archers, the Shrine of Renewal, houses that grow and get rebuilt, sewer grates, peasants, guards and tax collectors, bounties, the 0.96.0 class habits and bounty decisions, shops and items, skills, class signatures with their summoned beasts and skeletons, god powers, friendships and brawls, parties and the Guild Hall, loyalty and the Statue of the Crown, taverns, thieves robbing the town, monster behaviours, levels and evolving, goblin villages with their warbands and the War Leader, wandering bands and rare wanderers, places in the wilds, day and night, the Heroes' Graveyard, decorations and villagers, saved games, multiplayer, lair raids, the shared kill rewards, sound, and the win and lose screens. Monsters have [numbers of their own](#monster-categories-unity-0918-not-in-the-browser-game) since 0.9.18.
 
 **Shops and items** follow the browser game:
 

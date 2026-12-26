@@ -71,7 +71,7 @@ namespace Hollowmere.Sim
     Monster Hatch(string kind, float x, float y, float distance, float strength, int atLevel)
     {
       float a = Rng.Range(0, MathF.PI * 2);
-      var m = new Monster { Id = nextId++, Type = GameData.Monsters[kind], Strength = (1 + GrowthTime / 2000) * strength, X = Map.ClampX(x + Maths.Cos(a) * distance, 20), Y = Map.ClampY(y + Maths.Sin(a) * distance, 20), Level = atLevel };
+      var m = new Monster { Id = nextId++, Type = GameData.Monsters[kind], Strength = (1 + GrowthTime / 1200) * strength, X = Map.ClampX(x + Maths.Cos(a) * distance, 20), Y = Map.ClampY(y + Maths.Sin(a) * distance, 20), Level = atLevel };
       for (int level = 1; level <= m.Level; level++) LearnAt(m, level);
       Refresh(m);
       m.Hp = m.MaxHp;
