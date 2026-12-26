@@ -41,7 +41,7 @@ public class AttackTests
 
   [Theory]
   [InlineData("rat", MonsterCategory.Swarm)] [InlineData("imp", MonsterCategory.Swarm)] [InlineData("cutter", MonsterCategory.Group)] [InlineData("bone", MonsterCategory.Group)]
-  [InlineData("chief", MonsterCategory.Solo)] [InlineData("brute", MonsterCategory.Solo)] [InlineData("hulk", MonsterCategory.Party)] [InlineData("troll", MonsterCategory.Party)]
+  [InlineData("chief", MonsterCategory.Solo)] [InlineData("brute", MonsterCategory.Solo)] [InlineData("hulk", MonsterCategory.Party)] [InlineData("fiend", MonsterCategory.Party)] [InlineData("troll", MonsterCategory.Party)]
   [InlineData("titan", MonsterCategory.MultiParty)] [InlineData("warlord", MonsterCategory.MultiParty)] [InlineData("cairnback", MonsterCategory.MultiParty)]
   public void EveryMonsterHasACategory(string key, MonsterCategory category) => Assert.Equal(category, GameData.Monsters[key].Category);
 

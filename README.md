@@ -22,20 +22,21 @@ The whole game is a single HTML file. Heroes, monsters and buildings are hand-pa
 10. [Classes](#classes)
 11. [How heroes think](#how-heroes-think)
 12. [Parties](#parties)
-13. [The hero director](#the-hero-director)
-14. [Shops and items](#shops-and-items)
-15. [Combat](#combat)
-16. [Monsters](#monsters)
-17. [Lairs](#lairs)
-18. [The monster director](#the-monster-director)
-19. [Goblin villages and the War Leader](#goblin-villages-and-the-war-leader)
-20. [Wandering monsters](#wandering-monsters)
-21. [Places in the wilds](#places-in-the-wilds)
-22. [Day and night](#day-and-night)
-23. [Town spawners and the Heroes' Graveyard](#town-spawners-and-the-heroes-graveyard)
-24. [Interface](#interface)
-25. [Unity version (PC)](#unity-version-pc)
-26. [About this repository](#about-this-repository)
+13. [Gathering for a hard fight](#gathering-for-a-hard-fight-unity-0919-not-in-the-browser-game)
+14. [The hero director](#the-hero-director)
+15. [Shops and items](#shops-and-items)
+16. [Combat](#combat)
+17. [Monsters](#monsters)
+18. [Lairs](#lairs)
+19. [The monster director](#the-monster-director)
+20. [Goblin villages and the War Leader](#goblin-villages-and-the-war-leader)
+21. [Wandering monsters](#wandering-monsters)
+22. [Places in the wilds](#places-in-the-wilds)
+23. [Day and night](#day-and-night)
+24. [Town spawners and the Heroes' Graveyard](#town-spawners-and-the-heroes-graveyard)
+25. [Interface](#interface)
+26. [Unity version (PC)](#unity-version-pc)
+27. [About this repository](#about-this-repository)
 
 ## Getting started
 
@@ -683,6 +684,17 @@ The **Guild Hall** lets heroes form parties of up to **4**. Each Guild Hall hold
   4. It comes home and re-forms.
 - **Leaving.** Members who dislike the leader, or outlevel it by a lot, tend to leave.
 
+## Gathering for a hard fight (Unity 0.9.19, not in the browser game)
+
+A lair with strong guards, such as a Troll Den with three Frost Giants, is too much for one hero. Heroes who take a **bounty** on such a lair, or on one of its guards, now attack it together. It counts as a hard fight when it is more than 1.5 times as strong as your average hero.
+
+- **They count on each other.** A hero weighs the danger against everyone who might come, not just itself: the heroes already going, and part of those who are free. The more gold, the more of them it counts on: 40% at 75 gold and 90% from 400. If even that would not be enough, it stays home.
+- **More may go at once.** Up to 80% of your heroes can be out for a rich bounty like this, instead of half, and sharing the reward with many puts them off less.
+- **They gather first,** about 470 px from the lair on your side, out of its guards' sight.
+- **They attack together** once they are 2.2 times as strong as the lair and its guards, or after a minute if they are at least 1.6 times as strong. The log says how many go. If too few come, they give up for a minute. More gold brings them back at once.
+- **Nobody runs alone.** While the band can win, only badly hurt heroes fall back. When it can't, everyone breaks off, and those who still want the bounty gather again.
+- **Other heroes keep away:** walks and scouting trips no longer pass close to a lair that is too strong for the hero, and nobody hunts a single guard while the others stand beside it.
+
 ## The hero director
 
 One system, the **hero director** (since 0.92.0), watches where your heroes' strength is. It is the counterpart of the [monster director](#the-monster-director) and is there to fix two problems: too many heroes out in the wilds when an attack comes, so the town falls before they get back, and too many heroes idling in town, so the lairs stand longer than they need to.
@@ -957,8 +969,8 @@ In the Unity version every monster belongs to a category that says how many hero
 |---|---|---|
 | **Swarm** | One hero beats five or more | Rats, roaches, imps, broodlings |
 | **Group** | One hero beats three to five | Unevolved goblins, skeletons, ghouls |
-| **Solo** | One hero beats one or two | Warchief, Brute, wraiths, Magma Fiend |
-| **Party** | Two to four heroes beat one | Bog Hulk, Frost Troll, Grave Knight |
+| **Solo** | One hero beats one or two | Warchief, Brute, wraiths |
+| **Party** | Two to four heroes beat one | Bog Hulk, Frost Troll, Grave Knight, Magma Fiend |
 | **Multi-party** | Four to eight heroes beat one | Mire Titan, Frost Giant, War Leader, Cairnback |
 | **Raid** | Eight to sixteen heroes beat one | None yet |
 
@@ -968,9 +980,9 @@ It is measured in fights between heroes and monsters from the middle of the same
 |---|---|---|---|---|---|---|
 | Gutter Roach | Swarm | 1 for 8 | 14 | 3 | 0.28 | — |
 | Sewer Rat | Swarm | 1 for 8 | 20 | 4 | 0.31 | Plague Rat (3) |
-| Cinder Imp | Swarm | 1 for 6 | 26 | 4.6 | 0.4 | Magma Fiend (5) |
+| Cinder Imp | Swarm | 1 for 6 | 32 | 5.5 | 0.4 | Magma Fiend (7) |
 | Broodling | Swarm | 1 for 6 | 24 | 4 | 0.4 | Widow Hunter (3) |
-| Flamecaller Imp | Swarm | 1 for 5 | 30 | 6 | 0.45 | Magma Fiend (5) |
+| Flamecaller Imp | Swarm | 1 for 5 | 36 | 6.9 | 0.45 | Magma Fiend (7) |
 | Gnarling Slinger | Group | 1 for 4 | 40 | 6.7 | 0.54 | Gnarling Sharpeye (5) |
 | Gnarling Hexer | Group | 1 for 4 | 36 | 4 | 0.59 | Gnarling Elder Hexer (5) |
 | Sewer Ooze | Group | 1 for 4 | 62 | 6.2 | 0.59 | — |
@@ -989,7 +1001,6 @@ It is measured in fights between heroes and monsters from the middle of the same
 | Widow Hunter | Solo | 1 | 95 | 12 | 1.62 | Broodmother (6) |
 | Gnarling Elder Hexer | Solo | 1 | 65 | 6.5 | 1.7 | — |
 | Fetchling | Solo | 1 | 90 | 8 | 1.9 | — |
-| Magma Fiend | Solo | 1 | 169 | 12.3 | 1.95 | — |
 | Broodmother | Solo | 1 | 208 | 11.6 | 1.97 | — |
 | Gnarling Warchief | Solo | 1 | 195 | 11.2 | 2.02 | Goblin War Leader (8) |
 | Rat King | Solo | 1 | 128 | 9.6 | 1.77 | — |
@@ -998,6 +1009,7 @@ It is measured in fights between heroes and monsters from the middle of the same
 | Grave Knight | Party | 2.6 | 300 | 25 | 6.11 | — |
 | Ash Revenant | Party | 2.65 | 300 | 18.5 | 5.92 | — |
 | Ossuary Wyrm | Party | 2.8 | 442 | 22 | 5.95 | — |
+| Magma Fiend | Party | 3 | 500 | 28 | 6.38 | — |
 | Frost Troll | Party | 3 | 478 | 31 | 7.05 | Frost Giant (4) |
 | Bog Hulk | Party | 3.1 | 549 | 35 | 7.29 | Mire Titan (4) |
 | Goblin War Leader | Multi-party | 5.1 | 913 | 31 | 9.5 | — |
@@ -1009,6 +1021,7 @@ It is measured in fights between heroes and monsters from the middle of the same
 - **Hulks, trolls and what they evolve into** pay more experience and gold than in the browser game, because they take more heroes. So do the Grave Knight, Ash Revenant and Rime Specter.
 - **Levels follow the clock.** New monsters are level 1 or 2 in the first 10 minutes, 3 or 4 until minute 20 and 5 to 7 after that. One in four is 2 or 3 levels ahead, and after minute 20 some are 2 levels behind. The monsters a game starts with are level 1. This replaces **Veteran spawns** above. Big goblin villages still hatch higher levels.
 - **Evolved goblins mean high levels.** Cutters, Slingers and Hexers evolve at level 5 and Brutes at 7. Even the largest village raises no Brute, Sharpeye or Elder Hexer below level 5, but the goblin it evolves from. In test games they were about 3% of a warband in the first 10 minutes, 15% from minute 10 to 20, 40% from 20 to 25 and 60 to 70% after that. The rest are plain goblins.
+- **Imps and Magma Fiends** changed in 0.9.19: imps have about 20% more health and damage, and a Magma Fiend takes a party of three instead of one hero. Imps become one at level 7 instead of 5, and a rift holds only one at a time.
 - **Growing stops at 30 minutes.** Until then monsters gain health and damage with time as in the browser game: ×(1 + minutes ÷ 20). After that the level, strength and number of new monsters and the size of attacks stay the same. Monsters can still gain levels by fighting.
 
 ### Monster skills in fights
@@ -1169,6 +1182,14 @@ In the Unity version the big attacks on the town share **one clock**, instead of
 - **They don't overlap.** An attack that is due waits, for 2 minutes at most, until three quarters of the last one are beaten.
 - **After a disaster** you get more time: if you lose half your heroes, and at least 4, within 3 minutes of an attack, the next one comes 45 to 90 seconds later.
 - **Warbands no longer wait** until they are strong enough for your defenders.
+
+**Emberscar's demons sack the town** (since 0.9.19). Other attackers fight whatever is nearest, but these have a plan:
+
+- **They burn what matters.** Guilds come first, then shops, temples, the Guild Hall and the tavern, then towers. They spread out over the ones nearby, and what they set alight burns for 12 seconds after their last hit instead of 6. They leave houses and decorations alone.
+- **The Keep comes last,** when no key building is left. They go for it earlier only if they are stronger than your defenders and could bring it down in 40 seconds.
+- **They hunt tax collectors** within 260 px, and take the gold they carry out of the game.
+- **They hold up your heroes.** Every Magma Fiend and a third of the imps look for heroes to fight. The others fight heroes who come within 60 px, and sometimes turn on one who hits them.
+- **One Magma Fiend leads the attack,** or two once it takes 10 heroes to beat. The rest are imps.
 
 **Between the attacks** other lairs still trouble you, each at its own uneven times, which don't speed up as the game goes on:
 
@@ -2094,7 +2115,7 @@ It says whether the game went as recorded. **A game recorded in the Unity build 
 - `Assets/Hollowmere/Net`: hosting and joining, also without Unity. `World.Realms.cs` in `Sim` holds the rules for several kingdoms on one map.
 - `Assets/Hollowmere/Game`: the map, interface, menus and sound. `Look` holds the colours, typefaces, buttons and panels. `Hud` handles input and what is drawn over the map, `Hud.Frame.cs` the title strip, toolbar and side panel, `Hud.Details.cs` the pages in the side panel, and `Hud.Directors.cs` the read-out on the M key. `EndScreen.cs` draws the end screen from what `Epilogue.cs` in `Sim` works out. The ground and sounds are made in code. `Art` picks the picture for everything, `MapView` draws and moves the map, with the signs on heroes and monsters in `MapView.Signs.cs` and the pictures of skills in `MapView.Skills.cs`, `LivelySpots` lists where smoke, flames, sparkles and mist go in each picture, `MovingParts` moves flags, eyes and sails, `Gait` says how each creature walks, `PowerPicture` says how each god power moves, `Motes` draws the specks, and `Recordings` finds the replay folder.
 - `Assets/Hollowmere/Editor`: sets up the project and makes the Windows build.
-- `Tests`: tests for the rules, run without Unity with `dotnet test unity/Tests` (needs the .NET 8 SDK). They cover building, hiring, prices, tax, bounties, refused commands, shops, gear, skills, signatures, every god power, friendships, brawls, parties, loyalty, taverns, robbery, villages, warbands, the War Leader, wanderers, places, day and night, graveyards, decorations, villagers, saving and loading, winning, losing, repeatable games, what happens when skills, god powers, heroes and monsters meet (`InteractionTests.cs`), what each subclass does to its class's signature and what its new skills do (`TwistTests.cs`), the level 15 passives (`PassiveTests.cs`), what heroes do about tonics, escape skills and better gear (`HeroErrandTests.cs`), which fights they join and which they leave to others (`HeroCrowdTests.cs`), attack rates, mana and saving it for the biggest spell, utility skills, carry weight, potion slots and Charisma (`PaceTests.cs`), the read-out on the M key (`DirectorTests.cs`), what the rules tell the screen about skills (`EffectTests.cs`), what the end screen tells (`EpilogueTests.cs`), and recordings (`RecordingTests.cs`): that they don't change the game, account for every coin, continue after a load and can be played again. They play three games of up to 35 minutes on each map. They also play allied and rival matches, and whole online games between copies on one PC: full lobbies, a slow and uneven line, a cut line and coming back, a PC that drifts apart, a wrong version and nonsense messages.
+- `Tests`: tests for the rules, run without Unity with `dotnet test unity/Tests` (needs the .NET 8 SDK). They cover building, hiring, prices, tax, bounties, refused commands, shops, gear, skills, signatures, every god power, friendships, brawls, parties, loyalty, taverns, robbery, villages, warbands, the War Leader, wanderers, places, day and night, graveyards, decorations, villagers, saving and loading, winning, losing, repeatable games, what happens when skills, god powers, heroes and monsters meet (`InteractionTests.cs`), how heroes gather for a hard fight and how demons sack the town (`MusterTests.cs`), what each subclass does to its class's signature and what its new skills do (`TwistTests.cs`), the level 15 passives (`PassiveTests.cs`), what heroes do about tonics, escape skills and better gear (`HeroErrandTests.cs`), which fights they join and which they leave to others (`HeroCrowdTests.cs`), attack rates, mana and saving it for the biggest spell, utility skills, carry weight, potion slots and Charisma (`PaceTests.cs`), the read-out on the M key (`DirectorTests.cs`), what the rules tell the screen about skills (`EffectTests.cs`), what the end screen tells (`EpilogueTests.cs`), and recordings (`RecordingTests.cs`): that they don't change the game, account for every coin, continue after a load and can be played again. They play three games of up to 35 minutes on each map. They also play allied and rival matches, and whole online games between copies on one PC: full lobbies, a slow and uneven line, a cut line and coming back, a PC that drifts apart, a wrong version and nonsense messages.
 - `tools/replay`: `report.py` makes tables from [recorded games](#recorded-games), and the small program beside it plays them again.
 - `tools/unity/export-data.mjs` copies the browser game's tables into `GameData.g.cs` and lays the hero redesign over them, which `tools/unity/redesign.mjs` holds: change the numbers of a Unity subclass there. It also adds the speeds, mana costs, monster scores and weights from `tools/unity/pace.mjs`, and `World.Pace.cs` holds the rules that use them. `tools/unity/export-sprites.py` (needs Pillow and numpy) copies its pictures and removes the green rim that grass left around buildings and lairs. `tools/unity/cut-sheets.py` (needs Pillow, numpy and scipy) cuts everything that was painted for the Unity version, 137 pictures, out of the sheets in `art/painted/sheets`. To replace one, change its sheet and run that script and the next one. `tools/unity/cut-moving-parts.py` cuts flags, eyes, suns, moons and floating rocks out of the finished pictures, so they can move, and writes `MovingParts.g.cs`. After changing `index.html`, run all four again, in this order, because the second one empties the picture folder: `node tools/unity/export-data.mjs && python3 tools/unity/export-sprites.py && python3 tools/unity/cut-sheets.py && python3 tools/unity/cut-moving-parts.py`.
 

@@ -73,7 +73,7 @@ namespace Hollowmere.Sim
         damage *= Aim(h, foe);
         h.Bold = true;
       }
-      if (u is Monster m && m.Type.Behaviour == "arson" && foe is Building b && !b.Ruin) { b.BurnFor = Math.Max(b.BurnFor, 6); b.BurnedBy = m; }
+      if (u is Monster m && m.Type.Behaviour == "arson" && foe is Building b && !b.Ruin) { b.BurnFor = Math.Max(b.BurnFor, Sacks(m) ? SackFire : 6); b.BurnedBy = m; }
       if (Melee(u)) { if (Hit(foe, damage, u, pierce: Pierce(u))) Landed(u, foe); return; }
       bool magic = DealsMagic(u);
       Sound(magic ? "cast" : "bow", u.X, u.Y);
